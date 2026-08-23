@@ -9,6 +9,7 @@ Read in order.
 | [03-hld.md](03-hld.md) | Proposed target architecture. Two blocking decisions flagged. |
 | [04-international-comparison.md](04-international-comparison.md) | How China, Korea, Japan, Taiwan, Indonesia, Bangladesh, Europe and Ticketmaster solve the same problem — and what to steal. |
 | [05-india-compliance.md](05-india-compliance.md) | Whether each foreign technique survives Indian regulation — Aadhaar, DPDP, RBI, CERT-In, MeitY, procurement. Verdict table. |
+| [06-japan-switzerland.md](06-japan-switzerland.md) | The two highest-satisfaction rail systems. Why their advantage is capacity design, not booking tech — and the three things that do transfer. |
 
 **Sources:** [sources/](sources/) holds offline extracts of the primary documents — the CAG 2007 audit of the PRS, IRCTC official Tatkal FAQ, and the USENIX Security 2024 paper on ticket-grabbing apps.
 

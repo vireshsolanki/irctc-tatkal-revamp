@@ -1,7 +1,7 @@
 # Tatkal Revamp — Hackathon Build Plan
 
 **Context:** hackathon submission. Time-boxed, must be demoable, must survive judges' questions.
-**Docs:** [`docs/01-research-dossier.md`](docs/01-research-dossier.md) · [`docs/02-how-it-works.md`](docs/02-how-it-works.md) · [`docs/03-hld.md`](docs/03-hld.md) · [`docs/04-international-comparison.md`](docs/04-international-comparison.md) · [`docs/05-india-compliance.md`](docs/05-india-compliance.md)
+**Docs:** [`docs/01-research-dossier.md`](docs/01-research-dossier.md) · [`docs/02-how-it-works.md`](docs/02-how-it-works.md) · [`docs/03-hld.md`](docs/03-hld.md) · [`docs/04-international-comparison.md`](docs/04-international-comparison.md) · [`docs/05-india-compliance.md`](docs/05-india-compliance.md) · [`docs/06-japan-switzerland.md`](docs/06-japan-switzerland.md)
 
 ---
 
@@ -192,7 +192,9 @@ Today Delhi's sheer volume drowns Ranchi. Under progressive filling, Ranchi is s
 | **Taiwan TRA** 🇹🇼 | **Unpaid-booking penalty** — repeat non-payment suspends booking rights | Kills inventory squatting. Near-zero effort | 🟡 needs appeal path |
 | **KAI** 🇮🇩 | **10% group-booking cap** + **staggered release by departure date** | Anti-bulk; spreads load across days instead of one instant | 🟢 Clear |
 | **SEBI** 🇮🇳 | **The audited computerised lottery principle** | Our strongest argument — see §5 | 🟢 Already Indian law |
-| **JR MARS / CONCERT** 🇯🇵🇮🇳 | **Single-writer partitioned inventory core** | Already how CONCERT works since 1994. Keep the good idea | 🟢 |
+| **SBB** 🇨🇭 | **An official, cached availability API** | **Takes traffic back from scrapers.** Nobody scrapes SBB because nobody needs to — they publish ~6 GB of open data with real-time APIs | 🟢 Clear |
+| **JR East/Central** 🇯🇵 | **Non-reserved capacity as a real product** | An honest, visible trade-off ("you may stand") beats an invisible one ("you may lose to a bot") | 🟡 Policy |
+| **JR MARS / CONCERT** 🇯🇵🇮🇳 | **Single-writer partitioned inventory core** | MARS: running since 1960, current generation 2002, **1.9M tickets/day**. Evidence, not opinion | 🟢 |
 | **Networking theory** | **Max-min fairness**, **Jain's index** | Provable fairness plus a standard metric we didn't invent | 🟢 |
 
 ### What we explicitly reject
@@ -232,7 +234,7 @@ DDA housing draws and RTE school admissions work the same way.
 Allocation core (bitmask, sharded by `(train,date)`, single-writer) · legacy mode toggle · randomised queue · mock identity issuing signed tokens · mock payment gateway with tunable latency/failure · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
 
 ### In — P1 (high demo leverage)
-Berth-selection strategies (`random`/`first-fit`/`best-fit`) · max-min progressive filling · Jain index reporting · live dashboard · fragmentation visualiser · public draw-verification endpoint
+Berth-selection strategies (`random`/`first-fit`/`best-fit`) · max-min progressive filling · Jain index reporting · live dashboard · fragmentation visualiser · public draw-verification endpoint · **public availability feed (§6.1)**
 
 ### In — P2 (only if ahead)
 Candidate/auto-fulfil waitlist · chart freeze + Tatkal release-to-waitlist (the CAG leak) · WAL persistence + crash-recovery demo · multi-shard across processes
@@ -241,6 +243,32 @@ Candidate/auto-fulfil waitlist · chart freeze + Tatkal release-to-waitlist (the
 Real Aadhaar/UIDAI (mocked; compliance is a genuine gate) · real payment gateway · RAC · multi-datacentre replication · migration tooling
 
 > **Judges respect a clean scope line more than a half-working feature.** Rehearse: *"deliberately out of scope, here's where it's designed, here's what shipping it needs."*
+
+### 6.1 The availability feed — cheapest win in the plan
+
+Railways' own figure: **~70% of inbound traffic is automated** (§2.1). Much of it is not booking at all — it is **bots polling availability**, because no sanctioned way to obtain it exists.
+
+Switzerland's answer: publish it. **opentransportdata.swiss** carries ~6 GB of machine-readable data, and **developer.sbb.ch** offers official journey-information and real-time SIRI APIs. **Nobody scrapes SBB, because nobody needs to.**
+
+```
+   Today          10,000 bots  ──► scrape HTML at machine speed
+                                   adversarial · uncacheable · unidentifiable
+                                   fought with Akamai, CAPTCHAs, IP bans
+
+   With a feed    10,000 apps  ──► one cached, rate-limited, keyed API
+                                   cooperative · CDN-cacheable · identifiable
+                                   costs almost nothing to serve
+```
+
+> **You cannot ban your way out of scraping demand. You can only serve it more cheaply than it can be stolen.**
+
+Three reasons this is nearly free for us:
+
+1. **We already built it.** Availability is a popcount projection off the allocation core's change stream (`03-hld.md` §7). **That projection *is* the feed** — it needs an HTTP handler and a cache header, not a new subsystem.
+2. **It makes enforcement honest.** Once a legitimate channel exists, residual scraping is unambiguously bad faith and far easier to justify blocking.
+3. **It demos well.** Fold into **T6**: serve the read load from the feed under full write load and show the write path never notices.
+
+Grounded in a working national precedent, not invented for a pitch. Detail in `docs/06-japan-switzerland.md` §4.2.
 
 ---
 
@@ -292,6 +320,7 @@ Priority-ordered, not clock-ordered. **Do not start a P1 item while any P0 is op
 | 15 | Live dashboard | demo |
 | 16 | Berth-calendar fragmentation visualiser | demo |
 | 17 | Draw-verification endpoint | trust |
+| 18 | **Public availability feed** — cached, keyed, rate-limited (§6.1) | anti-scrape |
 
 ### P2
 Candidate waitlist · chart freeze + Tatkal release · WAL + recovery · multi-process shards
@@ -367,6 +396,9 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 
 **"Is random allocation even legal here?"**
 > SEBI mandates it for oversubscribed IPOs — computerised draw of lots, exchange-audited, equal chance regardless of application size. DDA housing and RTE admissions too. It's a policy decision, not a legal question.
+
+**"Japan and Switzerland have better systems — why not just copy them?"**
+> They don't have better *booking* technology. Japan's core dates from 1960 and its current generation from 2002. **They designed the scarcity out rather than out-engineering it** — Switzerland runs a train every 30 minutes and doesn't allow seat reservation at all; their trains cannot sell out. But **Swiss trains sell seats for hours; Indian trains sell beds for nights.** You cannot stand for 30 hours to Guwahati, and you cannot run 48 daily trains on that corridor. **India has to allocate — the only question is whether it allocates fairly.** What we did take: Japan's evidence that you shouldn't rewrite a well-partitioned core, and Switzerland's open availability data.
 
 **"Why not just add servers?"**
 > None of the documented failures are throughput failures. They're boundary failures — a lock held across the wrong call, two write paths on one berth. **Bangladesh doubled capacity to 100,000 users and 8,000 tickets/min, earned praise, and passengers still say tickets vanish in minutes.** The official Indian modernisation targets 1.5 lakh bookings/min and fixes none of our table in §2. Our load test demonstrates that at any capacity.
