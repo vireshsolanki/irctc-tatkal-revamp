@@ -1,26 +1,43 @@
 # Storage Architecture — the decision
 
-**Supersedes** the Postgres + Redis + EFS-WAL shape previously sketched in `PLAN.md` §7.
-**Drivers:** spot instances, zero server-held state, horizontal scale, NoSQL WAL.
+**Supersedes** `PLAN.md` §7 as originally sketched.
+**Drivers:** spot instances, no state on the app tier, horizontal scale, NoSQL WAL.
+**Revised** after review: Postgres and Redis are back for the account plane — see §7. Removing them was an over-correction.
 
 ---
 
 ## 1. The answer
 
-> **Amazon DynamoDB, single-table, with conditional writes as the commit primitive. Plus S3 for snapshots. No Postgres. No Redis. No attached volumes.**
+> **Three planes, three stores. DynamoDB for allocation. Postgres + Redis for user accounts. In-process cache for reads.**
+>
+> **The rule that makes it safe: at 10:00:00 a booking touches only a signed token and DynamoDB. Postgres and Redis can both be completely down and Tatkal still works.**
 
-Everything the servers hold is a **rebuildable cache**. Kill any node at any moment and lose nothing.
+### The three planes
 
-| Concern | Choice | Why |
+| Plane | Store | Workload | Down at 10:00 → |
+|---|---|---|---|
+| **Allocation** | **DynamoDB** + S3 | 50k/s bursts, conditional writes | 🔴 Booking stops |
+| **Account** | **Postgres** + **Redis** | Users, passengers, history, sessions, OTP | 🟢 **Booking continues** |
+| **Read** | In-process cache ← Streams | Availability, feed | 🟡 Stale, still serves |
+
+### What lives where
+
+| Data | Store | Why |
 |---|---|---|
 | Berth state / WAL | **DynamoDB** | Conditional writes give distributed compare-and-swap |
 | Idempotency records | **DynamoDB** + native TTL | Survives restarts; TTL solves the unbounded-map bug for free |
-| Ledger / audit | **DynamoDB** + Streams | Append-only by construction |
-| Config, quotas, profiles | **DynamoDB** | Read-mostly, cached in process |
+| Ledger / audit of bookings | **DynamoDB** + Streams | Append-only by construction |
+| Train config, quotas, profiles | **DynamoDB** | Read-mostly, cached in process at boot |
 | Change stream → projections | **DynamoDB Streams** | The read model the HLD already wanted |
 | Cold-start snapshots | **S3** | Cheap, durable, not a server |
-| Availability cache | **In-process** | Per-node, rebuildable, nothing to fail |
-| Rate limiting | **In-process token bucket** | Per-node, no shared state |
+| **User accounts, KYC status** | **Postgres** | Relational, and DPDP erasure needs it — §7 |
+| **Passenger master list** | **Postgres** | 1:many per user, queried by user |
+| **Booking history (user view)** | **Postgres** | Joins, pagination, "my trips" |
+| **Consent + audit trail** | **Postgres** | DPDP obligation, must be queryable |
+| **Aadhaar OTP challenges** | **Redis** | Short TTL, shared across nodes, high churn |
+| **Session revocation denylist** | **Redis** | A signed token cannot be un-signed |
+| **Login / OTP attempt throttling** | **Redis** | Must be shared, or per-node limits are meaningless |
+| Availability cache, booking rate limit | **In-process** | Per-node, rebuildable, nothing to fail |
 
 ---
 
@@ -199,23 +216,78 @@ Two-minute spot interruption notice is ample for graceful drain — SIGTERM, sto
 
 ---
 
-## 7. Why Postgres and Redis are both gone
+## 7. Postgres and Redis — for the account plane, not the booking path
 
-**Postgres** — RDS is a server with attached storage, failover, and connection limits. It is the opposite of spot-friendly, and everything we wanted it for (idempotency, ledger, config) maps cleanly onto DynamoDB items. Keep it only if offline analytics later justify a read-side sink fed from Streams — never in the request path.
+**An earlier draft of this document said "no Postgres, no Redis". That was wrong, and this section corrects it.**
 
-**Redis** — with the two-tier design there is nothing left for it to do:
+Two mistakes in that reasoning:
 
-| Was going to hold | Now |
+1. **I over-generalised from the allocation path to the whole system.** The argument against a relational database was about the 10:00:00 booking commit. User management is a completely different workload and the argument does not carry.
+2. **I claimed "RDS is the opposite of spot-friendly". That is simply incorrect.** Spot applies to *compute* — EC2 and Fargate tasks. RDS and ElastiCache are managed, multi-AZ services. Using them does not put state on our servers, which is the actual requirement. The app tier stays stateless either way.
+
+### Why user management genuinely belongs in Postgres
+
+| Need | Why DynamoDB is the wrong tool |
 |---|---|
-| Availability cache | In-process, rebuilt from Streams |
-| Rate limiting | In-process token bucket per node |
-| Queue position | **Signed token claim** — stateless |
-| Session / entitlement | **Signed token claim** — stateless |
-| Idempotency | DynamoDB with TTL |
+| **DPDP erasure requests** | "Delete everything about user X" is a cascading delete in SQL. Across a denormalised single table it is a scan-and-hope, and getting it wrong is a **regulatory breach**, not a bug |
+| **DPDP access requests** | "Give me all my data" is a join. Same problem |
+| Relational shape | users → passengers → bookings, all 1:many |
+| Lookup by email / phone / Aadhaar hash | Needs several secondary indexes; GSIs are limited, cost extra, and are eventually consistent |
+| "My trips", paginated and sorted | Trivial in SQL, awkward in DynamoDB |
+| Admin, support, reporting | Ad-hoc SQL. There is no substitute |
+| Referential integrity | Foreign keys actually enforce it |
 
-> Your instinct was right: *"if redis goes down everything will be in chaos."* **The resolution is not a more available Redis — it is not having one.** Every remaining piece of state is either in a managed multi-AZ service or is a signed token that needs no storage at all.
+> **`docs/05-india-compliance.md` §6.2 is the strongest argument here.** IRCTC would be a Significant Data Fiduciary under the DPDP Act — data-principal rights, consent records, an auditable trail, and children's data with verifiable parental consent. That is a relational problem with a legal deadline attached, and it should not be modelled as denormalised items.
 
-This also removes ElastiCache from the bill and one whole failure mode from the diagram.
+### Why Redis genuinely earns its place
+
+I previously argued sessions could be pure signed tokens. That is true right up until you need to **revoke** one — and a signed token cannot be un-signed. Three real jobs:
+
+| Job | Why Redis |
+|---|---|
+| **Aadhaar OTP challenges** | Short TTL, must be shared across nodes, high churn, worthless once expired. This is Redis's ideal workload |
+| **Session revocation denylist** | Short-TTL tokens + a denylist for the remaining validity window. Logout and "sign out everywhere" need this |
+| **Login / OTP attempt throttling** | Brute-force protection is meaningless if each node counts separately |
+
+### The rule that keeps this safe
+
+> **Neither Postgres nor Redis may be reachable from the booking commit path.**
+
+This is enforced by the pre-issued booking token, which was already the design:
+
+```
+   BEFORE the window          user logs in, verifies Aadhaar (OTP via Redis),
+                              profile read from Postgres
+                                        │
+                                        ▼
+                              signed BOOKING TOKEN issued — carries identity,
+                              class and entitlement as signed claims
+                                        │
+   AT 10:00:00.000            verify signature (local, no network)
+                                        │
+                                        ▼
+                              in-memory filter → DynamoDB conditional write
+                              ← Postgres and Redis are NOT consulted
+```
+
+**Booking never needs to query the user table, because the token already asserts everything booking needs to know.** That is what makes it safe to depend on Postgres and Redis for the account plane.
+
+### Failure matrix — the honest version
+
+| Component down | Login | Token issuance | **Booking at 10:00** | Availability |
+|---|---|---|---|---|
+| **Redis** | Degraded (no OTP) | Degraded | 🟢 **Unaffected** | 🟢 Unaffected |
+| **Postgres** | Down | Down | 🟢 **Unaffected** | 🟢 Unaffected |
+| **DynamoDB** | 🟢 Fine | 🟢 Fine | 🔴 Stops | 🟡 Stale |
+| One app node | 🟢 Fine | 🟢 Fine | 🟢 Fine | 🟢 Fine |
+
+> Your original concern — *"if redis goes down everything will be in chaos"* — is answered by the **third column**, not by removing Redis. Redis going down at 10:00:00 stops new logins. It does not stop a single booking, because every user in the window already holds a signed token.
+
+**Proof obligation:** a load test with Postgres and Redis stopped must still pass T1–T8. If any booking test fails, something crept into the hot path.
+
+### Sizing
+
+Both sit on the **account plane**, which is a fundamentally gentler workload than the allocation plane. Logins spread across the day; the 10:00:00 cliff does not hit them, because tokens were issued in advance. Start with a single-AZ RDS instance and a small ElastiCache node for the prototype, multi-AZ for anything real.
 
 ---
 
@@ -275,4 +347,5 @@ Nothing is free. What this costs:
 - **Commit latency** goes from nanoseconds to ~5 ms. Irrelevant for throughput at this concurrency — 50k/s at 5 ms needs only ~250 in-flight requests — but it is a real change.
 - **Cost at scale.** DynamoDB on-demand write units are not free. The two-tier design keeps writes to hundreds per burst rather than tens of thousands, which is what makes the economics work. **If tier 1 ever stops filtering aggressively, the bill explodes.** Treat the reject ratio as a monitored metric.
 - **Eventual consistency on reads.** Availability from Streams lags by milliseconds. Already accepted — `PLAN.md` §7 requires that staleness be displayed, not hidden.
-- **A hard dependency on one AWS service.** DynamoDB is multi-AZ by default, but it is a single point of dependency. Accepted deliberately: the alternative is running our own replicated state, which is exactly what we are trying to avoid.
+- **A hard dependency on one AWS service for booking.** DynamoDB is multi-AZ by default, but it is a single point of dependency for the allocation plane. Accepted deliberately: the alternative is running our own replicated state, which is exactly what we are avoiding.
+- **Three stores instead of one.** More operational surface than a single-store design. Justified because the three planes have genuinely different workloads, different SLAs and different failure tolerances — and the boundary between them is enforced by the token, not by convention.

@@ -242,8 +242,9 @@ The first deployable version is **AWS-first** and must run on **Amazon ECS**.
 
 - **Compute:** ECS services for API/admission, shard owners, async settlement workers, and read/feed workers
 - **Traffic:** ALB in front of stateless HTTP services; route each booking request deterministically to the owning shard owner
-- **Persistence:** **DynamoDB, single table.** No Postgres, no Redis, no attached volumes — see `docs/07-storage-architecture.md`
-- **Servers hold only rebuildable cache**, so spot instances are safe by construction
+- **Persistence — three planes:** **DynamoDB** for allocation, **Postgres + Redis** for user accounts, in-process cache for reads. See `docs/07-storage-architecture.md`
+- **The app tier holds only rebuildable cache**, so spot instances are safe by construction
+- 🔴 **Neither Postgres nor Redis may be reachable from the booking commit path.** Both can be down at 10:00:00 and bookings still succeed
 - **Queue position and session are signed token claims** — stateless cannot go down
 - **Hot path constraint:** berth allocation itself still stays **in-memory + WAL**, not in Postgres transactions and not in Redis data structures
 - **Scalability rule:** scale reads horizontally through feed/cache layers; scale writes by adding more shard owners, not by fan-out on the same shard
@@ -305,7 +306,7 @@ Grounded in a working national precedent, not invented for a pitch. Detail in `d
 
 **Stack:** Go for the allocation core — a tight in-memory state machine is exactly what it's for, and it ships as one binary. Deploy it as **one container image on Amazon ECS**, with different task roles selected by mode or command. **Override the language only if the team is already materially faster elsewhere**; the design is language-agnostic, the allocator is not.
 
-**Persistence:** **DynamoDB conditional writes are the durable commit; DynamoDB Streams are the append-only log.** In-memory bitmaps are a tier-1 reject filter, not the source of truth. Nothing durable lives on a server.
+**Persistence:** **DynamoDB conditional writes are the durable commit; DynamoDB Streams are the append-only log.** In-memory bitmaps are a tier-1 reject filter, not the source of truth. **Postgres and Redis serve the account plane only** — user management, OTP, sessions — and are never consulted during a booking commit. Nothing durable lives on the app tier.
 
 ### 7.1 AWS deployment shape
 
@@ -318,7 +319,9 @@ Grounded in a working national precedent, not invented for a pitch. Detail in `d
 | **State + WAL** | **DynamoDB** (single table, on-demand + explicit `WarmThroughput`) | Conditional writes = distributed CAS. Berth in the partition key to avoid hot partitions |
 | Change stream | **DynamoDB Streams** | Feeds availability projections |
 | Snapshots | **S3** | Cold-start warming; no attached volumes |
-| Cache / limiter | **In-process** | Per-node, rebuildable. **No ElastiCache** |
+| Cache / booking limiter | **In-process** | Per-node, rebuildable |
+| **User accounts, passengers, history, consent** | **RDS for PostgreSQL** | Relational; DPDP access and erasure rights |
+| **OTP, session revocation, login throttle** | **ElastiCache for Redis** | Short TTL, shared across nodes |
 | Metrics / logs | **CloudWatch** | Request rates, rejects, sold tickets, oversells, shard health |
 
 ### 7.2 Routing rule
@@ -343,6 +346,8 @@ Previously this section demanded a single allocator task, a shard router and own
 ```
 
 **Memory is a hint. DynamoDB is truth.** A stale cache can waste an attempt; it can never double-book, because the condition is the gate.
+
+**The pre-issued booking token is what keeps the account plane out of this path.** The token asserts identity, class and entitlement as signed claims, so booking never queries the user table. Postgres and Redis can both be down at 10:00:00 and every booking still completes.
 
 A train's Tatkal quota is ~100 berths, so **at most ~100 writes can succeed** out of 50,000 requests. The reject ratio is what makes both the latency and the bill work — **monitor it as a first-class metric.**
 
@@ -447,6 +452,8 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 | **DynamoDB throttles the 10:00 spike** | Explicit `WarmThroughput` + tier-1 filter keeps the burst off the table (§7.4) |
 | **Tier 1 stops filtering, DynamoDB bill explodes** | Reject ratio is a monitored metric with an alarm |
 | **Cold spot node serves wrong availability** | `/healthz` reports NOT ready until S3 snapshot + Streams replay completes |
+| **Postgres or Redis creeps into the booking path** | Load test with both stopped must still pass T1–T8 |
+| **DPDP erasure request across denormalised items** | User data lives in Postgres precisely so erasure is a cascading delete, not a scan |
 | **Unbounded in-memory maps and goroutines** | TTL reapers and a bounded settler pool — `CODEX-REVIEW.md` §3 |
 | **Postgres gets dragged into booking hot path** | Hard rule: control plane only. Allocation does not wait on a relational transaction |
 

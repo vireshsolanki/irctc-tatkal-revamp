@@ -372,7 +372,9 @@ Rewrite `internal/cluster` as either a genuine multi-process design or an explic
 
 > **⚠️ SUPERSEDED by `docs/07-storage-architecture.md` §7.**
 >
-> RDS is a server with attached storage and connection limits — the opposite of spot-friendly. Everything it was wanted for (idempotency, ledger, config) maps onto DynamoDB items, and **DynamoDB's native TTL fixes §3.1 without a reaper.**
+> **Partly reinstated.** Booking-path data (idempotency, ledger, config) moves to DynamoDB, whose native TTL fixes §3.1 without a reaper. **But Postgres stays for user management** — accounts, passengers, booking history, consent and DPDP audit. That is a relational workload with a legal deadline attached.
+>
+> The rule is a boundary, not a ban: **Postgres is never reachable from the booking commit path.**
 >
 > Original reasoning retained below.
 
@@ -400,9 +402,9 @@ Rewrite `internal/cluster` as either a genuine multi-process design or an explic
 
 > **⚠️ SUPERSEDED by `docs/07-storage-architecture.md` §7.**
 >
-> The conclusion below was "make Redis non-load-bearing". The storage decision goes further: **there is nothing left for Redis to do.** Availability cache and rate limiting are in-process; queue position and session are signed token claims; idempotency is a DynamoDB item with TTL.
+> **Partly reinstated.** Availability cache and booking rate limits are in-process; idempotency is a DynamoDB item with TTL. **But Redis stays for the account plane** — Aadhaar OTP challenges, session revocation (a signed token cannot be un-signed), and login throttling that must be shared across nodes.
 >
-> The best answer to *"what if Redis goes down"* turned out to be **not having one.**
+> The answer to *"what if Redis goes down"* is not removing it — it is that **Redis is unreachable from the booking path**, so losing it stops new logins and not a single booking.
 >
 > Original reasoning retained — the *rule* it states still governs any cache we add later.
 
@@ -504,6 +506,8 @@ Health checks need care: `/healthz` currently always returns `ok:true`. It shoul
 15. IST-correct date handling (§5.4)
 16. `internal/store` interface + DynamoDB and in-memory implementations; replace `internal/wal`
 17. Idempotency as DynamoDB items with TTL — supersedes the §3.1 reaper
+17b. `internal/accounts` — Postgres user management, kept out of the booking path
+17c. Redis for OTP, session revocation and login throttle; booking path must not import it
 18. Dockerfile, docker-compose with LocalStack (DynamoDB + S3), Makefile (§9)
 19. `/healthz` reporting real shard ownership and WAL writability (§9)
 20. Best-fit scoring by **leg adjacency**, not total occupancy — claim 4's quality depends on it

@@ -55,7 +55,9 @@ These were argued out at length. Changing them silently wastes everyone's time.
 | **Sharded by `(train, date)`, single writer per shard** | Mirrors CONCERT since 1994. No distributed locks |
 | **Randomised queue position**, not FCFS, not a full lottery | Kills the bot advantage with near-zero UX change |
 | **No legacy application** | We build the best forward system. Comparison is a strategy flag on the same code path, not a second service |
-| **DynamoDB is the only datastore** | Conditional writes = distributed CAS. No Postgres, no Redis, no volumes. See `docs/07-storage-architecture.md` |
+| **DynamoDB for allocation** | Conditional writes = distributed CAS. See `docs/07-storage-architecture.md` |
+| **Postgres + Redis for user accounts only** | Users, passengers, history, consent, OTP, session revocation |
+| **Booking never touches Postgres or Redis** | The signed token carries identity; both may be down at 10:00 and bookings still succeed |
 | **Two tiers: memory filter, DynamoDB commit** | ~99% of peak traffic is rejected in memory and never touches the network |
 | **Servers hold only rebuildable cache** | So spot instances can be reclaimed at any moment |
 | **Payment settled AFTER allocation** | Removes the lock-across-payment race |
