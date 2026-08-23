@@ -319,7 +319,17 @@ Callers currently pass the ticket's own mask, so this is not live — but the do
 
 ---
 
-## 6. 🔴 The blocker for AWS — the invariant does not hold across processes
+## 6. ~~The blocker for AWS~~ — RESOLVED by DynamoDB conditional writes
+
+> **⚠️ SUPERSEDED — read `docs/07-storage-architecture.md` first.**
+>
+> This section described a real blocker: CAS is per-address-space, so two ECS tasks double-book. The fix chosen is **DynamoDB conditional writes as the commit primitive** — the same compare-and-swap, evaluated globally.
+>
+> **Therefore: no startup guard, no shard router, no ownership leases. Delete `internal/cluster` instead.** Task 1 in §10 is cancelled.
+>
+> The analysis below is retained because it explains *why* the storage decision was made.
+
+### Original analysis — the invariant does not hold across processes
 
 **This is the most important architectural finding.**
 
@@ -358,7 +368,15 @@ Rewrite `internal/cluster` as either a genuine multi-process design or an explic
 
 ---
 
-## 7. Postgres — correct choice, tightly bounded
+## 7. ~~Postgres~~ — DROPPED
+
+> **⚠️ SUPERSEDED by `docs/07-storage-architecture.md` §7.**
+>
+> RDS is a server with attached storage and connection limits — the opposite of spot-friendly. Everything it was wanted for (idempotency, ledger, config) maps onto DynamoDB items, and **DynamoDB's native TTL fixes §3.1 without a reaper.**
+>
+> Original reasoning retained below.
+
+### Original analysis
 
 **Yes, Postgres is the right call**, and nothing in the code uses it yet — which is good, because it is easy to put it in the wrong place.
 
@@ -378,7 +396,17 @@ Rewrite `internal/cluster` as either a genuine multi-process design or an explic
 
 ---
 
-## 8. Redis — your instinct is right, so we design for its absence
+## 8. ~~Redis~~ — DROPPED ENTIRELY
+
+> **⚠️ SUPERSEDED by `docs/07-storage-architecture.md` §7.**
+>
+> The conclusion below was "make Redis non-load-bearing". The storage decision goes further: **there is nothing left for Redis to do.** Availability cache and rate limiting are in-process; queue position and session are signed token claims; idempotency is a DynamoDB item with TTL.
+>
+> The best answer to *"what if Redis goes down"* turned out to be **not having one.**
+>
+> Original reasoning retained — the *rule* it states still governs any cache we add later.
+
+### Original analysis
 
 > *"if redis goes down everything will be in chaos"*
 
@@ -453,7 +481,7 @@ Health checks need care: `/healthz` currently always returns `ok:true`. It shoul
 ## 10. Task list — work top-down
 
 ### P0 — correctness and safety
-1. **Startup guard preventing multiple allocator tasks** (§6) — do this first; everything else is unsafe without it
+1. ~~Startup guard preventing multiple allocator tasks~~ — **CANCELLED.** Conditional writes make multiple allocators safe (§6). Instead: **delete `internal/cluster`**
 2. Auth on `/tokens/issue`, `/cluster/*`, `/chart/freeze` (§4.1, §4.2)
 3. Reject empty/over-long idempotency keys at the API boundary (§5.1)
 4. Verify token *before* `LoadOrStore` (§5.2)
@@ -474,14 +502,14 @@ Health checks need care: `/healthz` currently always returns `ok:true`. It shoul
 ### P1
 14. In-progress response for concurrent duplicates (§5.3)
 15. IST-correct date handling (§5.4)
-16. Postgres control plane — idempotency, ledger, config (§7)
-17. Redis as cache only, with `REDIS_DISABLED=1` passing the full suite (§8)
-18. Dockerfile, compose with LocalStack, Makefile (§9)
+16. `internal/store` interface + DynamoDB and in-memory implementations; replace `internal/wal`
+17. Idempotency as DynamoDB items with TTL — supersedes the §3.1 reaper
+18. Dockerfile, docker-compose with LocalStack (DynamoDB + S3), Makefile (§9)
 19. `/healthz` reporting real shard ownership and WAL writability (§9)
 20. Best-fit scoring by **leg adjacency**, not total occupancy — claim 4's quality depends on it
 
 ### P2
-21. Shard-routed writers (§6, option B) + Postgres ownership leases (option C)
+21. S3 snapshot + Streams replay for cold-start warming
 22. JMeter T1–T8
 23. ECS task definitions and Terraform
 

@@ -11,6 +11,8 @@ Read in order.
 | [05-india-compliance.md](05-india-compliance.md) | Whether each foreign technique survives Indian regulation — Aadhaar, DPDP, RBI, CERT-In, MeitY, procurement. Verdict table. |
 | [06-japan-switzerland.md](06-japan-switzerland.md) | The two highest-satisfaction rail systems. Why their advantage is capacity design, not booking tech — and the three things that do transfer. |
 
+| [07-storage-architecture.md](07-storage-architecture.md) | **The storage decision.** DynamoDB conditional writes as distributed CAS; why Postgres and Redis are gone; spot-instance design. |
+
 **Sources:** [sources/](sources/) holds offline extracts of the primary documents — the CAG 2007 audit of the PRS, IRCTC official Tatkal FAQ, and the USENIX Security 2024 paper on ticket-grabbing apps.
 
 ## Confidence tags used throughout

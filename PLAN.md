@@ -242,8 +242,9 @@ The first deployable version is **AWS-first** and must run on **Amazon ECS**.
 
 - **Compute:** ECS services for API/admission, shard owners, async settlement workers, and read/feed workers
 - **Traffic:** ALB in front of stateless HTTP services; route each booking request deterministically to the owning shard owner
-- **Persistence:** **Postgres** for control-plane metadata, idempotency records and reconciliation; **Redis for cache only** — see the degradation rule in §7.4
-- **Queue position and session are signed token claims, not Redis state** — stateless cannot go down
+- **Persistence:** **DynamoDB, single table.** No Postgres, no Redis, no attached volumes — see `docs/07-storage-architecture.md`
+- **Servers hold only rebuildable cache**, so spot instances are safe by construction
+- **Queue position and session are signed token claims** — stateless cannot go down
 - **Hot path constraint:** berth allocation itself still stays **in-memory + WAL**, not in Postgres transactions and not in Redis data structures
 - **Scalability rule:** scale reads horizontally through feed/cache layers; scale writes by adding more shard owners, not by fan-out on the same shard
 - **Packaging:** one container image, multiple ECS task roles/modes
@@ -304,7 +305,7 @@ Grounded in a working national precedent, not invented for a pitch. Detail in `d
 
 **Stack:** Go for the allocation core — a tight in-memory state machine is exactly what it's for, and it ships as one binary. Deploy it as **one container image on Amazon ECS**, with different task roles selected by mode or command. **Override the language only if the team is already materially faster elsewhere**; the design is language-agnostic, the allocator is not.
 
-**Persistence:** append-only WAL for shard durability. **Postgres** stores train/config/token/control-plane data and reconciliation summaries. **Redis** is cache and coordination only. No database in the seat-allocation hot path.
+**Persistence:** **DynamoDB conditional writes are the durable commit; DynamoDB Streams are the append-only log.** In-memory bitmaps are a tier-1 reject filter, not the source of truth. Nothing durable lives on a server.
 
 ### 7.1 AWS deployment shape
 
@@ -314,45 +315,38 @@ Grounded in a working national precedent, not invented for a pitch. Detail in `d
 | Stateless API | **ECS Service** | Admission, token validation, queue ordering, booking API |
 | Shard owners | **ECS Service / task set** | Each task owns a subset of `(train,date,class)` shards; single writer per shard |
 | Read/feed path | **ECS Service** + **Redis** | Serve cached availability/feed reads without touching shard hot path |
-| Control plane DB | **Amazon RDS for PostgreSQL** | Profiles, quotas, tokens, reconciliation summaries, admin state |
-| Cache / limiter | **ElastiCache for Redis** | Read cache, rate limiting, short-lived queue/session state |
-| Object/file durability | **EFS or attached persistent volume** for WAL in the prototype | Later can move to replicated log shipping / managed durable store |
+| **State + WAL** | **DynamoDB** (single table, on-demand + explicit `WarmThroughput`) | Conditional writes = distributed CAS. Berth in the partition key to avoid hot partitions |
+| Change stream | **DynamoDB Streams** | Feeds availability projections |
+| Snapshots | **S3** | Cold-start warming; no attached volumes |
+| Cache / limiter | **In-process** | Per-node, rebuildable. **No ElastiCache** |
 | Metrics / logs | **CloudWatch** | Request rates, rejects, sold tickets, oversells, shard health |
 
 ### 7.2 Routing rule
 
 **Every booking request routes to exactly one shard owner.** We do **not** fan out a booking request to multiple workers. Scale comes from more shard owners, not more contenders on the same shard.
 
-### 7.3 🔴 Shard ownership is a correctness requirement, not an optimisation
+### 7.3 Ownership — solved by conditional writes
 
-`CompareAndSwapUint64` guarantees mutual exclusion **within one address space and nowhere else.** Two ECS tasks each holding train 12951 in memory will both hand out berth 25.
+Previously this section demanded a single allocator task, a shard router and ownership leases, because `CompareAndSwapUint64` is atomic within one address space only.
 
-> **Until shard-routed writers exist, allocator tasks run at desired-count 1.** The binary must refuse to start a second allocator rather than silently double-book. This is enforced in code, not by documentation.
+**A DynamoDB conditional write is the same compare-and-swap, evaluated globally.** So:
 
-Path to horizontal writes, in order:
+- **Allocator tasks scale horizontally.** No router, no leases, no startup guard.
+- **A killed spot instance loses nothing** — it held only cache.
+- `internal/cluster` is deleted; it existed solely to simulate ownership.
 
-| Step | Mechanism |
-|---|---|
-| **Now** | Single allocator task + startup guard; scale the read/feed path independently |
-| **Next** | Internal router maps `hash(train,date) → task` (an ALB cannot do this) |
-| **Then** | Postgres ownership leases with heartbeat, for safe failover |
-| **Never** | A Redis lock per berth — that puts a network hop and a distributed lock back in the hot path |
+### 7.4 The two-tier rule
 
-### 7.4 The Redis rule
+```
+   TIER 1  in-memory bitmap   → rejects ~99% of peak traffic, no network, nanoseconds
+   TIER 2  DynamoDB cond. write → the authoritative commit, ~5 ms, only for winners
+```
 
-> **Redis may only hold data whose loss costs performance, never correctness.** Every read needs a working fall-through. **If flushing Redis entirely would break a booking, that data is in the wrong place.**
+**Memory is a hint. DynamoDB is truth.** A stale cache can waste an attempt; it can never double-book, because the condition is the gate.
 
-| State | Lives in | If Redis dies |
-|---|---|---|
-| Berth occupancy | Shard memory + WAL | Unaffected |
-| Queue position, session, entitlement | **Signed token claims** | Unaffected |
-| Idempotency records, ledger | Postgres | Slower |
-| Availability cache | Redis + in-process LRU | Falls through to the projection |
-| Rate limiting | **Local token bucket per task**; Redis advisory only | Per-task limits still hold |
+A train's Tatkal quota is ~100 berths, so **at most ~100 writes can succeed** out of 50,000 requests. The reject ratio is what makes both the latency and the bill work — **monitor it as a first-class metric.**
 
-**Proof obligation:** a `REDIS_DISABLED=1` mode must pass the full JMeter suite. If any test fails with Redis off, Redis is load-bearing and the design is wrong.
-
-**WAL durability:** do not put the WAL on EFS — NFS fsync latency and semantics are wrong for an append-only log on the commit path. Use an attached volume, or ship the log. Open decision 8.
+> 🔴 **Warm-throughput trap.** A new on-demand table starts at ~**4,000 write units/sec**, and AWS throttles when traffic exceeds **double the previous peak within 30 minutes**. Tatkal goes from idle to a national stampede in one second — the pathological case. Set `WarmThroughput` explicitly, and rely on tier 1 keeping the spike away from the table entirely.
 
 ---
 
@@ -450,8 +444,9 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 | **"You just rebuilt IRCTC"** | The comparison harness answers it. Show, don't argue |
 | **"Lottery isn't allowed"** | SEBI precedent (§5). And randomised queue isn't a lottery at all |
 | **ECS scales stateless tasks but not shard ownership by magic** | Treat shard ownership as a routing/control-plane problem. Never broadcast bookings across tasks |
-| **Redis becomes accidental source of truth** | Hard rule: cache only (§7.4). Berth state lives in shard memory + WAL. Proven by `REDIS_DISABLED=1` passing CI |
-| **Two allocator tasks silently double-book** | **Startup guard (§7.3).** The invariant is per-process; ECS scaling breaks it by default |
+| **DynamoDB throttles the 10:00 spike** | Explicit `WarmThroughput` + tier-1 filter keeps the burst off the table (§7.4) |
+| **Tier 1 stops filtering, DynamoDB bill explodes** | Reject ratio is a monitored metric with an alarm |
+| **Cold spot node serves wrong availability** | `/healthz` reports NOT ready until S3 snapshot + Streams replay completes |
 | **Unbounded in-memory maps and goroutines** | TTL reapers and a bounded settler pool — `CODEX-REVIEW.md` §3 |
 | **Postgres gets dragged into booking hot path** | Hard rule: control plane only. Allocation does not wait on a relational transaction |
 
@@ -553,7 +548,7 @@ The suite **is** the evidence. Build it early.
 | 4 | **Real peak traffic profile and bot fraction** | **Us — measure now** | All sizing |
 | 5 | Actual quota tables per train/class | CRIS | Allocation core |
 | 6 | Aadhaar storage and audit model | Compliance | §10 |
-| 7 | Final AWS task topology — one shard-owner service or multiple pools by quota/class | Us | ECS deployment |
-| 8 | WAL durability choice on AWS prototype — EFS vs attached persistent volume vs shipped log | Us | recovery / failover |
+| 7 | Fargate Spot vs on-demand mix for allocator tasks | Us | cost / resilience |
+| 8 | DynamoDB capacity mode and `WarmThroughput` setting for the window | Us | throttling at T+0 |
 
 Items 1, 2 and 4 are blocking. **Item 4 is ours — start measuring immediately.** Every public capacity figure is a press release and they contradict each other (7,200 / 25,000 / 30,000 / 32,000 bookings per minute all appear in official-ish sources).
