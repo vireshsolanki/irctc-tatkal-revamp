@@ -355,6 +355,64 @@ A train's Tatkal quota is ~100 berths, so **at most ~100 writes can succeed** ou
 
 ---
 
+### 7.5 Compute and scaling — 🔴 spot is wrong for the window
+
+**Reactive autoscaling cannot work for Tatkal.** Traffic goes from near zero to peak in **one second**. CloudWatch metrics are minute-granularity and an ECS scale-out takes 30 s–2 min — the burst is over before any policy reacts.
+
+> **Scheduled scaling is not an optimisation here, it is the only mechanism that works.** The saving grace is that Tatkal windows are fixed and known: 10:00 AC, 11:00 non-AC, every single day. We never have to *predict* the spike — we already know when it is.
+
+#### Why not Spot during the window
+
+AWS documentation is explicit: **"Fargate and Amazon EC2 don't replace Spot capacity with on-demand capacity."** If `FARGATE_SPOT` has no capacity at 09:55, you do not get on-demand instead — **you simply run short**, at a fixed-time national event you cannot reschedule.
+
+Two further reasons, specific to our design:
+
+1. A reclaimed node drops in-flight connections. Data is safe (DynamoDB holds truth) but those users see an error at the only moment that matters.
+2. A replacement node starts **cold** and must warm from the S3 snapshot plus Streams replay before it can serve. During a 60-second burst, a warming node is not capacity — it is a task failing health checks.
+
+#### The topology
+
+| Tier | 09:30–11:45 (windows) | Off-window | Why |
+|---|---|---|---|
+| **Allocator / API** | 🔴 **100% on-demand** | Spot + small on-demand base | Interruption is user-visible at the worst moment |
+| **Read / feed** | On-demand base + Spot | Mostly Spot | Losing a read node sheds capacity, not correctness |
+| **Settlement workers** | On-demand base + Spot | Spot | Work is queued and idempotent; a killed job retries safely |
+| **Projection / snapshot** | Spot | Spot | Entirely restartable |
+
+ECS capacity provider strategy expresses this directly — `base` guarantees on-demand tasks before any Spot weighting applies:
+
+```jsonc
+// Allocator service, during the window
+"capacityProviderStrategy": [
+  { "capacityProvider": "FARGATE",      "base": 20, "weight": 1 }
+]
+
+// Allocator service, off-window
+"capacityProviderStrategy": [
+  { "capacityProvider": "FARGATE",      "base": 2,  "weight": 1 },
+  { "capacityProvider": "FARGATE_SPOT", "base": 0,  "weight": 4 }
+]
+```
+
+#### The schedule
+
+```
+  09:30 IST   scale allocator up      ← 30 min ahead, so caches warm before traffic
+  10:00 IST   ██ AC Tatkal window
+  11:00 IST   ██ non-AC Tatkal window
+  11:45 IST   scale back down
+```
+
+```bash
+aws application-autoscaling put-scheduled-action   --service-namespace ecs   --scalable-dimension ecs:service:DesiredCount   --resource-id service/tatkal/allocator   --scheduled-action-name tatkal-window-up   --schedule "cron(0 4 * * ? *)"   --scalable-target-action MinCapacity=20,MaxCapacity=40   # 04:00 UTC = 09:30 IST
+```
+
+> **Schedules are in UTC.** 09:30 IST is 04:00 UTC. Get this wrong and you pre-scale five and a half hours late — the same IST/UTC trap already flagged in `CODEX-REVIEW.md` §5.4.
+
+**Warm-up is a first-class requirement, not a side effect.** A task scaled up at 09:30 must load its snapshot and replay Streams, and `/healthz` must report *not ready* until it has. Pre-warm DynamoDB in the same window (§7.4).
+
+---
+
 ## 8. Build phases
 
 Priority-ordered, not clock-ordered. **Do not start a P1 item while any P0 is open.**
@@ -555,7 +613,7 @@ The suite **is** the evidence. Build it early.
 | 4 | **Real peak traffic profile and bot fraction** | **Us — measure now** | All sizing |
 | 5 | Actual quota tables per train/class | CRIS | Allocation core |
 | 6 | Aadhaar storage and audit model | Compliance | §10 |
-| 7 | Fargate Spot vs on-demand mix for allocator tasks | Us | cost / resilience |
+| 7 | ~~Fargate Spot for allocator tasks~~ — **decided: on-demand during windows** (§7.5) | Us | ✅ closed |
 | 8 | DynamoDB capacity mode and `WarmThroughput` setting for the window | Us | throttling at T+0 |
 
 Items 1, 2 and 4 are blocking. **Item 4 is ours — start measuring immediately.** Every public capacity figure is a press release and they contradict each other (7,200 / 25,000 / 30,000 / 32,000 bookings per minute all appear in official-ish sources).
