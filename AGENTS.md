@@ -12,6 +12,7 @@ A hackathon build: a fairer, correct replacement for IRCTC Tatkal seat allocatio
 
 | File | Read when |
 |---|---|
+| **`CODEX-REVIEW.md`** | **First. Open findings and the prioritised task list.** |
 | **`PLAN.md`** | **Always. This is the spec.** |
 | `docs/02-how-it-works.md` | You need to understand the existing system |
 | `docs/03-hld.md` | You need architectural detail |
@@ -53,6 +54,9 @@ These were argued out at length. Changing them silently wastes everyone's time.
 | **In-memory, no database in the hot path** | Whole national inventory ≈ 3 GB |
 | **Sharded by `(train, date)`, single writer per shard** | Mirrors CONCERT since 1994. No distributed locks |
 | **Randomised queue position**, not FCFS, not a full lottery | Kills the bot advantage with near-zero UX change |
+| **No legacy application** | We build the best forward system. Comparison is a strategy flag on the same code path, not a second service |
+| **Allocator runs as ONE process until shard routing exists** | CAS is per-address-space. Two tasks = double booking |
+| **Redis is cache only; queue position is a signed token** | Nothing important may depend on Redis being up |
 | **Payment settled AFTER allocation** | Removes the lock-across-payment race |
 | **Append-only WAL** for durability | No DB needed |
 

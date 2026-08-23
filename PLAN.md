@@ -9,19 +9,21 @@
 
 Most entries in this space show a working booking site. **A working booking site proves nothing** — IRCTC already works, most of the time.
 
-We win by **proving a delta with numbers**. So we build *two* systems in one binary behind a mode flag, and run **the same JMeter load against both** on stage.
+We win by **proving a delta with numbers**. We do **not** build a second legacy application — we build one forward system and prove the delta with **strategy flags on the same code path**.
 
 ```
-                  ┌───────────────────────────────┐
-   same JMeter ──►│  MODE=legacy   FCFS + lock    │──► oversells, lost bookings,
-   load           │                across payment  │    bots win
-                  ├───────────────────────────────┤
-                  │  MODE=revamp   randomised queue│──► 0 oversell, bots gain nothing,
-                  │                + CAS + async pay│    more tickets sold
-                  └───────────────────────────────┘
+                  ┌────────────────────────────────────────┐
+   same JMeter ──►│  order=arrival  berth=first-fit         │──► models the status quo:
+   load           │                                         │    bots win, fragmentation
+                  ├────────────────────────────────────────┤
+                  │  order=randomised  berth=best-fit       │──► 0 oversell, bots gain
+                  │                                         │    nothing, more tickets
+                  └────────────────────────────────────────┘
 ```
 
-**The comparison is the product.** Everything below serves it.
+**One binary, one code path, a config flag.** Every claim in §2 stays measurable, and we spend zero hours re-creating a system we are trying to replace.
+
+> **Scope decision:** we are building the best forward system, not a replica of the old one. `internal/booking/legacy.go` and the `mode=legacy` branch are removed — see `CODEX-REVIEW.md` §2.
 
 ---
 
@@ -120,7 +122,7 @@ func (inv *Inventory) Book(mask uint64) int {
 
 **Double-booking becomes unrepresentable, not merely unlikely.** This is the direct fix for the double-allotments the CAG documented in 2006 — Bokaro→Patna and Ranchi→Patna handed the same berths.
 
-**Sizing:** ~5,000 reserved trains × ~1,200 berths × 8 bytes × 60 days ARP ≈ **3 GB for the entire national inventory.** It fits in RAM. Hence no database in the hot path, no Redis, no distributed locks.
+**Sizing:** ~5,000 reserved trains × ~1,200 berths × 8 bytes × 60 days ARP ≈ **3 GB for the entire national inventory.** It fits in RAM. Hence no database in the hot path, no Redis in the allocation path, no distributed locks.
 
 ### 3.2 Our novel contribution — fragmentation-aware berth selection (layer 5)
 
@@ -172,7 +174,8 @@ Today Delhi's sheer volume drowns Ranchi. Under progressive filling, Ranchi is s
 
 - Locks or mutexes in the allocation path
 - A database in the hot path — it's 3 GB, it lives in RAM
-- Redis, Kafka, ShardingSphere, service mesh
+- Redis as the source of truth for berth state
+- Kafka, ShardingSphere, service mesh in the first shipping cut
 - A linked list of booked segments per berth (more code, slower, needs locking, less safe)
 - A second write path for post-chart booking — it calls the same function
 
@@ -231,7 +234,19 @@ DDA housing draws and RTE school admissions work the same way.
 ## 6. Scope
 
 ### In — P0 (no demo without these)
-Allocation core (bitmask, sharded by `(train,date)`, single-writer) · legacy mode toggle · randomised queue · mock identity issuing signed tokens · mock payment gateway with tunable latency/failure · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
+Allocation core (bitmask, sharded by `(train,date)`, single-writer) · **shard-ownership guard (§7.3)** · order/berth strategy flags · randomised queue · mock identity issuing signed tokens · mock payment gateway with tunable latency/failure · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
+
+### New infrastructure requirement
+
+The first deployable version is **AWS-first** and must run on **Amazon ECS**.
+
+- **Compute:** ECS services for API/admission, shard owners, async settlement workers, and read/feed workers
+- **Traffic:** ALB in front of stateless HTTP services; route each booking request deterministically to the owning shard owner
+- **Persistence:** **Postgres** for control-plane metadata, idempotency records and reconciliation; **Redis for cache only** — see the degradation rule in §7.4
+- **Queue position and session are signed token claims, not Redis state** — stateless cannot go down
+- **Hot path constraint:** berth allocation itself still stays **in-memory + WAL**, not in Postgres transactions and not in Redis data structures
+- **Scalability rule:** scale reads horizontally through feed/cache layers; scale writes by adding more shard owners, not by fan-out on the same shard
+- **Packaging:** one container image, multiple ECS task roles/modes
 
 ### In — P1 (high demo leverage)
 Berth-selection strategies (`random`/`first-fit`/`best-fit`) · max-min progressive filling · Jain index reporting · live dashboard · fragmentation visualiser · public draw-verification endpoint · **public availability feed (§6.1)**
@@ -275,20 +290,69 @@ Grounded in a working national precedent, not invented for a pitch. Detail in `d
 ## 7. Architecture
 
 ```
-   JMeter ──► Edge / Admission ──► ┌─ Token Service    (signed pass, pre-issued)
-              (token check,         ├─ Queue Randomiser (Fisher–Yates position)
-               fast reject)         ├─ Booking Orch.    (saga)
-                                    ├─ ALLOCATION CORE  (in-memory bitmaps, CAS)
-                                    ├─ Payment Saga     (async settle + compensate)
-                                    └─ Availability     (popcount projection)
-                                             │
-                                             ▼
-                                  Invariant Checker + Metrics + Jain index
+   JMeter / clients ─► ALB / Edge ─► ECS API / Admission ─► ┌─ Token Service        (signed pass, pre-issued)
+                        (token check,                         ├─ Queue Randomiser     (Fisher–Yates position)
+                         rate limit, cache)                  ├─ Booking Orch.        (saga)
+                                                             ├─ SHARD OWNERS         (in-memory bitmaps, CAS, WAL)
+                                                             ├─ Payment Saga         (async settle + compensate)
+                                                             ├─ Availability / Feed  (popcount projection, cached)
+                                                             └─ Metrics / Dashboard
+                                                                          │
+                                                                          ▼
+                                          Postgres (control plane) · Redis (cache) · WAL files · Invariant Checker
 ```
 
-**Stack:** Go for the allocation core — a tight in-memory state machine is exactly what it's for, and it ships as one binary. **Override if the team is Java-native**; the design is language-agnostic and hackathon hours are better spent on the demo than on learning a language.
+**Stack:** Go for the allocation core — a tight in-memory state machine is exactly what it's for, and it ships as one binary. Deploy it as **one container image on Amazon ECS**, with different task roles selected by mode or command. **Override the language only if the team is already materially faster elsewhere**; the design is language-agnostic, the allocator is not.
 
-**Persistence:** append-only WAL to a local file. No database.
+**Persistence:** append-only WAL for shard durability. **Postgres** stores train/config/token/control-plane data and reconciliation summaries. **Redis** is cache and coordination only. No database in the seat-allocation hot path.
+
+### 7.1 AWS deployment shape
+
+| Layer | AWS choice | Notes |
+|---|---|---|
+| Public ingress | **ALB** | Terminates HTTP(S), routes to ECS services |
+| Stateless API | **ECS Service** | Admission, token validation, queue ordering, booking API |
+| Shard owners | **ECS Service / task set** | Each task owns a subset of `(train,date,class)` shards; single writer per shard |
+| Read/feed path | **ECS Service** + **Redis** | Serve cached availability/feed reads without touching shard hot path |
+| Control plane DB | **Amazon RDS for PostgreSQL** | Profiles, quotas, tokens, reconciliation summaries, admin state |
+| Cache / limiter | **ElastiCache for Redis** | Read cache, rate limiting, short-lived queue/session state |
+| Object/file durability | **EFS or attached persistent volume** for WAL in the prototype | Later can move to replicated log shipping / managed durable store |
+| Metrics / logs | **CloudWatch** | Request rates, rejects, sold tickets, oversells, shard health |
+
+### 7.2 Routing rule
+
+**Every booking request routes to exactly one shard owner.** We do **not** fan out a booking request to multiple workers. Scale comes from more shard owners, not more contenders on the same shard.
+
+### 7.3 🔴 Shard ownership is a correctness requirement, not an optimisation
+
+`CompareAndSwapUint64` guarantees mutual exclusion **within one address space and nowhere else.** Two ECS tasks each holding train 12951 in memory will both hand out berth 25.
+
+> **Until shard-routed writers exist, allocator tasks run at desired-count 1.** The binary must refuse to start a second allocator rather than silently double-book. This is enforced in code, not by documentation.
+
+Path to horizontal writes, in order:
+
+| Step | Mechanism |
+|---|---|
+| **Now** | Single allocator task + startup guard; scale the read/feed path independently |
+| **Next** | Internal router maps `hash(train,date) → task` (an ALB cannot do this) |
+| **Then** | Postgres ownership leases with heartbeat, for safe failover |
+| **Never** | A Redis lock per berth — that puts a network hop and a distributed lock back in the hot path |
+
+### 7.4 The Redis rule
+
+> **Redis may only hold data whose loss costs performance, never correctness.** Every read needs a working fall-through. **If flushing Redis entirely would break a booking, that data is in the wrong place.**
+
+| State | Lives in | If Redis dies |
+|---|---|---|
+| Berth occupancy | Shard memory + WAL | Unaffected |
+| Queue position, session, entitlement | **Signed token claims** | Unaffected |
+| Idempotency records, ledger | Postgres | Slower |
+| Availability cache | Redis + in-process LRU | Falls through to the projection |
+| Rate limiting | **Local token bucket per task**; Redis advisory only | Per-task limits still hold |
+
+**Proof obligation:** a `REDIS_DISABLED=1` mode must pass the full JMeter suite. If any test fails with Redis off, Redis is load-bearing and the design is wrong.
+
+**WAL durability:** do not put the WAL on EFS — NFS fsync latency and semantics are wrong for an append-only log on the commit path. Use an attached volume, or ship the log. Open decision 8.
 
 ---
 
@@ -310,20 +374,22 @@ Priority-ordered, not clock-ordered. **Do not start a P1 item while any P0 is op
 | 9 | Availability API (popcount) | completeness |
 | 10 | JMeter suites T1–T8 | all claims |
 | 11 | Metrics: req/s, allocations, rejects, oversells, tickets sold | the slides |
+| 12 | **AWS ECS deployment shape** — container entrypoints, shard-owner routing, ALB-facing API split | real deployment |
+| 13 | **Postgres + Redis integration** — control plane in Postgres, cache/rate-limit/feed in Redis | real deployment |
 
 ### P1
 | # | Task | Serves |
 |---|---|---|
-| 12 | Berth-selection strategies, switchable at runtime | **Claim 4** |
-| 13 | Max-min progressive filling across boarding stations | **Claim 3** |
-| 14 | Jain's fairness index in metrics | **Claim 3** |
-| 15 | Live dashboard | demo |
-| 16 | Berth-calendar fragmentation visualiser | demo |
-| 17 | Draw-verification endpoint | trust |
-| 18 | **Public availability feed** — cached, keyed, rate-limited (§6.1) | anti-scrape |
+| 14 | Berth-selection strategies, switchable at runtime | **Claim 4** |
+| 15 | Max-min progressive filling across boarding stations | **Claim 3** |
+| 16 | Jain's fairness index in metrics | **Claim 3** |
+| 17 | Live dashboard | demo |
+| 18 | Berth-calendar fragmentation visualiser | demo |
+| 19 | Draw-verification endpoint | trust |
+| 20 | **Public availability feed** — cached, keyed, rate-limited (§6.1) | anti-scrape |
 
 ### P2
-Candidate waitlist · chart freeze + Tatkal release · WAL + recovery · multi-process shards
+Candidate waitlist · chart freeze + Tatkal release · WAL + recovery · multi-process shards · ECS shard rebalance tooling
 
 ---
 
@@ -383,6 +449,11 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 | **Fairness costs capacity** | **T8 gate.** If it costs capacity, cap the fairness — don't ship it |
 | **"You just rebuilt IRCTC"** | The comparison harness answers it. Show, don't argue |
 | **"Lottery isn't allowed"** | SEBI precedent (§5). And randomised queue isn't a lottery at all |
+| **ECS scales stateless tasks but not shard ownership by magic** | Treat shard ownership as a routing/control-plane problem. Never broadcast bookings across tasks |
+| **Redis becomes accidental source of truth** | Hard rule: cache only (§7.4). Berth state lives in shard memory + WAL. Proven by `REDIS_DISABLED=1` passing CI |
+| **Two allocator tasks silently double-book** | **Startup guard (§7.3).** The invariant is per-process; ECS scaling breaks it by default |
+| **Unbounded in-memory maps and goroutines** | TTL reapers and a bounded settler pool — `CODEX-REVIEW.md` §3 |
+| **Postgres gets dragged into booking hot path** | Hard rule: control plane only. Allocation does not wait on a relational transaction |
 
 ---
 
@@ -482,5 +553,7 @@ The suite **is** the evidence. Build it early.
 | 4 | **Real peak traffic profile and bot fraction** | **Us — measure now** | All sizing |
 | 5 | Actual quota tables per train/class | CRIS | Allocation core |
 | 6 | Aadhaar storage and audit model | Compliance | §10 |
+| 7 | Final AWS task topology — one shard-owner service or multiple pools by quota/class | Us | ECS deployment |
+| 8 | WAL durability choice on AWS prototype — EFS vs attached persistent volume vs shipped log | Us | recovery / failover |
 
 Items 1, 2 and 4 are blocking. **Item 4 is ours — start measuring immediately.** Every public capacity figure is a press release and they contradict each other (7,200 / 25,000 / 30,000 / 32,000 bookings per minute all appear in official-ish sources).

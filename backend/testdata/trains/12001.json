@@ -1,0 +1,27 @@
+{
+  "number": "12001",
+  "name": "Tatkal Demo Express",
+  "stops": [
+    { "code": "NDLS", "name": "New Delhi", "sequence": 1 },
+    { "code": "CNB", "name": "Kanpur Central", "sequence": 2 },
+    { "code": "ALD", "name": "Prayagraj Junction", "sequence": 3 },
+    { "code": "MGS", "name": "Pt. Deen Dayal Upadhyaya Jn", "sequence": 4 },
+    { "code": "PNBE", "name": "Patna Junction", "sequence": 5 }
+  ],
+  "classes": [
+    {
+      "code": "SL",
+      "coaches": [
+        { "id": "S1", "berths": 72 },
+        { "id": "S2", "berths": 72 }
+      ]
+    },
+    {
+      "code": "3A",
+      "coaches": [
+        { "id": "B1", "berths": 64 },
+        { "id": "B2", "berths": 64 }
+      ]
+    }
+  ]
+}

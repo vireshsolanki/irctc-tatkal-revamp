@@ -1,0 +1,15 @@
+# Runtime data — WAL, snapshots, cluster node dirs
+backend/data/
+data/
+
+# Build output
+backend/tatkal
+*.exe
+
+# Local env
+.env
+.env.local
+
+# JMeter run artefacts
+jmeter/results/
+*.jtl

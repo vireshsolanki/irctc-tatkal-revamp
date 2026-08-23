@@ -1,0 +1,25 @@
+{
+  "number": "12951",
+  "name": "West Coast Tatkal Special",
+  "stops": [
+    { "code": "MMCT", "name": "Mumbai Central", "sequence": 1 },
+    { "code": "BRC", "name": "Vadodara Junction", "sequence": 2 },
+    { "code": "ST", "name": "Surat", "sequence": 3 },
+    { "code": "BVI", "name": "Borivali", "sequence": 4 }
+  ],
+  "classes": [
+    {
+      "code": "CC",
+      "coaches": [
+        { "id": "C1", "berths": 78 },
+        { "id": "C2", "berths": 78 }
+      ]
+    },
+    {
+      "code": "2S",
+      "coaches": [
+        { "id": "D1", "berths": 102 }
+      ]
+    }
+  ]
+}

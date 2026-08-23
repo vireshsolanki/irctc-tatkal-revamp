@@ -1,0 +1,35 @@
+{
+  "number": "22691",
+  "name": "South Link Superfast",
+  "stops": [
+    { "code": "SBC", "name": "KSR Bengaluru", "sequence": 1 },
+    { "code": "KPD", "name": "Katpadi Junction", "sequence": 2 },
+    { "code": "MAS", "name": "Chennai Central", "sequence": 3 },
+    { "code": "BZA", "name": "Vijayawada Junction", "sequence": 4 },
+    { "code": "WL", "name": "Warangal", "sequence": 5 },
+    { "code": "SC", "name": "Secunderabad Junction", "sequence": 6 }
+  ],
+  "classes": [
+    {
+      "code": "SL",
+      "coaches": [
+        { "id": "S1", "berths": 72 },
+        { "id": "S2", "berths": 72 },
+        { "id": "S3", "berths": 72 }
+      ]
+    },
+    {
+      "code": "3A",
+      "coaches": [
+        { "id": "B1", "berths": 64 },
+        { "id": "B2", "berths": 64 }
+      ]
+    },
+    {
+      "code": "2A",
+      "coaches": [
+        { "id": "A1", "berths": 48 }
+      ]
+    }
+  ]
+}
