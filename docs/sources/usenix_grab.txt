@@ -1,0 +1,1119 @@
+ Tickets or Privacy? Understand the Ecosystem of Chinese Ticket Grabbing Apps
+
+                                 Yijing Liu1 Yiming Zhang1 Baojun Liu1,2,∗ Haixin Duan1,3
+                                      Qiang Li4 Mingxuan Liu2 Ruixuan Li1 Jia Yao1
+               1 Tsinghua University, 2 Zhongguancun Laboratory, 3 Quancheng Laboratory, 4 Qihoo 360
+
+
+
+
+                                Abstract                                          behavior came into being. Scalping behavior is a global phe-
+                                                                                  nomenon with signiﬁcant negative consequences. It could
+Due to the prevalence of scalping and the promotion of real-
+                                                                                  disrupt market equilibrium and impose economic losses on
+name ticketing systems, user-oriented mobile ticket grabbing
+                                                                                  original consumers [50, 73, 77]. It is a very frequent and frus-
+apps have become a popular pattern for scalpers. Compared
+                                                                                  trating reality when fans go to the ticket websites in the ﬁrst
+with traditional scalper-oriented scalping, ticket grabbing apps
+                                                                                  time, only to ﬁnd that there are no more tickets left [41]. Fac-
+pose security and privacy risks to users directly. In our study,
+                                                                                  ing the prevalence of scalping, many countries and regions
+we take the ﬁrst step towards revealing the ticket grabbing
+                                                                                  have published legislation to clarify the illegality of scalp-
+app ecosystem from the perspectives of app developers, app
+                                                                                  ing [7,17,33], such as the “Better Online Ticket Sales (BOTS)
+users, and target platforms synthetically.
+                                                                                  Act” [7] in the United States.
+   We built a large-scale dataset of ticket grabbing apps in the
+wild within China, containing 758 Chinese ticket grabbing                            As technology advanced, scalpers turned to automate their
+apps with 3,121 versions. Based on the detailed analysis of                       purchasing behavior. Ticket bots were once the most fre-
+these apps, we found that ticket grabbing has formed a mature                     quently used tools by scalpers. They snapped up a large
+industrial chain, with various specialized technical character-                   number of limited resources in advance and made a proﬁt
+istics to enhance the success rate, such as the abuse of Android                  through price differences during the resale process in the
+accessibility services. We also revealed the proﬁt model of                       secondary market. We call this traditional scalping “Scalper-
+ticket grabbing apps, and disclosed severe security and privacy                   driven model”. According to the 2023 Bad Bot Report [1]
+hazards they pose to end users, including the collection of                       on entertainment websites, 83.4% of total global trafﬁc came
+sensitive information and continuous screenshots. We further                      from automation. However, with the promotion of the real-
+conducted an online survey involving 184 participants to get                      name ticket systems [91,92], it is more difﬁcult for scalpers to
+users’ usage and privacy concerns on ticket grabbing apps,                        directly acquire numerous resources using ticket bots. More-
+and regrettably found that users prioritize “tickets” over “pri-                  over, some research has explored the detection measures
+vacy”. Finally, we proposed an “Indirect Combat” approach                         against ticket bots [90]. Therefore, the scalpers changed their
+to assist in the defense mechanisms. In summary, our ﬁndings                      grabbing method [68]. They developed user-oriented mobile
+provide target platforms and users with a better understanding                    “ticket grabbing apps” that allow users to directly access spe-
+of the ticket grabbing app ecosystem in China, enabling them                      ciﬁc resources and the scalpers can generate proﬁt from users
+to better detect and combat these apps.                                           during the usage. These apps do not acquire large quanti-
+                                                                                  ties of resources in bulk. Instead, they collect users’ personal
+                                                                                  information in advance and subsequently make purchases
+1     Introduction                                                                on behalf of the users. We call this scalping “User-driven
+                                                                                  model”, which is the primary focus of our research.
+For some limited resources such as train tickets, concert or                      Motivation. In our work, we concentrated on the ticket grab-
+sports tickets, the resource providers frequently fall short of                   bing apps and tried to explore the ecosystems behind these
+meeting market demands. However, people often exhibit sig-                        apps. Ticket grabbing apps, compared to ticket bots, represent
+niﬁcant enthusiasm towards these sought-after resources. In                       an upgraded version that adapts to real-name ticket systems.
+order to fulﬁll the intense demand of consumers, “scalping”1                      Ticket bots are run by scalpers, while the ticket grabbing apps
+    ∗ Corresponding author: Baojun Liu.                                           interact directly with users, posing more immediate risks to
+    1 Scalping refers to the “acquisition of goods or services in a manner that   them and some apps themselves are even viruses [31]. More-
+a normal user would be unable to undertake manually.” [24]                        over, despite the government’s continuous advocacy to the
+public not to use unofﬁcial channels to buy tickets, the usage    bait. Then, from a user’s perspective (Section 5), we revealed
+of ticket grabbing apps has not been effectively alleviated.      that ticket grabbing apps have certain security and privacy
+Users’ understanding of ticket grabbing apps, and their pri-      risks, such as the acquisition of numerous dangerous permis-
+vacy concerns are still unclear.                                  sions and the collection of sensitive information. Although
+   Due to the potential risks and chaos posed by ticket grab-     70.59% of the participants are aware of the risks of ticket grab-
+bing apps, it is of great signiﬁcance to understand the ecosys-   bing apps, due to the strong desire for tickets, 84.5% of the
+tem of ticket grabbing apps which can help maintain market        participants still used ticket grabbing apps. Finally, from the
+fairness and protect the privacy of consumers. However, there     perspective of the target platforms (Section 6), we noticed that
+is currently a lack of research focusing on ticket grabbing       different ticket grabbing apps may have similar user interface
+apps. Although some work [68, 73] has analyzed the imple-         (UI) designs, and they commonly conceal developers’ identity
+mentation of ticket bots based on real cases, there has been no   information within their signatures. We also summarized the
+large-scale measurement of ticket grabbing apps. Therefore,       bypass tricks used by ticket grabbing apps to evade the contin-
+our work marks the ﬁrst exploration of the ecosystem of ticket    uously improving detection mechanisms of target platforms,
+grabbing apps, investigating both their software implementa-      such as CAPTCHA solving services, multiple IP proxies, etc.
+tion and user privacy perception. Certainly, the ecosystem of     Furthermore, we proposed an “Indirect Combat” method to
+mobile ticket grabbing apps involves three parties: app devel-    prevent the development and spread of ticket grabbing apps.
+opers, app users, and target platforms (which supply resources    Overall, our work is the ﬁrst to examine the ecosystem of the
+to be snapped up). So, we raised our research questions from      ticket grabbing apps in China, providing new insights into
+the perspectives of these three parties separately.               understanding these apps.
+• RQ1: [App Developers] What technical tricks do developers       Contributions. Contributions of the paper are as follows:
+employ to implement their grabbing functions? How do they         •New underground industry. We take the ﬁrst step towards
+make money from ticket grabbing apps?                             analysis of ticket grabbing apps ecosystem, which is a rapidly
+• RQ2: [App Users] What security risks do ticket grabbing         developing underground industry. Our work built the largest
+apps pose to users? Are users aware of these risks?               dataset of Chinese ticket grabbing apps to date, unveiling both
+• RQ3: [Target Platforms] How is the relationship between         the technical and social characteristics behind the apps.
+ticket grabbing apps and target platforms? What methods do        •New privacy risk. Our work revealed for the ﬁrst time the
+the apps utilize to evade detection by target platforms?          security risks posed by ticket grabbing apps and obtained
+Our work. Considering that there is no publicly available         users’ usage and privacy concerns about the apps.
+dataset for ticket grabbing apps and the apps might be            •New insights. Our analysis of gang characteristics and by-
+swiftly removed or frequently updated, we collaborated with       pass methods provides new insights into the governance of
+a renowned security vendor in China to build a large-scale        ticket grabbing apps. We put forward an “Indirect Combat”
+dataset. The dataset consists of 758 distinct ticket grabbing     approach and three speciﬁc suggestions that could indirectly
+apps, totaling 3,121 versions. Then, using a combination of       crack down on the emergence of ticket grabbing apps.
+static and dynamic analysis methods, we gained insights into
+the technical characteristics of these apps and the potential     2    Background
+security risks. Additionally, we conducted an online survey
+involving 184 participants to gauge the social characteristics    Workﬂow. Figure 1 illustrates the typical workﬂow of ticket
+of the apps and assess participants’ privacy concerns. Finally,   grabbing apps. To delegate the grabbing task, users need to
+according to the analysis results, we summarized the gang         provide the order information and other necessary information
+characteristics and bypass tricks of ticket grabbing apps. Ad-    (e.g., login credentials) to the app. Typically, this step entails
+ditionally, we proposed suggestions on cracking down the          an additional payment to the developer ()    1 to activate the
+development and distribution of ticket grabbing apps. While       grabbing functionality. Subsequently, the ticket grabbing apps
+our research focused on a China-wide dataset, yet ticket grab-    interact with the target platforms to procure the desired goods
+bing apps are not exclusive to China. Similar tools are used      on behalf of users (), 2   and relay the result back to them
+worldwide [34,35] and our ﬁndings have broader applicability.     ().
+                                                                    3 Upon successful acquisition of the goods, users can ﬁnd
+We chose China as a representative case due to the substantial    their pending orders on the target platform and complete the
+demand and usage for ticket grabbing apps in this region.         necessary payments to ﬁnish the transaction ().   4 Note that
+   Speciﬁcally, from the perspective of developers (Section 4),   step  can be skipped, as certain apps offer users the option
+                                                                         4
+we found that ticket grabbing apps are highly automated.          to directly input their payment passwords in step ,   1 thereby
+Some apps use scalper servers as intermediaries to send pur-      facilitating automated payment processing.
+chase requests to target servers, while others abuse Android      Comparison with ticket bots. Both ticket bots and ticket
+accessibility services to achieve automated grabbing directly     grabbing apps are tools for acquiring tickets, yet their oper-
+at the user end. In addition, we identiﬁed the proﬁt models em-   ational models vary signiﬁcantly. Ticket bots employ mass
+ployed by ticket grabbing apps, often using the free version as   account creation to increase their chances of securing more
+                                                                          3.1    Dataset
+            ŝ Necessary Payment for Tickets/Commodities
+                                                                          Currently, there is no publicly available dataset speciﬁcally
+                                                                          targeting ticket grabbing apps. Furthermore, considering that
+         Ś Information
+             f                       ś Send Requests                      the ticket grabbing apps might be swiftly removed or fre-
+       (Additional Payment)                                               quently updated, it is difﬁcult to directly crawl the apps from
+                       Ticket Grabbing
+                                     g Apps            Target Platforms   app stores. Therefore, we collaborated with a renowned Chi-
+                                                                          nese security vendor named “Qihoo 360” to build up the ﬁrst
+                                                                          dataset of Chinese ticket grabbing apps in the wild. We ﬁrst
+                     Ŝ Return Grabbing Results
+                                                                          obtained some typical ticket grabbing apps from the search en-
+    Figure 1: Typically workﬂow of ticket grabbing apps.                  gines as the seed dataset, then expanded our dataset with more
+                                                                          apps in “360 App Assistant” using snowball sampling [56].
+                                                                          The process of data collection is depicted in Figure 2.
+resources. They are primarily operated by scalpers, who then
+proﬁt by reselling tickets. In contrast, ticket grabbing apps                                                      Dataset
+are operated directly by users, and proﬁt from their promised                                                           Merge
+ticket acquisition capabilities. These apps can be seen as suc-                           20                                 22,700              3,101
+                                                                                                       Keywords
+cessors to ticket bots, adapting to the ongoing improvements                      Build        Input               Expendd             Filter
+in ticketing systems, particularly the real-name authentication                                        Signature
+                                                                                                                                      Keywords
+mechanism that restricts bulk registration.                                          Seed Dataset          360 App Assistant
+Threat model. Ticket grabbing apps severely disrupt the order
+of market transactions, putting anyone at risk of falling victim.                     Figure 2: The steps of data collection.
+Those who do not use these apps may miss out on desired
+tickets due to others using such apps. For app users, ticket                 Speciﬁcally, we ﬁrst simulated a user’s behavior who is
+grabbing apps could directly access their private information             eager to search for a ticket grabbing app. Utilizing Baidu,
+and control their devices. Our research focuses on the security           the most widely used search engine in China, we entered the
+threats of ticket grabbing apps, with app users emerging as               keyword “ticket grabbing apps” and identiﬁed four common
+the direct victims, i.e., individuals who are eager to acquire            types of ticket grabbing apps according to the results, includ-
+sought-after tickets or commodities. These users turn to ticket           ing (1) train grabbing apps, (2) concert/sports grabbing apps,
+grabbing apps with the expectation of increasing their chances            (3) hospital appointment grabbing apps, and (4) commodity
+of successful purchases. However, as depicted in Figure 1,                grabbing apps. Then, we conducted a manual selection pro-
+using ticket grabbing apps requires users to disclose necessary           cess based on descriptions from the search results and ﬁnally
+information, including credentials and sometimes payment                  selected the ﬁve most typical ticket grabbing apps for each
+passwords. This raises privacy risks concerning the poten-                type. A total of 20 apps were selected as the seed dataset for
+tial disclosure of personal information to unauthorized third             the next phase of data collection.
+parties and also instills security concerns for users regarding
+                                                                             Then, we used the snowball sampling method to expand
+their devices being abused for malicious operations. Besides,
+                                                                          the seed dataset. We searched apps with similar application
+users may be enticed to pay an additional fee to activate the
+                                                                          names from “360 App Assistant”, a well-known free app store
+grabbing feature (see Section 4.2). However, it remains uncer-
+                                                                          in China. The keyword we used was “grabbing” as almost all
+tain whether this payment results in more successful grabbing
+                                                                          the application names in the seed dataset contain this word.
+endeavors, potentially leading innocent users into scams.
+                                                                          Among the queried apps, we sorted them according to the
+                                                                          number of installations and selected the top 200. Leveraging
+3    Methodology                                                          the app signatures, we established connections with other
+                                                                          apps that shared the same signature, as it indicated that they
+To answer the above research questions, we ﬁrst built a large-            likely originated from the same developer and offered similar
+scale dataset of Chinese ticket grabbing apps, then performed             functionalities. This step resulted in the expansion of the
+app analysis to uncover their technical features and privacy              dataset to a total of 22,700 apps.
+implications. We also conducted an online survey to get the                  Finally, we again ﬁltered the apps by application name us-
+usage and social characteristics of ticket grabbing apps from             ing more precise keywords as there are a lot of apps unrelated
+the user’s perspective. The results of RQ1 and RQ2 are based              to ticket grabbing. The keywords we used include “Maotai
+on the app analysis and user study synthetically. The results             grabbing”, “Shoe grabbing”, “Ticket grabbing”, “Appoint-
+of RQ3 are obtained separately from app analysis. In this                 ment grabbing”, and we ﬁnally got 3,101 apps after ﬁltration.
+section, we will introduce the methods of data collection and             Dataset overview. The data collection spanned April 2023
+app analysis, as well as the design of the user study.                    and we collected 3,121 ticket grabbing apps, including the 20
+apps in the seed dataset. Within the dataset, “Ticket Grabbing    screenshots of the apps. With the comprehensive results of
+Assistant” was the most prevalent application name, account-      dynamic analysis, we gained deeper insights into the apps’
+ing for 43.7%. The average installation count for these apps      behavior, interactions, and potential security vulnerabilities.
+was 16,198. Furthermore, to provide a basis for contrasting
+ticket grabbing apps with other benign apps, we randomly          3.3     User Study
+selected 50 apps from the top download lists of both “Google
+Play” and “360 App Assistant” (the same source as the se-         In addition to the app analysis, we conducted an online survey
+lected grabbing apps) respectively, amounting to 100 apps in      to uncover the real impact of ticket grabbing apps on users and
+total. The selected ticket grabbing apps and the list of benign   gain a more comprehensive understanding of the ecosystem.
+apps are publicly available on the online appendix [22].
+                                                                  3.3.1   Survey Instrument
+3.2    App Analysis                                               The questionnaire was divided into three parts, and the full
+                                                                  questionnaire is provided in the online appendix [22].
+After data collection, to obtain the technical characteristics
+                                                                  • Usage details. To get users’ experiences with ticket grab-
+of ticket grabbing apps, as well as the privacy and security
+                                                                  bing apps, we initially asked participants if they had ever
+risks posed by them, we conducted a synthetical analysis of
+                                                                  contacted scalpers or used mobile ticket grabbing apps. For
+the apps in our dataset. To avoid non-redundant analysis [69],
+                                                                  those who had used ticket grabbing apps, we asked about
+we excluded the apps sharing identical package names, signa-
+                                                                  their usage scenarios and whether they had successfully ob-
+tures, and app names, considering them as different versions
+                                                                  tained the desired goods. We also inquired about the channels
+of the same app. We chose the apps with the highest number
+                                                                  through which they downloaded such apps and whether they
+of downloads as the representative and ﬁnally selected 758
+                                                                  incurred any additional charges during usage.
+unique apps as the primary subjects of our analysis. In addi-
+                                                                  • Privacy concerns. For those who ever used ticket grabbing
+tion, among the rest of the apps with duplicate versions, we
+                                                                  apps. We inquired about the types of information participants
+chose seven app groups that have more than 100 versions for
+                                                                  provided to ticket grabbing apps and their privacy concerns
+additional version analysis. Details of these app groups are
+                                                                  regarding the apps. For all the participants, we ﬁnally investi-
+provided in Table 2 in Appendix A. Analysis methods include
+                                                                  gated their awareness of the legality of ticket grabbing apps.
+simulated runs, static analysis, and dynamic analysis. Note
+                                                                  • Demographic collection. As customary, we collected par-
+that the primary conclusions in this paper are derived from
+                                                                  ticipants’ demographic information at the end of the question-
+758 distinct applications. We only use the seven groups of
+                                                                  naire, including age, gender, level of education, and whether
+applications for version analysis.
+                                                                  they were employed in computer-related occupations.
+• Simulated runs. To gain an intuitive understanding of the
+functionality of ticket grabbing apps, we conducted simulated
+runs using LDPlayer [18], a free Android emulator. By cre-        3.3.2   Recruitment
+ating a virtual runtime environment, we gained insights into      To eliminate potential bias in the questionnaire, we conducted
+how the apps are used and explored the various functions they     a pre-test within our laboratory. We gathered 17 responses and
+offer. To ensure compatibility, we utilized a rooted Android 9    subsequently reﬁned the questionnaire’s content and wording
+(64-bit) phone, as some apps require a rooted environment to      based on their feedback. Afterward, we distributed the ques-
+function properly. In our experiments, we manually selected       tionnaire through social media and got 66 responses. Then we
+a set of representative apps that encompassed the four types      recruited more participants via Wenjuanxing [37], the most
+of ticket grabbing apps for simulation.                           popular online survey platform in China. The survey lasted
+• Static analysis. AndroGuard [3] provides robust capabili-       from early September to late September 2023, culminating in
+ties for comprehensive analysis of various aspects of an An-      184 responses and the participants were all from China. The
+droid application. We leveraged this tool to extract crucial      average completion time for the questionnaire was 163.66 sec-
+information such as the application’s signature, requested per-   onds. Based on the local hourly wage standard, we provided
+missions, and embedded strings. By utilizing AndroGuard,          each participant with 3 CNY as a reward. The demographic
+we were able to gain valuable insights into the inner workings    distribution is summarized in Table 3 in Appendix A.
+and characteristics of the ticket grabbing apps.
+• Dynamic analysis. Our work incorporates two components
+                                                                  3.4     Ethic
+of dynamic analysis. Firstly, during the simulated runs, we
+used Fiddler [13] to capture the trafﬁc data generated by the     Although our institution does not have a formal ethics commit-
+apps. Additionally, we employed the Qianxin sandbox [27]          tee like an Institutional Review Board (IRB), we proactively
+to conduct more extensive dynamic analysis on 758 apps in         sought approval from organizations that served similar func-
+our dataset. Based on the sandbox results, we can retrieve the    tions in our institution. Speciﬁcally, in the process of app
+requested domain names, dynamic behaviors, and real-time          collection, we followed a similar approach to previous studies
+on cybercrime [58,74,81] by collaborating with security com-       • User study. Lastly, in the online questionnaire, the results
+panies to obtain ticket grabbing apps. For the user study, we      are based on the participants’ own reports, which may lead to
+followed the standard ethical research procedures [52, 65, 71]     potential omissions regarding their usage and speciﬁc details
+to ensure the conﬁdentiality of information provided by par-       of ticket grabbing apps. The actual situation can be more
+ticipants. We conducted informed consent before the ques-          serious and widespread than the answers we received.
+tionnaire and allowed users to quit the questionnaire any time
+they felt uncomfortable. We did not collect any personal in-
+formation and the results were saved on the local computer
+                                                                   4     RQ1: From the Perspective of Developers
+of the researcher.                                                 From this section, we systematically addressed our research
+                                                                   questions and presented our ﬁndings. In this section, we
+3.5    Limitations                                                 showed the results from the perspective of developers, in-
+                                                                   cluding the technical characteristics of ticket grabbing apps
+• App collection. All our analyses were conducted exclu-           and the proﬁt model designed by app developers.
+sively on Chinese ticket grabbing apps. Ticket grabbing tools
+are also utilized in other countries [34, 35]. However, due to
+the highly dynamic nature of ticket grabbing apps, collecting
+                                                                   4.1        Technical Characteristics
+such apps from app stores at scale is challenging. Our research    The network trafﬁc patterns generated during the runtime
+has been facilitated by collaborating with a Chinese security      of an application can provide great insights into observing
+company that has extensively collected historical versions of      its workﬂow, especially the backend domains it connected.
+ticket grabbing apps. Nevertheless, China has been widely          Based on the sandbox results from 758 apps, we extracted
+reported [11, 12, 25] for its extensive usage of ticket grabbing   866 domain names from the Domain Name System (DNS)
+apps. Hence, our analysis of Chinese apps could serve as one       queries. We further categorized these domains by either ac-
+representative example to reveal key aspects of this industry.     cessing them directly or investigating them in search engines.
+Our preliminary investigation [36] also revealed that some         After removing certain noisy domain names (e.g., reverse
+popular automation apps [6, 20, 30, 32] share similar imple-       DNS queries and echo requests), we categorized the accessed
+mentation principles with ticket grabbing apps, suggesting         domain names into three groups: (1) scalper servers (2) target
+our analytical ﬁndings could offer insights for them as well.      servers, and (3) third-party services. By combining domain
+   Additionally, we only focused on Android apps and did           name information and our observation on simulated runs, we
+not include IOS apps. This is mainly because of the more           have summarized three technical characteristics of the ticket
+stringent requirements imposed by the IOS app store, resulting     grabbing apps, which are introduced in detail as follows.
+in a limited number of ticket grabbing apps available. Besides,
+we primarily gathered apps according to the names of apps.         4.1.1       Automated Grabbing Modes
+Although we expanded the scale of the dataset as much as
+possible, apps with unconventional names may be overlooked.        The core function of ticket grabbing apps is to automatically
+Similarly, for the selection of benign apps, we strive for best-   snap up the desired goods from target platforms. By integrat-
+effort coverage of more apps and enhance sample diversity.         ing the connected domains and service calls made during the
+However, we need to admit that the dataset we set up cannot        simulated run, we identiﬁed two distinct automated grabbing
+cover all ticket grabbing apps and benign apps on the market,      modes employed by ticket grabbing apps.
+but can adequately represent commonly used ones.
+• App analysis. During the simulated runs, we opted to em-
+ploy emulators rather than physical devices. It is important to               Launch
+                                                                                                Ticket          Collect
+                                                                                                              Information
+                                                                                                                                            Send Requests
+                                                                                             Grabbing Apps
+acknowledge that emulator-based simulations may not com-                         Ś                                 ś
+                                                                                                                                                 Ŝ
+pletely mirror real-world conditions, as certain apps can de-                                                              Scalper Server                   Target Server
+tect the emulator environment. Consequently, we excluded
+the apps that did not perform adequately in the emulator dur-                               (a) Automated request submission.
+ing the simulated runs. Nevertheless, considering that some                                     Launch
+                                                                                                  Ŝ
+applications require rooted devices to run, emulators can offer
+                                                                                               Ticket
+this environment without adding extra complexity.                              Launch                                                   Send Requests
+                                                                                            Grabbing Apps
+                                                                                  Ś                                                             ŝ
+   Moreover, when using the Qianxin sandbox for dynamic                                                  Simulated Click
+
+analysis, due to the limited interaction of the sandbox, the             Enable Accessibility Service                  Target Apps                      Target Server
+                                                                                     ś
+trafﬁc generated and the behavior displayed are limited. How-
+ever, the sandbox we utilized operates in an out-of-the-box                                    (b) Automated simulation click.
+analysis mode, surpassing other in-the-box sandboxes like
+Cuckoo [9] in terms of analysis capabilities.                          Figure 3: Two grabbing modes of ticket grabbing apps.
+• Automated request submission. We found several apps
+                                                                    Departure             Destination
+that leverage dedicated “scalper servers” for automated grab-                                           Taobao        Suning         JD           Others
+
+bing operations. As shown in Figure 3a, instead of directly
+                                                                              Date
+connecting to the target platforms, the ticket grabbing apps                 Train number
+will submit the collected user credentials and order informa-
+                                                                                                         Page-based     Cart-based     BP link-based
+tion to scalper servers. These servers are usually cloud-based                       Multiple choice
+
+servers with signiﬁcantly better performance and concurrency                                                                         Lead time
+
+than normal cellphones. Then, scalper servers would repeat-                                                                          Frequency
+edly submit purchase requests to the target server on behalf
+                                                                                                                                     Duration
+of the users, acting as an intermediary.                                   Passenger information
+
+• Automated simulated click. This method leverages the                        Phone number
+                                                                                                                                     Start time
+
+Android accessibility service to simulate clicks and directly
+submit purchase requests to target platforms from the user
+end. Accessibility service is an inherent Android feature that     (a) A train ticket grabbing app.     (b) A commodity grabbing app.
+provides convenience for users with disabilities, especially
+those with visual impairments. Unfortunately, in recent years,     Figure 4: The screenshots of different ticket grabbing apps.
+this service has been widely abused in the underground indus-
+try [69]. As depicted in Figure 3b, the ticket grabbing apps
+ﬁrst prompt users to modify system settings on their devices,      it enables accessibility services. The apps could then monitor
+i.e., enable the accessibility services. Then, users need to set   user actions, access current windows, capture entered text,
+speciﬁc trigger conditions on the ticket grabbing apps, such       and perform actions like tapping, swiping, and clicking. A
+as the start time of grabbing. Afterward, they have to open the    more detailed examination of the security and privacy risks
+target app and navigate to the desired page. Once the trigger      of ticket grabbing apps will be provided in Section 5.2.
+conditions are met, the accessibility service automatically per-
+forms user actions like clicking buttons and ﬁlling out forms
+                                                                   4.1.2      Grabbing Tricks
+to complete the purchase process. Additionally, Auto.JS Pro
+is commonly employed in conjunction with accessibility ser-        Different target platforms have different business logic, so
+vices to accomplish automated tasks through the utilization        ticket grabbing apps perform different automated grabbing
+of automated JavaScript scripts on Android devices.                modes and creatively propose different grabbing tricks to
+   Based on our simulated runs, we observed that the ﬁrst          improve the success rate of automated purchasing behaviors.
+mode was adopted by various ticket grabbing apps, includ-          Next, we put together some tricks taken by the ticket grabbing
+ing train ticket grabbing apps, concert/sports ticket grabbing     apps to improve the grabbing ability.
+apps, and hospital appointment grabbing apps. In contrast,         • Integrated grabbing platforms. For the commodity grab-
+the second mode was primarily utilized by commodity grab-          bing apps, the target platforms are diverse, including Taobao
+bing apps. This is because commodity grabbing apps’ target         (“taobao.com”), JD (“jd.com”), Suning (“suning.com”), and
+servers are more likely to verify the trafﬁc source to ensure      other popular shopping websites in China. To minimize de-
+it originates from their own apps. As a result, scalpers face      velopment costs, we found that these apps generally provide
+challenges in using the ﬁrst grabbing mode, prompting com-         integrated support for multiple platforms in one app, as shown
+modity grabbing apps to employ accessibility services for          in Figure 4b. Based on the results of simulated runs, each com-
+automated clicks on users’ devices directly.                       modity grabbing app supports 2.64 shopping platforms on av-
+   We then classiﬁed the dataset based on the grabbing modes,      erage, with Taobao being the most common. Such integration
+using whether the accessibility service needs to be enabled        stems from the diverse e-commerce landscape of commodities
+as the classiﬁcation criterion. This can be identiﬁed in the       in China. In contrast, since “12306” holds an exclusive train
+static analysis through the manifest.xml as apps that require      ticketing platform in China, train ticket grabbing (as shown in
+the accessibility service are obligated to register this service   Figure 4a) apps do not need to support multi-platform. Their
+in the manifest.xml. Utilizing this approach, we identiﬁed         target domain would only be “kyfw.12306.cn”.
+that 540/758 (71.2%) apps had the accessibility service en-        • Time synchronization. Due to the time delay between the
+abled, falling into the second kind of ticket grabbing apps.       user’s devices and the target servers, the start time of grabbing
+Conversely, 218 apps belonged to the ﬁrst kind.                    could be delayed compared to the actual release time. Even
+   Clearly, both grabbing modes involve speciﬁc security and       though the time difference is only a millisecond, the target
+privacy risks. In the ﬁrst mode, users are required to provide     goods may be grabbed by others just in this time gap [23].
+their credentials and personal information to the untrusted        Therefore, some ticket grabbing apps perform time synchro-
+scalper servers, posing privacy concerns. The second mode          nization. Most of them utilize time synchronization APIs
+necessitates users to grant the app extensive permissions, as      provided by the target platforms if available, such as Taobao’s
+“api.m.taobao.com/rest/api3.do?api=mtop.common.getTime-             “appbsl.com”, “yimenyun.cn”, “dcloud.io”, “apps.xiaok1.cn”,
+ stamp” and Suning’s “quan.suning.com/getSysTime.do”.                and “longxinboke.top”. These platforms provide the funda-
+ Through these APIs, the delay time between the target server        mental elements for app development, including integrated
+ can be determined. Based on the results of simulated runs on        development environments (IDEs), frameworks, databases,
+ 50 commodity grabbing apps, 40/50 (80%) offer this feature.         cloud services, and the like. Notably, in addition to normal
+    As for the other kinds of apps, since the target platforms       development support, they also offer paid services to help
+ like “12306” do not provide such APIs, we found that six            underground apps succeed. Regardless of whether an app
+ apps directly employ the Network Time Protocol (NTP)                complies with the platform policies and legal requirements,
+ to obtain Coordinated Universal Time (UTC) by accessing             they can assist the developer to successfully release the app
+“2.android.pool.ntp.org”, instead of aligning with the target        on mainstream markets by providing the regulation materials.
+ server time. Furthermore, two apps were observed access-            Some of the development platforms even guarantee a “full
+ ing “time.tianqi.com” to determine the time offset relative to      refund in case of any issues during the app market release pro-
+“Beijing Time” for time synchronization.                             cess”. Such illicit support has strongly contributed to boosting
+ • Customized conﬁguration. For commodity grabbing apps,             underground industrial apps like grabbing apps.
+ they allow users to personalize the grabbing start time (even       • Image hosting platforms. Image hosting platforms pro-
+ before the release time), duration, and frequency as shown in       vide reliable services for image uploading, sharing, and
+ Figure 4b, all of which contribute to an increased likelihood       storing. As previously mentioned, some ticket grabbing
+ of successfully getting the target goods. In the case of other      apps do not have scalper servers, leading them to rely
+ apps, users have the option to simultaneously grab tickets for      on image hosting platforms. Among the top ten domain
+ multiple trains as shown in Figure 4a, thereby enhancing their      names, we recognized four image hosting platforms, namely
+ chances of successful booking.                                     “s1.ax1x.com”, “s3.bmp.ovh”, “images.shejidaren.com”, and
+ • Bypass (BP) links. As shown in Figure 4b, the apps offer         “pic1.win4000.com”. In addition, based on our analysis of the
+ various grabbing ways, including cart-based grabbing, page-         app groups, we also noted that some apps may change the
+ based grabbing, and bypass (BP) link-based grabbing. The BP         image hosting platform due to business adjustments. For ex-
+ link is a URL that includes all the speciﬁcations of the product    ample, from “shejidaren.com” to “pic.imgdb.cn”. Moreover,
+ to be purchased. When clicking on the link, it directly takes       these image hosting platforms could also support other illegal
+ users to the order submission page, eliminating the need to go      activities, such as child sexual [57] and phishing emails [28].
+ through the process of selecting parameters. This minimizes         • Software Development Kits (SDKs). We ﬁrst utilized Li-
+ delays caused by extensive interactions and provides users          bRadar [19] to identify the third-party libraries within ticket
+ with a more convenient grabbing experience. Each product            grabbing apps. In total, 4,962 third-party libraries were de-
+ has its unique BP link, and the apps offer precise guidelines       tected, with 14 of them found in at least 50 apps. Combined
+ to users for generating the corresponding BP links.                 with these results, we used the keywords in domain names to
+ • High-performance support. Apart from well-known cloud             match the third-party SDKs within ticket grabbing apps and
+ server providers, we observed that the ticket grabbing apps         manually categorized them based on the functionality.
+ also utilize services from other cloud service providers to            Map-related SDKs are the most commonly used espe-
+ deliver higher performance. For example, “Xiequ Network”            cially in train ticket grabbing apps as they always pro-
+ (“xiequ.cn”) offers millions of high-quality IP addresses and       vide users with a series of additional services related to
+ fully anonymous HTTPS proxy services. These features are            travel, such as online taxi services. They generally inte-
+ sought after by ticket grabbing apps to evade detection and         grate Baidu map SDK (“api.map.baidu.com”) and Amap
+ enhance grabbing performance. Additionally, certain apps            SDK (“abroad.apilocate.amap.com”) to provide position-
+ utilize “Hexin Cloud” (“hexiny.com”), a group control plat-         ing functions. Another common category of SDKs is used
+ form that allows users to control hundreds of cloud machines        for data statistics, such as Umeng (“alog.umeng.com”),
+ on one physical device. This enhances the success rate of           Talkingdata (“tdcv3.talkingdata.net”), and Tencent Statistics
+ grabbing through high concurrency.                                  (“av1.xdrig.com”). The third category pertains to message
+                                                                     push, including Baidu push (“api.tuisong.baidu.com”), Xi-
+ 4.1.3   Third-Party Services                                        aomi push (“register.xmpush.global.xiaomi.com”), and JPush
+                                                                     (“s.jpush.cn”). Additionally, some apps integrated customer
+We assessed the dependence of ticket grabbing apps on third-         service SDKs to support online customer service, such as
+party services according to the domain names in DNS queries.         Qiyu (“qy-swallow.qiyukf.com”) and Meiqia (“meiqia.com”).
+We mainly analyzed the identiﬁed app development platforms,          We also observed SDKs related to payment, such as Alipay
+image hosting platforms, and third-party SDKs.                       (“openapi.alipay.com”). This suggests that certain apps in-
+• Development platforms. Our observations revealed that              tegrated online payment functionality, facilitating direct pay-
+several app development platforms were used by ticket grab-          ments within the apps. Moreover, we also found SDKs for
+bing apps to simplify their development processes, such as           single sign-on (SSO) (“oblog.ctobsnssdk.com”, “opencloud-
+wostore.cn”) and Tencent Bugly (“android.bugly.qq.com”),          the success rate of ticket purchases as claimed. In the online
+which offer error monitoring and crash analysis services.         questionnaire, 38.82% of participants stated that they have
+These results align with Gao et al.’s [55], highlighting that     made additional payments during the usage of ticket grabbing
+the ticket grabbing apps abuse numerous third-party SDKs          apps (Q9), and they are more likely to pay when using train
+and those SDK providers do not conduct any review before          tickets grabbing apps. These payments were not for acquiring
+offering the services.                                            the apps but rather for the mentioned paid service.
+                                                                     According to our observations on simulated runs, apps
+                                                                  offer varying prices corresponding to different capabilities,
+4.2     Proﬁt Model                                               ranging from 10-80 CNY. In order to attract more users to pur-
+Rather than proﬁting through resale, ticket grabbing apps sell    chase paid services, ticket grabbing apps commonly employ
+users the ability to secure tickets. They directly act on the     persuasive tactics on the payment page to instill anxiety in
+user end to assist in purchasing. According to our observation,   users. They lead users to believe that only by paying can they
+all the apps we collected are free to download. However,          successfully secure tickets, with a higher payment equating
+these free versions of apps are just used to attract potential    to a greater chance of success. Examples of such persua-
+users. Developers gain money from users during their usage.       sive statements include “It’s highly difﬁcult to grab tickets at
+Following are two types of proﬁt models.                          low-tier (free) services”, “52% of users have paid for the top-
+                                                                  tier(highest price) grabbing services”, etc. Besides, to increase
+                                                                  revenue, ticket grabbing apps also provide other paid services,
+4.2.1   Paid Versions
+                                                                  such as the use of high-speed CDN servers (49 CNY), man-
+Generally, the free version provides a trial opportunity, and     ual ticket grabbing services (20-40 CNY), and compensation
+if users wish to continue using it, they need to purchase a       services for unsuccessful grabs (60 CNY). These services can
+license key to activate the apps as shown in Figure 7a in         be used in combination, and users can spend up to 229 CNY
+Appendix A. Similarly, certain commodity grabbing apps in-        to obtain the highest guarantee for ticket grabbing.
+duce users to purchase the latest version of the app through
+the pathways (e.g., links or chat groups) provided in the free    4.2.3   Effectiveness of Paid Features
+version. Users could receive a key or the latest app upon
+completing payment, enabling them to begin using the full         Additional payments are purported to increase the likelihood
+functionality of the ticket grabbing apps. Based on the do-       of securing tickets. However, from the user end, it’s hard to
+main names requested by the apps, we found the developers         assess the effectiveness of a “probabilistic” service. Users
+primarily utilized two web-based authentication systems, Pao-     could only observe two outcomes: “grabbed”, or “missed”,
+jiaoyun (“paojiaoyun.com”) and Eydata (“eydata.net”), to          without insight into whether the probability has indeed in-
+support the fee-charging feature. We also found that apps         creased. Given the difﬁculty of evaluating the effectiveness
+could switch from free to paid during version iteration. Tak-     systematically, we conducted a preliminary case study.
+ing “com.app.coomc” as an example, versions released after           We targeted one train with no available tickets, which is
+November 2022 have started accessing the “Rukey Network           the most common scenario for using grabbing apps. In this
+Veriﬁcation” API (“api.ruikeyz.com”) to verify if the users       scenario, the apps persistently send purchase requests to tar-
+have purchased the paid license keys.                             get servers, monitoring ticket availability and conducting the
+   According to our results, 14/50 (28%) of the simulated com-    grabbing operations. We randomly selected 5 train ticket grab-
+modity grabbing apps employed this proﬁt model. We then           bing apps that offered paid services and purchased various
+checked on the pathways provided by these apps and obtained       acceleration packages ranging from 10 CNY to 80 CNY. We
+the prices. We found that apps offer various service durations,   also established a control group to purchase the same train
+including daily, monthly, quarterly, and yearly. Among these,     ticket directly from the ofﬁcial platform. Note that despite
+daily service cater to short-term users, with an average price    the ofﬁcial platform displaying no available tickets, it offers
+of 28.5 CNY. Yearly services are the most expensive, ranging      a wait-listing feature to provide tickets to users who join the
+from 50 CNY to 2,458 CNY, with an average price of 494.1          list when others are returned. According to our tests, none of
+CNY. The prices are set by the app developers and may be          the apps succeeded in grabbing the designated tickets, even
+related to the difﬁculty of grabbing target commodities.          the one with the top-tier acceleration packages (80 CNY).
+                                                                  However, the control group, which directly queued on the
+4.2.2   Paid Services                                             ofﬁcial platform, successfully purchased the corresponding
+                                                                  tickets. In other words, at least for this case study, the paid
+Additionally, ticket grabbing apps provide some paid addi-        service failed to provide any advantage or achieve the desired
+tional services in the free versions, such as the acceleration    “acceleration”. The ofﬁcial platform also explicitly discour-
+packages in train ticket grabbing apps as shown in Figure 7b      aged users from using ticket grabbing apps and recommended
+in Appendix A. By buying this service, users can enhance          its free waiting list mechanism. Nonetheless, there were still
+users who opted for paid ticket grabbing services due to their     the participants found the apps on social media. The security
+urgent need for tickets, as we revealed in Section 5.1.            of these apps has not undergone any scrutiny either.
+                                                                   • Success rate. Although ticket grabbing apps utilize techni-
+Answers to RQ1: We found that ticket grabbing apps are             cal methods to surpass original customers in obtaining the hot
+highly automated. Some apps use scalper servers as interme-        resources, they do not guarantee a 100% success rate. In the
+diaries to automatically send purchase requests, while others      survey, only 10.59% of the participants reported being suc-
+abuse Android accessibility services to directly achieve auto-     cessful in each grabbing attempt. The majority of participants
+mated clicks. There are several grabbing tricks used by the        (81.18%) indicated a mix of successful and unsuccessful at-
+apps to improve the success rate, such as using time synchro-      tempts, and even 8.24% of the participants had not succeeded
+nization and BP links. We revealed that the apps may rely on a     in obtaining the target goods despite using the ticket grab-
+large number of third-party services to support their functions    bing apps. Moreover, 90.91% of the participants reported that
+and bypass the censorship. In addition, we found that app          they were still unable to successfully grab tickets even after
+developers could make money through the usage and they             payment. Through the Chi-square test [84], we found that
+only use the free version as a way to attract potential users.     participants who paid fees during the ticket grabbing process
+                                                                   did not exhibit a higher success rate (p > 0.05). This indicates
+5     RQ2: From the Perspective of Users                           that the paid services offered by ticket grabbing apps may not
+                                                                   improve the success rate as claimed, aligning with the results
+In this section, we ﬁrst presented the popularity and usage        of our analyses detailed in Section 4.2.2.
+details of ticket grabbing apps. Then, we delved into the preva-
+lent risk behaviors associated with these apps and investigated    5.2    Security and Privacy Risks
+users’ privacy concerns.
+                                                                   Similar to malware, ticket grabbing apps may introduce un-
+                                                                   certain security and privacy risks as well. Based on the results
+5.1    Usage of Ticket Grabbing Apps
+                                                                   from the sandbox, 89/758 (11.74%) apps were identiﬁed as
+In the online survey, we ﬁrst asked participants whether they      malicious. Combining the results of static analysis, we identi-
+have used any ticket grabbing apps or contacted scalpers for       ﬁed ﬁve typical security risks and other malicious behaviors.
+ticket purchases. 46.2% of the participants indicated that they    • Abuse of dangerous permission. With the help of An-
+had ever used ticket grabbing apps, while 26.63% of the partic-    droGuard [3], we found each app requests 83.7 permissions
+ipants resorted to direct contact with scalpers. Ticket grabbing   on average, including 9.4 dangerous permissions. Figure 5
+apps, due to their ease of access and user-friendly operation,     shows the requested dangerous permissions. Compared to the
+tend to be preferred by users. For participants who did not use    analysis results of mobile gambling apps [62], ticket grabbing
+ticket grabbing apps or contact scalpers, we further inquired      apps request more dangerous permissions, especially on SMS-
+about their future intentions. Among them, 55.13% (43/78) of       related permissions, indicating greater security risks. That is
+the participants expressed the possibility of using ticket grab-   probably because ticket grabbing apps need to read the SMS
+bing apps or engaging with scalpers for future purchases. This     code sent to the phone to complete the purchase. Besides
+indicates that scalping behavior is quite common in practice       the necessary permissions for ticket grabbing functionality,
+and has a considerable number of potential users.                  dangerous permissions like CAMERA, CALL_PHONE, and
+   For participants who had previously used ticket grabbing        READ_CONTACT are also obtained by over 50% ticket-
+apps, we additionally inquired about some usage details.           grabbing apps, posing serious privacy risks to users [10]. For
+• Usage scenarios. 89.41% of the participants used ticket          instance, granting CAMERA permission can lead to the cap-
+grabbing apps for purchasing train tickets, while 42.53% used      ture of unauthorized images or videos once misused.
+them for concert or sports tickets. This is probably attributed       In addition to the dangerous permissions, 685/758 (90.4%)
+to the Spring Festival travel rush in China, involving a signiﬁ-   of the apps request the android.permission.WAKE_LOCK
+cant number of individuals engaging in ticket purchases.           permission, which could control the wake lock of the device
+• App sources. According to participants’ responses, 83.35%        and prevent it from entering sleep mode. By requesting this
+of them obtained the ticket grabbing apps from popular app         permission, ticket grabbing apps can continuously perform
+stores provided by major smartphone manufacturers, e.g., Xi-       grabbing process without interruption, potentially resulting
+aomi App Store [38], Huawei AppGallery [16]. This indicates        in battery drain and adverse effects on device performance.
+that ticket grabbing apps are currently disseminated through       • Get root. In simulated runs, the emulator we used was
+mainstream app markets and these app markets do not effec-         rooted. Throughout the experiment, we observed that some
+tively detect or intervene in the ticket grabbing apps. Mean-      apps requested root privileges, gaining the highest level of
+while, a considerable number of participants acquire them          control over the device. Based on the results from the sandbox,
+through unregulated channels. 12.94% of the participants di-       577/758 (76.1%) of the apps applied for root privileges. In
+rectly downloaded it through search engines, and 21.18% of         contrast, as shown in Figure 8 in Appendix A, among the
+     READ_EXTERNAL_STORAGE                                                                         • Lack of privacy policy. According to legal requirements [8,
+    WRITE_EXTERNAL_STORAGE
+          READ_PHONE_STATE
+                                                                                                   15,26], privacy policy is required to clearly inform users about
+       ACCESS_FINE_LOCATION                                                                        the types and purposes of collected information. Additionally,
+              RECORD_AUDIO
+                                                                                                   the use of third-party SDKs should be disclosed in the privacy
+    ACCESS_COARSE_LOCATION
+                   CAMERA
+                                                                                                   policy, as these SDKs may also collect users’ personal infor-
+                CALL_PHONE                                                                         mation. However, based on observations during the simulated
+             READ_CONTACTS
+              GET_ACCOUNTS
+                                                                                                   runs, we found that some ticket grabbing apps do not have a
+                  SEND_SMS                                                                         dedicated privacy policy and fail to transparently disclose the
+            WRITE_CONTACTS
+                                                                                                   information collection to users. To further validate the pres-
+                  READ_SMS
+    PROCESS_OUTGOING_CALLS                                                                         ence of privacy policy in ticket grabbing apps, we ﬁltered the
+               RECEIVE_SMS                                                                         URL strings obtained from the static analysis of strings.xml
+ACCESS_BACKGROUND_LOCATION
+                              0   0.1    0.2    0.3        0.4   0.5   0.6   0.7   0.8   0.9   1
+                                                                                                   and counted the URLs containing “privacy”. According to the
+                                    Ticket grabbing apps                                           statistics, only 57/758 (7.5%) apps have privacy policies.
+                                                                                                   • Information collection. While most ticket grabbing apps
+Figure 5: The percentage of dangerous permissions requested
+                                                                                                   lack privacy policies, it doesn’t imply that they do not collect
+by ticket grabbing apps.
+                                                                                                   any information. During the simulated runs, we found that
+                                                                                                   some apps require users to provide the login credentials of the
+benign apps we selected, only 18/100 (18.0%) requested root                                        target platforms (e.g., usernames and passwords) to facilitate
+privileges. These apps are all utility-type applications, such as                                  the ticket grabbing process. These credentials are then sent
+“360 Mobile Security”, “ZArchiver”, “Sohu Input Method”,                                           to the scalper server, posing signiﬁcant security risks. If the
+etc. They request root permissions to access and manipulate                                        information is leaked or shared, it could potentially compro-
+system ﬁles stored on the device, as well as to optimize device                                    mise the user’s passwords on other platforms [64]. Moreover,
+settings by optimizing startup items. In the case of ticket                                        to enhance the speed of ticket grabbing, 18/50 (36.0%) of the
+grabbing apps, using root access could activate accessibility                                      simulated commodity grabbing apps implement the “quick
+services without user conﬁrmation. However, gaining root                                           payment” feature, which requires the user to input their pay-
+can also lead to other sensitive activities beyond the claimed                                     ment passwords in advance within the ticket grabbing app.
+scope and without any precautions.                                                                 Upon successfully getting the target goods, the apps can di-
+   Furthermore, we also observed that some apps contain                                            rectly use these passwords to complete the transaction on
+“rikka.shizuku.ShizukuProvider”. Shizuku [29] is an open-                                          target platforms without further user actions.
+source project that allows applications to access sensitive                                        • Other malicious behaviors. In addition to the represen-
+system-level operations on the device without requiring root                                       tative security risks, we also uncovered certain malicious
+privileges. This presents a similarly high-security risk as root                                   behaviors that are not widespread but occur in a few apps.
+privileges. Our data reveals that 446/758 (58.8%) apps utilize                                     For instance, we found two apps that persistently captured
+Shizuku, while no instances were found in benign apps.                                             screenshots and uploaded them to remote servers. They use
+• Insecure conﬁguration. We found that lots of ticket grab-                                        the MediaProjection API provided by Android for implemen-
+bing apps had insecure conﬁgurations. Firstly, our results                                         tation. User’s operations on other apps would also be obtained
+revealed that 161 apps (21.2%) set “allowBackup” to “true”,                                        by the ticket grabbing app making the app transformed into
+allowing backup of the app data to the cloud or local stor-                                        spyware. Furthermore, the sandbox analysis revealed that
+age. While it is beneﬁcial for data restoration across different                                   three apps monitor the incoming SMS messages, correspond-
+devices, it poses a disadvantage for safeguarding sensitive                                        ing to the requests for dangerous SMS-related permissions
+data as user information can be at risk of leaking to untrusted                                    (e.g., SEND_SMS and READ_SMS). The apps use “SELECT
+locations. Secondly, 596 (78.6%) apps have conﬁgured “net-                                         _id, address, person, body FROM content://sms” to query all
+workSecurityConﬁg” to “none”, which means the apps will                                            the message information on the mobile phone, which is a
+ignore all network security conﬁgurations, such as certiﬁ-                                         serious violation of the user’s privacy.
+cate validation and other network security measures. This
+would allow the apps to establish connections with insecure                                        5.3    Users’ Privacy Concerns
+or untrusted servers and potentially expose the apps to “man-
+in-the-middle” attacks [75]. Thirdly, 105 (13.9%) apps set                                         In the online survey, we asked all participants about their
+“requestLegacyExternalStorage” to “true” to access the exter-                                      perception of the legality of ticket grabbing apps. 39.13%
+nal storage (i.e., “/sdcard”). However, ticket grabbing apps                                       of them believed that such apps are illegal, while 8.7% held
+typically do not need to require access to external storage.                                       the opposite attitude. 38.59% of the participants thought that
+This conﬁguration could cause unnecessary access to ﬁles                                           the legality of ticket grabbing apps is not absolute. Among
+stored by users and provide the necessary attacking condi-                                         participants who had previously used ticket grabbing apps,
+tions for the “man-in-the-disk” attack [21].                                                       64.71% of them had shared their personal information with
+these apps. We further asked these participants to specify        further verify the prevalence of this phenomenon and identify
+the types of personal information provided. Nearly all of         the clustering characteristics among these apps, we employed
+them mentioned the identiﬁcation number and mobile phone          FSquaDRA [14] to calculate code similarity between the
+number, both of which are considered sensitive information.       apps. The results revealed 14 distinct groups, encompassing
+   Subsequently, we employed the 5-point Likert Scale             a total of 205 apps. Each group consisted of apps with a
+method [44] to assess the level of users’ privacy concerns.       similarity exceeding 90%, indicating that these apps share
+The results revealed an average score of 3.67/5.0, indicat-       similar purposes and usage scenarios. These apps are basically
+ing that the majority (70.59%) of participants have privacy       commodity grabbing apps, showing a development trend of
+concerns regarding ticket grabbing apps. Speciﬁcally, 58/60       the apps. Additionally, we found different ticket grabbing
+(96.67%) of the participants expressed concerns about the         apps with the same signature often exhibit similar appearances
+potential leakage or misuse of their provided personal infor-     and higher code similarity. Among the apps with the same
+mation. Similarly, for participants who had not used the ticket   signature, 24.7% of them demonstrated a similarity over 90%.
+grabbing apps, this is also the main reason why they chose not       In order to ﬁgure out more gangs characteristics, we used
+to use the apps, cited by 29/78 (37.18%) of the participants.     the signature-based grouping method to group our dataset.
+   In summary, through the comprehensive analysis of our          As is well-known, the signature of an app generally contains
+online survey, we can observe no matter whether participants      the developer’s identity information, such as the developer’s
+have used ticket grabbing apps or not, over half (70.59%) of      name, organization, and location. We used AndroGuard [3] to
+the participants were aware of the security risks of scalping     obtain the signature and extract the developer’s identity infor-
+(Q13). However, due to users’ urgent need for the tickets,        mation, as apps with the same developers can be considered
+84.5% of the participants still opt to use ticket grabbing apps   from the same gang. According to the grouping results, 37
+despite their privacy concerns (Q1). They actively sought out     apps (4.9%) were not signed jar ﬁles, indicating that they were
+ways to acquire the efﬁcient apps through various channels        potentially risky. Of the remaining 721 apps, there are 269
+(Q8) and were willing to pay additional fees to enhance the       signatures, containing 167 developer’s identity information.
+success rate (Q9). They also overlooked the collection and use       Next, we tried to do gang clustering by the developer
+of personal information by the ticket grabbing apps, providing    information in the signatures. However, we observed that
+their personal information on their own initiative (Q12).         some signatures used by certain groups do not contain any
+Answers to RQ2: We found that ticket grabbing apps have a         developer’s identity information. (1) Some groups use de-
+signiﬁcant user base, with train ticket grabbing apps being the   fault signatures provided by the IDEs, such as “emailAd-
+most prevalent in practice. Ticket grabbing apps request more     dress=android@android.com, CN=Android, OU=Android,
+dangerous permissions than mobile gambling apps and have          O=Android, L=Mountain View, ST=California, C=US” and
+several security and privacy risks. We revealed that more than    “CN=Default, O=Auto.js Pro”. (2) Additionally, there are
+half of the participants were aware of the privacy risks posed    cases where the groups use custom signatures, but the signa-
+by ticket grabbing apps. Nevertheless, due to the pressing        ture is not in compliance. For example, “CN=inject.keystore,
+need for these apps, the majority of users continue to utilize    OU=inject, O=inject, L=inject, ST=inject, C=inject”. Each
+them and willingly provide personal information during usage,     parameter of the signature is an invalid placeholder and does
+as they prioritize tickets over privacy.                          not include any developer information. This situation is quite
+                                                                  common, which suggests a tendency among ticket grabbing
+                                                                  apps to conceal their developer identity. (3) Furthermore, we
+6     RQ3: From the Perspective of Platforms                      found that some groups use the signature “CN=Android De-
+                                                                  bug, O=Android, C=US”. It is an Android debug signature,
+In this section, we analyzed the gang characteristics and by-     indicating that the app is just a debug version. This type of
+pass tricks of the ticket grabbing apps, which can help target    signature is usually not used for ofﬁcial release on Google
+platforms to better identify and detect this kind of apps.        Play or other app distribution channels as it lacks the secu-
+                                                                  rity required for formal release. The above illustrated that
+6.1     Gang Analysis                                             ticket grabbing apps tend to hide the developer information
+                                                                  in the signature. It is challenging to trace the gangs of ticket
+Through the gang analysis, we tried to reveal the cluster-
+                                                                  grabbing apps through signatures.
+ing characteristics of ticket grabbing apps. Additionally, our
+analysis showed the communication channel and provided
+valuable intelligence about the exposed gangs.                    6.1.2   Communication Channel
+
+                                                                  During the simulated runs, we observed that some ticket grab-
+6.1.1   Clustering Characteristics
+                                                                  bing apps always set a chat group encouraging users to join.
+In the app analysis, we obviously found that some different       These groups have been used as a more covert app distribu-
+ticket grabbing apps exhibited a similar UI design. In order to   tion and could help scalpers facilitate long-term customer
+relationships. They solve users’ problems during usage and           Public Turing test to tell Computers and Humans Apart”
+provide the paid versions of ticket grabbing apps. Therefore,        (CAPTCHA) to differentiate between humans and machines,
+we can use different chat channels as the identiﬁer to distin-       thereby preventing ticket grabbing apps. Furthermore, target
+guish different gangs, as unrelated developers are unlikely to       platforms may employ more advanced detection systems for
+gather in the same channel for user communication. In total,         identifying the machine trafﬁc. For example, through the de-
+we identiﬁed 20 chat groups during the simulated runs and            ployment of the MTEE system [2], Taobao has repelled 18.87
+utilized these chat groups to gain insights into the exposed         million scalpers’ behaviors and protected 800 million pur-
+gangs of ticket grabbing apps.                                       chase orders from normal customers. Generally, the detection
+   By inputting the numbers of chat groups, we could retrieve        system employs machine learning techniques to identify ma-
+the group names and member counts without joining the                chine trafﬁc synthetically, including the device environment,
+groups. We discovered that these group names usually have            account proﬁle, and behavioral patterns of the trafﬁc [4].
+numerical values at the end, serving as an index to represent a
+series of related sub-groups. The highest number encountered
+                                                                     6.2.2   Bypass Tricks of Ticket Grabbing Apps
+was “83” indicating the possibility of another 82 sub-groups.
+Interestingly, sensitive keywords such as “ticket grabbing”          In the face of the target platform’s continuously evolving de-
+were generally avoided in the group names. Instead, they used        tection methods, the ticket grabbing apps also improve tech-
+terms like “information exchange” or “pre-sales communica-           nical implementation to bypass the detection of the platform.
+tion”. Some group names appeared entirely unrelated, such            To determine the update intervals across various versions, we
+as “salted ﬁsh security team”, “fangfang’s learning welfare”,        extracted the compiled time from manifest.xml of apps with
+or “octopus brother’s pink pillow”, likely to evade detection        different versions and presented the update timestamps in Fig-
+by the chat platform. Additionally, we collected the number          ure 6 in Appendix A. On average, the update cycle for each
+of members in each group, which averaged 919.71 individu-            app is approximately 41.73 days. Based on the version up-
+als per group. Seven groups had more than 1,000 members,             date notes within a few apps, we determined that the version
+indicating a signiﬁcant user base of ticket grabbing apps.           iterations primarily focused on 1) increasing the supported
+   In Section 4.2, we explored the proﬁt model and individual        grabbing platforms, 2) optimizing functionalities (e.g., adding
+payment amounts of ticket grabbing apps. However, to un-             “quick payment”), and 3) updating circumvention measures
+derstand the whole proﬁtability scale, we also need to know          (e.g., implementing automatic IP address switching).
+the amount of paying users, which is hard to ascertain in this          As mentioned, ticket grabbing apps updated at a rapid
+study. Nonetheless, the number of chat group members can             pace to counter the detection mechanisms. When faced
+serve as a conservative estimate of the paying user base. Since      with CAPTCHA challenges, ticket grabbing apps resort to
+the aim for users to join the chat group is to gain paid versions,   CAPTCHA solving services to bypass the veriﬁcation. These
+its membership size is reasonable for estimation. Moreover,          CAPTCHA solving services employ crowdsourcing or ma-
+considering that there may be other paid channels other than         chine learning to recognise the CAPTCHA in very few sec-
+the chat groups we identiﬁed, this number should be viewed           onds and offer convenient APIs for app developers to integrate
+as a minimum estimation. Thus, using the average number of           into their apps. Generally, these services are not offered for
+users per chat group (919.7 users) and the average fee amount        free. The ticket grabbing apps necessitate users to purchase
+(494.1 CNY), we estimate that a single ticket grabbing app           the CAPTCHA solving services in advance, and then require
+could make an average annual proﬁt of at least 454,429 CNY.          them to enter their service credentials into the ticket grabbing
+                                                                     apps to enable the utilization of these CAPTCHA solving
+6.2     Tension Between Platforms and Apps                           services within the apps. In our dataset, we identiﬁed three
+                                                                     CAPTCHA solving services supported by the ticket grab-
+Ticket grabbing apps could undermine the proﬁt model of              bing apps, including “TTshitu” (“ttshitu.com”), “Fateadm”
+target platforms and harm their reputation. Consequently, plat-      (“fateadm.com”), and “Ruokuai” (“ruokuai.com”).
+forms are motivated to protect their users and maintain a fair          To against the detection system deployed by the target
+ecosystem. Meanwhile, developers of ticket grabbing apps             platforms, the core idea behind the bypass methods is to
+persistently seek ways to evade detection measures, resulting        closely replicate the environment and behavior of genuine
+in an ongoing tension between platforms and the apps.                human users. Those detection systems are primarily designed
+                                                                     for large-scale machine trafﬁc, focusing on detecting orga-
+6.2.1   Detection and Interception on Target Platforms               nized scalpers involved in bulk purchasing activities. How-
+                                                                     ever, ticket grabbing apps are mainly used by the original
+The target platforms constantly improve their detection ca-          customer, which generates a smaller scale of trafﬁc. These
+pabilities, striving to intercept the relevant trafﬁc originat-      apps run on users’ mobile devices and use their personal ac-
+ing from abnormal users. Most target platforms deploy a              counts for ticket purchases. Therefore, it becomes challenging
+cost-effective solution known as the “Completely Automated           to detect the ticket grabbing app users through the device and
+account dimensions. Additionally, in order to mimic user be-         purpose of the objects to be served, to avoid providing services
+havior as much as possible, some ticket grabbing apps use            to malicious applications and becoming accomplices. This
+accessibility services to simulate the click actions of users        suggestion is practicable as Auto.JS Pro has currently imple-
+as mentioned in Section 4.1.1. The trafﬁc generated by this          mented business compliance rectiﬁcation measures since 12
+approach closely resembles human-generated trafﬁc, making            February 2023. They conducted code reviews and mandated
+it difﬁcult to distinguish from the trafﬁc dimension.                real-name authentication for developers [5]. Similarly, those
+   Additional bypass tricks were also discovered during the          third-party SDK providers should also introduce measures
+app analysis and we already revealed them. For example,              (e.g., pre-service disclosure and review mechanism), akin to
+ticket grabbing apps employ multiple IP proxies to avoid be-         the actions taken by Auto.JS Pro, to ensure that services are
+ing intercepted and leverage development platforms to bypass         not abused for illegal purposes.
+the content review when releasing on the app markets.                • Prohibit services catering to illegal industry. As shown
+                                                                     in Table 1, ticket grabbing apps employ a range of support
+Answers to RQ3: We discovered that some ticket grabbing              services, including CAPTCHA solving services, development
+apps have similar UI designs and the apps intend to hide the         platforms, image hosting services, and speciﬁc cloud servers.
+developer’s identity in the signature. Ticket grabbing apps use      Typically, most of these services cater to malicious apps and
+social media as a covert communication and distribution chan-        are not employed by benign apps. Hence, detecting these ser-
+nel. Even though the target platform has already deployed            vices can be an effective means of identifying ticket grabbing
+robust detection systems, ticket grabbing apps are still active      apps. Speciﬁcally, a uniﬁed reporting interface is required
+in the app markets. They take advantage of ever-improving            for users to report services found to be used in the illegal
+bypass tricks, such as CAPTCHA solving services, accessi-            industry. Prohibiting these support services through strong
+bility services, multiple IP proxies, and so on.                     national measures can potentially stiﬂe the development of
+                                                                     ticket grabbing apps at their core.
+7    Discussion                                                      • Enhance the review on the app release. Based on the
+                                                                     user surveys, it is evident that ticket grabbing apps primarily
+When faced with tickets and privacy, similar to users’ choices       originate from mainstream app markets, suggesting a lack
+on the loan apps in Kenya [72], users prioritize privacy at a        of specialized categorization and review processes for these
+signiﬁcantly lower level of consideration. Due to the signiﬁ-        apps. In order to deter the release of apps using fraudulent
+cant supply-demand disparity, the urgency of securing tickets        credentials provided by the development platforms, it is essen-
+surpasses concerns about channel legitimacy. Even though             tial to strengthen the review process. Our publicly available
+ticket grabbing apps offer no guarantees of success rate or          dataset and surveys on ticket grabbing apps can serve as a
+information processing, users willingly assume responsibil-          reference for app markets in detecting similar applications.
+ity for the risks tied to their authorized proxy actions. Many       Firstly, by verifying developer information and UI design,
+public announcements urging consumers to use ofﬁcial chan-           app markets can reduce the likelihood of ticket grabbing apps
+nels for high-demand purchases, however, their impact seems          entering their platforms. This is because most of these apps
+limited. Nevertheless, it is still necessary to continue strength-   tend to conceal their developer information and have typically
+ening user education and ensure they are fully aware of the          similar interfaces. In addition, analyzing app composition,
+security and privacy risks tied to ticket grabbing apps.             including indicative features like Android accessibility ser-
+   Besides, one of the most efﬁcient strategies to deter users       vices and Shizuku, can aid in identifying ticket grabbing apps.
+from resorting to ticket grabbing apps is to impede the de-          Overall, app markets should perform a better investigation and
+velopment and distribution of such apps. According to the            app analysis to block such illegal apps, thereby maintaining a
+analysis, ticket grabbing apps rely on a series of tools to re-      healthy and trustworthy app ecosystem for users.
+alize the grabbing function and bypass the detection system.
+Therefore, those tools serve as the bottleneck of ticket grab-       8   Related work
+bing apps. We proposed an “Indirect Combat” approach for
+the interception of ticket grabbing apps. The core idea is to        8.1 Analysis of Ticket Bots and Ticket Systems
+impose restrictions on these bottleneck, which can indirectly
+disrupt the ticket scalping ecosystem and promote fairer ac-         Before the popularity of ticket grabbing apps, ticket bots
+cess to tickets for genuine customers as a result. Table 1 shows     served as a focal point for studying scalpers’ behavior. Many
+auxiliary tools used by ticket grabbing apps. In particular, we      researchers focused on scalping and ticket bots from the per-
+propose the following three practical suggestions.                   spectives of economic and legal [40, 59, 60, 83, 87]. They
+• Strengthen the review of service recipients. We found that         highlighted the disruptive impact of ticket bots on the regular
+ticket grabbing apps may abuse some legitimate services such         market order. As for the technical analysis, extensive research
+as accessibility services and third-party SDKs. These service        has been dedicated to comprehending the behavior of these
+providers should conduct a more comprehensive review of the          ticket bots. For example, Nissan et al. [73] gave a high-level
+                              Table 1: The auxiliary tools used by ticket grabbing apps and their purposes.
+
+       Type                           Auxiliary tools              Purpose
+                                      Third-parity SDKs            Provide additional features such as data analysis, payment, message push, etc.
+                                      Accessibility services       Support simulated click.
+       Ubiquitous and legal
+                                      Auto.JS Pro                  Create the script for automatic simulated click.
+                                      Time synchronization APIs    Get the timestamp of the target server to reduce the time delay.
+                                      Development platforms        Simplify the development process and provide app releasing services.
+                                      Image hosting platforms      Host image resources and realize image sharing.
+       Catering to illegal industry   Multiple IP proxy services   Provide multiple IPs to prevent detection.
+                                      Group control platforms      Control multiple devices on a single physical device.
+                                      CAPTCHA solving services     Bypass the CAPTCHA challenges on target platforms.
+
+
+
+analysis of a ticket-check-bot, and Lin et al. [68] introduced                COVERT [42] for permission leakage, CHEX [70] for com-
+the behavior of ticket bots through a real case solved by Crim-               ponent hijacking vulnerabilities, AspectDroid for possible
+inal Investigation Bureau (CIB). Accordingly, it is important                 unwanted activities [39], and ApkCombiner [67] for infor-
+to detect the bots by analyzing their characteristics. Rahman                 mation leakage on inter-component communication. Klieber
+et al. [78] proposed a forensic framework to verify if the crime              et al. [66] and Ravitch et al. [79] gave an information ﬂow
+is done using automated bots and whether the bots are good or                 analysis that can show potentially dangerous data ﬂows.
+bad. Xie et al. [89] used the event logs of the mobile system                    There is also research that analyzed speciﬁc types of apps,
+and Wu et al. [88] proposed a new integrated method based                     particularly focusing on health-related apps [43, 49, 82, 86]
+on network trafﬁc characteristics to identify the ticket bots.                and education-related apps [46, 61, 80]. Likewise, some work
+   In addition to the analysis of ticket bots, some work tried                analyzed the ecosystem of speciﬁc underground industries
+to make changes to ticket systems. Yang et al. [90] pro-                      through the apps. For instance, Hong et al. [62] and Gao et
+posed a safe, usable, and easy-to-deploy ticket system to pre-                al. [55] analyzed the mobile gambling scam ecosystem, iden-
+vent scalpers and restore fair competition. Feulner et al. [53]               tifying strategies to disrupt such fraudulent activities. Chatter-
+demonstrate that the self-sovereign identity based ticket sys-                jee et al. [47] provided the ﬁrst in-depth study of the intimate
+tem can enable efﬁcient secondary market control. Moreover,                   partner surveillance (IPS) spyware ecosystem and Bivens et
+Elefant et al. [51] discussed the possibility of moving the                   al. [45] analyzed the features present in anti-rape apps to pre-
+ticket system onto an open source blockchain. Additionally,                   vent sexual violence. Our research shares similar goals with
+Isaksson et al. [63] reviewed the potential beneﬁts blockchain                these studies, focusing on a novel scenario involving mobile
+applications may have in the ticket market, including the pre-                ticket grabbing apps, which has not been previously explored.
+vention of ticket bots and fake tickets. Nevertheless, such
+ticket systems are unable to completely prevent the presence
+of ticket grabbing apps. Within our dataset, we identiﬁed 147                 9     Conclusion
+apps with the “.nft” sufﬁx. These apps are speciﬁcally de-
+signed for making purchases on NFT marketplaces, which                        With the promotion of real-name ticketing systems, ticket
+operate on blockchain technology.                                             grabbing apps have become a popular pattern for scalpers,
+                                                                              especially in China. Our work takes the ﬁrst step toward re-
+8.2    Analysis of Applications                                               vealing the ecosystem and building up the large-scale dataset
+                                                                              of ticket grabbing apps in the wild. According to the results of
+App analysis is a prevalent research method used to compre-                   app analysis on 3,121 apps and our online survey on 184 par-
+hend app functionality and identify security issues. A signif-                ticipants, we revealed the technical and social characteristics
+icant amount of work focused on analyzing the reviews of                      of ticket grabbing apps. In addition, we highlighted that ticket
+apps in the app market. By performing sentiment analysis on                   grabbing apps have a number of security and privacy risks.
+these reviews [76], bad reviews can be identiﬁed [85], and                    Although the majority of users have privacy concerns about
+useful feedback can be provided to the developers [48]. In                    ticket grabbing apps, they still use the apps and provide them
+addition, emerging issues such as new bugs can be detected                    with their sensitive information. Finally, we summarized the
+timely by analyzing the reviews [54]. As for the analysis of se-              auxiliary tools used by ticket grabbing apps and proposed an
+curity, static analysis is the frequently used method and there               “Indirect Combat” approach. In summary, our work brings
+are many high-performance tools proposed by researchers to                    new insight into the mobile ticket grabbing ecosystem, which
+recognize the dangerous behaviors of the apps. For example,                   can help better detect and intercept such scalping behaviors.
+Acknowledgments                                                      [18] Ldplayer-lightweight and fast android emulator for pc. https:
+                                                                          //www.ldplayer.net/. 2023-9.
+We would like to thank our shepherd and the anonymous                [19] Libradar: A detecting tool for 3rd-party libraries.    https:
+reviewers for their insightful comments. Special thanks to                //github.com/pkumza/LibRadar. 2023-9.
+all the people who took part in our study. This work is sup-
+                                                                     [20] Macrodroid - device automation. https://play.google.
+ported by the National Key Research and Development Pro-
+                                                                          com/store/apps/details?id=com.arlosoft.macrodroi
+gram of China (No. 2023YFC3321303), the National Nat-                     d. 2024-2.
+ural Science Foundation of China (62102218, 62302258),
+CCF-Tencent Rhino-Bird Young Faculty Open Research Fund              [21] Man-in-the-disk: A new attack surface for android apps.
+                                                                           https://blog.checkpoint.com/security/man-in-t
+(CCF-Tencent RAGR20230116). Haixin Duan is supported
+                                                                          he-disk-a-new-attack-surface-for-android-apps/.
+by the Taishan Scholars Program. Yiming Zhang is partially
+                                                                          2018-8.
+supported by the Shuimu Tsinghua Scholar Program.
+                                                                     [22] Online appendix. https://sites.google.com/view/ti
+                                                                          cket-grabbing-apps/. 2024-4.
+References
+                                                                     [23] Order procrastination: How to avoid delays in purchasing in-
+ [1] 2023 imperva bad bot report. https://www.imperva.com/                ventory. https://www.sostocked.com/purchasing-inv
+     resources/resource-library/reports/2023-imperva                      entory/. 2023-9.
+     -bad-bot-report/. 2023-9.                                       [24] Owsap: Explore the world of cyber security. https://owas
+ [2] Ali risk control: Exploration and practice of big data appli-        p.org/. 2023-9.
+     cation.    https://help.aliyun.com/document_detail/
+                                                                     [25] People’s commentary: beware of the risks behind ticket
+     157938.html. 2023-9.
+                                                                          grabbing software. https://equalocean.com/briefing/
+ [3] Androguard. https://github.com/androguard/androg                     20220127230116027. 2024-2.
+     uard. 2023-9.
+                                                                     [26] Personal information protection law. https://personalin
+ [4] Anti-cheat service.     https://dun.163.com/locale/en.               formationprotectionlaw.com/. 2023-9.
+     2023-9.
+                                                                     [27] Qianxin sandbox.      https://sandbox.qianxin.com/tq/.
+ [5] Auto.js pro. https://pro.autojs.org/. 2023-9.
+                                                                          2023-9.
+ [6] Automate. https://play.google.com/store/apps/det
+     ails?id=com.llamalab.automate. 2024-2.                          [28] Remote images are pushing email ﬁlters to their limits.
+                                                                          https://www.vadesecure.com/en/blog/remote-ima
+ [7] Better online ticket sales act. https://www.ftc.gov/le               ges-are-pushing-email-filters-to-their-limits.
+     gal-library/browse/statutes/better-online-ticke                      2023-9.
+     t-sales-act. 2023-9.
+                                                                     [29] Shizuku: Let your app use system apis directly. https://sh
+ [8] California consumer privacy act. https://oag.ca.gov/p
+                                                                          izuku.rikka.app/. 2023-9.
+     rivacy/ccpa. 2023-9.
+ [9] Cuckoo sandbox. https://cuckoosandbox. 2023-9.                  [30] Smart autoclicker. https://play.google.com/store/ap
+                                                                          ps/details?id=com.buzbuz.smartautoclicker. 2024-2.
+[10] Dangerous permissions detected in top android health
+     apps. https://cybernews.com/security/dangerous-p                [31] Spring festival comes, train tickets is difﬁcult to grab.
+     ermissions-android-health-apps/. 2023-11.                            http://news.bandao.cn/news_html/201301/20130118/
+[11] Does the “magic tool for grabbing tickets” work?                     news_20130118_2063020.shtml. 2023-9.
+     https://www.life-china.cn/2023/09/22/does-the-m                 [32] Tasker. https://play.google.com/store/apps/detai
+     agic-tool-for-grabbing-tickets-work/. 2024-2.                        ls?id=net.dinglisch.android.taskerm. 2024-2.
+[12] Does the “ticket grabbing tool”’ really work?                   [33] Ticket sales act. https://www.ontario.ca/laws/statut
+     https://www.lwxsd.com/pcen/info_view.php?tab                         e/17t33. 2023-9.
+     =mynews&VID=43063. 2024-2.
+                                                                     [34] Ticketbots. https://ticketbots.net/. 2024-2.
+[13] Fiddler. https://www.telerik.com/fiddler. 2023-9.
+                                                                     [35] Ticketmaster bot, pit tickets bot, concert ticket bot, football
+[14] Fsquadra.       https://github.com/zyrikby/FSquaDRA.
+                                                                          bot.   https://kwork.com/chatbots/25940456/ticket
+     2023-9.
+                                                                          master-bot-pit-tickets-bot-concert-ticket-bot-f
+[15] General data protection regulation. https://gdpr-info.eu.            ootball-bot. 2024-2.
+     2023-9.
+                                                                     [36] Want apps which use accessibility services to improve android
+[16] Huawei app store. https://consumer.huawei.com/cn/m
+                                                                          experience.   https://www.reddit.com/r/androidapps
+     obileservices/appgallery. 2023-9.
+                                                                          /comments/15ro6uw/want_apps_which_use_accessibil
+[17] Law to regulate ticket resales enacted. https://www.                 ity_services_to/. 2024-2.
+     loc.gov/item/global-legal-monitor/2019-01-24/
+                                                                     [37] Wenjuanxing. https://wjx.cn. 2023-9.
+     japan-law-to-regulate-ticket-resales-enacted/.
+     2023-9.                                                         [38] Xiaomi app store. https://app.mi.com. 2023-9.
+[39] Aisha Ali-Gombe, Irfan Ahmed, Golden G Richard III, and            [54] Cuiyun Gao, Jichuan Zeng, Michael R Lyu, and Irwin King.
+     Vassil Roussev. Aspectdroid: Android app analysis system.               Online app review analysis for identifying emerging issues. In
+     In Proceedings of the Sixth ACM Conference on Data and                  Proceedings of the 40th International Conference on Software
+     Application Security and Privacy, pages 145–147, 2016.                  Engineering, pages 48–58, 2018.
+[40] James J Atkinson. The economics of ticket scalping. Technical      [55] Yuhao Gao, Haoyu Wang, Li Li, Xiapu Luo, Guoai Xu, and
+     report, mimeo, 2004.                                                    Xuanzhe Liu. Demystifying illegal mobile gambling apps. In
+                                                                             Proceedings of the Web Conference 2021, pages 1447–1458,
+[41] Nevra Azerkan. Sold out: Why the music industry needs to                2021.
+     urge lawmakers to regulate how concert tickets are distributed.
+     Whittier L. Rev., 38:130, 2017.                                    [56] Leo A Goodman. Snowball sampling. The annals of mathe-
+                                                                             matical statistics, pages 148–170, 1961.
+[42] Hamid Bagheri, Alireza Sadeghi, Joshua Garcia, and Sam
+                                                                        [57] Enrique Guerra and Bryce G Westlake. Detecting child sexual
+     Malek. Covert: Compositional analysis of android inter-app
+                                                                             abuse images: Traits of child sexual exploitation hosting and
+     permission leakage. IEEE transactions on Software Engineer-
+                                                                             displaying websites. Child Abuse & Neglect, 122:105336,
+     ing, 41(9):866–886, 2015.
+                                                                             2021.
+[43] David Bakker, Nikolaos Kazantzis, Debra Rickwood, Nikki            [58] Shuang Hao, Kevin Borgolte, Nick Nikiforakis, Gianluca
+     Rickard, et al. Mental health smartphone apps: review and               Stringhini, Manuel Egele, Michael Eubanks, Brian Krebs, and
+     evidence-based recommendations for future developments.                 Giovanni Vigna. Drops for stuff: An analysis of reshipping
+     JMIR mental health, 3(1):e4984, 2016.                                   mule scams. In Proceedings of the 22nd ACM SIGSAC Con-
+[44] Dane Bertram. Likert scales. Retrieved November, 2(10):1–10,            ference on Computer and Communications Security, pages
+     2007.                                                                   1081–1092, 2015.
+                                                                        [59] Stephen Happel and Marianne M Jennings. The eight prin-
+[45] Rena Bivens and Amy Adele Hasinoff. Rape: is there an
+                                                                             ciples of the microeconomic and regulatory future of ticket
+     app for that? an empirical analysis of the features of anti-rape
+                                                                             scalping, ticket brokers, and secondary ticket markets. JL &
+     apps. Information, Communication & Society, 21(8):1050–
+                                                                             Com., 28:115, 2009.
+     1067, 2018.
+                                                                        [60] Stephen K Happel and Marianne M Jennings. Assessing the
+[46] Melissa N Callaghan and Stephanie M Reich. Are educational              economic rationale and legal remedies for ticket scalping. J.
+     preschool apps designed to teach? an analysis of the app market.        Legis., 16:1, 1989.
+     Learning, Media and Technology, 43(3):280–293, 2018.
+                                                                        [61] Kate Highﬁeld and Kristy Goodwin. Apps for mathematics
+[47] Rahul Chatterjee, Periwinkle Doerﬂer, Hadas Orgad, Sam                  learning: A review of" educational" apps from the itunes app
+     Havron, Jackeline Palmer, Diana Freed, Karen Levy, Nicola               store. Mathematics Education Research Group of Australasia,
+     Dell, Damon McCoy, and Thomas Ristenpart. The spyware                   2013.
+     used in intimate partner violence. In 2018 IEEE Symposium
+                                                                        [62] Geng Hong, Zhemin Yang, Sen Yang, Xiaojing Liaoy, Xiaolin
+     on Security and Privacy (SP), pages 441–458. IEEE, 2018.
+                                                                             Du, Min Yang, and Haixin Duan. Analyzing ground-truth
+[48] Wenhui Chen, Yao Yao, Tianyu Chen, Wei Shen, Sheng Tang,                data of mobile gambling scams. In 2022 IEEE Symposium on
+     and Hian Kee Lee. Application of smartphone-based spec-                 Security and Privacy (SP), pages 2176–2193. IEEE, 2022.
+     troscopy to biosample analysis: A review. Biosensors and           [63] Conny Isaksson and Gustav Elmgren. A ticket to blockchains,
+     Bioelectronics, 172:112788, 2021.                                       2018.
+[49] Roberto Collado-Borrell, Vicente Escudero-Vilaplana, Cristina      [64] Blake Ives, Kenneth R Walsh, and Helmut Schneider. The
+     Villanueva-Bueno, Ana Herranz-Alonso, and Maria Sanjurjo-               domino effect of password reuse. Communications of the
+     Saez. Features and functionalities of smartphone apps related           ACM, 47(4):75–78, 2004.
+     to covid-19: systematic search in app stores and content analy-    [65] Haojian Jin, Boyuan Guo, Rituparna Roychoudhury, Yaxing
+     sis. Journal of medical Internet research, 22(8):e20334, 2020.          Yao, Swarun Kumar, Yuvraj Agarwal, and Jason I Hong. Ex-
+[50] Pascal Courty. Ticket resale, bots, and the fair price ticketing        ploring the needs of users for supporting privacy-protective
+     curse. Journal of Cultural Economics, 43(3):345–363, 2019.              behaviors in smart homes. In CHI Conference on Human
+                                                                             Factors in Computing Systems, pages 1–19, 2022.
+[51] Sammi Elefant. Beyond the bots: Ticked-off over ticket prices
+     or the eternal scamnation. UCLA Entertainment Law Review,          [66] William Klieber, Lori Flynn, Amar Bhosale, Limin Jia, and
+     25(1), 2018.                                                            Lujo Bauer. Android taint ﬂow analysis for app sets. In
+                                                                             Proceedings of the 3rd ACM SIGPLAN International Workshop
+[52] Florian M Farke, David G Balash, Maximilian Golla, Markus               on the State of the Art in Java Program Analysis, pages 1–6,
+     Dürmuth, and Adam J Aviv. Are privacy dashboards good                   2014.
+     for end users? evaluating user perceptions and reactions to
+                                                                        [67] Li Li, Alexandre Bartel, Tegawendé F Bissyandé, Jacques
+     google’s my activity. In 30th USENIX Security Symposium
+                                                                             Klein, and Yves Le Traon. Apkcombiner: Combining multiple
+     (USENIX Security 21), pages 483–500, 2021.
+                                                                             android apps to support inter-app analysis. In ICT Systems Se-
+[53] Simon Feulner, Johannes Sedlmeir, Vincent Schlatt, and Nils             curity and Privacy Protection: 30th IFIP TC 11 International
+     Urbach. Exploring the use of self-sovereign identity for event          Conference, SEC 2015, Hamburg, Germany, May 26-28, 2015,
+     ticketing systems. Electronic Markets, 32(3):1759–1777, 2022.           Proceedings 30, pages 513–527. Springer, 2015.
+[68] Chang-Cheng Lin and Hsu-Chun Hsiao. Need tickets? a case               [82] Nelson Shen, Michael-Jane Levitan, Andrew Johnson, Jacque-
+     study of bot-enabled ticket scalping. 2017.                                 line Lorene Bender, Michelle Hamilton-Page, Alejandro
+[69] Enze Liu, Sumanth Rao, Sam Havron, Grant Ho, Stefan Savage,                 Alex R Jadad, David Wiljer, et al. Finding a depression app: a
+     Geoffrey M Voelker, and Damon McCoy. No privacy among                       review and content analysis of the depression app marketplace.
+     spies: Assessing the functionality and insecurity of consumer               JMIR mHealth and uHealth, 3(1):e3713, 2015.
+     android spyware apps. Proceedings on Privacy Enhancing                 [83] James L Swofford. Arbitrage, speculation, and public policy
+     Technologies, 1:1–18, 2023.                                                 toward ticket scalping. Public Finance Review, 27(5):531–540,
+[70] Long Lu, Zhichun Li, Zhenyu Wu, Wenke Lee, and Guofei                       1999.
+     Jiang. Chex: statically vetting android apps for component             [84] Ronald J Tallarida, Rodney B Murray, Ronald J Tallarida, and
+     hijacking vulnerabilities. In Proceedings of the 2012 ACM                   Rodney B Murray. Chi-square test. Manual of pharmacologic
+     conference on Computer and communications security, pages                   calculations: With computer programs, pages 140–142, 1987.
+     229–240, 2012.
+                                                                            [85] Jianyu Wang, Rui Wen, Chunming Wu, Yu Huang, and Jian
+[71] Peter Mayer, Yixin Zou, Florian Schaub, and Adam J Aviv. “                  Xiong. Fdgars: Fraudster detection via graph convolutional
+     now i’m a bit {angry:}” individuals’ awareness, perception,                 networks in online app review system. In Companion proceed-
+     and responses to data breaches that affected them. In 30th                  ings of the 2019 World Wide Web conference, pages 310–316,
+     USENIX Security Symposium (USENIX Security 21), pages                       2019.
+     393–410, 2021.
+                                                                            [86] Joshua H West, P Cougar Hall, Carl L Hanson, Michael D
+[72] Collins W Munyendo, Yasemin Acar, and Adam J Aviv. “des-                    Barnes, Christophe Giraud-Carrier, and James Barrett. There’s
+     perate times call for desperate measures”: User concerns with               an app for that: content analysis of paid health and ﬁtness apps.
+     mobile loan apps in kenya. In 2022 IEEE Symposium on                        Journal of medical Internet research, 14(3):e72, 2012.
+     Security and Privacy (SP), pages 2304–2319. IEEE, 2022.
+                                                                            [87] Andrew T Williams. Do anti-ticket scalping laws make a
+[73] Ben Nissan. An arms race on broadway: Bot-based ticket scalp-               difference? Managerial and Decision Economics, 15(5):503–
+     ing hounds blockbuster musicals. https://www.cs.tufts                       509, 1994.
+     .edu/comp/116/archive/fall2017/bnissan.pdf, 2017.
+                                                                            [88] Chuting Wu, Ke Yu, and Xiaofei Wu. Scalping anomaly detec-
+[74] Arman Noroozian, Jan Koenders, Eelco Van Veldhuizen, Car-                   tion based on mobile internet trafﬁc data. In Proceedings of
+     los H Ganan, Sumayah Alrwais, Damon McCoy, and Michel                       the 2nd International Conference on Telecommunications and
+     Van Eeten. Platforms in everything: Analyzing {Ground-                      Communication Engineering, pages 237–244, 2018.
+     Truth} data on the anatomy and economics of {Bullet-Proof}
+     hosting. In 28th USENIX Security Symposium (USENIX Secu-               [89] Cheng Xie, Hongming Cai, Yun Yang, Lihong Jiang, and
+     rity 19), pages 1341–1356, 2019.                                            Po Yang. User proﬁling in elderly healthcare services in china:
+                                                                                 Scalper detection. IEEE journal of biomedical and health
+[75] Alberto Ornaghi and Marco Valleri. Man in the middle attacks.               informatics, 22(6):1796–1806, 2018.
+     In Blackhat Conference Europe, volume 1045, 2003.
+                                                                            [90] Hao-Cheng Yang, Hsun Lee, and Hsu-Chun Hsiao. Poster:
+[76] Sebastiano Panichella, Andrea Di Sorbo, Emitza Guzman, Cor-                 Challenges in stopping ticket scalping bots. In Proceedings of
+     rado A Visaggio, Gerardo Canfora, and Harald C Gall. Ardoc:                 the 15th ACM Asia Conference on Computer and Communica-
+     App reviews development oriented classiﬁer. In Proceedings                  tions Security, pages 931–933, 2020.
+     of the 2016 24th ACM SIGSOFT international symposium on
+     foundations of software engineering, pages 1023–1027, 2016.            [91] Jiao Yao, Qingyun Tang, and Jiaping He. Evaluation and
+                                                                                 analysis of a method to real-name check train tickets during
+[77] Dylan C Porcello. A ﬁxed game: The frustrations of ticket                   the covid-19 pandemic. Discrete Dynamics in Nature and
+     scalping and the realities of its solutions. Brook. L. Rev., 84:259,        Society, 2021:1–13, 2021.
+     2018.
+                                                                            [92] Deng Ying, Li Weixing, Guo Xiang, Shen Bing, and Xia Xiao-
+[78] Rizwan Ur Rahman and Deepak Singh Tomar. A new web                          hui. Research on electronic ticket system and key technology
+     forensic framework for bot crime investigation. Forensic Sci-               for road passenger transport. In 2021 IEEE International Con-
+     ence International: Digital Investigation, 33:300943, 2020.                 ference on Power, Intelligent Computing and Systems (ICPICS),
+[79] Tristan Ravitch, E Rogan Creswick, Aaron Tomb, Adam                         pages 101–104. IEEE, 2021.
+     Foltzer, Trevor Elliott, and Ledah Casburn. Multi-app security
+     analysis with fuse: Statically detecting android app collusion.
+     In Proceedings of the 4th Program Protection and Reverse               A    Supplementary Chart
+     Engineering Workshop, pages 1–10, 2014.
+                                                                            Following are some supplementary ﬁgures and tables provided for a
+[80] Betty Sargeant. What is an ebook? what is a book app? and why          better understanding of the paper.
+     should we care? an analysis of contemporary digital picture
+     books. Children’s Literature in Education, 46:454–466, 2015.
+[81] Nolen Scaife, Christian Peeters, and Patrick Traynor. Fear the
+     reaper: Characterization and fast detection of card skimmers.
+     In 27th USENIX Security Symposium (USENIX Security 18),
+     pages 1–14, 2018.
+Table 2: For apps sharing the same package name, signature, and application name, we consider them as different versions of
+one app. We selected seven groups of apps with more than 100 versions for analysis. The table contains information about the
+corresponding groups as well as the MD5 hash of the highest downloaded app within each group.
+
+                   Package Name                Category       Number     First Seen   Last Update                     MD5 of the Selected Apps
+          com.zhonglong.qiangpiaodaren           Train             500   2015/3/18       2019/8/13             bfaf6dadd35eef70953a778413ae3eff
+             com.iqianggou.android             Commodity           498   2013/2/18      2021/10/15            c4e2feeb499659025f116a63e3e6d81b
+                 cn.suanya.train                 Train             150   2022/6/21       2023/4/4             c910b78a89b8569c3bf40dff0c3d3305
+               com.tieyou.train.ark              Train             134   2016/12/2       2023/4/4             ccd74f27576036949c8ff9927c452c0b
+                com.train.p00070                 Train             129   2013/1/10      2014/12/18            89202f5a271eea287eae3fd62366b824
+                   com.yipiao                    Train             113   2022/9/14      2023/4/17             27bec30ef9f214a1918d4cc179ee3e1a
+                 com.app.coomc                 Commodity           107   2022/3/30      2022/12/17            3cab4bce1758b23add6fee0cecdc7abf
+
+
+
+
+Table 3: We recruited 184 participants to join in our online
+survey. The table shows the demographics of the participants.
+
+                                                       n    %
+                      Male                         83      45.11
+          Gender      Female                       99      53.8
+                      No answer                    2       1.09                                                                          Success rate: mid
+
+                      18-25                        68      36.96
+                      26-30                        48      26.09                      Please enter the license key
+
+                      31-40                        47      25.54                                                                  Acceleration packages
+           Age
+                      41-50                        15      8.15
+                                                                                                   Purchase link
+                      51+                          5       2.72
+                      No answer                    1       0.54
+                      Below bachelor               8       4.35
+                      Bachelor                     122     66.3
+                                                                               (a) Screenshot of paid version.                (b) Screenshot of paid service.
+        Education     Master                       29      15.76
+                      Above Master                 24      13.04
+                                                                               Figure 7: Ticket grabbing apps proﬁt from users through two
+                      No answer                    1       0.54
+                                                                               models: paid version and paid service.
+                      Students majored in CS       45      24.46
+                      Students from other majors   43      23.37
+        Occupation    IT professionals             30      16.3
+                      Other professionals          60      32.61
+                      No answer                    6       3.26
+                                                                                        100%
+
+
+                                                                                          80%            76.10%
+
+                                                                                                                                58.80%
+                                                                                          60%
+
+
+                                                                                          40%
+
+                                                                                                                     18.00%
+                                                                                          20%
+
+                                                                                                                                        0.00%
+                                                                                           0%
+                                                                                                         Root Privilege            Shizuku
+                                                                                                     Ticket Grabbing Apps       Benign Apps
+
+
+                                                                               Figure 8: The proportion of getting root compared with ticket
+Figure 6: For the seven app groups with a signiﬁcant number                    grabbing apps and begin apps. The higher proportion of get-
+of versions, we obtained the update timestamps and observed                    ting root indicates a greater security risk associated with ticket
+that apps exhibit varying levels of activity during different                  grabbing apps.
+time periods, with updates being relatively sustained.
+

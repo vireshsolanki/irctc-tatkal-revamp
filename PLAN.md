@@ -1,0 +1,449 @@
+# Tatkal Revamp — Hackathon Build Plan
+
+**Context:** hackathon submission. Time-boxed, must be demoable, must survive judges' questions.
+**Docs:** [`docs/01-research-dossier.md`](docs/01-research-dossier.md) · [`docs/02-how-it-works.md`](docs/02-how-it-works.md) · [`docs/03-hld.md`](docs/03-hld.md) · [`docs/04-international-comparison.md`](docs/04-international-comparison.md) · [`docs/05-india-compliance.md`](docs/05-india-compliance.md)
+
+---
+
+## 1. The one thing that decides whether we win
+
+Most entries in this space show a working booking site. **A working booking site proves nothing** — IRCTC already works, most of the time.
+
+We win by **proving a delta with numbers**. So we build *two* systems in one binary behind a mode flag, and run **the same JMeter load against both** on stage.
+
+```
+                  ┌───────────────────────────────┐
+   same JMeter ──►│  MODE=legacy   FCFS + lock    │──► oversells, lost bookings,
+   load           │                across payment  │    bots win
+                  ├───────────────────────────────┤
+                  │  MODE=revamp   randomised queue│──► 0 oversell, bots gain nothing,
+                  │                + CAS + async pay│    more tickets sold
+                  └───────────────────────────────┘
+```
+
+**The comparison is the product.** Everything below serves it.
+
+---
+
+## 2. The five claims we prove
+
+Each is a number on a slide, produced live by JMeter.
+
+| # | Claim | Metric | Evidence |
+|---|---|---|---|
+| **1** | **Zero oversell, structurally** | Overlap violations: legacy `>0`, ours **`=0`** | T1 soak + invariant checker |
+| **2** | **Bots gain nothing** | Bot win-rate: legacy ≫ fair share, ours ≈ fair share | T4 |
+| **3** | **Fair across boarding stations** | **Jain's index ~0.3 → ~0.95** | T5 |
+| **4** | **More passengers, same train** | Tickets sold **+X%** | T7 |
+| **5** | **Nobody is worse off** | Tickets sold ≥ FCFS baseline; no new failure class | **T8 regression gate** |
+
+Claims 4 and 5 are our original contributions. Claim 5 exists because **fairness that costs capacity is an own goal** — see §9.
+
+### 2.1 Why claim 2 matters — Railways' own published numbers
+
+Indian Railways released enforcement data for **July–December 2025**:
+
+| Metric | Value |
+|---|---|
+| Suspicious user IDs deactivated | **3.03 crore** (~30 million) |
+| Further accounts pushed to revalidation | 4.86 crore |
+| Suspicious email domains blocked | 12,819 |
+| **Malicious bot requests blocked (6 months)** | **60.43 billion** |
+
+Monthly share of *all* traffic that was automated:
+
+```
+  Oct 2025    17.00 bn of 24.04 bn requests   ≈ 71% bots
+  Nov 2025    14.03 bn of 20.07 bn            ≈ 70% bots
+  Dec 2025     7.25 bn of 14.28 bn            ≈ 51% bots
+```
+
+> **Roughly seven in ten requests hitting IRCTC are automated.** This is Indian Railways' own figure, not a blog estimate — and it independently corroborates the USENIX Security 2024 finding that 83.4% of entertainment-site traffic is automation.
+>
+> Bots are not a fringe nuisance to be mitigated. **They are the dominant traffic profile**, and no amount of throughput fixes that.
+
+Supporting evidence that the identity layer works: Aadhaar OTP is live on **322 trains**, and Railways reports **confirmed Tatkal availability time up ~65%** where it operates.
+
+---
+
+## 3. THE ALGORITHM STACK — what we actually build
+
+Decided. Not a menu.
+
+| # | Layer | Job | Algorithm | Cost | Origin |
+|---|---|---|---|---|---|
+| 0 | **Admission** | Is this a real, entitled person? | Signed pre-issued token, verified at edge | O(1) | ours |
+| 1 | **Fairness — order** | Who goes first? | **Randomised queue position** (seeded Fisher–Yates) | O(n) | **Ticketmaster** |
+| 2 | **Fairness — across stations** | How many for each boarding point? | **Max-min fair progressive filling** | O(B·D) | networking theory |
+| 3 | **Reject** | Is it sold out? | Per-leg atomic counter, short-circuit | **O(1)** | ours |
+| 4 | **Allocation — fit** | Does this berth work? | **Bitmask AND, commit by atomic OR/CAS** | **O(1)** | ours |
+| 5 | **Allocation — choice** | *Which* berth do we give? | **Fragmentation-aware best-fit** | O(B) | **ours (novel)** |
+| 6 | **Availability** | How many seats A→D? | Popcount over leg columns | O(B/64) | ours |
+| 7 | **Waitlist** | Sold out — now what? | **Auto-fulfilled candidate queue** | O(1) amortised | **China 12306** |
+| 8 | **Verification** | Prove we didn't cheat | Merge-sort canonicalisation → commitment hash → published seed | O(n log n) | SEBI model |
+| 9 | **Measurement** | Prove it's fairer | **Jain's fairness index** | O(n) | networking theory |
+
+### 3.1 The correctness core (layers 3–5)
+
+A berth is one 64-bit word — one bit per leg. A journey is a mask.
+
+```
+  legs:      NDLS──1──CNB──2──ALD──3──MGS──4──PNBE
+
+  berth 25   occupancy = 0110       (CNB→MGS booked)
+  request    ALD→PNBE  = 0011
+
+  fits?      0110 & 0011 = 0010 ≠ 0   →  NO, leg 3 clashes
+  commit     occupancy |= mask         →  one atomic OR
+```
+
+```go
+func (inv *Inventory) Book(mask uint64) int {
+    for l := 0; l < inv.legs; l++ {                          // O(1)-ish exact reject:
+        if mask&(1<<l) != 0 && atomic.LoadInt64(&inv.legFree[l]) == 0 {
+            return -1                                        // 99% of T+0 traffic
+        }
+    }
+    for i := range inv.berths {
+        for {
+            occ := atomic.LoadUint64(&inv.berths[i])
+            if occ&mask != 0 { break }                       // clashes, next berth
+            if atomic.CompareAndSwapUint64(&inv.berths[i], occ, occ|mask) {
+                decLegs(inv, mask)
+                return i                                     // won, lock-free
+            }
+        }
+    }
+    return -1
+}
+```
+
+**Double-booking becomes unrepresentable, not merely unlikely.** This is the direct fix for the double-allotments the CAG documented in 2006 — Bokaro→Patna and Ranchi→Patna handed the same berths.
+
+**Sizing:** ~5,000 reserved trains × ~1,200 berths × 8 bytes × 60 days ARP ≈ **3 GB for the entire national inventory.** It fits in RAM. Hence no database in the hot path, no Redis, no distributed locks.
+
+### 3.2 Our novel contribution — fragmentation-aware berth selection (layer 5)
+
+Knowing which berths *fit* still leaves the question of which one to *give*. Nobody in this space treats that as an optimisation, and it is where real capacity hides.
+
+```
+   Request: ALD→MGS (leg 3 only). Two berths fit:
+
+   berth 25   [ 1 | 1 | 0 | 0 ]   ← already busy on legs 1,2. Adjacent. Snug.
+   berth 99   [ 0 | 0 | 0 | 0 ]   ← pristine
+
+   first-fit takes 99  →  burns a whole berth on a one-leg hop.
+                          A future NDLS→PNBE passenger now has nowhere to sit.
+   best-fit  takes 25  →  packs tight, keeps 99 whole for a long journey.
+```
+
+This is **online interval-graph colouring**. Offline it is optimally solvable by greedy-on-start-time; online — bookings arrive one at a time and cannot be reassigned — first-fit is provably O(log n)-competitive. We implement a best-fit heuristic: score candidates by adjacency to existing bookings, prefer the tightest fit, hold unfragmented berths in reserve for long journeys.
+
+```go
+score := bits.OnesCount64(occ)   // prefer already-busy berths; keep empty ones whole
+```
+
+Build it as a **pluggable strategy** (`random` / `first-fit` / `best-fit`) so the demo switches live and the number moves on screen.
+
+### 3.3 Fairness across stations (layer 2)
+
+A train is a network: **legs are links with capacity, journeys are flows consuming every link they cross.** That makes fair seat allocation the bandwidth-allocation problem, solved in the 1980s as **max-min fairness** via **progressive filling**.
+
+```go
+for {
+    pick := -1
+    for i, d := range demands {
+        if alloc[i] >= d.Want || !fits(remaining, d.Mask) { continue }
+        if pick == -1 || alloc[i] < alloc[pick] { pick = i }   // least-satisfied first
+    }
+    if pick == -1 { break }
+    alloc[pick]++
+    consume(remaining, demands[pick].Mask)
+}
+```
+
+The guarantee, and the sentence to say out loud:
+
+> **No demand can be increased without decreasing another demand that is already smaller.**
+
+Today Delhi's sheer volume drowns Ranchi. Under progressive filling, Ranchi is served up to its fair share first, and a station wanting less than its share automatically donates the surplus — **so fairness costs no capacity.**
+
+### 3.4 What we deliberately do NOT build
+
+- Locks or mutexes in the allocation path
+- A database in the hot path — it's 3 GB, it lives in RAM
+- Redis, Kafka, ShardingSphere, service mesh
+- A linked list of booked segments per berth (more code, slower, needs locking, less safe)
+- A second write path for post-chart booking — it calls the same function
+
+**Merge sort is not the allocation algorithm.** Sorting answers "what order?"; this problem asks "do these overlap?" Merge sort appears once, in layer 8, to canonicalise applications before hashing so the fairness commitment reproduces across machines. That is its entire role.
+
+---
+
+## 4. WHAT WE COPY, AND FROM WHOM
+
+**We are borrowing design principles and building them ourselves.** No foreign technology is integrated, licensed, or procured.
+
+| From | What we take | Why it wins | Compliance |
+|---|---|---|---|
+| **Ticketmaster** 🇺🇸 | **Randomised queue position** — position assigned at random, not by arrival | Destroys the bot speed advantage with **almost no UX change**. User still books at 10:00, still gets an answer in seconds | 🟢 Clear |
+| **KORAIL** 🇰🇷 | **Pay after allocation**, with a claim deadline that returns unclaimed seats | Removes the lock-across-payment race *and* the debited-no-PNR class | 🟢 Clear — and the RBI-compliant option |
+| **12306** 🇨🇳 | **Auto-fulfilled candidate waitlist** — state your preference once, system matches cancellations for you | Fixes TQWL. China reports **~80% fulfilment**; India's TQWL almost never clears | 🟢 *without* their auto-debit — see §10 |
+| **Taiwan TRA** 🇹🇼 | **Unpaid-booking penalty** — repeat non-payment suspends booking rights | Kills inventory squatting. Near-zero effort | 🟡 needs appeal path |
+| **KAI** 🇮🇩 | **10% group-booking cap** + **staggered release by departure date** | Anti-bulk; spreads load across days instead of one instant | 🟢 Clear |
+| **SEBI** 🇮🇳 | **The audited computerised lottery principle** | Our strongest argument — see §5 | 🟢 Already Indian law |
+| **JR MARS / CONCERT** 🇯🇵🇮🇳 | **Single-writer partitioned inventory core** | Already how CONCERT works since 1994. Keep the good idea | 🟢 |
+| **Networking theory** | **Max-min fairness**, **Jain's index** | Provable fairness plus a standard metric we didn't invent | 🟢 |
+
+### What we explicitly reject
+
+| Rejected | From | Why |
+|---|---|---|
+| Auto-debit on candidate match | China | **RBI requires 24h pre-debit notice; they fulfil 20 min before departure.** Arithmetically impossible here |
+| Prepayment on application | China | Holding funds pre-service → RBI nodal/escrow + refund obligations. Taiwan's penalty achieves the same for free |
+| Yield-management pricing | Europe | Government decision. Rations by wealth. Out of scope |
+| CAPTCHA as a defence | everyone | Commercial solving services defeat it — USENIX documents this as routine |
+| Capacity-only modernisation | Bangladesh | See §11. The lesson, not the model |
+
+---
+
+## 5. Our strongest argument is Indian, not foreign
+
+The obvious attack: *"you can't allocate a public service by chance."*
+
+**SEBI already mandates exactly this.** When a mainboard IPO's retail portion is oversubscribed, allotment is by **computerised draw of lots, run by the registrar and audited by the stock exchange.**
+
+| SEBI IPO allotment | Our Tatkal design |
+|---|---|
+| Oversubscribed → computerised draw of lots | Oversubscribed → randomised queue |
+| **Equal chance regardless of application size** | **Equal chance regardless of speed** |
+| Goal: maximise unique investors served | Goal: max-min fairness across passengers |
+| Secure random algorithm, exchange-audited | Published commitment + verifiable seed |
+
+DDA housing draws and RTE school admissions work the same way.
+
+> **Lead with this, not with Korea.** India already allocates scarce, valuable public resources by audited computerised lottery — deliberately, so that trying harder doesn't improve your odds. We propose the identical principle for berths. It is a Railway Board policy decision, not a legal question.
+
+---
+
+## 6. Scope
+
+### In — P0 (no demo without these)
+Allocation core (bitmask, sharded by `(train,date)`, single-writer) · legacy mode toggle · randomised queue · mock identity issuing signed tokens · mock payment gateway with tunable latency/failure · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
+
+### In — P1 (high demo leverage)
+Berth-selection strategies (`random`/`first-fit`/`best-fit`) · max-min progressive filling · Jain index reporting · live dashboard · fragmentation visualiser · public draw-verification endpoint
+
+### In — P2 (only if ahead)
+Candidate/auto-fulfil waitlist · chart freeze + Tatkal release-to-waitlist (the CAG leak) · WAL persistence + crash-recovery demo · multi-shard across processes
+
+### Out — say so plainly
+Real Aadhaar/UIDAI (mocked; compliance is a genuine gate) · real payment gateway · RAC · multi-datacentre replication · migration tooling
+
+> **Judges respect a clean scope line more than a half-working feature.** Rehearse: *"deliberately out of scope, here's where it's designed, here's what shipping it needs."*
+
+---
+
+## 7. Architecture
+
+```
+   JMeter ──► Edge / Admission ──► ┌─ Token Service    (signed pass, pre-issued)
+              (token check,         ├─ Queue Randomiser (Fisher–Yates position)
+               fast reject)         ├─ Booking Orch.    (saga)
+                                    ├─ ALLOCATION CORE  (in-memory bitmaps, CAS)
+                                    ├─ Payment Saga     (async settle + compensate)
+                                    └─ Availability     (popcount projection)
+                                             │
+                                             ▼
+                                  Invariant Checker + Metrics + Jain index
+```
+
+**Stack:** Go for the allocation core — a tight in-memory state machine is exactly what it's for, and it ships as one binary. **Override if the team is Java-native**; the design is language-agnostic and hackathon hours are better spent on the demo than on learning a language.
+
+**Persistence:** append-only WAL to a local file. No database.
+
+---
+
+## 8. Build phases
+
+Priority-ordered, not clock-ordered. **Do not start a P1 item while any P0 is open.**
+
+### P0
+| # | Task | Serves |
+|---|---|---|
+| 1 | Train model: profile, stops, legs, berths; 3 seed trains | fixtures |
+| 2 | Allocation core: bitmask fit + CAS commit, sharded | the heart |
+| 3 | **Invariant checker** — scan all berths, assert zero overlap | Claim 1 |
+| 4 | Legacy mode: FCFS + lock across payment + 3-min timeout | the foil |
+| 5 | Mock payment gateway, tunable latency/failure | Claims 1, 5 |
+| 6 | Async payment saga: commit → settle → compensate; idempotency keys | correctness |
+| 7 | Token service: signed pass, pre-issued, entitlement in claims | Claim 2 |
+| 8 | **Randomised queue position** | Claim 2 |
+| 9 | Availability API (popcount) | completeness |
+| 10 | JMeter suites T1–T8 | all claims |
+| 11 | Metrics: req/s, allocations, rejects, oversells, tickets sold | the slides |
+
+### P1
+| # | Task | Serves |
+|---|---|---|
+| 12 | Berth-selection strategies, switchable at runtime | **Claim 4** |
+| 13 | Max-min progressive filling across boarding stations | **Claim 3** |
+| 14 | Jain's fairness index in metrics | **Claim 3** |
+| 15 | Live dashboard | demo |
+| 16 | Berth-calendar fragmentation visualiser | demo |
+| 17 | Draw-verification endpoint | trust |
+
+### P2
+Candidate waitlist · chart freeze + Tatkal release · WAL + recovery · multi-process shards
+
+---
+
+## 9. Do no harm
+
+**The people complaining today are not complaining about unfairness. They are complaining about broken promises** — money taken with no ticket, availability that wasn't true, a payment page that hung.
+
+That splits our work by risk:
+
+| Fix type | Who loses | Risk |
+|---|---|---|
+| **Reliability** — CAS correctness, payment decoupling, honest availability, idempotency | **Nobody.** Purely additive | ~zero |
+| **Fairness** — randomised queue, max-min | **People who win today.** Redistributive by definition | real |
+
+**Ship reliability first, fairness behind a flag.** If time runs short, we still have an unambiguous win.
+
+### New problems we could create, and the guard for each
+
+| New problem | Guard |
+|---|---|
+| "I used to get tickets by being quick" | **Randomised queue** — instant answer, no waiting. Plus hybrid instant slice |
+| **"My mother is ill, I can't wait for a draw"** | Randomised queue needs no waiting at all. This is why we chose it over a full lottery |
+| **"Fewer seats than before"** | **Surplus sweep + T8 regression gate.** Fairness that costs capacity does not ship |
+| "I don't know if I got it" | Answer in seconds, honest status throughout |
+| "No Aadhaar, no signal" | Counter path untouched — a live grievance we must not deepen |
+| "The draw is rigged" | Published commitment hash + verifiable seed |
+
+### The principle to state in the demo
+
+> **No one should be worse off than random.** Today a passenger at a small station has effectively zero chance against Delhi's volume and Delhi's bots. Our design lifts them to at least their fair share. Nobody is pushed *below* a coin flip — some people just stop getting far more than one.
+
+---
+
+## 10. Compliance — the mechanism, not its passport
+
+We import nothing, so vendor and procurement rules are moot. **But a borrowed mechanism does not become lawful because we wrote the code.**
+
+| Ours to satisfy | Requirement | How our design meets it |
+|---|---|---|
+| **Aadhaar** | Never store the number | Offline verification / VID / salted hash. **Also keeps UIDAI out of the 10:00 peak** — compliance and performance want the same thing |
+| **DPDP** | Consent, purpose limitation, SDF duties | Notice + purpose limits. **No behavioural profiling of children** — constrains bot-detection biometrics |
+| **CERT-In** | 180-day logs in India | Our append-only WAL satisfies it by construction |
+| **CERT-In** | Clock sync to NIC/NPL NTP | **A feature, not a burden** — a government-traceable clock is what makes "the window closed at 10:10:00" defensible |
+| **RBI** | Payment data in India only | Inventory core holds **no payment data at all**; regulated surface shrinks to settlement |
+| **RBI** | 24h pre-debit notice on e-mandates | **Why we use Korea's pay-after-win, not China's auto-debit** |
+
+---
+
+## 11. Risks
+
+| Risk | Mitigation |
+|---|---|
+| **Pretty UI before the core** | P0 is all backend. Dashboard is P1. Hold the line |
+| **JMeter left to the end** | It *is* the evidence. T1 running by end of day one |
+| **JMeter client is the bottleneck** | Separate machine; verify the rig before trusting any number |
+| **Claim 4 shows no improvement** | Depends on O–D mix. Test early; if flat, demote and lead with 1–3 |
+| **Fairness costs capacity** | **T8 gate.** If it costs capacity, cap the fairness — don't ship it |
+| **"You just rebuilt IRCTC"** | The comparison harness answers it. Show, don't argue |
+| **"Lottery isn't allowed"** | SEBI precedent (§5). And randomised queue isn't a lottery at all |
+
+---
+
+## 12. Defending the design
+
+**"Railways has thousands of engineers. Why hasn't this been done?"**
+> Much of it is policy, not engineering. Moving off first-come-first-served needs Railway Board approval, not a better algorithm. What *is* engineering — payment decoupling, the overlap invariant — is exactly what we built. The CAG documented the double-allotment bug in 2007 with real passengers; we fix it structurally.
+
+**"Isn't a lottery unfair? I need a ticket today."**
+> We didn't build a lottery. Randomised queue position means you still book at 10:00 and get an answer in seconds — the only change is that arriving at 10:00:00.003 stops beating 10:00:00.900. And the status quo isn't fair to you either: today that ticket goes to a bot with fifty sessions.
+
+**"Is random allocation even legal here?"**
+> SEBI mandates it for oversubscribed IPOs — computerised draw of lots, exchange-audited, equal chance regardless of application size. DDA housing and RTE admissions too. It's a policy decision, not a legal question.
+
+**"Why not just add servers?"**
+> None of the documented failures are throughput failures. They're boundary failures — a lock held across the wrong call, two write paths on one berth. **Bangladesh doubled capacity to 100,000 users and 8,000 tickets/min, earned praise, and passengers still say tickets vanish in minutes.** The official Indian modernisation targets 1.5 lakh bookings/min and fixes none of our table in §2. Our load test demonstrates that at any capacity.
+
+**"Could you copy China?"**
+> Not their payment path. They auto-debit up to 20 minutes before departure; RBI requires 24 hours' pre-debit notice. Arithmetically impossible. We took their waitlist idea and Korea's payment model.
+
+**"Isn't in-memory unsafe?"**
+> The whole national inventory is ~3 GB. Durability is a write-ahead log plus replication — how databases do it too; we removed a network hop and a lock manager. Per-train single-writer sharding isn't our invention, it's what CONCERT has done since 1994.
+
+**"Are bots even against the rules? Aren't you solving a non-problem?"**
+> They're prohibited three ways. IRCTC's T&C ban automation and scripting software outright. **Railways Act 1989 s.143** carries up to 3 years' imprisonment or ₹10,000 fine for unauthorised procurement and supply of tickets. And in **January 2025 the Supreme Court** (*Inspector, RPF Kottayam v. Mathew K Cherian*, 2025 INSC 51) held s.143 is **technology-neutral** and applies to e-tickets and to software used to bypass IRCTC restrictions. The precise line: booking to *sell on* is criminal; booking for yourself with a personal script isn't s.143, but still loses you the account. Railways blocked **60.43 billion bot requests in six months** — it is emphatically not a non-problem.
+
+**"Isn't simulating bots itself unethical?"**
+> We simulate attackers against **our own system only** — never production IRCTC. That's how any mitigation gets validated. We're building the defence, not the weapon.
+
+**"What's genuinely new?"**
+> Two things. Making leg-overlap violations *inexpressible* rather than tested-for. And fragmentation-aware berth packing — nobody treats berth *selection* as an optimisation, and it's worth real capacity on the same physical train.
+
+---
+
+## 13. JMeter test plan
+
+The suite **is** the evidence. Build it early.
+
+| # | Scenario | Setup | Assertion |
+|---|---|---|---|
+| **T1** | Oversell soak | 5,000 threads, random O–D pairs, both modes | Overlap violations: legacy `>0`, ours **`==0`** |
+| **T2** | Tatkal stampede | 10,000 threads, 1s ramp | Peak req/s, error rate, p99 |
+| **T3** | Randomised queue | Same load, revamp mode | Win-rate uncorrelated with arrival time |
+| **T4** | Bot fairness | 100 bots × 50 pre-staged sessions vs 5,000 humans | Bot win-rate: legacy ≫ share, ours ≈ share |
+| **T5** | Station fairness | Skewed demand across boarding points | **Jain index ~0.3 → ~0.95** |
+| **T6** | Slow gateway | 2–5s payment latency at peak | Legacy: lost bookings + orphan debits. Ours: **0** |
+| **T7** | Packing efficiency | Realistic O–D mix, cycle three strategies | best-fit > first-fit > random |
+| **T8** | **Capacity regression gate** | Fair mode vs FCFS baseline | **`tickets_sold(fair) >= tickets_sold(FCFS)`** — build-breaker |
+
+**Rig discipline:** fixed seed for reproducibility; JMeter on a separate machine; record client-side numbers. Judges will ask.
+
+> ### ⚠️ Hard rule: never point JMeter at irctc.co.in
+>
+> **Every load test runs against our own mock system. Production IRCTC is never touched.**
+>
+> Pointing a load generator at real IRCTC would breach their Terms & Conditions, sit in IT Act / CERT-In territory, and be pointless anyway — with 60 billion bot requests blocked in six months we would simply be classified as one more attacking source.
+>
+> **Say this out loud in the demo:** *"every number here comes from our own system; we never touched production IRCTC."* It costs nothing and judges notice.
+>
+> The framing: **we are not building a bot, we are building the defence against one.** Simulating an attacker against your own system is standard security engineering — it is how you prove a mitigation works.
+
+---
+
+## 14. Demo script (8 minutes)
+
+| Time | Beat |
+|---|---|
+| 0:00 | **The problem in one line.** A berth is a hotel room, legs are nights. Show the 2006 CAG double-allotment — two real passengers, one berth |
+| 1:00 | **T1 on legacy.** Oversells tick up live |
+| 2:00 | **Same load, our core.** Zero. Explain the bitmask — impossible, not unlikely |
+| 3:00 | **T4.** Bot win-rate collapses to fair share. "We didn't outrun the bots. We removed the race" |
+| 4:00 | **T5 + Jain index.** 0.3 → 0.95. Fair across stations, not just people |
+| 5:00 | **T7 + visualiser.** Berth calendars filling. "**+X% more passengers, same train, no new coaches**" |
+| 6:00 | **T8.** "And it cost us nothing — here's the capacity gate" |
+| 6:45 | **The SEBI argument.** Random allocation is already how India does this |
+| 7:15 | **Scope honesty + the policy blockers.** Close on what shipping would need |
+
+**Lead with the failure, not the architecture.** Judges remember the oversell counter climbing, then sitting at zero.
+
+---
+
+## 15. Open decisions
+
+| # | Decision | Owner | Blocks |
+|---|---|---|---|
+| 1 | **Layer 1 (IRCTC) only, or Layer 1 + 2 (CRIS)?** | Us / CRIS | Everything below §7 of the HLD |
+| 2 | **Is non-FCFS permissible?** | Railway Board | §3 layer 1 — though randomised queue is a far smaller ask than a lottery |
+| 3 | Commit before settlement — acceptable non-payment risk? | Finance | §4 KORAIL row |
+| 4 | **Real peak traffic profile and bot fraction** | **Us — measure now** | All sizing |
+| 5 | Actual quota tables per train/class | CRIS | Allocation core |
+| 6 | Aadhaar storage and audit model | Compliance | §10 |
+
+Items 1, 2 and 4 are blocking. **Item 4 is ours — start measuring immediately.** Every public capacity figure is a press release and they contradict each other (7,200 / 25,000 / 30,000 / 32,000 bookings per minute all appear in official-ish sources).
