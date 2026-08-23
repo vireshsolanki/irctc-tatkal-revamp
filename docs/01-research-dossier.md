@@ -195,6 +195,68 @@ Rolled out 2025:
 
 > **Note the new hot-path dependency.** Aadhaar OTP puts **UIDAI in the critical path at exactly 10:00:00**, along with an SMS gateway. You have traded a bot problem for a third-party-latency-and-rate-limit problem at peak. If you are doing infra work, **model UIDAI throughput and failure modes explicitly** — pre-authenticate and issue a short-lived booking token *before* the window opens rather than calling UIDAI during the stampede.
 
+### 2.7 Why Aadhaar OTP has not stopped bots — the bypass taxonomy `[B]`
+
+The obvious objection to this whole project: *"Aadhaar OTP has been mandatory since July 2025 — isn't the bot problem solved?"*
+
+It is not, and the reason is structural rather than a matter of enforcement effort.
+
+> **Aadhaar OTP proves *who* is booking. It says nothing about *how* they are booking.**
+> Identity and automation are orthogonal problems. The mandate only addresses the first.
+
+#### The five documented bypasses
+
+**1. Account takeover — and the OTP follows the attacker** `[B]`
+Credential stuffing against reused passwords, weak password policy and absent 2FA. Attackers then **change the registered mobile number and email**, so the Aadhaar OTP is delivered to *their* handset. The account remains genuinely Aadhaar-verified; only the operator changed. It simultaneously locks the real owner out of password reset and exposes their IRCTC e-wallet.
+
+**2. An open market in verified accounts** `[B]`
+Aadhaar-linked IRCTC IDs sell on Telegram and WhatsApp for **₹300–400 each**, across **40+ identified groups**, with sites offering verified IDs in bulk. Breached accounts are mined for profile data to confirm Aadhaar-verified status — **the mandate made verified accounts the premium product.**
+
+**3. The autofill tooling persists** `[B]`
+Software named **"Ocean"** plus browser extensions still autofill credentials, passenger details and payment fields, and bypass CAPTCHA. Updates are announced routinely on the selling channels.
+
+**4. Scope — only 322 trains** `[B]`
+As of December 2025, Aadhaar OTP for online Tatkal covers **322 trains** (211 at PRS counters as of 4 December), rolled out in phases. India operates thousands of trains with reserved accommodation. **On most of them there is no OTP gate at all.**
+
+**5. OTP gates the commit, not the traffic** `[B]`
+Search, availability polling and form staging are ungated and still run at machine speed. Only the final booking step is authenticated.
+
+> Point 5 resolves the apparent contradiction in §2.4. Railways reports **~70% of inbound traffic was automated in Oct–Dec 2025 — after the mandate.** Both facts hold: OTP does gate the last step, and bots still generate the overwhelming majority of requests hitting everything before it.
+
+#### What the mandate does and does not stop
+
+| Attack | Stopped by Aadhaar OTP? |
+|---|---|
+| Fake / bulk account farming | ✅ **Yes** — 3.03 crore IDs deactivated |
+| Automation on a genuinely owned verified account | ❌ No |
+| Stolen accounts with the mobile number swapped | ❌ No — OTP reaches the thief |
+| Rented or purchased verified accounts | ❌ No — ₹300–400 on Telegram |
+| Any train outside the 322 | ❌ No |
+| Pre-commit traffic (search, availability, staging) | ❌ No |
+
+The USENIX Security 2024 paper documents the identical adaptation in China `[A]`: real-name ticketing did not end the ecosystem, it **pushed it from scalper-owned bot farms to user-installed grabbing apps** running on the real user's device with their real credentials. Same mandate, same response.
+
+#### The argument that survives the most generous assumption
+
+> **Assume Aadhaar works perfectly** — no stolen accounts, no rented IDs, full rollout on every train, exactly one real verified human per account.
+>
+> **A verified person running a script still beats a verified person clicking a mouse.**
+>
+> Nothing about proving your identity makes you faster. While the rule is "fastest click wins," the fastest clicker wins — and that is a script, every time, operated by someone whose paperwork is entirely in order.
+
+**Aadhaar closed the fake-identity door. It cannot close the speed door, because it was never a measure about speed.** Changing the allocation model — randomised queue position, §5 — is the only intervention that touches the race itself.
+
+#### In fairness to the mandate
+
+It worked for what it targeted, and dismissing it is both wrong and a credibility risk in any presentation:
+
+- **3.03 crore** suspicious IDs deactivated, **4.86 crore** pushed to revalidation
+- **12,819** suspicious email domains blocked
+- **Akamai** bot mitigation deployed
+- **Confirmed Tatkal availability time up ~65%** on the 322 trains where OTP is live
+
+> The defensible position: **identity verification was necessary, and it worked. It is simply not sufficient, because it was never aimed at the race.** Our design completes it rather than duplicating it — Railways handles *who*, we handle *how fast*, and neither works alone.
+
 ---
 
 ## 3. Quota allocation — the real answer to your Q2 and Q3
@@ -416,6 +478,11 @@ You asked me to flag gaps. These are the ones that will actually determine wheth
 | **Railways enforcement data Jul–Dec 2025** | https://the420.in/irctc-deactivates-3cr-fake-ids-60bn-bot-attacks-foiled/ | 3.03 cr IDs, 60.43 bn bot requests, monthly split |
 | NewsOnAir — 3 crore IDs deactivated | https://www.newsonair.gov.in/government-deactivates-over-3-crore-suspicious-railway-user-ids/ | Government confirmation |
 | Gulf News — Aadhaar OTP on 322 trains | https://gulfnews.com/world/asia/india/aadhaar-otp-verification-now-in-322-trains-for-online-tatkal-booking-30-million-fake-user-ids-busted-1.500376493 | ~65% availability-time improvement |
+| **The Quint — Aadhaar-linked IRCTC accounts sold on Telegram** | https://www.thequint.com/news/aadhaar-linked-irctc-accounts-hacked-and-sold-on-telegram | ₹300–400/account, 40+ groups, credential stuffing, mobile-number swap, "Ocean" autofill |
+| India TV — Aadhaar OTP live on 322 trains | https://www.indiatvnews.com/news/india/aadhaar-otp-verification-for-online-tatkal-booking-now-active-in-322-trains-vaishnaw-in-parliament-2025-12-11-1021305 | Parliament statement; 211 trains at PRS counters |
+| The420 — Tatkal black market ecosystem | https://the420.in/india-railway-tatkal-ticket-black-market-scam-bots-aadhaar-fraud-irctc-exposed-online-racket/ | Bot + Aadhaar fraud racket structure |
+| Business Standard — 25mn IDs blocked | https://www.business-standard.com/india-news/irctc-blocks-25-million-user-ids-reason-ticket-fraud-prevention-125072600601_1.html | Enforcement scale |
+| Zee News — Operation Thunder, 387 touts | https://zeenews.india.com/india/rpf-arrests-387-touts-across-141-cities-in-crackdown-to-check-misuse-of-train-e-ticketing-and-tatkal-facilities-2211625.html | 276 locations, 141 cities |
 | **USENIX Security 2024 — ticket-grabbing apps** `[A]` | https://www.usenix.org/system/files/usenixsecurity24-liu-yijing.pdf | 758 apps, 3,121 versions; paid apps show *no* success-rate gain (p>0.05); 83.4% of entertainment traffic is automation |
 
 ### International `[B]`

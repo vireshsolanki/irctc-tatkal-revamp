@@ -377,6 +377,11 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 **"Isn't in-memory unsafe?"**
 > The whole national inventory is ~3 GB. Durability is a write-ahead log plus replication — how databases do it too; we removed a network hop and a lock manager. Per-train single-writer sharding isn't our invention, it's what CONCERT has done since 1994.
 
+**"Aadhaar OTP has been mandatory since July 2025 — hasn't Railways already fixed this?"**
+> It fixed half of it, and the half it fixed genuinely worked — 3.03 crore fake IDs deactivated, availability up ~65% on the 322 trains where OTP is live. But **Aadhaar proves *who* is booking, never *how*.** Verified accounts are traded on Telegram at ₹300–400; attackers swap the registered mobile so the OTP reaches them; it covers only 322 of thousands of reserved trains; and it gates the final commit while search and staging stay wide open — which is why ~70% of traffic was still automated in Oct–Dec 2025, *after* the mandate.
+>
+> **And the argument that survives even a perfect rollout:** assume no stolen accounts, no rented IDs, one real human per account. **A verified person running a script still beats a verified person clicking a mouse.** Proving your identity doesn't make you faster. Aadhaar closed the fake-identity door; only changing the allocation model closes the speed door. **We complete their work rather than duplicate it.** Full taxonomy in `docs/01-research-dossier.md` §2.7.
+
 **"Are bots even against the rules? Aren't you solving a non-problem?"**
 > They're prohibited three ways. IRCTC's T&C ban automation and scripting software outright. **Railways Act 1989 s.143** carries up to 3 years' imprisonment or ₹10,000 fine for unauthorised procurement and supply of tickets. And in **January 2025 the Supreme Court** (*Inspector, RPF Kottayam v. Mathew K Cherian*, 2025 INSC 51) held s.143 is **technology-neutral** and applies to e-tickets and to software used to bypass IRCTC restrictions. The precise line: booking to *sell on* is criminal; booking for yourself with a personal script isn't s.143, but still loses you the account. Railways blocked **60.43 billion bot requests in six months** — it is emphatically not a non-problem.
 
