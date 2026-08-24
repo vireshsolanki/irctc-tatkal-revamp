@@ -3,7 +3,6 @@ package alloc
 import (
 	"fmt"
 	"math/bits"
-	"math/rand"
 	"sync/atomic"
 )
 
@@ -88,38 +87,38 @@ func (inv *Inventory) BookWithStrategy(mask uint64, strategy Strategy, seed int6
 	if mask == 0 || inv == nil || mask>>inv.legs != 0 {
 		return -1
 	}
-
-	for leg := 0; leg < inv.legs; leg++ {
-		if mask&(uint64(1)<<leg) == 0 {
-			continue
-		}
-		if atomic.LoadInt64(&inv.legFree[leg]) == 0 {
-			return -1
-		}
+	if inv.fastReject(mask) {
+		return -1
 	}
 
-	for {
-		candidates := inv.candidates(mask)
-		if len(candidates) == 0 {
-			return -1
-		}
-
-		target := chooseCandidate(candidates, strategy, seed)
-		if target < 0 {
-			return -1
-		}
-
-		for {
-			occ := atomic.LoadUint64(&inv.berths[target])
-			if occ&mask != 0 {
-				break
+	for pass := 0; pass < 3; pass++ {
+		switch strategy {
+		case StrategyBestFit:
+			berth, occ, ok := inv.Probe(mask, strategy, seed, pass)
+			if !ok {
+				return -1
 			}
-			if atomic.CompareAndSwapUint64(&inv.berths[target], occ, occ|mask) {
+			if atomic.CompareAndSwapUint64(&inv.berths[berth], occ, occ|mask) {
 				inv.decrementLegs(mask)
-				return target
+				return berth
 			}
+		default:
+			start := inv.startOffset(seed, pass)
+			for n := 0; n < len(inv.berths); n++ {
+				berth := (start + n) % len(inv.berths)
+				occ := atomic.LoadUint64(&inv.berths[berth])
+				if occ&mask != 0 {
+					continue
+				}
+				if atomic.CompareAndSwapUint64(&inv.berths[berth], occ, occ|mask) {
+					inv.decrementLegs(mask)
+					return berth
+				}
+			}
+			return -1
 		}
 	}
+	return -1
 }
 
 // Snapshot returns a point-in-time copy of berth occupancy words.
@@ -143,6 +142,14 @@ func (inv *Inventory) Legs() int {
 	return inv.legs
 }
 
+// Berths returns the number of berths tracked by the inventory.
+func (inv *Inventory) Berths() int {
+	if inv == nil {
+		return 0
+	}
+	return len(inv.berths)
+}
+
 // Available counts how many berths can satisfy mask at the current instant.
 func (inv *Inventory) Available(mask uint64) int {
 	if inv == nil || mask == 0 || mask>>inv.legs != 0 {
@@ -150,7 +157,8 @@ func (inv *Inventory) Available(mask uint64) int {
 	}
 
 	free := 0
-	for _, occ := range inv.Snapshot() {
+	for berth := range inv.berths {
+		occ := atomic.LoadUint64(&inv.berths[berth])
 		if occ&mask == 0 {
 			free++
 		}
@@ -230,10 +238,85 @@ func (inv *Inventory) CheckInvariants() error {
 // OccupiedLegs returns the number of currently occupied leg bits.
 func (inv *Inventory) OccupiedLegs() int {
 	total := 0
-	for _, occ := range inv.Snapshot() {
-		total += bits.OnesCount64(occ)
+	for berth := range inv.berths {
+		total += bits.OnesCount64(atomic.LoadUint64(&inv.berths[berth]))
 	}
 	return total
+}
+
+// Probe returns a berth candidate and the occupancy word observed during the
+// scan without mutating local state. The booking tier uses this when the local
+// bitmap is only a fast reject filter and the durable store decides the commit.
+func (inv *Inventory) Probe(mask uint64, strategy Strategy, seed int64, pass int) (int, uint64, bool) {
+	if inv == nil || mask == 0 || mask>>inv.legs != 0 || inv.fastReject(mask) {
+		return -1, 0, false
+	}
+
+	start := inv.startOffset(seed, pass)
+	if strategy != StrategyBestFit {
+		for n := 0; n < len(inv.berths); n++ {
+			berth := (start + n) % len(inv.berths)
+			occ := atomic.LoadUint64(&inv.berths[berth])
+			if occ&mask == 0 {
+				return berth, occ, true
+			}
+		}
+		return -1, 0, false
+	}
+
+	bestBerth, bestOcc, bestScore := -1, uint64(0), -1
+	for n := 0; n < len(inv.berths); n++ {
+		berth := (start + n) % len(inv.berths)
+		occ := atomic.LoadUint64(&inv.berths[berth])
+		if occ&mask != 0 {
+			continue
+		}
+		if score := bits.OnesCount64(occ); score > bestScore {
+			bestBerth, bestOcc, bestScore = berth, occ, score
+		}
+	}
+	if bestBerth < 0 {
+		return -1, 0, false
+	}
+	return bestBerth, bestOcc, true
+}
+
+// Occupancy returns the current occupancy word for one berth.
+func (inv *Inventory) Occupancy(berth int) uint64 {
+	if inv == nil || berth < 0 || berth >= len(inv.berths) {
+		return 0
+	}
+	return atomic.LoadUint64(&inv.berths[berth])
+}
+
+// SyncOccupancy updates the local in-memory hint to an authoritative occupancy
+// word and repairs the exact per-leg counters from the bit delta.
+func (inv *Inventory) SyncOccupancy(berth int, next uint64) bool {
+	if inv == nil || berth < 0 || berth >= len(inv.berths) || next>>inv.legs != 0 {
+		return false
+	}
+
+	for {
+		current := atomic.LoadUint64(&inv.berths[berth])
+		if current == next {
+			return true
+		}
+		if !atomic.CompareAndSwapUint64(&inv.berths[berth], current, next) {
+			continue
+		}
+		added := next &^ current
+		removed := current &^ next
+		for leg := 0; leg < inv.legs; leg++ {
+			bit := uint64(1) << leg
+			switch {
+			case added&bit != 0:
+				atomic.AddInt64(&inv.legFree[leg], -1)
+			case removed&bit != 0:
+				atomic.AddInt64(&inv.legFree[leg], 1)
+			}
+		}
+		return true
+	}
 }
 
 func (inv *Inventory) decrementLegs(mask uint64) {
@@ -259,45 +342,22 @@ func validMask(legs int) uint64 {
 	return (uint64(1) << legs) - 1
 }
 
-type candidate struct {
-	berth int
-	occ   uint64
-	score int
-}
-
-func (inv *Inventory) candidates(mask uint64) []candidate {
-	candidates := make([]candidate, 0, len(inv.berths))
-	for berth := range inv.berths {
-		occ := atomic.LoadUint64(&inv.berths[berth])
-		if occ&mask == 0 {
-			candidates = append(candidates, candidate{
-				berth: berth,
-				occ:   occ,
-				score: bits.OnesCount64(occ),
-			})
+func (inv *Inventory) fastReject(mask uint64) bool {
+	for leg := 0; leg < inv.legs; leg++ {
+		if mask&(uint64(1)<<leg) != 0 && atomic.LoadInt64(&inv.legFree[leg]) == 0 {
+			return true
 		}
 	}
-	return candidates
+	return false
 }
 
-func chooseCandidate(candidates []candidate, strategy Strategy, seed int64) int {
-	if len(candidates) == 0 {
-		return -1
+func (inv *Inventory) startOffset(seed int64, pass int) int {
+	if len(inv.berths) == 0 {
+		return 0
 	}
-
-	switch strategy {
-	case StrategyBestFit:
-		best := candidates[0]
-		for _, current := range candidates[1:] {
-			if current.score > best.score {
-				best = current
-			}
-		}
-		return best.berth
-	case StrategyRandom:
-		rng := rand.New(rand.NewSource(seed + int64(len(candidates))*7919))
-		return candidates[rng.Intn(len(candidates))].berth
-	default:
-		return candidates[0].berth
+	if pass == 0 {
+		return 0
 	}
+	mix := uint64(seed) ^ (uint64(pass+1) * 0x9e3779b97f4a7c15)
+	return int(mix % uint64(len(inv.berths)))
 }

@@ -7,6 +7,7 @@ import (
 
 	"tatkal/internal/alloc"
 	"tatkal/internal/inventory"
+	"tatkal/internal/store"
 )
 
 func TestRegistryFeedAndRecovery(t *testing.T) {
@@ -17,11 +18,13 @@ func TestRegistryFeedAndRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadDir() error = %v", err)
 	}
+	memStore := store.NewMemoryStore()
 
 	registry, err := NewInventoryRegistry(trains, RegistryOptions{
 		DataDir:         dataDir,
 		DefaultStrategy: alloc.StrategyBestFit,
 		SnapshotEvery:   1,
+		Store:           memStore,
 	})
 	if err != nil {
 		t.Fatalf("NewInventoryRegistry() error = %v", err)
@@ -52,6 +55,7 @@ func TestRegistryFeedAndRecovery(t *testing.T) {
 		DataDir:         dataDir,
 		DefaultStrategy: alloc.StrategyBestFit,
 		SnapshotEvery:   1,
+		Store:           memStore,
 	})
 	if err != nil {
 		t.Fatalf("NewInventoryRegistry(reloaded) error = %v", err)

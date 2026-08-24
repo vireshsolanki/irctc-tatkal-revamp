@@ -215,3 +215,26 @@ func TestBookWithStrategy(t *testing.T) {
 		}
 	})
 }
+
+func BenchmarkBookParallel(b *testing.B) {
+	inv := NewInventory(1200, 16)
+	masks := []uint64{
+		Mask(0, 2),
+		Mask(1, 4),
+		Mask(4, 6),
+		Mask(6, 9),
+		Mask(9, 12),
+		Mask(12, 15),
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		var i uint64
+		for pb.Next() {
+			mask := masks[i%uint64(len(masks))]
+			_ = inv.BookWithStrategy(mask, StrategyFirstFit, int64(i))
+			i++
+		}
+	})
+}

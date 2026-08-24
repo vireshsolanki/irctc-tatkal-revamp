@@ -1,6 +1,7 @@
 package booking
 
 import (
+	"context"
 	"fmt"
 	"sort"
 	"strings"
@@ -9,13 +10,14 @@ import (
 
 	"tatkal/internal/alloc"
 	"tatkal/internal/inventory"
-	"tatkal/internal/wal"
+	"tatkal/internal/store"
 )
 
 type RegistryOptions struct {
 	DataDir         string
 	DefaultStrategy alloc.Strategy
 	SnapshotEvery   int
+	Store           store.Store
 }
 
 type ProjectionSnapshot struct {
@@ -50,7 +52,7 @@ type ShardSummary struct {
 type InventoryRegistry struct {
 	profiles        map[string]inventory.TrainProfile
 	shards          sync.Map
-	dataDir         string
+	store           store.Store
 	defaultStrategy alloc.Strategy
 	snapshotEvery   int
 }
@@ -100,7 +102,7 @@ type Shard struct {
 	Profile     inventory.TrainProfile
 	Inventory   *alloc.Inventory
 
-	wal             *wal.Log
+	store           store.Store
 	defaultStrategy alloc.Strategy
 	snapshotEvery   int
 
@@ -116,19 +118,19 @@ type Shard struct {
 
 func NewInventoryRegistry(trains []inventory.TrainProfile, options ...RegistryOptions) (*InventoryRegistry, error) {
 	opts := RegistryOptions{
-		DataDir:         "data/wal",
 		DefaultStrategy: alloc.StrategyBestFit,
 		SnapshotEvery:   10,
+		Store:           store.NewMemoryStore(),
 	}
 	if len(options) > 0 {
-		if options[0].DataDir != "" {
-			opts.DataDir = options[0].DataDir
-		}
 		if options[0].DefaultStrategy != "" {
 			opts.DefaultStrategy = options[0].DefaultStrategy
 		}
 		if options[0].SnapshotEvery > 0 {
 			opts.SnapshotEvery = options[0].SnapshotEvery
+		}
+		if options[0].Store != nil {
+			opts.Store = options[0].Store
 		}
 	}
 
@@ -144,10 +146,21 @@ func NewInventoryRegistry(trains []inventory.TrainProfile, options ...RegistryOp
 	}
 	return &InventoryRegistry{
 		profiles:        profiles,
-		dataDir:         opts.DataDir,
+		store:           opts.Store,
 		defaultStrategy: opts.DefaultStrategy,
 		snapshotEvery:   opts.SnapshotEvery,
 	}, nil
+}
+
+func (r *InventoryRegistry) Store() store.Store {
+	return r.store
+}
+
+func (r *InventoryRegistry) Health(ctx context.Context) store.Health {
+	if r.store == nil {
+		return store.Health{Ready: false, Warm: false, Detail: "store is not configured"}
+	}
+	return r.store.Health(ctx)
 }
 
 func (r *InventoryRegistry) Availability(trainNumber, classCode, originCode, destinationCode string, journeyDate time.Time) (int, error) {
@@ -238,7 +251,7 @@ func (r *InventoryRegistry) Summaries() []ShardSummary {
 			UpdatedAt:       shard.updatedAt,
 			Sequence:        shard.sequence,
 			OccupiedLegs:    shard.Inventory.OccupiedLegs(),
-			Berths:          len(shard.Inventory.Snapshot()),
+			Berths:          shard.Inventory.Berths(),
 			DefaultStrategy: string(shard.defaultStrategy),
 			Frozen:          shard.frozen,
 		})
@@ -259,12 +272,28 @@ func (r *InventoryRegistry) shard(profile inventory.TrainProfile, classCode stri
 		return value.(*Shard), nil
 	}
 
-	log, err := wal.Open(r.dataDir, key)
+	spec := store.ShardSpec{
+		Key:         key,
+		TrainNumber: profile.Number,
+		ClassCode:   normalizedClass,
+		JourneyDate: journeyDate.Format("2006-01-02"),
+		Berths:      berths,
+		Legs:        profile.Legs(),
+	}
+	if err := r.store.EnsureShard(context.Background(), spec); err != nil {
+		return nil, err
+	}
+	state, err := r.store.LoadShard(context.Background(), spec)
 	if err != nil {
 		return nil, err
 	}
 
-	inv := alloc.NewInventory(berths, profile.Legs())
+	var inv *alloc.Inventory
+	if len(state.Occupancy) > 0 {
+		inv = alloc.NewInventoryFromOccupancy(state.Occupancy, profile.Legs())
+	} else {
+		inv = alloc.NewInventory(berths, profile.Legs())
+	}
 	shard := &Shard{
 		Key:               key,
 		TrainNumber:       profile.Number,
@@ -272,14 +301,13 @@ func (r *InventoryRegistry) shard(profile inventory.TrainProfile, classCode stri
 		JourneyDate:       journeyDate.Format("2006-01-02"),
 		Profile:           profile,
 		Inventory:         inv,
-		wal:               log,
+		store:             r.store,
 		defaultStrategy:   r.defaultStrategy,
 		snapshotEvery:     r.snapshotEvery,
 		ops:               make(chan any, 64),
 		availabilityCache: make(map[string]int),
-	}
-	if err := shard.restore(); err != nil {
-		return nil, err
+		sequence:          state.Sequence,
+		frozen:            state.Frozen,
 	}
 	shard.refreshProjection(time.Now())
 	go shard.loop()
@@ -354,50 +382,63 @@ func (s *Shard) loop() {
 			if strategy == "" {
 				strategy = s.defaultStrategy
 			}
-			berth := s.Inventory.BookWithStrategy(req.mask, strategy, req.seed)
-			if berth < 0 {
-				req.resp <- reserveResponse{berth: -1}
-				continue
+
+			berth := -1
+			for pass := 0; pass < 3; pass++ {
+				candidate, occ, ok := s.Inventory.Probe(req.mask, strategy, req.seed, pass)
+				if !ok {
+					break
+				}
+				result, err := s.store.TryReserve(context.Background(), store.ReserveRequest{
+					ShardKey:          s.Key,
+					Berth:             candidate,
+					Mask:              req.mask,
+					ExpectedOccupancy: occ,
+				})
+				if err != nil {
+					req.resp <- reserveResponse{berth: -1, err: err}
+					berth = -1
+					break
+				}
+				if !s.Inventory.SyncOccupancy(candidate, result.Occupancy) {
+					req.resp <- reserveResponse{berth: -1, err: fmt.Errorf("booking: sync occupancy failed for berth %d", candidate)}
+					berth = -1
+					break
+				}
+				if !result.Committed {
+					continue
+				}
+				berth = candidate
+				s.sequence = result.Sequence
+				s.mutations++
+				s.refreshProjection(time.Now())
+				_ = s.maybeSnapshot()
+				break
 			}
-			mutation := wal.Mutation{
-				Sequence: s.sequence + 1,
-				At:       time.Now(),
-				Type:     "reserve",
-				Berth:    berth,
-				Mask:     req.mask,
-				Strategy: string(strategy),
-				Seed:     req.seed,
-			}
-			if err := s.wal.Append(mutation); err != nil {
-				_ = s.Inventory.Release(berth, req.mask)
-				req.resp <- reserveResponse{berth: -1, err: err}
-				continue
-			}
-			s.sequence = mutation.Sequence
-			s.mutations++
-			s.refreshProjection(mutation.At)
-			_ = s.maybeSnapshot()
 			req.resp <- reserveResponse{berth: berth}
 		case releaseRequest:
-			if !s.Inventory.Release(req.berth, req.mask) {
-				req.resp <- fmt.Errorf("booking: release failed for berth %d", req.berth)
-				continue
-			}
-			mutation := wal.Mutation{
-				Sequence: s.sequence + 1,
-				At:       time.Now(),
-				Type:     "release",
-				Berth:    req.berth,
-				Mask:     req.mask,
-				Reason:   req.reason,
-			}
-			if err := s.wal.Append(mutation); err != nil {
+			expected := s.Inventory.Occupancy(req.berth)
+			result, err := s.store.Release(context.Background(), store.ReleaseRequest{
+				ShardKey:          s.Key,
+				Berth:             req.berth,
+				Mask:              req.mask,
+				ExpectedOccupancy: expected,
+			})
+			if err != nil {
 				req.resp <- err
 				continue
 			}
-			s.sequence = mutation.Sequence
+			if !result.Committed {
+				req.resp <- fmt.Errorf("booking: release failed for berth %d", req.berth)
+				continue
+			}
+			if !s.Inventory.SyncOccupancy(req.berth, result.Occupancy) {
+				req.resp <- fmt.Errorf("booking: sync occupancy failed for berth %d", req.berth)
+				continue
+			}
+			s.sequence = result.Sequence
 			s.mutations++
-			s.refreshProjection(mutation.At)
+			s.refreshProjection(time.Now())
 			_ = s.maybeSnapshot()
 			req.resp <- nil
 		case availabilityRequest:
@@ -424,52 +465,17 @@ func (s *Shard) loop() {
 				req.resp <- nil
 				continue
 			}
-			mutation := wal.Mutation{
-				Sequence: s.sequence + 1,
-				At:       time.Now(),
-				Type:     "freeze",
-				Reason:   req.reason,
-			}
-			if err := s.wal.Append(mutation); err != nil {
+			if err := s.store.Freeze(context.Background(), s.Key, req.reason); err != nil {
 				req.resp <- err
 				continue
 			}
-			s.sequence = mutation.Sequence
-			s.mutations++
 			s.frozen = true
-			s.refreshProjection(mutation.At)
+			s.mutations++
+			s.refreshProjection(time.Now())
 			_ = s.maybeSnapshot()
 			req.resp <- nil
 		}
 	}
-}
-
-func (s *Shard) restore() error {
-	snapshot, mutations, err := s.wal.Load()
-	if err != nil {
-		return err
-	}
-	if len(snapshot.Occupancy) > 0 {
-		s.Inventory = alloc.NewInventoryFromOccupancy(snapshot.Occupancy, s.Profile.Legs())
-		s.sequence = snapshot.Sequence
-	}
-	s.frozen = snapshot.Frozen
-	for _, mutation := range mutations {
-		switch mutation.Type {
-		case "reserve":
-			if !s.Inventory.Apply(mutation.Berth, mutation.Mask) {
-				return fmt.Errorf("booking: replay reserve failed on berth %d for shard %s", mutation.Berth, s.Key)
-			}
-		case "release":
-			if !s.Inventory.Release(mutation.Berth, mutation.Mask) {
-				return fmt.Errorf("booking: replay release failed on berth %d for shard %s", mutation.Berth, s.Key)
-			}
-		case "freeze":
-			s.frozen = true
-		}
-		s.sequence = mutation.Sequence
-	}
-	return nil
 }
 
 func (s *Shard) refreshProjection(updatedAt time.Time) {
@@ -491,7 +497,8 @@ func (s *Shard) maybeSnapshot() error {
 	if s.snapshotEvery <= 0 || s.mutations%s.snapshotEvery != 0 {
 		return nil
 	}
-	return s.wal.SaveSnapshot(wal.Snapshot{
+	return s.store.SaveSnapshot(context.Background(), store.Snapshot{
+		ShardKey:  s.Key,
 		Sequence:  s.sequence,
 		CreatedAt: time.Now(),
 		Occupancy: s.Inventory.Snapshot(),

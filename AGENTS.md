@@ -8,7 +8,18 @@ Read this before writing any code.
 
 A production-grade, fairer replacement for IRCTC Tatkal seat allocation.
 
-**State: a working prototype exists in `backend/` (5,521 lines, tests green). It is not production-ready.** Your job is to take it there.
+**State (reviewed 2026-08-24): the allocation core is proven and fast. Storage, account plane and deploy scaffolding are in. Five items remain before load testing the full stack.**
+
+Measured on the current tree, not estimated:
+
+```
+  10,000 concurrent goroutines, 1,200 berths   →  0 overlap violations, 0 lost updates
+  BenchmarkBookParallel     89.14 ns/op    0 B/op    0 allocs/op
+  BenchmarkFastReject        0.65 ns/op    0 B/op    0 allocs/op
+  End-to-end: availability → book → async settle → confirmed → ledger reconciled  ✅
+```
+
+**The allocator is ~3 orders of magnitude faster than the 50k/s target. It is not the bottleneck. Do not "optimise" it further — protect it instead (§Do not regress).**
 
 | File | Read when |
 |---|---|
@@ -105,66 +116,89 @@ backend/
   internal/token/          signed booking tokens
   internal/api/            HTTP handlers
   internal/metrics/        counters + invariant checker
+Dockerfile                 (repo root)
+docker-compose.yml         (repo root) localstack + postgres + redis + app
 deploy/
-  Dockerfile               multi-stage, static, one image
-  docker-compose.yml       localstack + postgres + redis + app
-  init/                    LocalStack table + seed bootstrap
-  terraform/               ECS, ALB, DynamoDB, RDS, ElastiCache, schedules
-jmeter/                    T1–T8 plans
+  init/localstack/         table bootstrap, SQS, DDB seed, ECS stack
+  init/postgres/           schema + seed
+  localstack/              ecs-fargate-stack.yml
+  terraform/               ← TO CREATE: ECS, ALB, DynamoDB, RDS, ElastiCache, schedules
+jmeter/                    ← TO CREATE: T1–T8 plans
+Makefile                   ← TO CREATE: up · test · bench · load · down
 ```
 
 ---
 
-## Build order — production
+## Where we are
 
-**Strictly in order. Do not start a milestone while the previous one is open.**
-
-### M0 — clear the decks
-1. **Delete `internal/cluster`** and its wiring in `main.go`
-2. **Delete `internal/booking/legacy.go` + tests**, the `mode` flag, `resolveMode`, the `case "legacy"` branch, `defaultMode`
-3. Add `OrderPolicy` (`arrival` | `randomised`) so the comparison survives as a flag
-4. Auth on `/tokens/issue`, `/cluster/*` (now gone), `/chart/freeze` — `CODEX-REVIEW.md` §4.1–4.2
-5. Request body limits + array caps — §4.3
-6. HTTP server timeouts + graceful SIGTERM shutdown — §4.4
-7. Reject empty/over-long idempotency keys; verify token **before** `LoadOrStore` — §5.1–5.2
-
-### M1 — storage (the big one)
-8. `internal/store` with a `Store` interface; **in-memory impl first**, so tests stay fast
-9. DynamoDB impl: berth items keyed `T#<train>#<date>#<class>#B#<berth>` — **berth in the partition key**
-10. Conditional write commit; treat `ConditionalCheckFailedException` exactly like a failed CAS — continue the scan
-11. Replace `internal/wal` with `store`
-12. Idempotency as DynamoDB items with TTL — **supersedes the §3.1 reaper entirely**
-13. Ledger as DynamoDB items
-14. S3 snapshot write + cold-start restore; Streams replay to catch up
-15. `/healthz` reports **warm/ready**, not a constant `true`
-
-### M2 — hot path performance
-16. Allocation-free `BookWithStrategy`, bounded passes, randomised start offset — §3.3
-17. Allocation-free `Available()` — §3.3
-18. Bounded settlement worker pool with backpressure → `503 Retry-After` — §3.2
-19. `BenchmarkBookParallel` with `-benchmem`. **Target: 0 allocs/op**
-20. Reject-ratio metric — tier 1 must filter ~99%, and it is what keeps the DynamoDB bill sane
-
-### M3 — account plane
-21. `internal/accounts` — Postgres: users, passenger master list, booking history, consent + audit
-22. `internal/otp` — Redis: Aadhaar OTP challenges, session revocation denylist, login throttle
-23. Never store an Aadhaar number. Salted hash or UIDAI reference only
-24. **Assert the boundary in code**: booking path must not import `accounts` or `otp`
-
-### M4 — infrastructure
-25. `deploy/Dockerfile` — multi-stage, static, non-root
-26. `deploy/docker-compose.yml` — LocalStack (DynamoDB, Streams, S3) + Postgres + Redis
-27. `deploy/init/` — create table, enable Streams and TTL, seed trains
-28. Terraform: ECS services by role, ALB, DynamoDB with explicit `WarmThroughput`, RDS, ElastiCache
-29. Scheduled scaling — **09:30 IST = 04:00 UTC**, on-demand during windows (`PLAN.md` §7.5)
-30. Makefile: `up`, `test`, `bench`, `load`, `down`
-
-### M5 — proof
-31. JMeter T1–T8 (`PLAN.md` §13)
-32. **Degradation test: stop Postgres and Redis, T1–T8 must still pass.** If a booking test fails, something crept into the hot path
-33. Fairness metrics: Jain's index, reject ratio, tickets sold
+| Milestone | Status |
+|---|---|
+| **M0** clear the decks | 🟡 Hardening done; **cluster + legacy still present, auth missing** |
+| **M1** storage | ✅ `store` interface + memory/DynamoDB, wired into booking, idempotency with TTL, `/healthz` warm-aware |
+| **M2** hot path | ✅ Allocation-free, bounded settler pool, benchmarks green |
+| **M3** account plane | 🟡 `accounts` + `otp` exist and `boundary_test.go` enforces isolation — **but zero tests** |
+| **M4** infrastructure | 🟡 Dockerfile, compose (localstack 3.7 / postgres 16 / redis 7), deploy/init — **no Makefile** |
+| **M5** proof | 🔴 Not started — no JMeter plans |
 
 ---
+
+## Do this next — in order
+
+### 1. 🔴 Finish M0 — it is the only thing left that is actively misleading
+- **Delete `internal/cluster`** entirely, and its wiring in `main.go`. It simulates an ownership model that DynamoDB conditional writes made unnecessary. Anyone reading the repo will think it is real.
+- **Delete `internal/booking/legacy.go` + tests**, the `mode` flag, `resolveMode`, the `case "legacy"` branch, `defaultMode`.
+- Keep the comparison as `OrderPolicy` (`arrival` | `randomised`) on the one code path.
+
+### 2. 🔴 Auth on privileged endpoints
+`/tokens/issue` is unauthenticated. **Anyone can mint a token with any subject and any entitlement, which bypasses the entire identity layer the fairness thesis rests on.** Same for `/chart/freeze`.
+
+Add an `adminOnly` middleware checking a key from env. Do not put token issuance on the public listener.
+
+*(It does not block load testing — it makes testing easier. It absolutely blocks deployment.)*
+
+### 3. 🔴 Tests for `internal/store`
+`store` is now the source of truth for idempotency and the ledger and **has no tests at all**. Load-testing the DynamoDB path before this produces failures nobody can attribute.
+
+Write **one suite that runs against both implementations** — memory and DynamoDB-on-LocalStack. Cover: claim/idempotency race under concurrency, TTL expiry, `ConditionalCheckFailedException` handled as a lost CAS, ledger append ordering, snapshot round-trip.
+
+Do the same for `accounts` and `otp`.
+
+### 4. 🟡 `feedLimiter` — unbounded map behind a global mutex
+`api.go` `allowFeedRequest` never evicts keys and serialises every call. It only guards `/feed/availability`, so it does **not** block booking load tests — but fix it before load-testing the feed. Sharded buckets + periodic eviction, and a token bucket rather than a fixed window (a fixed window allows 2× the limit across a boundary).
+
+### 5. 🔴 M5 — JMeter plans + Makefile
+T1–T8 from `PLAN.md` §13, plus the degradation run with Postgres and Redis stopped. `Makefile`: `up`, `test`, `bench`, `load`, `down`.
+
+---
+
+## Load testing — how to run it
+
+**Booking load tests can start now** on the memory store. Nothing blocks them.
+
+```bash
+TATKAL_STORE_DRIVER=memory ./tatkal -addr :8080 -payment-latency 3s
+```
+
+> 🔴 **Always set `-payment-latency` to something realistic (2–5s).** At the default of 0 the settler pool never exercises backpressure. With real latency, 32 workers and a 1024 buffer will saturate and shed — **that is correct behaviour**, but you must see it happen and size the pool deliberately rather than discover it on stage.
+
+Sequence: memory store first (proves claims 1, 2, 5 with no infrastructure) → write `store` tests → then LocalStack and the DynamoDB path.
+
+---
+
+## Do not regress
+
+The numbers below are the bar. Any change that moves them the wrong way is a defect, not a trade-off.
+
+| Guard | Requirement |
+|---|---|
+| **Allocations on the booking path** | **0 allocs/op.** Keep a `-benchmem` benchmark in CI |
+| Overlap violations under concurrency | **Exactly 0**, always |
+| `internal/alloc` dependencies | **stdlib only.** No AWS SDK, ever |
+| Booking path imports | Must not reach `accounts` or `otp` — `boundary_test.go` enforces this |
+| Goroutines | Bounded. Never `go` per request |
+| In-memory maps | Bounded or TTL'd. Never unbounded |
+
+If you need to touch `internal/alloc`, run the benchmarks before and after and put both numbers in the PR description.
 
 ## Conventions
 
@@ -204,7 +238,8 @@ Five numbers, produced by JMeter against the real system:
 
 Plus two production gates:
 
-| Gate | Requirement |
-|---|---|
-| **Survives 50k req/s** | 0 allocs/op on the booking path; bounded goroutines; no unbounded map |
-| **Survives losing the account plane** | Postgres + Redis stopped, T1–T8 still green |
+| Gate | Requirement | Current |
+|---|---|---|
+| **Survives 50k req/s** | 0 allocs/op; bounded goroutines; no unbounded map | ✅ core proven; ⚠️ end-to-end untested |
+| **Survives losing the account plane** | Postgres + Redis stopped, T1–T8 still green | 🔴 untested |
+| **Storage layer correctness** | `store` suite green on memory *and* LocalStack | 🔴 no tests exist |

@@ -1,0 +1,65 @@
+services:
+  localstack:
+    image: localstack/localstack:3.7
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: cloudformation,dynamodb,ecs,ec2,elasticloadbalancing,iam,logs,s3,sqs
+      AWS_DEFAULT_REGION: ${AWS_REGION}
+      TATKAL_DDB_TABLE: ${TATKAL_DDB_TABLE}
+      TATKAL_S3_SNAPSHOT_BUCKET: ${TATKAL_S3_SNAPSHOT_BUCKET}
+      TATKAL_SQS_QUEUE: ${TATKAL_SQS_QUEUE}
+      TATKAL_SQS_DLQ: ${TATKAL_SQS_DLQ}
+      TATKAL_SQS_MAX_RECEIVE: ${TATKAL_SQS_MAX_RECEIVE}
+      DEBUG: 1
+    volumes:
+      - ./deploy/init/localstack:/etc/localstack/init/ready.d
+      - ./deploy/localstack:/opt/tatkal/localstack:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/init/postgres:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      localstack:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

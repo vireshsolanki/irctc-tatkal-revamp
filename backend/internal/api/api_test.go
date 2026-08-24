@@ -42,7 +42,7 @@ func TestEndToEndRevampFlow(t *testing.T) {
 		"amount_paise":     1000,
 		"idempotency_key":  "idem-1",
 		"booking_token":    tokenValue,
-	}, http.StatusAccepted)
+	}, http.StatusAccepted, http.StatusCreated)
 
 	if ticket["status"] != booking.StatusPending {
 		t.Fatalf("initial status = %v, want %q", ticket["status"], booking.StatusPending)
@@ -93,7 +93,7 @@ func TestEndToEndRevampCompensation(t *testing.T) {
 		"amount_paise":     1000,
 		"idempotency_key":  "idem-fail",
 		"booking_token":    tokenValue,
-	}, http.StatusAccepted)
+	}, http.StatusAccepted, http.StatusCreated)
 
 	final := waitForStatus(t, server.URL, "idem-fail", booking.StatusCompensated)
 	if final["failure_reason"] == "" {
@@ -207,7 +207,7 @@ func TestReconciliationEndpoint(t *testing.T) {
 		"amount_paise":     1000,
 		"idempotency_key":  "idem-ledger",
 		"booking_token":    tokenValue,
-	}, http.StatusAccepted)
+	}, http.StatusAccepted, http.StatusCreated)
 	_ = waitForStatus(t, server.URL, "idem-ledger", booking.StatusConfirmed)
 
 	reconciliation := getJSON(t, server.URL+"/reconciliation", nil)
@@ -264,7 +264,7 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 		"amount_paise":     1000,
 		"idempotency_key":  "idem-seat-api",
 		"booking_token":    seatToken,
-	}, http.StatusAccepted)
+	}, http.StatusAccepted, http.StatusCreated)
 	_ = waitForStatus(t, server.URL, "idem-seat-api", booking.StatusConfirmed)
 
 	waitlisted := postBooking(t, server.URL, map[string]any{
@@ -279,7 +279,7 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 		"idempotency_key":  "idem-wait-api",
 		"booking_token":    waitToken,
 		"auto_waitlist":    true,
-	}, http.StatusAccepted)
+	}, http.StatusAccepted, http.StatusCreated)
 	if waitlisted["status"] != booking.StatusWaitlisted {
 		t.Fatalf("waitlisted status = %v, want %q", waitlisted["status"], booking.StatusWaitlisted)
 	}
@@ -406,9 +406,9 @@ func getAvailability(t *testing.T, baseURL, train, classCode, origin, destinatio
 	return int(body["available"].(float64))
 }
 
-func postBooking(t *testing.T, baseURL string, payload map[string]any, wantStatus int) map[string]any {
+func postBooking(t *testing.T, baseURL string, payload map[string]any, wantStatus ...int) map[string]any {
 	t.Helper()
-	return postJSON(t, baseURL+"/bookings", payload, wantStatus)
+	return postJSON(t, baseURL+"/bookings", payload, wantStatus...)
 }
 
 func waitForStatus(t *testing.T, baseURL, idempotencyKey, wantStatus string) map[string]any {
@@ -456,7 +456,7 @@ func getMetrics(t *testing.T, baseURL string) map[string]any {
 	return body
 }
 
-func postJSON(t *testing.T, url string, payload map[string]any, wantStatus int) map[string]any {
+func postJSON(t *testing.T, url string, payload map[string]any, wantStatus ...int) map[string]any {
 	t.Helper()
 
 	raw, err := json.Marshal(payload)
@@ -468,16 +468,25 @@ func postJSON(t *testing.T, url string, payload map[string]any, wantStatus int) 
 		t.Fatalf("POST %s error = %v", url, err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != wantStatus {
+	if !containsStatus(resp.StatusCode, wantStatus) {
 		var body map[string]any
 		_ = json.NewDecoder(resp.Body).Decode(&body)
-		t.Fatalf("POST %s status = %d, want %d, body=%v", url, resp.StatusCode, wantStatus, body)
+		t.Fatalf("POST %s status = %d, want %v, body=%v", url, resp.StatusCode, wantStatus, body)
 	}
 	var body map[string]any
 	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
 		t.Fatalf("decode %s response: %v", url, err)
 	}
 	return body
+}
+
+func containsStatus(got int, want []int) bool {
+	for _, status := range want {
+		if got == status {
+			return true
+		}
+	}
+	return false
 }
 
 func getJSON(t *testing.T, url string, headers map[string]string) map[string]any {

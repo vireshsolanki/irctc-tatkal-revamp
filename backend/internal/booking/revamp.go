@@ -2,6 +2,8 @@ package booking
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"strings"
@@ -13,6 +15,7 @@ import (
 	"tatkal/internal/ledger"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
+	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
 
@@ -22,17 +25,27 @@ const (
 	StatusCompensated = "compensated"
 )
 
+var ErrBusy = errors.New("booking: settlement backlog full")
+
 type RevampService struct {
 	registry          *InventoryRegistry
+	store             store.Store
 	gateway           payment.Gateway
 	tokens            *token.Service
 	metrics           *metrics.Registry
 	settlementTimeout time.Duration
 	ledger            *ledger.Ledger
 
+	settleQueue chan settleJob
 	records   sync.Map
 	waitlists sync.Map
 	nextPNR   atomic.Uint64
+}
+
+type settleJob struct {
+	record *bookingRecord
+	shard  *Shard
+	req    Request
 }
 
 type bookingRecord struct {
@@ -41,6 +54,13 @@ type bookingRecord struct {
 	err    error
 	done   chan struct{}
 	once   sync.Once
+	key    string
+	expiry time.Time
+}
+
+type persistedBookingRecord struct {
+	Ticket Ticket `json:"ticket"`
+	Error  string `json:"error,omitempty"`
 }
 
 func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, tokens *token.Service, metricsRegistry *metrics.Registry, settlementTimeout time.Duration) (*RevampService, error) {
@@ -60,15 +80,18 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 		settlementTimeout = 30 * time.Second
 	}
 	metricsRegistry.SetInvariantChecker(registry)
-
-	return &RevampService{
+	service := &RevampService{
 		registry:          registry,
+		store:             registry.Store(),
 		gateway:           gateway,
 		tokens:            tokens,
 		metrics:           metricsRegistry,
 		settlementTimeout: settlementTimeout,
 		ledger:            ledger.New(),
-	}, nil
+		settleQueue:       make(chan settleJob, 1024),
+	}
+	service.startSettlers(32)
+	return service, nil
 }
 
 func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
@@ -77,43 +100,66 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 	}
 	s.metrics.IncRequests(metrics.ModeRevamp)
 
-	record := &bookingRecord{done: make(chan struct{})}
-	actual, loaded := s.records.LoadOrStore(req.IdempotencyKey, record)
-	if loaded {
-		return actual.(*bookingRecord).snapshot()
+	key := strings.TrimSpace(req.IdempotencyKey)
+	if key == "" || len(key) > 128 {
+		return Ticket{}, fmt.Errorf("booking: idempotency key must be between 1 and 128 characters")
+	}
+
+	if value, ok := s.records.Load(key); ok {
+		return value.(*bookingRecord).snapshot()
+	}
+	if ticket, err, ok := s.loadStoredRecord(ctx, key); ok {
+		return ticket, err
 	}
 
 	if strings.TrimSpace(req.BookingToken) == "" {
-		record.finish(Ticket{}, fmt.Errorf("booking: booking token is required"))
-		return record.snapshot()
+		return Ticket{}, fmt.Errorf("booking: booking token is required")
 	}
 	if _, err := s.tokens.VerifyAndConsume(req.BookingToken, req.UserID, req.ClassCode, time.Now()); err != nil {
-		record.finish(Ticket{}, err)
-		return record.snapshot()
+		return Ticket{}, err
 	}
+
+	claimedRecord, claimed, err := s.store.ClaimIdempotency(ctx, key, 15*time.Minute, store.IdempotencyRecord{
+		Key:    key,
+		Status: StatusPending,
+	})
+	if err != nil {
+		return Ticket{}, err
+	}
+	if !claimed {
+		ticket, loadErr, _ := s.loadStoredRecord(ctx, key)
+		return ticket, loadErr
+	}
+
+	record := &bookingRecord{
+		done:   make(chan struct{}),
+		key:    key,
+		expiry: claimedRecord.ExpiresAt,
+	}
+	s.records.Store(key, record)
 
 	shard, mask, err := s.registry.Resolve(req.TrainNumber, req.ClassCode, req.OriginCode, req.DestinationCode, req.JourneyDate)
 	if err != nil {
-		record.finish(Ticket{}, err)
-		return record.snapshot()
+		return s.failBooking(ctx, record, Ticket{}, err)
 	}
 
 	berth, err := shard.Reserve(mask, parseStrategy(req.Strategy), seedFromString(req.IdempotencyKey))
 	if err == ErrChartFrozen {
-		record.finish(Ticket{}, err)
-		return record.snapshot()
+		return s.failBooking(ctx, record, Ticket{}, err)
 	}
 	if err != nil {
-		record.finish(Ticket{}, err)
-		return record.snapshot()
+		return s.failBooking(ctx, record, Ticket{}, err)
 	}
 	if berth < 0 {
 		if req.AutoWaitlist {
-			return s.waitlist(req, shard, mask, record), nil
+			ticket := s.waitlist(req, shard, mask, record)
+			if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
+				return Ticket{}, err
+			}
+			return ticket, nil
 		}
 		s.metrics.IncRejects(metrics.ModeRevamp)
-		record.finish(Ticket{}, ErrSoldOut)
-		return record.snapshot()
+		return s.failBooking(ctx, record, Ticket{}, ErrSoldOut)
 	}
 	s.metrics.IncAllocations(metrics.ModeRevamp)
 
@@ -128,9 +174,21 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		Mask:           mask,
 		Status:         StatusPending,
 		UserID:         strings.TrimSpace(req.UserID),
-		IdempotencyKey: strings.TrimSpace(req.IdempotencyKey),
+		IdempotencyKey: key,
 	}
 	record.setTicket(ticket)
+	if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
+		_ = shard.Release(ticket.Berth, ticket.Mask, "persist_failed")
+		_ = s.store.DeleteIdempotency(ctx, key)
+		s.records.Delete(key)
+		return Ticket{}, err
+	}
+	if !s.enqueueSettlement(record, shard, req) {
+		_ = shard.Release(ticket.Berth, ticket.Mask, "settlement_queue_full")
+		_ = s.store.DeleteIdempotency(ctx, key)
+		s.records.Delete(key)
+		return Ticket{}, ErrBusy
+	}
 	s.ledger.Append(ledger.Entry{
 		ID:             fmt.Sprintf("%s-allocation", req.IdempotencyKey),
 		IdempotencyKey: req.IdempotencyKey,
@@ -139,34 +197,52 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		AmountPaise:    req.AmountPaise,
 		At:             time.Now(),
 	})
+	_ = s.store.AppendLedger(ctx, store.LedgerEntry{
+		ID:             fmt.Sprintf("%s-allocation", req.IdempotencyKey),
+		IdempotencyKey: req.IdempotencyKey,
+		PNR:            ticket.PNR,
+		Type:           "allocation",
+		AmountPaise:    req.AmountPaise,
+		At:             time.Now(),
+	})
 	s.syncReconciliation()
-
-	go s.settle(record, shard, req)
 	return record.snapshot()
 }
 
 func (s *RevampService) Wait(ctx context.Context, idempotencyKey string) (Ticket, error) {
-	value, ok := s.records.Load(strings.TrimSpace(idempotencyKey))
-	if !ok {
-		return Ticket{}, fmt.Errorf("booking: idempotency key %s not found", idempotencyKey)
+	key := strings.TrimSpace(idempotencyKey)
+	if value, ok := s.records.Load(key); ok {
+		record := value.(*bookingRecord)
+		select {
+		case <-ctx.Done():
+			return Ticket{}, ctx.Err()
+		case <-record.done:
+			return record.snapshot()
+		}
 	}
-	record := value.(*bookingRecord)
 
-	select {
-	case <-ctx.Done():
-		return Ticket{}, ctx.Err()
-	case <-record.done:
-		return record.snapshot()
+	ticker := time.NewTicker(20 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		ticket, err, ok := s.loadStoredRecord(ctx, key)
+		if ok && isTerminalStatus(ticket.Status, err) {
+			return ticket, err
+		}
+		select {
+		case <-ctx.Done():
+			return Ticket{}, ctx.Err()
+		case <-ticker.C:
+		}
 	}
 }
 
 func (s *RevampService) Get(idempotencyKey string) (Ticket, error, bool) {
-	value, ok := s.records.Load(strings.TrimSpace(idempotencyKey))
-	if !ok {
-		return Ticket{}, nil, false
+	key := strings.TrimSpace(idempotencyKey)
+	if value, ok := s.records.Load(key); ok {
+		ticket, err := value.(*bookingRecord).snapshot()
+		return ticket, err, true
 	}
-	ticket, err := value.(*bookingRecord).snapshot()
-	return ticket, err, true
+	return s.loadStoredRecord(context.Background(), key)
 }
 
 func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request) {
@@ -195,10 +271,20 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 			AmountPaise:    req.AmountPaise,
 			At:             time.Now(),
 		})
+		_ = s.store.AppendLedger(ctx, store.LedgerEntry{
+			ID:             fmt.Sprintf("%s-compensation", req.IdempotencyKey),
+			IdempotencyKey: req.IdempotencyKey,
+			PNR:            ticket.PNR,
+			Type:           "compensation",
+			AmountPaise:    req.AmountPaise,
+			At:             time.Now(),
+		})
 		s.syncReconciliation()
 		ticket.Status = StatusCompensated
 		ticket.FailureReason = err.Error()
+		_ = s.persistTicket(ctx, record, ticket, nil)
 		record.finish(ticket, nil)
+		s.records.Delete(record.key)
 		s.fulfillWaitlist(shard)
 		return
 	}
@@ -215,8 +301,18 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 		AmountPaise:    req.AmountPaise,
 		At:             time.Now(),
 	})
+	_ = s.store.AppendLedger(ctx, store.LedgerEntry{
+		ID:             fmt.Sprintf("%s-settlement", req.IdempotencyKey),
+		IdempotencyKey: req.IdempotencyKey,
+		PNR:            ticket.PNR,
+		Type:           "settlement",
+		AmountPaise:    req.AmountPaise,
+		At:             time.Now(),
+	})
 	s.syncReconciliation()
+	_ = s.persistTicket(ctx, record, ticket, nil)
 	record.finish(ticket, nil)
+	s.records.Delete(record.key)
 }
 
 func (s *RevampService) LedgerSummary() ledger.Summary {
@@ -271,4 +367,93 @@ func seedFromString(value string) int64 {
 	hasher := fnv.New64a()
 	_, _ = hasher.Write([]byte(value))
 	return int64(hasher.Sum64())
+}
+
+func (s *RevampService) startSettlers(workers int) {
+	if workers <= 0 {
+		workers = 1
+	}
+	for i := 0; i < workers; i++ {
+		go func() {
+			for job := range s.settleQueue {
+				s.settle(job.record, job.shard, job.req)
+			}
+		}()
+	}
+}
+
+func (s *RevampService) enqueueSettlement(record *bookingRecord, shard *Shard, req Request) bool {
+	select {
+	case s.settleQueue <- settleJob{record: record, shard: shard, req: req}:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *RevampService) persistTicket(ctx context.Context, record *bookingRecord, ticket Ticket, err error) error {
+	payload, marshalErr := json.Marshal(persistedBookingRecord{
+		Ticket: ticket,
+		Error:  errorString(err),
+	})
+	if marshalErr != nil {
+		return fmt.Errorf("booking: marshal idempotency payload: %w", marshalErr)
+	}
+	status := ticket.Status
+	if status == "" && err != nil {
+		status = "error"
+	}
+	return s.store.SaveIdempotency(ctx, store.IdempotencyRecord{
+		Key:       record.key,
+		Status:    status,
+		Payload:   payload,
+		Error:     errorString(err),
+		ExpiresAt: record.expiry,
+		UpdatedAt: time.Now(),
+	})
+}
+
+func (s *RevampService) failBooking(ctx context.Context, record *bookingRecord, ticket Ticket, err error) (Ticket, error) {
+	record.finish(ticket, err)
+	defer s.records.Delete(record.key)
+	if persistErr := s.persistTicket(ctx, record, ticket, err); persistErr != nil {
+		return Ticket{}, persistErr
+	}
+	return record.snapshot()
+}
+
+func (s *RevampService) loadStoredRecord(ctx context.Context, key string) (Ticket, error, bool) {
+	record, ok, err := s.store.GetIdempotency(ctx, key)
+	if err != nil || !ok {
+		return Ticket{}, err, ok
+	}
+	var persisted persistedBookingRecord
+	if len(record.Payload) > 0 {
+		if err := json.Unmarshal(record.Payload, &persisted); err != nil {
+			return Ticket{}, err, false
+		}
+	}
+	if persisted.Error != "" {
+		return persisted.Ticket, errors.New(persisted.Error), true
+	}
+	return persisted.Ticket, nil, true
+}
+
+func errorString(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+func isTerminalStatus(status string, err error) bool {
+	if err != nil {
+		return true
+	}
+	switch status {
+	case StatusConfirmed, StatusCompensated, StatusChartFrozen:
+		return true
+	default:
+		return false
+	}
 }

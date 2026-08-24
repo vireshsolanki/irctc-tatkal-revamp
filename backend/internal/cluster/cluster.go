@@ -13,6 +13,7 @@ import (
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
+	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
 
@@ -55,6 +56,7 @@ type Cluster struct {
 	mu     sync.RWMutex
 	nodes  map[string]*Node
 	leader string
+	store  store.Store
 }
 
 func New(trains []inventory.TrainProfile, opts Options) (*Cluster, error) {
@@ -77,6 +79,7 @@ func New(trains []inventory.TrainProfile, opts Options) (*Cluster, error) {
 		opts:   opts,
 		nodes:  make(map[string]*Node, len(opts.NodeNames)),
 		leader: opts.NodeNames[0],
+		store:  store.NewMemoryStore(),
 	}
 	for _, name := range opts.NodeNames {
 		node, err := c.buildNode(name)
@@ -157,6 +160,7 @@ func (c *Cluster) buildNode(name string) (*Node, error) {
 	registry, err := booking.NewInventoryRegistry(c.trains, booking.RegistryOptions{
 		DataDir:       dataDir,
 		SnapshotEvery: 1,
+		Store:         c.store,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("cluster: build registry for %s: %w", name, err)

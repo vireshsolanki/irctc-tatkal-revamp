@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -142,8 +143,18 @@ func (a *App) Handler() http.Handler {
 	return mux
 }
 
-func (a *App) handleHealthz(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+func (a *App) handleHealthz(w http.ResponseWriter, r *http.Request) {
+	health := a.registry.Health(r.Context())
+	status := http.StatusOK
+	if !health.Ready {
+		status = http.StatusServiceUnavailable
+	}
+	writeJSON(w, status, map[string]any{
+		"ok":     health.Ready,
+		"ready":  health.Ready,
+		"warm":   health.Warm,
+		"detail": health.Detail,
+	})
 }
 
 func (a *App) handleAvailability(w http.ResponseWriter, r *http.Request) {
@@ -417,6 +428,9 @@ func (a *App) handleBook(w http.ResponseWriter, r *http.Request) {
 		}
 		ticket, err := a.revamp.Book(r.Context(), bookingReq)
 		if err != nil {
+			if errors.Is(err, booking.ErrBusy) {
+				w.Header().Set("Retry-After", "1")
+			}
 			writeBookingError(w, err)
 			return
 		}
@@ -470,7 +484,7 @@ func parseDate(value string) (time.Time, error) {
 
 func decodeJSON(r *http.Request, dst any) error {
 	defer r.Body.Close()
-	decoder := json.NewDecoder(r.Body)
+	decoder := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(dst); err != nil {
 		return fmt.Errorf("api: decode request: %w", err)
@@ -483,6 +497,8 @@ func writeBookingError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, booking.ErrSoldOut):
 		status = http.StatusConflict
+	case errors.Is(err, booking.ErrBusy):
+		status = http.StatusServiceUnavailable
 	case errors.Is(err, token.ErrInvalidToken), errors.Is(err, token.ErrExpiredToken), errors.Is(err, token.ErrSpentToken):
 		status = http.StatusUnauthorized
 	}

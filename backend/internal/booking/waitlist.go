@@ -137,6 +137,7 @@ func (s *RevampService) fulfillWaitlist(shard *Shard) {
 		ticket.Status = StatusPending
 		ticket.WaitlistPosition = 0
 		state.record.setTicket(ticket)
+		_ = s.persistTicket(context.Background(), state.record, ticket, nil)
 
 		state.entry.Status = StatusPending
 		state.entry.Position = 0
@@ -163,7 +164,11 @@ func (s *RevampService) fulfillWaitlist(shard *Shard) {
 	queue.mu.Unlock()
 
 	for _, state := range promoted {
-		go s.settle(state.record, shard, state.req)
+		if !s.enqueueSettlement(state.record, shard, state.req) {
+			ticket, _ := state.record.snapshot()
+			_ = shard.Release(ticket.Berth, ticket.Mask, "settlement_queue_full")
+			state.entry.Status = StatusWaitlisted
+		}
 	}
 }
 
@@ -198,7 +203,9 @@ func (s *RevampService) cancelWaitlist(shardKey, status, reason string) {
 		ticket.Status = status
 		ticket.FailureReason = reason
 		ticket.WaitlistPosition = 0
+		_ = s.persistTicket(context.Background(), state.record, ticket, nil)
 		state.record.finish(ticket, nil)
+		s.records.Delete(state.record.key)
 	}
 }
 

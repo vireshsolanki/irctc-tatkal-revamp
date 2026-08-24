@@ -1,0 +1,143 @@
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    phone TEXT NOT NULL UNIQUE,
+    aadhaar_hash TEXT NOT NULL,
+    kyc_status TEXT NOT NULL,
+    consent_state TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS passengers (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    full_name TEXT NOT NULL,
+    age INT NOT NULL,
+    gender TEXT NOT NULL,
+    preference TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS consent_audit (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    consent_type TEXT NOT NULL,
+    consent_version TEXT NOT NULL,
+    status TEXT NOT NULL,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS booking_history (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pnr TEXT NOT NULL,
+    train_number TEXT NOT NULL,
+    class_code TEXT NOT NULL,
+    journey_date DATE NOT NULL,
+    origin_code TEXT NOT NULL,
+    destination_code TEXT NOT NULL,
+    status TEXT NOT NULL,
+    amount_paise BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS train_profiles (
+    train_number TEXT PRIMARY KEY,
+    train_name TEXT NOT NULL,
+    profile JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO users (id, email, phone, aadhaar_hash, kyc_status, consent_state)
+VALUES
+    ('user-1', 'user1@example.com', '+919900000001', 'aadhaar-hash-user-1', 'verified', 'granted'),
+    ('user-2', 'user2@example.com', '+919900000002', 'aadhaar-hash-user-2', 'verified', 'granted'),
+    ('user-3', 'user3@example.com', '+919900000003', 'aadhaar-hash-user-3', 'pending', 'granted')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO passengers (id, user_id, full_name, age, gender, preference)
+VALUES
+    ('passenger-1', 'user-1', 'Asha Sharma', 32, 'F', 'LB'),
+    ('passenger-2', 'user-1', 'Rohan Sharma', 35, 'M', 'UB'),
+    ('passenger-3', 'user-2', 'Neha Verma', 29, 'F', 'SL'),
+    ('passenger-4', 'user-3', 'Kabir Singh', 41, 'M', 'LB')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO consent_audit (id, user_id, consent_type, consent_version, status)
+VALUES
+    ('consent-1', 'user-1', 'booking', 'v1', 'granted'),
+    ('consent-2', 'user-2', 'booking', 'v1', 'granted'),
+    ('consent-3', 'user-3', 'booking', 'v1', 'granted')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO booking_history (
+    id, user_id, pnr, train_number, class_code, journey_date,
+    origin_code, destination_code, status, amount_paise
+)
+VALUES
+    ('history-1', 'user-1', 'PNR0000000001', '12001', 'SL', DATE '2026-08-24', 'NDLS', 'ALD', 'confirmed', 1000),
+    ('history-2', 'user-2', 'PNR0000000002', '12951', 'CC', DATE '2026-08-25', 'MMCT', 'ST', 'confirmed', 1250),
+    ('history-3', 'user-3', 'WL0000000001', '22691', '3A', DATE '2026-08-26', 'SBC', 'MAS', 'waitlisted', 1900)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO train_profiles (train_number, train_name, profile)
+VALUES
+    (
+        '12001',
+        'Tatkal Demo Express',
+        '{
+          "number":"12001",
+          "name":"Tatkal Demo Express",
+          "stops":[
+            {"code":"NDLS","name":"New Delhi","sequence":1},
+            {"code":"CNB","name":"Kanpur Central","sequence":2},
+            {"code":"ALD","name":"Prayagraj Junction","sequence":3},
+            {"code":"MGS","name":"Pt. Deen Dayal Upadhyaya Jn","sequence":4},
+            {"code":"PNBE","name":"Patna Junction","sequence":5}
+          ],
+          "classes":[
+            {"code":"SL","coaches":[{"id":"S1","berths":72},{"id":"S2","berths":72}]},
+            {"code":"3A","coaches":[{"id":"B1","berths":64},{"id":"B2","berths":64}]}
+          ]
+        }'::jsonb
+    ),
+    (
+        '12951',
+        'West Coast Tatkal Special',
+        '{
+          "number":"12951",
+          "name":"West Coast Tatkal Special",
+          "stops":[
+            {"code":"MMCT","name":"Mumbai Central","sequence":1},
+            {"code":"BRC","name":"Vadodara Junction","sequence":2},
+            {"code":"ST","name":"Surat","sequence":3},
+            {"code":"BVI","name":"Borivali","sequence":4}
+          ],
+          "classes":[
+            {"code":"CC","coaches":[{"id":"C1","berths":78},{"id":"C2","berths":78}]},
+            {"code":"2S","coaches":[{"id":"D1","berths":102}]}
+          ]
+        }'::jsonb
+    ),
+    (
+        '22691',
+        'South Link Superfast',
+        '{
+          "number":"22691",
+          "name":"South Link Superfast",
+          "stops":[
+            {"code":"SBC","name":"KSR Bengaluru","sequence":1},
+            {"code":"KPD","name":"Katpadi Junction","sequence":2},
+            {"code":"MAS","name":"Chennai Central","sequence":3},
+            {"code":"BZA","name":"Vijayawada Junction","sequence":4},
+            {"code":"WL","name":"Warangal","sequence":5},
+            {"code":"SC","name":"Secunderabad Junction","sequence":6}
+          ],
+          "classes":[
+            {"code":"SL","coaches":[{"id":"S1","berths":72},{"id":"S2","berths":72},{"id":"S3","berths":72}]},
+            {"code":"3A","coaches":[{"id":"B1","berths":64},{"id":"B2","berths":64}]},
+            {"code":"2A","coaches":[{"id":"A1","berths":48}]}
+          ]
+        }'::jsonb
+    )
+ON CONFLICT (train_number) DO NOTHING;
