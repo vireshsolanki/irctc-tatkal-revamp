@@ -255,9 +255,12 @@ Inventory is committed against a **verified identity**, not against a completed 
 
 This removes both failure classes at once: no lock is held across a third-party call, and no user is ever debited without a PNR existing.
 
+**Current prototype shape:** the app supports an internal prepaid wallet, **RailwayCoins**. The user tops up before the Tatkal window, the account plane creates a wallet hold and returns a **signed spend token**, and `POST /bookings` verifies that token locally before the berth attempt. The actual wallet debit happens only in the async settlement worker after the berth commit succeeds. That keeps Postgres off the booking commit path while still giving an automatic deduction UX.
+
 ### 9.2 What makes it safe
 
 - **Idempotency keys end to end.** Every mutating call carries a client-generated key; replays return the original outcome. "Debited, no ticket" is an exactly-once delivery failure, and this is its fix.
+- **Signed spend authorisation.** A booking carries both the booking token and, when the prepaid wallet is used, a signed spend token. The hot path checks signatures only; the account-plane hold/capture/release work happens afterwards in settlement.
 - **Reconciliation ledger.** Every allocation and every settlement is double-entry. A daily job proves the two sides agree; a mismatch is an alert, not a customer complaint.
 - **Bounded settlement window** with automatic compensation, so an unpaid berth cannot be squatted.
 - **Anti-hoarding**, borrowed from Taiwan `[B]`: repeated unpaid bookings suspend booking rights. Taiwan uses six unpaid bookings in a month → one-month suspension. This directly targets inventory-squatting.

@@ -13,7 +13,10 @@ var ErrDeclined = errors.New("payment declined")
 
 type Request struct {
 	IdempotencyKey string
+	UserID         string
 	AmountPaise    int64
+	PaymentToken   string
+	PNR            string
 }
 
 type Result struct {
@@ -80,6 +83,10 @@ func (g *MockGateway) Charge(ctx context.Context, req Request) (Result, error) {
 		Reference: fmt.Sprintf("mock-%06d", g.calls),
 		SettledAt: time.Now(),
 	}, nil
+}
+
+func (g *MockGateway) Release(_ context.Context, _ Request, _ string) error {
+	return nil
 }
 
 func (g *MockGateway) Calls() uint64 {

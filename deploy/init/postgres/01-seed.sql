@@ -48,6 +48,43 @@ CREATE TABLE IF NOT EXISTS train_profiles (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS wallet_accounts (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    available_paise BIGINT NOT NULL DEFAULT 0 CHECK (available_paise >= 0),
+    held_paise BIGINT NOT NULL DEFAULT 0 CHECK (held_paise >= 0),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS wallet_holds (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    amount_paise BIGINT NOT NULL CHECK (amount_paise > 0),
+    status TEXT NOT NULL,
+    reference TEXT NOT NULL,
+    booking_ref TEXT,
+    release_reason TEXT,
+    expires_at TIMESTAMPTZ NOT NULL,
+    captured_at TIMESTAMPTZ,
+    released_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS wallet_ledger (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    hold_id TEXT,
+    booking_ref TEXT,
+    entry_type TEXT NOT NULL,
+    amount_paise BIGINT NOT NULL,
+    reference TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS wallet_holds_user_idx ON wallet_holds (user_id, status);
+CREATE INDEX IF NOT EXISTS wallet_ledger_user_idx ON wallet_ledger (user_id, created_at DESC);
+
 INSERT INTO users (id, email, phone, aadhaar_hash, kyc_status, consent_state)
 VALUES
     ('user-1', 'user1@example.com', '+919900000001', 'aadhaar-hash-user-1', 'verified', 'granted'),
@@ -68,6 +105,20 @@ VALUES
     ('consent-1', 'user-1', 'booking', 'v1', 'granted'),
     ('consent-2', 'user-2', 'booking', 'v1', 'granted'),
     ('consent-3', 'user-3', 'booking', 'v1', 'granted')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO wallet_accounts (user_id, available_paise, held_paise)
+VALUES
+    ('user-1', 250000, 0),
+    ('user-2', 180000, 0),
+    ('user-3', 90000, 0)
+ON CONFLICT (user_id) DO NOTHING;
+
+INSERT INTO wallet_ledger (id, user_id, entry_type, amount_paise, reference, status)
+VALUES
+    ('wallet-topup-user-1', 'user-1', 'topup', 250000, 'seed-topup-user-1', 'completed'),
+    ('wallet-topup-user-2', 'user-2', 'topup', 180000, 'seed-topup-user-2', 'completed'),
+    ('wallet-topup-user-3', 'user-3', 'topup', 90000, 'seed-topup-user-3', 'completed')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO booking_history (

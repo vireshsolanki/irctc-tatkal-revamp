@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"tatkal/internal/accounts"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
@@ -489,5 +490,200 @@ func TestRevampServiceRandomisedAdmissionPending(t *testing.T) {
 	})
 	if !errors.Is(err, ErrAdmissionPending) {
 		t.Fatalf("Book() error = %v, want %v", err, ErrAdmissionPending)
+	}
+}
+
+func TestRevampServiceRequiresPaymentTokenForWalletGateway(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	walletStore := newWalletTestStore()
+	if _, err := walletStore.TopUpWallet(context.Background(), accounts.WalletTopUp{
+		ID:          "topup-1",
+		UserID:      "user-1",
+		AmountPaise: 2000,
+		Reference:   "seed",
+	}); err != nil {
+		t.Fatalf("TopUpWallet() error = %v", err)
+	}
+	gateway, err := payment.NewWalletService("wallet-secret", walletStore)
+	if err != nil {
+		t.Fatalf("NewWalletService() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	bookingToken, err := tokens.Issue(token.Claims{
+		Subject:     "user-1",
+		ClassCode:   "SL",
+		Entitlement: 1,
+		ExpiresAt:   now.Add(time.Hour),
+	})
+	if err != nil {
+		t.Fatalf("Issue() error = %v", err)
+	}
+
+	_, err = service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-wallet-missing",
+		BookingToken:    bookingToken,
+	})
+	if err == nil || err.Error() != "booking: payment token is required" {
+		t.Fatalf("Book() error = %v, want payment token required", err)
+	}
+}
+
+func TestRevampServiceWalletSettlementCapturesHold(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	walletStore := newWalletTestStore()
+	if _, err := walletStore.TopUpWallet(context.Background(), accounts.WalletTopUp{
+		ID:          "topup-2",
+		UserID:      "user-1",
+		AmountPaise: 2500,
+		Reference:   "seed",
+	}); err != nil {
+		t.Fatalf("TopUpWallet() error = %v", err)
+	}
+	gateway, err := payment.NewWalletService("wallet-secret", walletStore)
+	if err != nil {
+		t.Fatalf("NewWalletService() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	bookingToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
+	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour)
+	if err != nil {
+		t.Fatalf("Authorize() error = %v", err)
+	}
+
+	_, err = service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-wallet-capture",
+		BookingToken:    bookingToken,
+		PaymentToken:    paymentAuth.Token,
+	})
+	if err != nil {
+		t.Fatalf("Book() error = %v", err)
+	}
+	final, err := service.Wait(context.Background(), "idem-wallet-capture")
+	if err != nil {
+		t.Fatalf("Wait() error = %v", err)
+	}
+	if final.Status != StatusConfirmed {
+		t.Fatalf("final.Status = %q, want %q", final.Status, StatusConfirmed)
+	}
+	balance, err := walletStore.WalletBalance(context.Background(), "user-1")
+	if err != nil {
+		t.Fatalf("WalletBalance() error = %v", err)
+	}
+	if balance.AvailablePaise != 1500 || balance.HeldPaise != 0 {
+		t.Fatalf("wallet balance = %+v, want available=1500 held=0", balance)
+	}
+}
+
+func TestRevampServiceWalletSettlementReleaseOnFailure(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	walletStore := newWalletTestStore()
+	walletStore.captureErr = context.DeadlineExceeded
+	if _, err := walletStore.TopUpWallet(context.Background(), accounts.WalletTopUp{
+		ID:          "topup-3",
+		UserID:      "user-1",
+		AmountPaise: 1800,
+		Reference:   "seed",
+	}); err != nil {
+		t.Fatalf("TopUpWallet() error = %v", err)
+	}
+	gateway, err := payment.NewWalletService("wallet-secret", walletStore)
+	if err != nil {
+		t.Fatalf("NewWalletService() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	bookingToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
+	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour)
+	if err != nil {
+		t.Fatalf("Authorize() error = %v", err)
+	}
+
+	_, err = service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-wallet-release",
+		BookingToken:    bookingToken,
+		PaymentToken:    paymentAuth.Token,
+	})
+	if err != nil {
+		t.Fatalf("Book() error = %v", err)
+	}
+
+	final, err := service.Wait(context.Background(), "idem-wallet-release")
+	if err != nil {
+		t.Fatalf("Wait() error = %v", err)
+	}
+	if final.Status != StatusCompensated {
+		t.Fatalf("final.Status = %q, want %q", final.Status, StatusCompensated)
+	}
+	balance, err := walletStore.WalletBalance(context.Background(), "user-1")
+	if err != nil {
+		t.Fatalf("WalletBalance() error = %v", err)
+	}
+	if balance.AvailablePaise != 1800 || balance.HeldPaise != 0 {
+		t.Fatalf("wallet balance = %+v, want available=1800 held=0", balance)
 	}
 }

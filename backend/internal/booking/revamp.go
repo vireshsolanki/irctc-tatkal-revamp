@@ -39,9 +39,9 @@ type RevampService struct {
 	admission         *AdmissionWindow
 
 	settleQueue chan settleJob
-	records   sync.Map
-	waitlists sync.Map
-	nextPNR   atomic.Uint64
+	records     sync.Map
+	waitlists   sync.Map
+	nextPNR     atomic.Uint64
 }
 
 type settleJob struct {
@@ -144,6 +144,14 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 	}
 	if s.orderPolicy == OrderRandomised && !s.admission.Admit(claims.QueuePosition, time.Now()) {
 		return Ticket{}, ErrAdmissionPending
+	}
+	if verifier, ok := s.gateway.(payment.SpendVerifier); ok {
+		if strings.TrimSpace(req.PaymentToken) == "" {
+			return Ticket{}, fmt.Errorf("booking: payment token is required")
+		}
+		if _, err := verifier.VerifySpend(req.PaymentToken, req.UserID, req.AmountPaise, time.Now()); err != nil {
+			return Ticket{}, err
+		}
 	}
 	if _, err := s.tokens.VerifyAndConsume(req.BookingToken, req.UserID, req.ClassCode, time.Now()); err != nil {
 		return Ticket{}, err
@@ -286,19 +294,31 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 	ctx, cancel := context.WithTimeout(context.Background(), s.settlementTimeout)
 	defer cancel()
 
-	result, err := s.gateway.Charge(ctx, payment.Request{
-		IdempotencyKey: req.IdempotencyKey,
-		AmountPaise:    req.AmountPaise,
-	})
-
 	ticket, snapshotErr := record.snapshot()
 	if snapshotErr != nil {
 		return
 	}
 
+	result, err := s.gateway.Charge(ctx, payment.Request{
+		IdempotencyKey: req.IdempotencyKey,
+		UserID:         req.UserID,
+		AmountPaise:    req.AmountPaise,
+		PaymentToken:   req.PaymentToken,
+		PNR:            ticket.PNR,
+	})
+
 	if err != nil {
 		s.metrics.IncPaymentFailures(metrics.ModeRevamp)
 		s.metrics.IncCompensations(metrics.ModeRevamp)
+		if releaser, ok := s.gateway.(payment.Releaser); ok {
+			_ = releaser.Release(ctx, payment.Request{
+				IdempotencyKey: req.IdempotencyKey,
+				UserID:         req.UserID,
+				AmountPaise:    req.AmountPaise,
+				PaymentToken:   req.PaymentToken,
+				PNR:            ticket.PNR,
+			}, "booking compensation")
+		}
 		_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "payment_failed")
 		s.ledger.Append(ledger.Entry{
 			ID:             fmt.Sprintf("%s-compensation", req.IdempotencyKey),

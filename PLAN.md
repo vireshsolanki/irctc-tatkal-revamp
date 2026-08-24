@@ -236,7 +236,7 @@ DDA housing draws and RTE school admissions work the same way.
 ## 6. Scope
 
 ### In — P0 (no demo without these)
-Allocation core (bitmask, sharded by `(train,date)`, single-writer) · **shard-ownership guard (§7.3)** · order/berth strategy flags · randomised queue · mock identity issuing signed tokens · mock payment gateway with tunable latency/failure · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
+Allocation core (bitmask, sharded by `(train,date)`, single-writer) · **shard-ownership guard (§7.3)** · order/berth strategy flags · randomised queue · mock identity issuing signed tokens · **pre-funded RailwayCoins wallet with signed spend tokens** · mock gateway latency/failure mode for soak tests · async payment saga with idempotency · availability read API · **invariant checker** · JMeter suites · metrics endpoint
 
 ### New infrastructure requirement
 
@@ -537,7 +537,7 @@ We import nothing, so vendor and procurement rules are moot. **But a borrowed me
 > None of the documented failures are throughput failures. They're boundary failures — a lock held across the wrong call, two write paths on one berth. **Bangladesh doubled capacity to 100,000 users and 8,000 tickets/min, earned praise, and passengers still say tickets vanish in minutes.** The official Indian modernisation targets 1.5 lakh bookings/min and fixes none of our table in §2. Our load test demonstrates that at any capacity.
 
 **"Could you copy China?"**
-> Not their payment path. They auto-debit up to 20 minutes before departure; RBI requires 24 hours' pre-debit notice. Arithmetically impossible. We took their waitlist idea and Korea's payment model.
+> Not their payment path. They auto-debit up to 20 minutes before departure; RBI requires 24 hours' pre-debit notice. Arithmetically impossible. We took their waitlist idea, and the current prototype settles through a **pre-funded internal RailwayCoins wallet**: the user tops up before the window, receives a signed spend token, and the booking path captures that hold asynchronously after the berth commit.
 
 **"Isn't in-memory unsafe?"**
 > The whole national inventory is ~3 GB. Durability is a write-ahead log plus replication — how databases do it too; we removed a network hop and a lock manager. Per-train single-writer sharding isn't our invention, it's what CONCERT has done since 1994.

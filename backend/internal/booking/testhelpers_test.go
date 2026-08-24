@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"tatkal/internal/accounts"
 	"tatkal/internal/inventory"
 	"tatkal/internal/payment"
 )
@@ -80,4 +81,169 @@ func (g *sequenceGateway) Charge(ctx context.Context, req payment.Request) (paym
 		Reference: fmt.Sprintf("seq-%06d", call+1),
 		SettledAt: time.Now(),
 	}, nil
+}
+
+type walletAccountState struct {
+	available int64
+	held      int64
+}
+
+type walletHoldState struct {
+	userID      string
+	amountPaise int64
+	status      string
+	reference   string
+	expiresAt   time.Time
+	capturedAt  time.Time
+	releasedAt  time.Time
+	bookingRef  string
+}
+
+type walletTestStore struct {
+	mu         sync.Mutex
+	accounts   map[string]*walletAccountState
+	holds      map[string]*walletHoldState
+	captureErr error
+}
+
+func newWalletTestStore() *walletTestStore {
+	return &walletTestStore{
+		accounts: make(map[string]*walletAccountState),
+		holds:    make(map[string]*walletHoldState),
+	}
+}
+
+func (s *walletTestStore) TopUpWallet(_ context.Context, topUp accounts.WalletTopUp) (accounts.WalletAccount, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.ensure(topUp.UserID)
+	account.available += topUp.AmountPaise
+	return accounts.WalletAccount{
+		UserID:         topUp.UserID,
+		AvailablePaise: account.available,
+		HeldPaise:      account.held,
+		UpdatedAt:      time.Now().UTC(),
+	}, nil
+}
+
+func (s *walletTestStore) WalletBalance(_ context.Context, userID string) (accounts.WalletAccount, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.accounts[userID]
+	if account == nil {
+		return accounts.WalletAccount{}, accounts.ErrWalletNotFound
+	}
+	return accounts.WalletAccount{
+		UserID:         userID,
+		AvailablePaise: account.available,
+		HeldPaise:      account.held,
+		UpdatedAt:      time.Now().UTC(),
+	}, nil
+}
+
+func (s *walletTestStore) CreateWalletHold(_ context.Context, hold accounts.WalletHold) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.ensure(hold.UserID)
+	if account.available < hold.AmountPaise {
+		return accounts.WalletHold{}, accounts.ErrInsufficientFunds
+	}
+	account.available -= hold.AmountPaise
+	account.held += hold.AmountPaise
+	s.holds[hold.ID] = &walletHoldState{
+		userID:      hold.UserID,
+		amountPaise: hold.AmountPaise,
+		status:      accounts.WalletHoldStatusHeld,
+		reference:   hold.Reference,
+		expiresAt:   hold.ExpiresAt,
+	}
+	hold.Status = accounts.WalletHoldStatusHeld
+	hold.CreatedAt = time.Now().UTC()
+	hold.UpdatedAt = hold.CreatedAt
+	return hold, nil
+}
+
+func (s *walletTestStore) CaptureWalletHold(_ context.Context, holdID, bookingRef string) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	hold := s.holds[holdID]
+	if hold == nil {
+		return accounts.WalletHold{}, accounts.ErrWalletNotFound
+	}
+	switch hold.status {
+	case accounts.WalletHoldStatusCaptured:
+		return s.snapshotHold(holdID, hold), nil
+	case accounts.WalletHoldStatusReleased:
+		return accounts.WalletHold{}, accounts.ErrHoldReleased
+	}
+	if time.Now().After(hold.expiresAt) {
+		return accounts.WalletHold{}, accounts.ErrHoldExpired
+	}
+	if s.captureErr != nil {
+		return accounts.WalletHold{}, s.captureErr
+	}
+	account := s.ensure(hold.userID)
+	account.held -= hold.amountPaise
+	hold.status = accounts.WalletHoldStatusCaptured
+	hold.bookingRef = bookingRef
+	hold.capturedAt = time.Now().UTC()
+	return s.snapshotHold(holdID, hold), nil
+}
+
+func (s *walletTestStore) ReleaseWalletHold(_ context.Context, holdID, reason string) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	hold := s.holds[holdID]
+	if hold == nil {
+		return accounts.WalletHold{}, accounts.ErrWalletNotFound
+	}
+	switch hold.status {
+	case accounts.WalletHoldStatusReleased:
+		return s.snapshotHold(holdID, hold), nil
+	case accounts.WalletHoldStatusCaptured:
+		return accounts.WalletHold{}, accounts.ErrHoldCaptured
+	}
+	account := s.ensure(hold.userID)
+	account.held -= hold.amountPaise
+	account.available += hold.amountPaise
+	hold.status = accounts.WalletHoldStatusReleased
+	hold.releasedAt = time.Now().UTC()
+	return s.snapshotHold(holdID, hold), nil
+}
+
+func (s *walletTestStore) ensure(userID string) *walletAccountState {
+	account := s.accounts[userID]
+	if account == nil {
+		account = &walletAccountState{}
+		s.accounts[userID] = account
+	}
+	return account
+}
+
+func (s *walletTestStore) snapshotHold(holdID string, hold *walletHoldState) accounts.WalletHold {
+	out := accounts.WalletHold{
+		ID:          holdID,
+		UserID:      hold.userID,
+		AmountPaise: hold.amountPaise,
+		Status:      hold.status,
+		Reference:   hold.reference,
+		BookingRef:  hold.bookingRef,
+		ExpiresAt:   hold.expiresAt,
+		CreatedAt:   time.Now().UTC(),
+		UpdatedAt:   time.Now().UTC(),
+	}
+	if !hold.capturedAt.IsZero() {
+		out.CapturedAt.Valid = true
+		out.CapturedAt.Time = hold.capturedAt
+	}
+	if !hold.releasedAt.IsZero() {
+		out.ReleasedAt.Valid = true
+		out.ReleasedAt.Time = hold.releasedAt
+	}
+	return out
 }

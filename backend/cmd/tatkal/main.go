@@ -50,35 +50,30 @@ func main() {
 	if err != nil {
 		log.Fatalf("create token service: %v", err)
 	}
-	gateway, err := payment.NewMockGateway(*paymentLatency, *paymentFailureRate, time.Now().UnixNano())
-	if err != nil {
-		log.Fatalf("create payment gateway: %v", err)
-	}
 	admission, err := booking.NewAdmissionWindow(booking.OrderPolicy(*orderPolicy), time.Now(), envInt("TATKAL_WAVE_SIZE", 128), envDurationMillis("TATKAL_WAVE_EVERY_MS"), envInt("TATKAL_QUEUE_SIZE", 16384))
 	if err != nil {
 		log.Fatalf("create admission window: %v", err)
 	}
-	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second, booking.RevampOptions{
-		OrderPolicy: booking.OrderPolicy(*orderPolicy),
-		Admission:   admission,
-	})
-	if err != nil {
-		log.Fatalf("create revamp service: %v", err)
-	}
-	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, api.AppOptions{
-		AdminKey: getenv("TATKAL_ADMIN_KEY", ""),
-	})
-	if err != nil {
-		log.Fatalf("create API app: %v", err)
-	}
+	var (
+		accountStore *accounts.Store
+		wallet       *payment.WalletService
+		gateway      payment.Gateway
+	)
 	if strings.TrimSpace(os.Getenv("DATABASE_URL")) != "" {
-		accountStore, accountErr := accounts.OpenFromEnv()
+		var accountErr error
+		accountStore, accountErr = accounts.OpenFromEnv()
 		if accountErr != nil {
 			log.Printf("accounts plane unavailable: %v", accountErr)
 		} else if pingErr := accountStore.Ping(context.Background()); pingErr != nil {
 			log.Printf("accounts plane ping failed: %v", pingErr)
+			_ = accountStore.Close()
+			accountStore = nil
 		} else {
 			defer accountStore.Close()
+			wallet, err = payment.NewWalletService(getenv("PAYMENT_SIGNING_KEY", *tokenKey), accountStore)
+			if err != nil {
+				log.Fatalf("create wallet service: %v", err)
+			}
 		}
 	}
 	if strings.TrimSpace(os.Getenv("REDIS_ADDR")) != "" {
@@ -90,6 +85,28 @@ func main() {
 		} else {
 			defer otpStore.Close()
 		}
+	}
+	if wallet != nil {
+		gateway = wallet
+	} else {
+		gateway, err = payment.NewMockGateway(*paymentLatency, *paymentFailureRate, time.Now().UnixNano())
+		if err != nil {
+			log.Fatalf("create payment gateway: %v", err)
+		}
+	}
+	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second, booking.RevampOptions{
+		OrderPolicy: booking.OrderPolicy(*orderPolicy),
+		Admission:   admission,
+	})
+	if err != nil {
+		log.Fatalf("create revamp service: %v", err)
+	}
+	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, api.AppOptions{
+		AdminKey: getenv("TATKAL_ADMIN_KEY", ""),
+		Wallet:   wallet,
+	})
+	if err != nil {
+		log.Fatalf("create API app: %v", err)
 	}
 
 	server := &http.Server{

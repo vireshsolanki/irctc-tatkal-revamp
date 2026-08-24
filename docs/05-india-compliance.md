@@ -120,11 +120,12 @@ This is the most concrete finding in the document.
 |---|---|
 | Auto-debit on match (China) | 🔴 Blocked by 24-hour rule |
 | **Pre-authorisation / funds block, capture on match** | 🟡 Plausible — needs RBI and acquirer review, plus auth-validity limits |
+| **Pre-funded internal wallet deduction on confirmed booking** | 🟡 Plausible for the prototype — customer funds are loaded before the window, a signed spend token authorises one booking, and the Tatkal path captures the hold only after PNR creation. Still needs closed-wallet / PPI review before production |
 | **Match → notify → user pays within a deadline (Korea)** | 🟢 **Clean.** No mandate, no auto-debit, no pre-debit notice |
 
 > **Korea's model is materially more India-compatible than China's.** Notify the winner, give them a payment window, release the seat if they miss it. It also happens to be the design already in `03-hld.md` §9 — arrived at for engineering reasons, and it turns out to be the compliant one too.
 >
-> A further note on prepayment (row 12): holding customer money before service delivery pulls in RBI nodal/escrow account requirements and refund-timeline obligations. **Not worth it.** Taiwan's unpaid-booking penalty achieves the same anti-speculation effect with none of the regulatory weight.
+> A further note on prepayment (row 12): holding customer money before service delivery pulls in RBI nodal/escrow account requirements and refund-timeline obligations. The current **RailwayCoins** prototype keeps that complexity in the account plane and out of the Tatkal hot path, but it does **not** remove the need for RBI review if this became a real stored-value instrument.
 
 ---
 

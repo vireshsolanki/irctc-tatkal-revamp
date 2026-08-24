@@ -2,16 +2,20 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
-	"encoding/json"
+	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 
+	"tatkal/internal/accounts"
 	"tatkal/internal/booking"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
@@ -321,6 +325,59 @@ func TestAdminEndpointsRequireAuthorization(t *testing.T) {
 	}, http.StatusUnauthorized)
 }
 
+func TestWalletTopupAuthorizeAndBookFlow(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	_ = postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":      "user-1",
+		"amount_paise": 2500,
+		"reference":    "test-topup",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+
+	balance := getJSONWithHeaders(t, server.URL+"/wallet?user_id=user-1", map[string]string{"Authorization": testAdminAuth})
+	if int(balance["available_paise"].(float64)) != 2500 {
+		t.Fatalf("available_paise = %v, want 2500", balance["available_paise"])
+	}
+
+	paymentAuth := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":      "user-1",
+		"amount_paise": 1000,
+		"ttl_seconds":  600,
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	paymentToken := paymentAuth["token"].(string)
+
+	bookingToken := issueToken(t, server.URL, map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	})
+	_ = postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-wallet-api",
+		"booking_token":    bookingToken,
+		"payment_token":    paymentToken,
+	}, http.StatusAccepted, http.StatusCreated)
+	_ = waitForStatus(t, server.URL, "idem-wallet-api", booking.StatusConfirmed)
+
+	finalBalance := getJSONWithHeaders(t, server.URL+"/wallet?user_id=user-1", map[string]string{"Authorization": testAdminAuth})
+	if int(finalBalance["available_paise"].(float64)) != 1500 {
+		t.Fatalf("available_paise after booking = %v, want 1500", finalBalance["available_paise"])
+	}
+	if int(finalBalance["held_paise"].(float64)) != 0 {
+		t.Fatalf("held_paise after booking = %v, want 0", finalBalance["held_paise"])
+	}
+}
+
 func TestFeedLimiterUsesTokenBucket(t *testing.T) {
 	t.Parallel()
 
@@ -427,6 +484,47 @@ func newTestServer(t *testing.T, failureRate float64) *httptest.Server {
 		t.Fatalf("LoadDir() error = %v", err)
 	}
 	return newCustomTestServer(t, failureRate, trains)
+}
+
+func newWalletTestServer(t *testing.T) *httptest.Server {
+	t.Helper()
+
+	trains, err := inventory.LoadDir(filepath.Join("..", "..", "testdata", "trains"))
+	if err != nil {
+		t.Fatalf("LoadDir() error = %v", err)
+	}
+	registry, err := booking.NewInventoryRegistry(trains, booking.RegistryOptions{DataDir: t.TempDir(), SnapshotEvery: 1})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	metricsRegistry := metrics.NewRegistry()
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	wallet, err := payment.NewWalletService("wallet-secret", newAPIWalletStore())
+	if err != nil {
+		t.Fatalf("NewWalletService() error = %v", err)
+	}
+	admission, err := booking.NewAdmissionWindow(booking.OrderArrival, time.Now(), 128, 0, 2048)
+	if err != nil {
+		t.Fatalf("NewAdmissionWindow() error = %v", err)
+	}
+	revamp, err := booking.NewRevampService(registry, wallet, tokens, metricsRegistry, time.Second, booking.RevampOptions{
+		OrderPolicy: booking.OrderArrival,
+		Admission:   admission,
+	})
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+	app, err := NewApp(revamp, registry, metricsRegistry, tokens, AppOptions{
+		AdminKey: "test-admin-key",
+		Wallet:   wallet,
+	})
+	if err != nil {
+		t.Fatalf("NewApp() error = %v", err)
+	}
+	return httptest.NewServer(app.Handler())
 }
 
 func newCustomTestServer(t *testing.T, failureRate float64, trains []inventory.TrainProfile) *httptest.Server {
@@ -618,6 +716,154 @@ func getJSON(t *testing.T, url string, headers map[string]string) map[string]any
 		t.Fatalf("decode %s response: %v", url, err)
 	}
 	return body
+}
+
+func getJSONWithHeaders(t *testing.T, url string, headers map[string]string) map[string]any {
+	t.Helper()
+	return getJSON(t, url, headers)
+}
+
+type apiWalletAccountState struct {
+	available int64
+	held      int64
+}
+
+type apiWalletHoldState struct {
+	userID      string
+	amountPaise int64
+	status      string
+	reference   string
+	expiresAt   time.Time
+	capturedAt  time.Time
+	releasedAt  time.Time
+	bookingRef  string
+}
+
+type apiWalletStore struct {
+	mu       sync.Mutex
+	accounts map[string]*apiWalletAccountState
+	holds    map[string]*apiWalletHoldState
+}
+
+func newAPIWalletStore() *apiWalletStore {
+	return &apiWalletStore{
+		accounts: make(map[string]*apiWalletAccountState),
+		holds:    make(map[string]*apiWalletHoldState),
+	}
+}
+
+func (s *apiWalletStore) TopUpWallet(_ context.Context, topUp accounts.WalletTopUp) (accounts.WalletAccount, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.ensure(topUp.UserID)
+	account.available += topUp.AmountPaise
+	return accounts.WalletAccount{UserID: topUp.UserID, AvailablePaise: account.available, HeldPaise: account.held, UpdatedAt: time.Now().UTC()}, nil
+}
+
+func (s *apiWalletStore) WalletBalance(_ context.Context, userID string) (accounts.WalletAccount, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.accounts[userID]
+	if account == nil {
+		return accounts.WalletAccount{}, accounts.ErrWalletNotFound
+	}
+	return accounts.WalletAccount{UserID: userID, AvailablePaise: account.available, HeldPaise: account.held, UpdatedAt: time.Now().UTC()}, nil
+}
+
+func (s *apiWalletStore) CreateWalletHold(_ context.Context, hold accounts.WalletHold) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	account := s.ensure(hold.UserID)
+	if account.available < hold.AmountPaise {
+		return accounts.WalletHold{}, accounts.ErrInsufficientFunds
+	}
+	account.available -= hold.AmountPaise
+	account.held += hold.AmountPaise
+	s.holds[hold.ID] = &apiWalletHoldState{
+		userID:      hold.UserID,
+		amountPaise: hold.AmountPaise,
+		status:      accounts.WalletHoldStatusHeld,
+		reference:   hold.Reference,
+		expiresAt:   hold.ExpiresAt,
+	}
+	hold.Status = accounts.WalletHoldStatusHeld
+	hold.CreatedAt = time.Now().UTC()
+	hold.UpdatedAt = hold.CreatedAt
+	return hold, nil
+}
+
+func (s *apiWalletStore) CaptureWalletHold(_ context.Context, holdID, bookingRef string) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	hold := s.holds[holdID]
+	if hold == nil {
+		return accounts.WalletHold{}, accounts.ErrWalletNotFound
+	}
+	if hold.status == accounts.WalletHoldStatusReleased {
+		return accounts.WalletHold{}, accounts.ErrHoldReleased
+	}
+	account := s.ensure(hold.userID)
+	account.held -= hold.amountPaise
+	hold.status = accounts.WalletHoldStatusCaptured
+	hold.bookingRef = bookingRef
+	hold.capturedAt = time.Now().UTC()
+	return accounts.WalletHold{
+		ID:          holdID,
+		UserID:      hold.userID,
+		AmountPaise: hold.amountPaise,
+		Status:      hold.status,
+		Reference:   hold.reference,
+		BookingRef:  bookingRef,
+		ExpiresAt:   hold.expiresAt,
+		CapturedAt:  sqlNullTime(hold.capturedAt),
+		UpdatedAt:   time.Now().UTC(),
+	}, nil
+}
+
+func (s *apiWalletStore) ReleaseWalletHold(_ context.Context, holdID, reason string) (accounts.WalletHold, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	hold := s.holds[holdID]
+	if hold == nil {
+		return accounts.WalletHold{}, accounts.ErrWalletNotFound
+	}
+	if hold.status == accounts.WalletHoldStatusCaptured {
+		return accounts.WalletHold{}, accounts.ErrHoldCaptured
+	}
+	account := s.ensure(hold.userID)
+	account.held -= hold.amountPaise
+	account.available += hold.amountPaise
+	hold.status = accounts.WalletHoldStatusReleased
+	hold.releasedAt = time.Now().UTC()
+	return accounts.WalletHold{
+		ID:            holdID,
+		UserID:        hold.userID,
+		AmountPaise:   hold.amountPaise,
+		Status:        hold.status,
+		Reference:     hold.reference,
+		ReleaseReason: reason,
+		ExpiresAt:     hold.expiresAt,
+		ReleasedAt:    sqlNullTime(hold.releasedAt),
+		UpdatedAt:     time.Now().UTC(),
+	}, nil
+}
+
+func (s *apiWalletStore) ensure(userID string) *apiWalletAccountState {
+	account := s.accounts[userID]
+	if account == nil {
+		account = &apiWalletAccountState{}
+		s.accounts[userID] = account
+	}
+	return account
+}
+
+func sqlNullTime(value time.Time) sql.NullTime {
+	return sql.NullTime{Time: value, Valid: !value.IsZero()}
 }
 
 func beaconProof(beacon, tok, key string) string {

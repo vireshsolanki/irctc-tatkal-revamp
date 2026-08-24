@@ -12,9 +12,11 @@ import (
 	"sync"
 	"time"
 
+	"tatkal/internal/accounts"
 	"tatkal/internal/booking"
 	"tatkal/internal/fairness"
 	"tatkal/internal/metrics"
+	"tatkal/internal/payment"
 	"tatkal/internal/queue"
 	"tatkal/internal/token"
 	"tatkal/internal/verify"
@@ -28,11 +30,13 @@ type App struct {
 	admission   *booking.AdmissionWindow
 	orderPolicy booking.OrderPolicy
 	adminKey    string
+	wallet      payment.WalletManager
 	feedLimiter [16]feedShard
 }
 
 type AppOptions struct {
 	AdminKey string
+	Wallet   payment.WalletManager
 }
 
 type bookingRequest struct {
@@ -45,6 +49,7 @@ type bookingRequest struct {
 	AmountPaise     int64  `json:"amount_paise"`
 	IdempotencyKey  string `json:"idempotency_key"`
 	BookingToken    string `json:"booking_token"`
+	PaymentToken    string `json:"payment_token"`
 	BeaconProof     string `json:"beacon_proof"`
 	Strategy        string `json:"strategy"`
 	AutoWaitlist    bool   `json:"auto_waitlist"`
@@ -54,6 +59,18 @@ type issueTokenRequest struct {
 	Subject     string `json:"subject"`
 	ClassCode   string `json:"class_code"`
 	Entitlement int    `json:"entitlement"`
+	TTLSeconds  int    `json:"ttl_seconds"`
+}
+
+type walletTopupRequest struct {
+	UserID      string `json:"user_id"`
+	AmountPaise int64  `json:"amount_paise"`
+	Reference   string `json:"reference"`
+}
+
+type walletAuthorizeRequest struct {
+	UserID      string `json:"user_id"`
+	AmountPaise int64  `json:"amount_paise"`
 	TTLSeconds  int    `json:"ttl_seconds"`
 }
 
@@ -123,6 +140,7 @@ func NewApp(revamp *booking.RevampService, registry *booking.InventoryRegistry, 
 		admission:   revamp.Admission(),
 		orderPolicy: revamp.OrderPolicy(),
 		adminKey:    strings.TrimSpace(opts.AdminKey),
+		wallet:      opts.Wallet,
 	}
 	for i := range app.feedLimiter {
 		app.feedLimiter[i].buckets = make(map[string]*feedBucket)
@@ -141,8 +159,11 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /reconciliation", a.handleReconciliation)
 	mux.HandleFunc("GET /waitlist", a.handleWaitlist)
 	mux.HandleFunc("GET /window/beacon", a.handleWindowBeacon)
+	mux.HandleFunc("GET /wallet", a.handleWalletBalance)
 	mux.HandleFunc("POST /chart/freeze", a.handleChartFreeze)
 	mux.HandleFunc("POST /tokens/issue", a.handleIssueToken)
+	mux.HandleFunc("POST /wallet/topups", a.handleWalletTopup)
+	mux.HandleFunc("POST /wallet/authorizations", a.handleWalletAuthorize)
 	mux.HandleFunc("POST /queue/assign", a.handleQueueAssign)
 	mux.HandleFunc("POST /fairness/progressive-fill", a.handleProgressiveFill)
 	mux.HandleFunc("POST /draw/commit", a.handleDrawCommit)
@@ -294,6 +315,27 @@ func (a *App) handleWaitlist(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
 }
 
+func (a *App) handleWalletBalance(w http.ResponseWriter, r *http.Request) {
+	if !a.requireAdmin(w, r) {
+		return
+	}
+	if a.wallet == nil {
+		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: wallet is not configured"))
+		return
+	}
+	account, err := a.wallet.Balance(r.Context(), r.URL.Query().Get("user_id"))
+	if err != nil {
+		writeWalletError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"user_id":         account.UserID,
+		"available_paise": account.AvailablePaise,
+		"held_paise":      account.HeldPaise,
+		"updated_at":      account.UpdatedAt.Format(time.RFC3339Nano),
+	})
+}
+
 func (a *App) handleChartFreeze(w http.ResponseWriter, r *http.Request) {
 	if !a.requireAdmin(w, r) {
 		return
@@ -361,6 +403,55 @@ func (a *App) handleIssueToken(w http.ResponseWriter, r *http.Request) {
 		"token":  tok,
 		"claims": claims,
 	})
+}
+
+func (a *App) handleWalletTopup(w http.ResponseWriter, r *http.Request) {
+	if !a.requireAdmin(w, r) {
+		return
+	}
+	if a.wallet == nil {
+		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: wallet is not configured"))
+		return
+	}
+	var req walletTopupRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	account, err := a.wallet.TopUp(r.Context(), req.UserID, req.AmountPaise, req.Reference)
+	if err != nil {
+		writeWalletError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"user_id":         account.UserID,
+		"available_paise": account.AvailablePaise,
+		"held_paise":      account.HeldPaise,
+	})
+}
+
+func (a *App) handleWalletAuthorize(w http.ResponseWriter, r *http.Request) {
+	if !a.requireAdmin(w, r) {
+		return
+	}
+	if a.wallet == nil {
+		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: wallet is not configured"))
+		return
+	}
+	var req walletAuthorizeRequest
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	if req.TTLSeconds <= 0 {
+		req.TTLSeconds = 600
+	}
+	auth, err := a.wallet.Authorize(r.Context(), req.UserID, req.AmountPaise, time.Duration(req.TTLSeconds)*time.Second)
+	if err != nil {
+		writeWalletError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, auth)
 }
 
 func (a *App) handleQueueAssign(w http.ResponseWriter, r *http.Request) {
@@ -437,6 +528,7 @@ func (a *App) handleBook(w http.ResponseWriter, r *http.Request) {
 		AmountPaise:     req.AmountPaise,
 		IdempotencyKey:  req.IdempotencyKey,
 		BookingToken:    req.BookingToken,
+		PaymentToken:    req.PaymentToken,
 		Strategy:        req.Strategy,
 		AutoWaitlist:    req.AutoWaitlist,
 	}
@@ -507,6 +599,23 @@ func writeBookingError(w http.ResponseWriter, err error) {
 	case errors.Is(err, booking.ErrAdmissionPending), errors.Is(err, booking.ErrOriginBudgetExhausted):
 		status = http.StatusTooManyRequests
 	case errors.Is(err, token.ErrInvalidToken), errors.Is(err, token.ErrExpiredToken), errors.Is(err, token.ErrSpentToken):
+		status = http.StatusUnauthorized
+	case errors.Is(err, payment.ErrInvalidSpendToken), errors.Is(err, payment.ErrExpiredSpendToken):
+		status = http.StatusUnauthorized
+	}
+	writeError(w, status, err)
+}
+
+func writeWalletError(w http.ResponseWriter, err error) {
+	status := http.StatusBadRequest
+	switch {
+	case errors.Is(err, accounts.ErrInsufficientFunds):
+		status = http.StatusConflict
+	case errors.Is(err, accounts.ErrWalletNotFound):
+		status = http.StatusNotFound
+	case errors.Is(err, accounts.ErrHoldExpired), errors.Is(err, accounts.ErrHoldCaptured), errors.Is(err, accounts.ErrHoldReleased):
+		status = http.StatusConflict
+	case errors.Is(err, payment.ErrInvalidSpendToken), errors.Is(err, payment.ErrExpiredSpendToken):
 		status = http.StatusUnauthorized
 	}
 	writeError(w, status, err)

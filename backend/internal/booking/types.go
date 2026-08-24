@@ -27,6 +27,7 @@ type Request struct {
 	AmountPaise     int64
 	IdempotencyKey  string
 	BookingToken    string
+	PaymentToken    string
 	Strategy        string
 	AutoWaitlist    bool
 }
