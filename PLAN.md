@@ -41,6 +41,8 @@ Each is a number on a slide, produced live by JMeter.
 
 Claims 4 and 5 are our original contributions. Claim 5 exists because **fairness that costs capacity is an own goal** — see §9.
 
+> 🔴 **Implementation status (2026-08-24):** claims 1, 4 and 5 are provable against the current build. **Claims 2 and 3 are not yet** — `internal/queue` and `internal/fairness` are implemented but not wired into the booking path, so `POST /bookings` is still first-come-first-served. See `docs/03-hld.md` §15 for the pipeline and what wiring them requires.
+
 ### 2.1 Why claim 2 matters — Railways' own published numbers
 
 Indian Railways released enforcement data for **July–December 2025**:

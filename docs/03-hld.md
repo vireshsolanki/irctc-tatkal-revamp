@@ -277,9 +277,61 @@ Committing before settlement means accepting some non-payment. That is a **finan
 | **Concurrency** | Single-writer event loop per shard. No locks — there is nothing to contend. |
 | **Allocation** | `(occupancy & request_mask) == 0` → commit via atomic OR. Overlap becomes inexpressible. |
 | **Fast reject** | Per-`(train,date,class,quota)` atomic counter. At zero, short-circuit at the edge without touching the core. **This is 99% of T+0 traffic** — the rejection path is the hot path. |
-| **Durability** | Append-only WAL with group commit; Raft replication per shard; periodic snapshots. |
-| **Recovery** | Snapshot + log replay. State is ~3 GB total, so recovery is fast. |
+| **Durability** | **DynamoDB conditional write** is the durable commit; Streams are the log. Superseded the WAL — see `docs/07-storage-architecture.md`. |
+| **Recovery** | S3 snapshot + Streams replay. State is ~3 GB total, so recovery is fast. |
 | **Post-chart writes** | Current booking uses **the same primitive on the same shard** — never a second write path. This is where the CAG found real double-allotments `[A]`. |
+
+### 10.1 The concurrency model — two tiers
+
+The single most important refinement since this document was first written.
+
+```
+   request
+      │
+      ▼  TIER 1 — in-process, lock-free
+   ┌──────────────────────────────────────────────────────────┐
+   │ fastReject(mask)     per-leg atomic counters   ~0.65 ns   │
+   │ scan + CAS           atomic.CompareAndSwapUint64  ~89 ns  │
+   │ NO locks · NO allocations · NO network                    │
+   └──────────────────────────────────────────────────────────┘
+      │  ~99% terminate here (rejected)
+      ▼  TIER 2 — cross-process, authoritative
+   ┌──────────────────────────────────────────────────────────┐
+   │ DynamoDB UpdateItem, ConditionExpression: occ = :old      │
+   │ = compare-and-swap evaluated GLOBALLY            ~5 ms    │
+   └──────────────────────────────────────────────────────────┘
+```
+
+**Why two tiers rather than one.** Tier 1 alone is atomic only within a process, so two tasks would double-book. Tier 2 alone would put a 5 ms network hop in front of 50,000 requests/sec. Together: memory absorbs the stampede, DynamoDB arbitrates the winners.
+
+**Memory is a hint. DynamoDB is truth.** A stale tier-1 view can waste an attempt; it can never double-book, because the condition expression is the gate.
+
+### 10.2 Concurrency guarantees, and what they cost
+
+| Guarantee | Mechanism | Scope |
+|---|---|---|
+| No two bookings overlap on a berth | `occ & mask == 0` + CAS | Per process (tier 1) |
+| Same, across every node | `ConditionExpression: occ = :old` | Global (tier 2) |
+| No lost updates | CAS retry on the next berth, never blind retry on the same one | Both |
+| No livelock under contention | **Bounded passes** + randomised start offset per caller | Tier 1 |
+| No unbounded goroutines | Bounded settler pool with backpressure → `503 Retry-After` | Orchestrator |
+| Idempotency across restarts | `ConditionExpression: attribute_not_exists(PK)` + TTL | Global |
+
+**The randomised start offset matters more than it looks.** Without it every concurrent caller scans from berth 0, collides on the same word, and contention is quadratic. Starting each caller at `hash(seed) % berths` spreads them across the array, so most CAS attempts succeed first time.
+
+### 10.3 Measured — the bar to protect
+
+Benchmarked on the current implementation, AMD Ryzen 5 5625U:
+
+```
+  10,000 concurrent goroutines, 1,200 berths  →  0 overlap violations, 0 lost updates
+  Book (parallel)        89.14 ns/op     0 B/op     0 allocs/op
+  Fast reject            0.65 ns/op      0 B/op     0 allocs/op
+```
+
+**~11M bookings/sec and ~1.5bn rejects/sec on one laptop core-set — roughly three orders of magnitude above the 50k/s target.**
+
+> **The allocator is not the bottleneck and never will be.** Effort belongs in the HTTP layer, the settler pool and the DynamoDB round trip. Any future change to `internal/alloc` must keep **0 allocs/op**; that number, not latency, is what holds under GC pressure at peak.
 
 ---
 
@@ -342,3 +394,71 @@ Oversell and debited-without-PNR are correctness invariants. Any non-zero value 
 | 7 | Hybrid split ratio, if Option D | Railway Board | §8.6 |
 
 Items 1, 2 and 4 are blocking. **Item 4 is ours and we should start measuring immediately** — every public capacity figure is a press release, and they contradict each other badly (7,200 / 25,000 / 30,000 / 32,000 bookings per minute all appear in official-ish sources).
+
+---
+
+## 15. Fairness pipeline — where each borrowed mechanism sits
+
+`docs/04-international-comparison.md` chose what to borrow. This is where each piece belongs in the request path, and — honestly — whether it is wired in yet.
+
+```
+   ① identity          pre-issued signed token           Ticketmaster (Verified Fan)
+        ↓
+   ② order             randomised queue position         Ticketmaster
+        ↓
+   ③ station share     max-min progressive filling       networking theory
+        ↓
+   ④ fit               bitmask AND + CAS                 ours
+        ↓
+   ⑤ choice            fragmentation-aware best-fit      ours
+        ↓
+   ⑥ commit            DynamoDB conditional write        ours
+        ↓
+   ⑦ pay               settle after allocation, deadline KORAIL
+        ↓
+   ⑧ miss              auto-fulfilled candidate waitlist China 12306
+        ↓
+   ⑨ prove             commitment hash + published seed  SEBI IPO allotment
+```
+
+### Implementation status — as of 2026-08-24
+
+| # | Mechanism | From | Code | Wired into booking? |
+|---|---|---|---|---|
+| ① | Pre-issued signed token | Ticketmaster | `internal/token` | ✅ Yes — verified before allocation |
+| ② | **Randomised queue position** | **Ticketmaster** | `internal/queue` | 🔴 **No — endpoint only** |
+| ③ | **Max-min progressive filling** | **networking** | `internal/fairness` | 🔴 **No — endpoint only** |
+| ④ | Bitmask fit + CAS | ours | `internal/alloc` | ✅ Yes |
+| ⑤ | Fragmentation-aware best-fit | ours | `internal/alloc` | ✅ Yes — `StrategyBestFit` |
+| ⑥ | Conditional-write commit | ours | `internal/store` | ✅ Yes |
+| ⑦ | Pay after allocation + deadline | KORAIL | `internal/booking` | ✅ Yes — verified end-to-end |
+| ⑧ | Auto-fulfilled waitlist | China 12306 | `internal/booking/waitlist.go` | ✅ Yes |
+| ⑨ | Verifiable draw | SEBI | `internal/verify` | ✅ Correct; used by ② when wired |
+| — | Unpaid-booking penalty | Taiwan TRA | — | ❌ Not built |
+| — | Group cap + staggered release | KAI Indonesia | — | ❌ Not built |
+
+### 🔴 The gap that matters
+
+**Steps ② and ③ — the two mechanisms the entire fairness thesis rests on — exist as library functions and standalone HTTP endpoints, but do not govern who gets a berth.**
+
+`POST /bookings` today is still **first-come-first-served**: whichever HTTP request reaches the allocator first wins. `queue.Assign` is called only from `verify.Draw` and `POST /queue/assign`; `fairness.ProgressiveFill` only from `POST /fairness/progressive-fill`. Neither package is imported by `internal/booking`.
+
+**Consequence for the claims in `PLAN.md` §2:**
+
+| Claim | Provable today? |
+|---|---|
+| 1 — zero oversell | ✅ Yes |
+| 4 — more passengers, same train | ✅ Yes (`StrategyBestFit` is wired) |
+| 5 — nobody worse off | ✅ Yes |
+| **2 — bots gain nothing** | 🔴 **No.** FCFS still governs; a fast client still wins |
+| **3 — fair across stations** | 🔴 **No.** No station share is applied at booking time |
+
+Calling the standalone endpoints demonstrates that *the algorithms work*. It does not demonstrate that *the system uses them* — and a judge who reads the handler will see that immediately.
+
+### What wiring them requires
+
+**② Randomised order.** Admission assigns a position at token-issue or window-open, signs it into the token, and the allocator refuses tokens whose position has not yet been admitted. Positions are released in waves. This is the `OrderPolicy` (`arrival` | `randomised`) flag from `CODEX-REVIEW.md` §2 — which also restores the comparison the legacy mode used to provide.
+
+**③ Station share.** Progressive filling runs **per shard, once per window**, producing a per-origin allocation budget. The allocator then decrements that budget before attempting a berth. It is a pre-computed quota, not a per-request computation, so it costs nothing on the hot path.
+
+Neither is large. Both are the difference between a demo and the thesis.

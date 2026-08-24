@@ -166,7 +166,17 @@ Do the same for `accounts` and `otp`.
 ### 4. 🟡 `feedLimiter` — unbounded map behind a global mutex
 `api.go` `allowFeedRequest` never evicts keys and serialises every call. It only guards `/feed/availability`, so it does **not** block booking load tests — but fix it before load-testing the feed. Sharded buckets + periodic eviction, and a token bucket rather than a fixed window (a fixed window allows 2× the limit across a boundary).
 
-### 5. 🔴 M5 — JMeter plans + Makefile
+### 5. 🔴 Wire the fairness mechanisms into the booking path
+**`internal/queue` and `internal/fairness` exist but are not imported by `internal/booking`.** They are reachable only as standalone endpoints, so **`POST /bookings` is still first-come-first-served** — the fastest HTTP request wins the berth.
+
+That makes **claims 2 and 3 unprovable** (`PLAN.md` §2): bots still gain from speed, and no station share is applied. See `docs/03-hld.md` §15.
+
+- **② Randomised order** — assign a position at token issue, sign it into the token, admit in waves. This is the `OrderPolicy` (`arrival` | `randomised`) flag, which also restores the comparison legacy mode used to give us.
+- **③ Station share** — run `ProgressiveFill` **once per shard per window** to produce a per-origin budget; the allocator decrements it before attempting a berth. Pre-computed, so it costs nothing on the hot path.
+
+Neither is large. Both are the difference between a demo and the thesis.
+
+### 6. 🔴 M5 — JMeter plans + Makefile
 T1–T8 from `PLAN.md` §13, plus the degradation run with Postgres and Redis stopped. `Makefile`: `up`, `test`, `bench`, `load`, `down`.
 
 ---
