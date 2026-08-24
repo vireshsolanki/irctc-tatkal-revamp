@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -16,7 +15,6 @@ import (
 	"tatkal/internal/accounts"
 	"tatkal/internal/api"
 	"tatkal/internal/booking"
-	"tatkal/internal/cluster"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/otp"
@@ -26,17 +24,13 @@ import (
 )
 
 func main() {
-	mode := flag.String("mode", getenv("TATKAL_MODE", "revamp"), "booking mode: legacy or revamp")
 	seedDir := flag.String("seed-dir", getenv("TATKAL_SEED_DIR", "testdata/trains"), "directory containing train seed data")
 	addr := flag.String("addr", getenv("TATKAL_ADDR", ":8080"), "HTTP listen address")
 	paymentLatency := flag.Duration("payment-latency", envDurationMillis("PAYMENT_LATENCY_MS"), "mock payment latency")
 	paymentFailureRate := flag.Float64("payment-failure-rate", envFloat64("PAYMENT_FAILURE_RATE"), "mock payment failure rate in [0,1]")
 	tokenKey := flag.String("token-key", getenv("TOKEN_SIGNING_KEY", "dev-secret"), "signing key for mocked booking tokens")
+	orderPolicy := flag.String("order-policy", getenv("TATKAL_ORDER_POLICY", string(booking.OrderArrival)), "booking order policy: arrival or randomised")
 	flag.Parse()
-
-	if *mode != "legacy" && *mode != "revamp" {
-		log.Fatalf("invalid mode %q: must be legacy or revamp", *mode)
-	}
 
 	trains, err := inventory.LoadDir(*seedDir)
 	if err != nil {
@@ -60,15 +54,20 @@ func main() {
 	if err != nil {
 		log.Fatalf("create payment gateway: %v", err)
 	}
-	legacy, err := booking.NewLegacyService(trains, gateway, 3*time.Minute)
+	admission, err := booking.NewAdmissionWindow(booking.OrderPolicy(*orderPolicy), time.Now(), envInt("TATKAL_WAVE_SIZE", 128), envDurationMillis("TATKAL_WAVE_EVERY_MS"), envInt("TATKAL_QUEUE_SIZE", 16384))
 	if err != nil {
-		log.Fatalf("create legacy service: %v", err)
+		log.Fatalf("create admission window: %v", err)
 	}
-	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second)
+	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second, booking.RevampOptions{
+		OrderPolicy: booking.OrderPolicy(*orderPolicy),
+		Admission:   admission,
+	})
 	if err != nil {
 		log.Fatalf("create revamp service: %v", err)
 	}
-	app, err := api.NewApp(*mode, legacy, revamp, registry, metricsRegistry, tokenService)
+	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, api.AppOptions{
+		AdminKey: getenv("TATKAL_ADMIN_KEY", ""),
+	})
 	if err != nil {
 		log.Fatalf("create API app: %v", err)
 	}
@@ -92,17 +91,6 @@ func main() {
 			defer otpStore.Close()
 		}
 	}
-	clusterRuntime, err := cluster.New(trains, cluster.Options{
-		BaseDir:            filepath.Join("data", "cluster"),
-		NodeNames:          []string{"D", "B", "C"},
-		PaymentLatency:     *paymentLatency,
-		PaymentFailureRate: *paymentFailureRate,
-		TokenKey:           *tokenKey,
-	})
-	if err != nil {
-		log.Fatalf("create cluster runtime: %v", err)
-	}
-	app.SetCluster(clusterRuntime)
 
 	server := &http.Server{
 		Addr:              *addr,
@@ -122,7 +110,7 @@ func main() {
 		_ = server.Shutdown(ctx)
 	}()
 
-	log.Printf("tatkal backend bootstrapped in %s mode with %d seeded trains on %s", *mode, len(trains), *addr)
+	log.Printf("tatkal backend bootstrapped with order policy %s, %d seeded trains on %s", *orderPolicy, len(trains), *addr)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("listen: %v", err)
 	}
@@ -156,6 +144,18 @@ func envFloat64(key string) float64 {
 	parsed, err := strconv.ParseFloat(value, 64)
 	if err != nil {
 		return 0
+	}
+	return parsed
+}
+
+func envInt(key string, fallback int) int {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback
+	}
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return fallback
 	}
 	return parsed
 }

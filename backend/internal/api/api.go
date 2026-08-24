@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"io"
 	"net/http"
 	"strconv"
@@ -12,7 +13,6 @@ import (
 	"time"
 
 	"tatkal/internal/booking"
-	"tatkal/internal/cluster"
 	"tatkal/internal/fairness"
 	"tatkal/internal/metrics"
 	"tatkal/internal/queue"
@@ -21,19 +21,21 @@ import (
 )
 
 type App struct {
-	defaultMode string
-	legacy      *booking.LegacyService
 	revamp      *booking.RevampService
 	registry    *booking.InventoryRegistry
 	metrics     *metrics.Registry
 	tokens      *token.Service
-	cluster     *cluster.Cluster
-	feedMu      sync.Mutex
-	feedLimiter map[string]*feedBucket
+	admission   *booking.AdmissionWindow
+	orderPolicy booking.OrderPolicy
+	adminKey    string
+	feedLimiter [16]feedShard
+}
+
+type AppOptions struct {
+	AdminKey string
 }
 
 type bookingRequest struct {
-	Mode            string `json:"mode"`
 	TrainNumber     string `json:"train_number"`
 	ClassCode       string `json:"class_code"`
 	OriginCode      string `json:"origin_code"`
@@ -43,6 +45,7 @@ type bookingRequest struct {
 	AmountPaise     int64  `json:"amount_paise"`
 	IdempotencyKey  string `json:"idempotency_key"`
 	BookingToken    string `json:"booking_token"`
+	BeaconProof     string `json:"beacon_proof"`
 	Strategy        string `json:"strategy"`
 	AutoWaitlist    bool   `json:"auto_waitlist"`
 }
@@ -78,23 +81,19 @@ type chartFreezeRequest struct {
 	ReleaseToWaitlist bool   `json:"release_to_waitlist"`
 }
 
-type failoverRequest struct {
-	Leader string `json:"leader"`
-}
-
 type feedBucket struct {
-	windowStart time.Time
-	requests    int
+	tokens    float64
+	updatedAt time.Time
+	lastSeen  time.Time
 }
 
-func NewApp(defaultMode string, legacy *booking.LegacyService, revamp *booking.RevampService, registry *booking.InventoryRegistry, metricsRegistry *metrics.Registry, tokens *token.Service) (*App, error) {
-	mode := strings.ToLower(strings.TrimSpace(defaultMode))
-	if mode == "" {
-		mode = "revamp"
-	}
-	if mode != "legacy" && mode != "revamp" {
-		return nil, fmt.Errorf("api: invalid default mode %q", defaultMode)
-	}
+type feedShard struct {
+	mu        sync.Mutex
+	buckets   map[string]*feedBucket
+	lastSweep time.Time
+}
+
+func NewApp(revamp *booking.RevampService, registry *booking.InventoryRegistry, metricsRegistry *metrics.Registry, tokens *token.Service, options ...AppOptions) (*App, error) {
 	if registry == nil {
 		return nil, fmt.Errorf("api: inventory registry is required")
 	}
@@ -104,19 +103,31 @@ func NewApp(defaultMode string, legacy *booking.LegacyService, revamp *booking.R
 	if tokens == nil {
 		return nil, fmt.Errorf("api: token service is required")
 	}
-	if legacy != nil {
-		legacy.SetMetrics(metricsRegistry)
+	if revamp == nil {
+		return nil, fmt.Errorf("api: revamp service is required")
 	}
 
-	return &App{
-		defaultMode: mode,
-		legacy:      legacy,
+	opts := AppOptions{}
+	if len(options) > 0 {
+		opts = options[0]
+	}
+	if strings.TrimSpace(opts.AdminKey) == "" {
+		return nil, fmt.Errorf("api: admin key is required")
+	}
+
+	app := &App{
 		revamp:      revamp,
 		registry:    registry,
 		metrics:     metricsRegistry,
 		tokens:      tokens,
-		feedLimiter: make(map[string]*feedBucket),
-	}, nil
+		admission:   revamp.Admission(),
+		orderPolicy: revamp.OrderPolicy(),
+		adminKey:    strings.TrimSpace(opts.AdminKey),
+	}
+	for i := range app.feedLimiter {
+		app.feedLimiter[i].buckets = make(map[string]*feedBucket)
+	}
+	return app, nil
 }
 
 func (a *App) Handler() http.Handler {
@@ -129,6 +140,7 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /metrics", a.handleMetrics)
 	mux.HandleFunc("GET /reconciliation", a.handleReconciliation)
 	mux.HandleFunc("GET /waitlist", a.handleWaitlist)
+	mux.HandleFunc("GET /window/beacon", a.handleWindowBeacon)
 	mux.HandleFunc("POST /chart/freeze", a.handleChartFreeze)
 	mux.HandleFunc("POST /tokens/issue", a.handleIssueToken)
 	mux.HandleFunc("POST /queue/assign", a.handleQueueAssign)
@@ -137,9 +149,6 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /draw/verify", a.handleDrawVerify)
 	mux.HandleFunc("POST /bookings", a.handleBook)
 	mux.HandleFunc("GET /bookings/status", a.handleBookingStatus)
-	mux.HandleFunc("GET /cluster/status", a.handleClusterStatus)
-	mux.HandleFunc("POST /cluster/replicate", a.handleClusterReplicate)
-	mux.HandleFunc("POST /cluster/failover", a.handleClusterFailover)
 	return mux
 }
 
@@ -249,6 +258,19 @@ func (a *App) handleReconciliation(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, a.reconciliationPayload())
 }
 
+func (a *App) handleWindowBeacon(w http.ResponseWriter, _ *http.Request) {
+	beacon, ok := a.admission.Current()
+	if !ok {
+		writeError(w, http.StatusServiceUnavailable, fmt.Errorf("api: booking window is not open"))
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"beacon":       beacon,
+		"opened_at":    a.admission.OpenedAt().Format(time.RFC3339Nano),
+		"order_policy": a.orderPolicy,
+	})
+}
+
 func (a *App) handleWaitlist(w http.ResponseWriter, r *http.Request) {
 	if a.revamp == nil {
 		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: revamp mode not configured"))
@@ -273,6 +295,9 @@ func (a *App) handleWaitlist(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleChartFreeze(w http.ResponseWriter, r *http.Request) {
+	if !a.requireAdmin(w, r) {
+		return
+	}
 	if a.revamp == nil {
 		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: revamp mode not configured"))
 		return
@@ -295,6 +320,9 @@ func (a *App) handleChartFreeze(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleIssueToken(w http.ResponseWriter, r *http.Request) {
+	if !a.requireAdmin(w, r) {
+		return
+	}
 	var req issueTokenRequest
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, err)
@@ -308,11 +336,16 @@ func (a *App) handleIssueToken(w http.ResponseWriter, r *http.Request) {
 	}
 
 	expiresAt := time.Now().Add(time.Duration(req.TTLSeconds) * time.Second)
+	queuePosition := 0
+	if a.orderPolicy == booking.OrderRandomised {
+		queuePosition = a.admission.IssuePosition()
+	}
 	tok, err := a.tokens.Issue(token.Claims{
-		Subject:     req.Subject,
-		ClassCode:   req.ClassCode,
-		Entitlement: req.Entitlement,
-		ExpiresAt:   expiresAt,
+		Subject:       req.Subject,
+		ClassCode:     req.ClassCode,
+		Entitlement:   req.Entitlement,
+		QueuePosition: queuePosition,
+		ExpiresAt:     expiresAt,
 	})
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err)
@@ -408,48 +441,27 @@ func (a *App) handleBook(w http.ResponseWriter, r *http.Request) {
 		AutoWaitlist:    req.AutoWaitlist,
 	}
 
-	mode := a.resolveMode(req.Mode)
-	switch mode {
-	case "legacy":
-		if a.legacy == nil {
-			writeError(w, http.StatusNotImplemented, fmt.Errorf("api: legacy mode not configured"))
-			return
-		}
-		ticket, err := a.legacy.Book(r.Context(), bookingReq)
-		if err != nil {
-			writeBookingError(w, err)
-			return
-		}
-		writeJSON(w, http.StatusCreated, ticket)
-	case "revamp":
-		if a.revamp == nil {
-			writeError(w, http.StatusNotImplemented, fmt.Errorf("api: revamp mode not configured"))
-			return
-		}
-		ticket, err := a.revamp.Book(r.Context(), bookingReq)
-		if err != nil {
-			if errors.Is(err, booking.ErrBusy) {
-				w.Header().Set("Retry-After", "1")
-			}
-			writeBookingError(w, err)
-			return
-		}
-		status := http.StatusAccepted
-		if ticket.Status == booking.StatusConfirmed {
-			status = http.StatusCreated
-		}
-		writeJSON(w, status, ticket)
-	default:
-		writeError(w, http.StatusBadRequest, fmt.Errorf("api: invalid mode %q", req.Mode))
+	if !a.admission.VerifyProof(req.BookingToken, req.IdempotencyKey, req.BeaconProof) {
+		writeError(w, http.StatusUnauthorized, fmt.Errorf("api: invalid beacon proof"))
+		return
 	}
+
+	ticket, err := a.revamp.Book(r.Context(), bookingReq)
+	if err != nil {
+		if errors.Is(err, booking.ErrBusy) {
+			w.Header().Set("Retry-After", "1")
+		}
+		writeBookingError(w, err)
+		return
+	}
+	status := http.StatusAccepted
+	if ticket.Status == booking.StatusConfirmed {
+		status = http.StatusCreated
+	}
+	writeJSON(w, status, ticket)
 }
 
 func (a *App) handleBookingStatus(w http.ResponseWriter, r *http.Request) {
-	mode := a.resolveMode(r.URL.Query().Get("mode"))
-	if mode != "revamp" {
-		writeError(w, http.StatusBadRequest, fmt.Errorf("api: booking status is only available for revamp mode"))
-		return
-	}
 	if a.revamp == nil {
 		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: revamp mode not configured"))
 		return
@@ -465,13 +477,6 @@ func (a *App) handleBookingStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, ticket)
-}
-
-func (a *App) resolveMode(mode string) string {
-	if strings.TrimSpace(mode) == "" {
-		return a.defaultMode
-	}
-	return strings.ToLower(strings.TrimSpace(mode))
 }
 
 func parseDate(value string) (time.Time, error) {
@@ -499,6 +504,8 @@ func writeBookingError(w http.ResponseWriter, err error) {
 		status = http.StatusConflict
 	case errors.Is(err, booking.ErrBusy):
 		status = http.StatusServiceUnavailable
+	case errors.Is(err, booking.ErrAdmissionPending), errors.Is(err, booking.ErrOriginBudgetExhausted):
+		status = http.StatusTooManyRequests
 	case errors.Is(err, token.ErrInvalidToken), errors.Is(err, token.ErrExpiredToken), errors.Is(err, token.ErrSpentToken):
 		status = http.StatusUnauthorized
 	}
@@ -532,65 +539,65 @@ func (a *App) reconciliationPayload() any {
 	return a.revamp.LedgerSummary()
 }
 
-func (a *App) SetCluster(cluster *cluster.Cluster) {
-	a.cluster = cluster
+func (a *App) allowFeedRequest(key string) bool {
+	return a.allowFeedRequestAt(key, time.Now())
 }
 
-func (a *App) allowFeedRequest(key string) bool {
+func (a *App) requireAdmin(w http.ResponseWriter, r *http.Request) bool {
+	if strings.TrimSpace(r.Header.Get("Authorization")) != "Bearer "+a.adminKey {
+		writeError(w, http.StatusUnauthorized, fmt.Errorf("api: admin authorization required"))
+		return false
+	}
+	return true
+}
+
+func (a *App) allowFeedRequestAt(key string, now time.Time) bool {
 	normalized := strings.TrimSpace(key)
 	if normalized == "" {
 		normalized = "public"
 	}
-	now := time.Now()
 
-	a.feedMu.Lock()
-	defer a.feedMu.Unlock()
+	shard := a.feedShardFor(normalized)
+	shard.mu.Lock()
+	defer shard.mu.Unlock()
 
-	bucket := a.feedLimiter[normalized]
-	if bucket == nil || now.Sub(bucket.windowStart) >= time.Minute {
-		a.feedLimiter[normalized] = &feedBucket{windowStart: now, requests: 1}
+	if shard.lastSweep.IsZero() || now.Sub(shard.lastSweep) >= time.Minute {
+		for candidate, bucket := range shard.buckets {
+			if now.Sub(bucket.lastSeen) > 5*time.Minute {
+				delete(shard.buckets, candidate)
+			}
+		}
+		shard.lastSweep = now
+	}
+
+	bucket := shard.buckets[normalized]
+	if bucket == nil {
+		shard.buckets[normalized] = &feedBucket{
+			tokens:    59,
+			updatedAt: now,
+			lastSeen:  now,
+		}
 		return true
 	}
-	if bucket.requests >= 60 {
+
+	elapsed := now.Sub(bucket.updatedAt).Seconds()
+	if elapsed > 0 {
+		bucket.tokens += elapsed
+		if bucket.tokens > 60 {
+			bucket.tokens = 60
+		}
+		bucket.updatedAt = now
+	}
+	bucket.lastSeen = now
+	if bucket.tokens < 1 {
 		return false
 	}
-	bucket.requests++
+	bucket.tokens--
 	return true
 }
 
-func (a *App) handleClusterStatus(w http.ResponseWriter, _ *http.Request) {
-	if a.cluster == nil {
-		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: cluster not configured"))
-		return
-	}
-	writeJSON(w, http.StatusOK, a.cluster.Status())
-}
-
-func (a *App) handleClusterReplicate(w http.ResponseWriter, _ *http.Request) {
-	if a.cluster == nil {
-		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: cluster not configured"))
-		return
-	}
-	if err := a.cluster.ReplicateAll(); err != nil {
-		writeError(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, a.cluster.Status())
-}
-
-func (a *App) handleClusterFailover(w http.ResponseWriter, r *http.Request) {
-	if a.cluster == nil {
-		writeError(w, http.StatusNotImplemented, fmt.Errorf("api: cluster not configured"))
-		return
-	}
-	var req failoverRequest
-	if err := decodeJSON(r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	if err := a.cluster.Failover(req.Leader); err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-	writeJSON(w, http.StatusOK, a.cluster.Status())
+func (a *App) feedShardFor(key string) *feedShard {
+	hasher := fnv.New32a()
+	_, _ = hasher.Write([]byte(key))
+	return &a.feedLimiter[hasher.Sum32()%uint32(len(a.feedLimiter))]
 }

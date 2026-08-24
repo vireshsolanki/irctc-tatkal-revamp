@@ -24,6 +24,7 @@ type Claims struct {
 	Subject     string    `json:"subject"`
 	ClassCode   string    `json:"class_code"`
 	Entitlement int       `json:"entitlement"`
+	QueuePosition int     `json:"queue_position,omitempty"`
 	ExpiresAt   time.Time `json:"expires_at"`
 }
 

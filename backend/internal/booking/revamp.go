@@ -35,6 +35,8 @@ type RevampService struct {
 	metrics           *metrics.Registry
 	settlementTimeout time.Duration
 	ledger            *ledger.Ledger
+	orderPolicy       OrderPolicy
+	admission         *AdmissionWindow
 
 	settleQueue chan settleJob
 	records   sync.Map
@@ -63,7 +65,7 @@ type persistedBookingRecord struct {
 	Error  string `json:"error,omitempty"`
 }
 
-func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, tokens *token.Service, metricsRegistry *metrics.Registry, settlementTimeout time.Duration) (*RevampService, error) {
+func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, tokens *token.Service, metricsRegistry *metrics.Registry, settlementTimeout time.Duration, options ...RevampOptions) (*RevampService, error) {
 	if registry == nil {
 		return nil, fmt.Errorf("booking: inventory registry is required")
 	}
@@ -79,6 +81,22 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 	if settlementTimeout <= 0 {
 		settlementTimeout = 30 * time.Second
 	}
+	opts := RevampOptions{
+		OrderPolicy: OrderArrival,
+	}
+	if len(options) > 0 {
+		if options[0].OrderPolicy != "" {
+			opts.OrderPolicy = options[0].OrderPolicy
+		}
+		opts.Admission = options[0].Admission
+	}
+	if opts.Admission == nil {
+		admission, err := NewAdmissionWindow(opts.OrderPolicy, time.Now(), 128, 0, 16384)
+		if err != nil {
+			return nil, err
+		}
+		opts.Admission = admission
+	}
 	metricsRegistry.SetInvariantChecker(registry)
 	service := &RevampService{
 		registry:          registry,
@@ -88,6 +106,8 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 		metrics:           metricsRegistry,
 		settlementTimeout: settlementTimeout,
 		ledger:            ledger.New(),
+		orderPolicy:       opts.OrderPolicy,
+		admission:         opts.Admission,
 		settleQueue:       make(chan settleJob, 1024),
 	}
 	service.startSettlers(32)
@@ -114,6 +134,16 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 
 	if strings.TrimSpace(req.BookingToken) == "" {
 		return Ticket{}, fmt.Errorf("booking: booking token is required")
+	}
+	claims, err := s.tokens.Verify(req.BookingToken, time.Now())
+	if err != nil {
+		return Ticket{}, err
+	}
+	if strings.TrimSpace(req.UserID) != "" && strings.TrimSpace(claims.Subject) != strings.TrimSpace(req.UserID) {
+		return Ticket{}, token.ErrInvalidToken
+	}
+	if s.orderPolicy == OrderRandomised && !s.admission.Admit(claims.QueuePosition, time.Now()) {
+		return Ticket{}, ErrAdmissionPending
 	}
 	if _, err := s.tokens.VerifyAndConsume(req.BookingToken, req.UserID, req.ClassCode, time.Now()); err != nil {
 		return Ticket{}, err
@@ -143,9 +173,16 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		return s.failBooking(ctx, record, Ticket{}, err)
 	}
 
-	berth, err := shard.Reserve(mask, parseStrategy(req.Strategy), seedFromString(req.IdempotencyKey))
+	berth, err := shard.Reserve(req.OriginCode, mask, parseStrategy(req.Strategy), seedFromString(req.IdempotencyKey))
 	if err == ErrChartFrozen {
 		return s.failBooking(ctx, record, Ticket{}, err)
+	}
+	if err == ErrOriginBudgetExhausted && req.AutoWaitlist {
+		ticket := s.waitlist(req, shard, mask, record)
+		if persistErr := s.persistTicket(ctx, record, ticket, nil); persistErr != nil {
+			return Ticket{}, persistErr
+		}
+		return ticket, nil
 	}
 	if err != nil {
 		return s.failBooking(ctx, record, Ticket{}, err)
@@ -178,13 +215,13 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 	}
 	record.setTicket(ticket)
 	if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
-		_ = shard.Release(ticket.Berth, ticket.Mask, "persist_failed")
+		_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "persist_failed")
 		_ = s.store.DeleteIdempotency(ctx, key)
 		s.records.Delete(key)
 		return Ticket{}, err
 	}
 	if !s.enqueueSettlement(record, shard, req) {
-		_ = shard.Release(ticket.Berth, ticket.Mask, "settlement_queue_full")
+		_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "settlement_queue_full")
 		_ = s.store.DeleteIdempotency(ctx, key)
 		s.records.Delete(key)
 		return Ticket{}, ErrBusy
@@ -262,7 +299,7 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 	if err != nil {
 		s.metrics.IncPaymentFailures(metrics.ModeRevamp)
 		s.metrics.IncCompensations(metrics.ModeRevamp)
-		_ = shard.Release(ticket.Berth, ticket.Mask, "payment_failed")
+		_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "payment_failed")
 		s.ledger.Append(ledger.Entry{
 			ID:             fmt.Sprintf("%s-compensation", req.IdempotencyKey),
 			IdempotencyKey: req.IdempotencyKey,
@@ -367,6 +404,14 @@ func seedFromString(value string) int64 {
 	hasher := fnv.New64a()
 	_, _ = hasher.Write([]byte(value))
 	return int64(hasher.Sum64())
+}
+
+func (s *RevampService) OrderPolicy() OrderPolicy {
+	return s.orderPolicy
+}
+
+func (s *RevampService) Admission() *AdmissionWindow {
+	return s.admission
 }
 
 func (s *RevampService) startSettlers(workers int) {

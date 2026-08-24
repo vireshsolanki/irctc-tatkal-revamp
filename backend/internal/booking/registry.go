@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"tatkal/internal/alloc"
+	"tatkal/internal/fairness"
 	"tatkal/internal/inventory"
 	"tatkal/internal/store"
 )
@@ -58,6 +59,7 @@ type InventoryRegistry struct {
 }
 
 type reserveRequest struct {
+	originCode string
 	mask     uint64
 	strategy alloc.Strategy
 	seed     int64
@@ -70,6 +72,7 @@ type reserveResponse struct {
 }
 
 type releaseRequest struct {
+	originCode string
 	berth  int
 	mask   uint64
 	reason string
@@ -110,6 +113,7 @@ type Shard struct {
 
 	stateMu           sync.RWMutex
 	availabilityCache map[string]int
+	originBudgets     map[string]int
 	updatedAt         time.Time
 	sequence          int64
 	mutations         int
@@ -306,6 +310,7 @@ func (r *InventoryRegistry) shard(profile inventory.TrainProfile, classCode stri
 		snapshotEvery:     r.snapshotEvery,
 		ops:               make(chan any, 64),
 		availabilityCache: make(map[string]int),
+		originBudgets:     computeOriginBudgets(profile, berths),
 		sequence:          state.Sequence,
 		frozen:            state.Frozen,
 	}
@@ -319,16 +324,16 @@ func (r *InventoryRegistry) shard(profile inventory.TrainProfile, classCode stri
 	return shard, nil
 }
 
-func (s *Shard) Reserve(mask uint64, strategy alloc.Strategy, seed int64) (int, error) {
+func (s *Shard) Reserve(originCode string, mask uint64, strategy alloc.Strategy, seed int64) (int, error) {
 	resp := make(chan reserveResponse, 1)
-	s.ops <- reserveRequest{mask: mask, strategy: strategy, seed: seed, resp: resp}
+	s.ops <- reserveRequest{originCode: strings.ToUpper(strings.TrimSpace(originCode)), mask: mask, strategy: strategy, seed: seed, resp: resp}
 	result := <-resp
 	return result.berth, result.err
 }
 
-func (s *Shard) Release(berth int, mask uint64, reason string) error {
+func (s *Shard) Release(originCode string, berth int, mask uint64, reason string) error {
 	resp := make(chan error, 1)
-	s.ops <- releaseRequest{berth: berth, mask: mask, reason: reason, resp: resp}
+	s.ops <- releaseRequest{originCode: strings.ToUpper(strings.TrimSpace(originCode)), berth: berth, mask: mask, reason: reason, resp: resp}
 	return <-resp
 }
 
@@ -378,6 +383,10 @@ func (s *Shard) loop() {
 				req.resp <- reserveResponse{berth: -1, err: ErrChartFrozen}
 				continue
 			}
+			if !s.consumeBudget(req.originCode) {
+				req.resp <- reserveResponse{berth: -1, err: ErrOriginBudgetExhausted}
+				continue
+			}
 			strategy := req.strategy
 			if strategy == "" {
 				strategy = s.defaultStrategy
@@ -396,11 +405,13 @@ func (s *Shard) loop() {
 					ExpectedOccupancy: occ,
 				})
 				if err != nil {
+					s.restoreBudget(req.originCode)
 					req.resp <- reserveResponse{berth: -1, err: err}
 					berth = -1
 					break
 				}
 				if !s.Inventory.SyncOccupancy(candidate, result.Occupancy) {
+					s.restoreBudget(req.originCode)
 					req.resp <- reserveResponse{berth: -1, err: fmt.Errorf("booking: sync occupancy failed for berth %d", candidate)}
 					berth = -1
 					break
@@ -414,6 +425,9 @@ func (s *Shard) loop() {
 				s.refreshProjection(time.Now())
 				_ = s.maybeSnapshot()
 				break
+			}
+			if berth < 0 {
+				s.restoreBudget(req.originCode)
 			}
 			req.resp <- reserveResponse{berth: berth}
 		case releaseRequest:
@@ -436,6 +450,7 @@ func (s *Shard) loop() {
 				req.resp <- fmt.Errorf("booking: sync occupancy failed for berth %d", req.berth)
 				continue
 			}
+			s.restoreBudget(req.originCode)
 			s.sequence = result.Sequence
 			s.mutations++
 			s.refreshProjection(time.Now())
@@ -529,4 +544,46 @@ func countBits(mask uint64) int {
 		count++
 	}
 	return count
+}
+
+func computeOriginBudgets(profile inventory.TrainProfile, berths int) map[string]int {
+	demands := make([]fairness.Demand, 0, len(profile.Stops)-1)
+	lastStop := len(profile.Stops) - 1
+	for i := 0; i < lastStop; i++ {
+		demands = append(demands, fairness.Demand{
+			ID:   strings.ToUpper(strings.TrimSpace(profile.Stops[i].Code)),
+			Mask: alloc.Mask(i, lastStop),
+			Want: berths,
+		})
+	}
+	allocations := fairness.ProgressiveFill(profile.Legs(), berths, demands)
+	budgets := make(map[string]int, len(allocations))
+	for _, allocation := range allocations {
+		budgets[allocation.ID] = allocation.Allocated
+	}
+	return budgets
+}
+
+func (s *Shard) consumeBudget(originCode string) bool {
+	if originCode == "" {
+		return true
+	}
+	remaining, ok := s.originBudgets[originCode]
+	if !ok {
+		return true
+	}
+	if remaining <= 0 {
+		return false
+	}
+	s.originBudgets[originCode] = remaining - 1
+	return true
+}
+
+func (s *Shard) restoreBudget(originCode string) {
+	if originCode == "" {
+		return
+	}
+	if _, ok := s.originBudgets[originCode]; ok {
+		s.originBudgets[originCode]++
+	}
 }

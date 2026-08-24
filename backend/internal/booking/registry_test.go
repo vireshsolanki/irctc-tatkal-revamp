@@ -35,7 +35,7 @@ func TestRegistryFeedAndRecovery(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Resolve() error = %v", err)
 	}
-	berth, err := shard.Reserve(mask, alloc.StrategyBestFit, 1)
+	berth, err := shard.Reserve("NDLS", mask, alloc.StrategyBestFit, 1)
 	if err != nil {
 		t.Fatalf("Reserve() error = %v", err)
 	}

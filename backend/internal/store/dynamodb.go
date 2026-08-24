@@ -13,6 +13,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -34,7 +35,13 @@ func NewDynamoDBStore(ctx context.Context, cfg DynamoDBConfig) (*DynamoDBStore, 
 		return nil, fmt.Errorf("store: DynamoDB table name is required")
 	}
 
-	awsCfg, err := config.LoadDefaultConfig(ctx, config.WithRegion(cfg.Region))
+	loadOptions := []func(*config.LoadOptions) error{
+		config.WithRegion(cfg.Region),
+	}
+	if cfg.EndpointURL != "" {
+		loadOptions = append(loadOptions, config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider("test", "test", "")))
+	}
+	awsCfg, err := config.LoadDefaultConfig(ctx, loadOptions...)
 	if err != nil {
 		return nil, fmt.Errorf("store: load AWS config: %w", err)
 	}
@@ -134,7 +141,7 @@ func (s *DynamoDBStore) LoadShard(ctx context.Context, spec ShardSpec) (ShardSta
 
 func (s *DynamoDBStore) TryReserve(ctx context.Context, req ReserveRequest) (ReserveResult, error) {
 	next := req.ExpectedOccupancy | req.Mask
-	_, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+	output, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
 		TableName: aws.String(s.tableName),
 		Key: map[string]types.AttributeValue{
 			"PK": &types.AttributeValueMemberS{Value: berthPK(req.ShardKey, req.Berth)},
@@ -142,6 +149,7 @@ func (s *DynamoDBStore) TryReserve(ctx context.Context, req ReserveRequest) (Res
 		},
 		UpdateExpression:    aws.String("SET occ = :next, ver = if_not_exists(ver, :zero) + :one, updatedAt = :updated"),
 		ConditionExpression: aws.String("occ = :current"),
+		ReturnValues:        types.ReturnValueAllNew,
 		ExpressionAttributeValues: map[string]types.AttributeValue{
 			":current": &types.AttributeValueMemberN{Value: strconv.FormatUint(req.ExpectedOccupancy, 10)},
 			":next":    &types.AttributeValueMemberN{Value: strconv.FormatUint(next, 10)},
@@ -152,21 +160,21 @@ func (s *DynamoDBStore) TryReserve(ctx context.Context, req ReserveRequest) (Res
 	})
 	var conflict *types.ConditionalCheckFailedException
 	if err != nil && errors.As(err, &conflict) {
-		current, loadErr := s.loadCurrentOccupancy(ctx, req.ShardKey, req.Berth)
+		current, sequence, loadErr := s.loadCurrentState(ctx, req.ShardKey, req.Berth)
 		if loadErr != nil {
 			return ReserveResult{}, loadErr
 		}
-		return ReserveResult{Committed: false, Occupancy: current}, nil
+		return ReserveResult{Committed: false, Occupancy: current, Sequence: sequence}, nil
 	}
 	if err != nil {
 		return ReserveResult{}, fmt.Errorf("store: reserve berth %d for %s: %w", req.Berth, req.ShardKey, err)
 	}
-	return ReserveResult{Committed: true, Occupancy: next}, nil
+	return ReserveResult{Committed: true, Occupancy: next, Sequence: parseInt(output.Attributes["ver"])}, nil
 }
 
 func (s *DynamoDBStore) Release(ctx context.Context, req ReleaseRequest) (ReserveResult, error) {
 	next := req.ExpectedOccupancy &^ req.Mask
-	_, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+	output, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
 		TableName: aws.String(s.tableName),
 		Key: map[string]types.AttributeValue{
 			"PK": &types.AttributeValueMemberS{Value: berthPK(req.ShardKey, req.Berth)},
@@ -174,6 +182,7 @@ func (s *DynamoDBStore) Release(ctx context.Context, req ReleaseRequest) (Reserv
 		},
 		UpdateExpression:    aws.String("SET occ = :next, ver = if_not_exists(ver, :zero) + :one, updatedAt = :updated"),
 		ConditionExpression: aws.String("occ = :current"),
+		ReturnValues:        types.ReturnValueAllNew,
 		ExpressionAttributeValues: map[string]types.AttributeValue{
 			":current": &types.AttributeValueMemberN{Value: strconv.FormatUint(req.ExpectedOccupancy, 10)},
 			":next":    &types.AttributeValueMemberN{Value: strconv.FormatUint(next, 10)},
@@ -184,16 +193,16 @@ func (s *DynamoDBStore) Release(ctx context.Context, req ReleaseRequest) (Reserv
 	})
 	var conflict *types.ConditionalCheckFailedException
 	if err != nil && errors.As(err, &conflict) {
-		current, loadErr := s.loadCurrentOccupancy(ctx, req.ShardKey, req.Berth)
+		current, sequence, loadErr := s.loadCurrentState(ctx, req.ShardKey, req.Berth)
 		if loadErr != nil {
 			return ReserveResult{}, loadErr
 		}
-		return ReserveResult{Committed: false, Occupancy: current}, nil
+		return ReserveResult{Committed: false, Occupancy: current, Sequence: sequence}, nil
 	}
 	if err != nil {
 		return ReserveResult{}, fmt.Errorf("store: release berth %d for %s: %w", req.Berth, req.ShardKey, err)
 	}
-	return ReserveResult{Committed: true, Occupancy: next}, nil
+	return ReserveResult{Committed: true, Occupancy: next, Sequence: parseInt(output.Attributes["ver"])}, nil
 }
 
 func (s *DynamoDBStore) Freeze(ctx context.Context, shardKey, reason string) error {
@@ -271,15 +280,7 @@ func (s *DynamoDBStore) ClaimIdempotency(ctx context.Context, key string, ttl ti
 
 	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
 		TableName: aws.String(s.tableName),
-		Item: map[string]types.AttributeValue{
-			"PK":        &types.AttributeValueMemberS{Value: idemPK(key)},
-			"SK":        &types.AttributeValueMemberS{Value: "RECORD"},
-			"status":    &types.AttributeValueMemberS{Value: record.Status},
-			"payload":   &types.AttributeValueMemberB{Value: record.Payload},
-			"error":     &types.AttributeValueMemberS{Value: record.Error},
-			"expiresAt": &types.AttributeValueMemberN{Value: strconv.FormatInt(expiresAt.Unix(), 10)},
-			"updatedAt": &types.AttributeValueMemberS{Value: now.Format(time.RFC3339Nano)},
-		},
+		Item:      idempotencyItem(record),
 		ConditionExpression: aws.String("attribute_not_exists(PK) OR expiresAt <= :now"),
 		ExpressionAttributeValues: map[string]types.AttributeValue{
 			":now": &types.AttributeValueMemberN{Value: strconv.FormatInt(now.Unix(), 10)},
@@ -327,15 +328,7 @@ func (s *DynamoDBStore) GetIdempotency(ctx context.Context, key string) (Idempot
 func (s *DynamoDBStore) SaveIdempotency(ctx context.Context, record IdempotencyRecord) error {
 	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
 		TableName: aws.String(s.tableName),
-		Item: map[string]types.AttributeValue{
-			"PK":        &types.AttributeValueMemberS{Value: idemPK(record.Key)},
-			"SK":        &types.AttributeValueMemberS{Value: "RECORD"},
-			"status":    &types.AttributeValueMemberS{Value: record.Status},
-			"payload":   &types.AttributeValueMemberB{Value: record.Payload},
-			"error":     &types.AttributeValueMemberS{Value: record.Error},
-			"expiresAt": &types.AttributeValueMemberN{Value: strconv.FormatInt(record.ExpiresAt.Unix(), 10)},
-			"updatedAt": &types.AttributeValueMemberS{Value: time.Now().UTC().Format(time.RFC3339Nano)},
-		},
+		Item:      idempotencyItem(record),
 	})
 	if err != nil {
 		return fmt.Errorf("store: save idempotency %s: %w", record.Key, err)
@@ -364,16 +357,7 @@ func (s *DynamoDBStore) AppendLedger(ctx context.Context, entry LedgerEntry) err
 	}
 	_, err = s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
 		TableName: aws.String(s.tableName),
-		Item: map[string]types.AttributeValue{
-			"PK":             &types.AttributeValueMemberS{Value: ledgerPK(entry.IdempotencyKey)},
-			"SK":             &types.AttributeValueMemberS{Value: entry.Type},
-			"id":             &types.AttributeValueMemberS{Value: entry.ID},
-			"pnr":            &types.AttributeValueMemberS{Value: entry.PNR},
-			"amountPaise":    &types.AttributeValueMemberN{Value: strconv.FormatInt(entry.AmountPaise, 10)},
-			"at":             &types.AttributeValueMemberS{Value: entry.At.UTC().Format(time.RFC3339Nano)},
-			"metadata":       &types.AttributeValueMemberS{Value: string(payload)},
-			"idempotencyKey": &types.AttributeValueMemberS{Value: entry.IdempotencyKey},
-		},
+		Item:      ledgerItem(entry, payload),
 	})
 	if err != nil {
 		return fmt.Errorf("store: append ledger %s: %w", entry.ID, err)
@@ -390,6 +374,11 @@ func (s *DynamoDBStore) Health(ctx context.Context) Health {
 }
 
 func (s *DynamoDBStore) loadCurrentOccupancy(ctx context.Context, shardKey string, berth int) (uint64, error) {
+	current, _, err := s.loadCurrentState(ctx, shardKey, berth)
+	return current, err
+}
+
+func (s *DynamoDBStore) loadCurrentState(ctx context.Context, shardKey string, berth int) (uint64, int64, error) {
 	item, err := s.ddb.GetItem(ctx, &dynamodb.GetItemInput{
 		TableName: aws.String(s.tableName),
 		Key: map[string]types.AttributeValue{
@@ -399,9 +388,9 @@ func (s *DynamoDBStore) loadCurrentOccupancy(ctx context.Context, shardKey strin
 		ConsistentRead: aws.Bool(true),
 	})
 	if err != nil {
-		return 0, fmt.Errorf("store: reload berth %d for %s: %w", berth, shardKey, err)
+		return 0, 0, fmt.Errorf("store: reload berth %d for %s: %w", berth, shardKey, err)
 	}
-	return parseUint(item.Item["occ"]), nil
+	return parseUint(item.Item["occ"]), parseInt(item.Item["ver"]), nil
 }
 
 func berthPK(shardKey string, berth int) string {
@@ -420,6 +409,46 @@ func idemPK(key string) string {
 
 func ledgerPK(key string) string {
 	return "LEDGER#" + key
+}
+
+func ledgerSK(entry LedgerEntry) string {
+	return fmt.Sprintf("%020d#%s", entry.At.UTC().UnixNano(), entry.ID)
+}
+
+func idempotencyItem(record IdempotencyRecord) map[string]types.AttributeValue {
+	item := map[string]types.AttributeValue{
+		"PK":        &types.AttributeValueMemberS{Value: idemPK(record.Key)},
+		"SK":        &types.AttributeValueMemberS{Value: "RECORD"},
+		"status":    &types.AttributeValueMemberS{Value: record.Status},
+		"expiresAt": &types.AttributeValueMemberN{Value: strconv.FormatInt(record.ExpiresAt.Unix(), 10)},
+		"updatedAt": &types.AttributeValueMemberS{Value: record.UpdatedAt.UTC().Format(time.RFC3339Nano)},
+	}
+	if len(record.Payload) > 0 {
+		item["payload"] = &types.AttributeValueMemberB{Value: record.Payload}
+	}
+	if record.Error != "" {
+		item["error"] = &types.AttributeValueMemberS{Value: record.Error}
+	}
+	return item
+}
+
+func ledgerItem(entry LedgerEntry, payload []byte) map[string]types.AttributeValue {
+	item := map[string]types.AttributeValue{
+		"PK":             &types.AttributeValueMemberS{Value: ledgerPK(entry.IdempotencyKey)},
+		"SK":             &types.AttributeValueMemberS{Value: ledgerSK(entry)},
+		"id":             &types.AttributeValueMemberS{Value: entry.ID},
+		"amountPaise":    &types.AttributeValueMemberN{Value: strconv.FormatInt(entry.AmountPaise, 10)},
+		"at":             &types.AttributeValueMemberS{Value: entry.At.UTC().Format(time.RFC3339Nano)},
+		"idempotencyKey": &types.AttributeValueMemberS{Value: entry.IdempotencyKey},
+		"type":           &types.AttributeValueMemberS{Value: entry.Type},
+	}
+	if entry.PNR != "" {
+		item["pnr"] = &types.AttributeValueMemberS{Value: entry.PNR}
+	}
+	if string(payload) != "" && string(payload) != "null" {
+		item["metadata"] = &types.AttributeValueMemberS{Value: string(payload)}
+	}
+	return item
 }
 
 func snapshotObjectKey(shardKey string) string {

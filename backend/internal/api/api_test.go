@@ -2,25 +2,29 @@ package api
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
+	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
 	"tatkal/internal/booking"
-	"tatkal/internal/cluster"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
 	"tatkal/internal/token"
 )
 
+const testAdminAuth = "Bearer test-admin-key"
+
 func TestEndToEndRevampFlow(t *testing.T) {
 	t.Parallel()
 
-	server := newTestServer(t, "revamp", 0)
+	server := newTestServer(t, 0)
 	defer server.Close()
 
 	tokenValue := issueToken(t, server.URL, map[string]any{
@@ -32,7 +36,6 @@ func TestEndToEndRevampFlow(t *testing.T) {
 
 	initialAvailability := getAvailability(t, server.URL, "12001", "SL", "NDLS", "ALD", "2026-08-24")
 	ticket := postBooking(t, server.URL, map[string]any{
-		"mode":             "revamp",
 		"train_number":     "12001",
 		"class_code":       "SL",
 		"origin_code":      "NDLS",
@@ -71,7 +74,7 @@ func TestEndToEndRevampFlow(t *testing.T) {
 func TestEndToEndRevampCompensation(t *testing.T) {
 	t.Parallel()
 
-	server := newTestServer(t, "revamp", 1)
+	server := newTestServer(t, 1)
 	defer server.Close()
 
 	tokenValue := issueToken(t, server.URL, map[string]any{
@@ -83,7 +86,6 @@ func TestEndToEndRevampCompensation(t *testing.T) {
 
 	initialAvailability := getAvailability(t, server.URL, "12001", "SL", "NDLS", "ALD", "2026-08-24")
 	_ = postBooking(t, server.URL, map[string]any{
-		"mode":             "revamp",
 		"train_number":     "12001",
 		"class_code":       "SL",
 		"origin_code":      "NDLS",
@@ -106,33 +108,10 @@ func TestEndToEndRevampCompensation(t *testing.T) {
 	}
 }
 
-func TestLegacyBookingEndpoint(t *testing.T) {
-	t.Parallel()
-
-	server := newTestServer(t, "legacy", 0)
-	defer server.Close()
-
-	ticket := postBooking(t, server.URL, map[string]any{
-		"mode":             "legacy",
-		"train_number":     "12001",
-		"class_code":       "SL",
-		"origin_code":      "NDLS",
-		"destination_code": "ALD",
-		"journey_date":     "2026-08-24",
-		"user_id":          "legacy-user",
-		"amount_paise":     1000,
-		"idempotency_key":  "legacy-idem",
-	}, http.StatusCreated)
-
-	if ticket["status"] != booking.StatusConfirmed {
-		t.Fatalf("legacy status = %v, want %q", ticket["status"], booking.StatusConfirmed)
-	}
-}
-
 func TestFeedDashboardAndVisualizerEndpoints(t *testing.T) {
 	t.Parallel()
 
-	server := newTestServer(t, "revamp", 0)
+	server := newTestServer(t, 0)
 	defer server.Close()
 
 	feed := getJSON(t, server.URL+"/feed/availability?train_number=12001&class_code=SL&journey_date=2026-08-24", map[string]string{"X-API-Key": "demo"})
@@ -155,7 +134,7 @@ func TestFeedDashboardAndVisualizerEndpoints(t *testing.T) {
 func TestFairnessAndDrawEndpoints(t *testing.T) {
 	t.Parallel()
 
-	server := newTestServer(t, "revamp", 0)
+	server := newTestServer(t, 0)
 	defer server.Close()
 
 	fairnessBody := postJSON(t, server.URL+"/fairness/progressive-fill", map[string]any{
@@ -187,7 +166,7 @@ func TestFairnessAndDrawEndpoints(t *testing.T) {
 func TestReconciliationEndpoint(t *testing.T) {
 	t.Parallel()
 
-	server := newTestServer(t, "revamp", 0)
+	server := newTestServer(t, 0)
 	defer server.Close()
 
 	tokenValue := issueToken(t, server.URL, map[string]any{
@@ -197,7 +176,6 @@ func TestReconciliationEndpoint(t *testing.T) {
 		"ttl_seconds": 600,
 	})
 	_ = postBooking(t, server.URL, map[string]any{
-		"mode":             "revamp",
 		"train_number":     "12001",
 		"class_code":       "SL",
 		"origin_code":      "NDLS",
@@ -216,10 +194,10 @@ func TestReconciliationEndpoint(t *testing.T) {
 	}
 }
 
-func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
+func TestWaitlistFreezeAndChartEndpoints(t *testing.T) {
 	t.Parallel()
 
-	server := newCustomTestServer(t, "revamp", 0, []inventory.TrainProfile{
+	server := newCustomTestServer(t, 0, []inventory.TrainProfile{
 		{
 			Number: "22222",
 			Name:   "Single Berth Test Express",
@@ -254,7 +232,6 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 	})
 
 	_ = postBooking(t, server.URL, map[string]any{
-		"mode":             "revamp",
 		"train_number":     "22222",
 		"class_code":       "SL",
 		"origin_code":      "AAA",
@@ -268,7 +245,6 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 	_ = waitForStatus(t, server.URL, "idem-seat-api", booking.StatusConfirmed)
 
 	waitlisted := postBooking(t, server.URL, map[string]any{
-		"mode":             "revamp",
 		"train_number":     "22222",
 		"class_code":       "SL",
 		"origin_code":      "AAA",
@@ -290,16 +266,15 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 		t.Fatal("waitlist entries empty")
 	}
 
-	_ = postJSON(t, server.URL+"/chart/freeze", map[string]any{
+	_ = postJSONWithHeaders(t, server.URL+"/chart/freeze", map[string]any{
 		"train_number":        "22222",
 		"class_code":          "SL",
 		"journey_date":        "2026-08-24",
 		"release_to_waitlist": true,
-	}, http.StatusOK)
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusOK)
 	_ = waitForStatus(t, server.URL, "idem-wait-api", booking.StatusChartFrozen)
 
-	postJSON(t, server.URL+"/bookings", map[string]any{
-		"mode":             "revamp",
+	postBooking(t, server.URL, map[string]any{
 		"train_number":     "22222",
 		"class_code":       "SL",
 		"origin_code":      "AAA",
@@ -311,38 +286,150 @@ func TestWaitlistFreezeAndClusterEndpoints(t *testing.T) {
 		"booking_token":    frozenToken,
 	}, http.StatusBadRequest)
 
-	clusterStatus := getJSON(t, server.URL+"/cluster/status", nil)
-	if clusterStatus["leader"] == nil {
-		t.Fatalf("cluster status missing leader: %v", clusterStatus)
-	}
+}
 
-	replicated := postJSON(t, server.URL+"/cluster/replicate", map[string]any{}, http.StatusOK)
-	if replicated["leader"] == nil {
-		t.Fatalf("cluster replicate missing leader: %v", replicated)
-	}
+func TestWindowBeaconEndpoint(t *testing.T) {
+	t.Parallel()
 
-	nodes := clusterStatus["nodes"].([]any)
-	if len(nodes) < 2 {
-		t.Fatalf("cluster has %d nodes, want >= 2", len(nodes))
-	}
-	nextLeader := nodes[1].(map[string]any)["name"]
-	failover := postJSON(t, server.URL+"/cluster/failover", map[string]any{"leader": nextLeader}, http.StatusOK)
-	if failover["leader"] != nextLeader {
-		t.Fatalf("failover leader = %v, want %v", failover["leader"], nextLeader)
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	beacon := getJSON(t, server.URL+"/window/beacon", nil)
+	if beacon["beacon"] == "" {
+		t.Fatalf("window beacon missing: %v", beacon)
 	}
 }
 
-func newTestServer(t *testing.T, mode string, failureRate float64) *httptest.Server {
+func TestAdminEndpointsRequireAuthorization(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	postJSON(t, server.URL+"/tokens/issue", map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	}, http.StatusUnauthorized)
+
+	postJSON(t, server.URL+"/chart/freeze", map[string]any{
+		"train_number":        "12001",
+		"class_code":          "SL",
+		"journey_date":        "2026-08-24",
+		"release_to_waitlist": false,
+	}, http.StatusUnauthorized)
+}
+
+func TestFeedLimiterUsesTokenBucket(t *testing.T) {
+	t.Parallel()
+
+	app := &App{}
+	for i := range app.feedLimiter {
+		app.feedLimiter[i].buckets = make(map[string]*feedBucket)
+	}
+
+	start := time.Date(2026, time.August, 24, 10, 0, 0, 0, time.UTC)
+	for i := 0; i < 60; i++ {
+		if !app.allowFeedRequestAt("demo", start) {
+			t.Fatalf("allowFeedRequestAt() rejected request %d before capacity", i+1)
+		}
+	}
+	if app.allowFeedRequestAt("demo", start) {
+		t.Fatal("allowFeedRequestAt() allowed request beyond capacity")
+	}
+	if !app.allowFeedRequestAt("demo", start.Add(time.Second)) {
+		t.Fatal("allowFeedRequestAt() did not refill after one second")
+	}
+}
+
+func TestFeedLimiterEvictsIdleBuckets(t *testing.T) {
+	t.Parallel()
+
+	app := &App{}
+	for i := range app.feedLimiter {
+		app.feedLimiter[i].buckets = make(map[string]*feedBucket)
+	}
+
+	start := time.Date(2026, time.August, 24, 10, 0, 0, 0, time.UTC)
+	if !app.allowFeedRequestAt("demo", start) {
+		t.Fatal("allowFeedRequestAt() = false, want true")
+	}
+	shard := app.feedShardFor("demo")
+	if len(shard.buckets) != 1 {
+		t.Fatalf("len(shard.buckets) = %d, want 1", len(shard.buckets))
+	}
+
+	triggerKey := ""
+	for i := 0; i < 1024; i++ {
+		candidate := "demo-trigger-" + strconv.Itoa(i)
+		if app.feedShardFor(candidate) == shard {
+			triggerKey = candidate
+			break
+		}
+	}
+	if triggerKey == "" {
+		t.Fatal("failed to find same-shard trigger key")
+	}
+	if !app.allowFeedRequestAt(triggerKey, start.Add(6*time.Minute)) {
+		t.Fatal("allowFeedRequestAt() = false for eviction trigger, want true")
+	}
+	if _, ok := shard.buckets["demo"]; ok {
+		t.Fatal("demo bucket still present after eviction")
+	}
+}
+
+func TestBookingRejectsInvalidBeaconProof(t *testing.T) {
+	t.Parallel()
+
+	server := newCustomTestServer(t, 0, []inventory.TrainProfile{{
+		Number: "22222",
+		Name:   "Booking Test Express",
+		Stops: []inventory.Stop{
+			{Code: "AAA", Name: "Alpha", Sequence: 1},
+			{Code: "BBB", Name: "Bravo", Sequence: 2},
+		},
+		Classes: []inventory.Class{{
+			Code: "SL",
+			Coaches: []inventory.Coach{
+				{ID: "S1", Berths: 1},
+			},
+		}},
+	}})
+	defer server.Close()
+
+	bookingToken := issueToken(t, server.URL, map[string]any{
+		"subject":     "beacon-user",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	})
+
+	postJSON(t, server.URL+"/bookings", map[string]any{
+		"train_number":     "22222",
+		"class_code":       "SL",
+		"origin_code":      "AAA",
+		"destination_code": "BBB",
+		"journey_date":     "2026-08-24",
+		"user_id":          "beacon-user",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-invalid-proof",
+		"booking_token":    bookingToken,
+		"beacon_proof":     "deadbeef",
+	}, http.StatusUnauthorized)
+}
+
+func newTestServer(t *testing.T, failureRate float64) *httptest.Server {
 	t.Helper()
 
 	trains, err := inventory.LoadDir(filepath.Join("..", "..", "testdata", "trains"))
 	if err != nil {
 		t.Fatalf("LoadDir() error = %v", err)
 	}
-	return newCustomTestServer(t, mode, failureRate, trains)
+	return newCustomTestServer(t, failureRate, trains)
 }
 
-func newCustomTestServer(t *testing.T, mode string, failureRate float64, trains []inventory.TrainProfile) *httptest.Server {
+func newCustomTestServer(t *testing.T, failureRate float64, trains []inventory.TrainProfile) *httptest.Server {
 	t.Helper()
 
 	registry, err := booking.NewInventoryRegistry(trains, booking.RegistryOptions{DataDir: t.TempDir(), SnapshotEvery: 1})
@@ -358,34 +445,32 @@ func newCustomTestServer(t *testing.T, mode string, failureRate float64, trains 
 	if err != nil {
 		t.Fatalf("NewMockGateway() error = %v", err)
 	}
-	legacy, err := booking.NewLegacyService(trains, gateway, 3*time.Minute)
+	admission, err := booking.NewAdmissionWindow(booking.OrderArrival, time.Now(), 128, 0, 2048)
 	if err != nil {
-		t.Fatalf("NewLegacyService() error = %v", err)
+		t.Fatalf("NewAdmissionWindow() error = %v", err)
 	}
-	revamp, err := booking.NewRevampService(registry, gateway, tokens, metricsRegistry, time.Second)
+	revamp, err := booking.NewRevampService(registry, gateway, tokens, metricsRegistry, time.Second, booking.RevampOptions{
+		OrderPolicy: booking.OrderArrival,
+		Admission:   admission,
+	})
 	if err != nil {
 		t.Fatalf("NewRevampService() error = %v", err)
 	}
-	app, err := NewApp(mode, legacy, revamp, registry, metricsRegistry, tokens)
+	app, err := NewApp(revamp, registry, metricsRegistry, tokens, AppOptions{
+		AdminKey: "test-admin-key",
+	})
 	if err != nil {
 		t.Fatalf("NewApp() error = %v", err)
 	}
-	clusterRuntime, err := cluster.New(trains, cluster.Options{
-		BaseDir:   t.TempDir(),
-		NodeNames: []string{"D", "B"},
-		TokenKey:  "secret",
-	})
-	if err != nil {
-		t.Fatalf("cluster.New() error = %v", err)
-	}
-	app.SetCluster(clusterRuntime)
 
 	return httptest.NewServer(app.Handler())
 }
 
 func issueToken(t *testing.T, baseURL string, payload map[string]any) string {
 	t.Helper()
-	body := postJSON(t, baseURL+"/tokens/issue", payload, http.StatusCreated)
+	body := postJSONWithHeaders(t, baseURL+"/tokens/issue", payload, map[string]string{
+		"Authorization": testAdminAuth,
+	}, http.StatusCreated)
 	return body["token"].(string)
 }
 
@@ -408,6 +493,12 @@ func getAvailability(t *testing.T, baseURL, train, classCode, origin, destinatio
 
 func postBooking(t *testing.T, baseURL string, payload map[string]any, wantStatus ...int) map[string]any {
 	t.Helper()
+	tokenValue, ok := payload["booking_token"].(string)
+	if ok {
+		idempotencyKey, _ := payload["idempotency_key"].(string)
+		beacon := getJSON(t, baseURL+"/window/beacon", nil)
+		payload["beacon_proof"] = beaconProof(beacon["beacon"].(string), tokenValue, idempotencyKey)
+	}
 	return postJSON(t, baseURL+"/bookings", payload, wantStatus...)
 }
 
@@ -416,7 +507,7 @@ func waitForStatus(t *testing.T, baseURL, idempotencyKey, wantStatus string) map
 
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
-		resp, err := http.Get(baseURL + "/bookings/status?mode=revamp&idempotency_key=" + idempotencyKey)
+		resp, err := http.Get(baseURL + "/bookings/status?idempotency_key=" + idempotencyKey)
 		if err != nil {
 			t.Fatalf("GET status error = %v", err)
 		}
@@ -458,12 +549,25 @@ func getMetrics(t *testing.T, baseURL string) map[string]any {
 
 func postJSON(t *testing.T, url string, payload map[string]any, wantStatus ...int) map[string]any {
 	t.Helper()
+	return postJSONWithHeaders(t, url, payload, nil, wantStatus...)
+}
+
+func postJSONWithHeaders(t *testing.T, url string, payload map[string]any, headers map[string]string, wantStatus ...int) map[string]any {
+	t.Helper()
 
 	raw, err := json.Marshal(payload)
 	if err != nil {
 		t.Fatalf("json.Marshal() error = %v", err)
 	}
-	resp, err := http.Post(url, "application/json", bytes.NewReader(raw))
+	req, err := http.NewRequest(http.MethodPost, url, bytes.NewReader(raw))
+	if err != nil {
+		t.Fatalf("http.NewRequest() error = %v", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	for key, value := range headers {
+		req.Header.Set(key, value)
+	}
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatalf("POST %s error = %v", url, err)
 	}
@@ -514,4 +618,9 @@ func getJSON(t *testing.T, url string, headers map[string]string) map[string]any
 		t.Fatalf("decode %s response: %v", url, err)
 	}
 	return body
+}
+
+func beaconProof(beacon, tok, key string) string {
+	sum := sha256.Sum256([]byte(beacon + "\x00" + tok + "\x00" + key))
+	return hex.EncodeToString(sum[:])
 }

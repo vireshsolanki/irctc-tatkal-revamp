@@ -121,7 +121,7 @@ func (s *RevampService) fulfillWaitlist(shard *Shard) {
 	queue.mu.Lock()
 	remaining := make([]*waitlistState, 0, len(queue.entries))
 	for _, state := range queue.entries {
-		berth, err := shard.Reserve(state.mask, parseStrategy(state.req.Strategy), seedFromString(state.req.IdempotencyKey))
+		berth, err := shard.Reserve(state.req.OriginCode, state.mask, parseStrategy(state.req.Strategy), seedFromString(state.req.IdempotencyKey))
 		if err == ErrChartFrozen {
 			remaining = append(remaining, state)
 			continue
@@ -166,7 +166,7 @@ func (s *RevampService) fulfillWaitlist(shard *Shard) {
 	for _, state := range promoted {
 		if !s.enqueueSettlement(state.record, shard, state.req) {
 			ticket, _ := state.record.snapshot()
-			_ = shard.Release(ticket.Berth, ticket.Mask, "settlement_queue_full")
+			_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "settlement_queue_full")
 			state.entry.Status = StatusWaitlisted
 		}
 	}

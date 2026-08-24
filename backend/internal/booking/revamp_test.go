@@ -435,3 +435,59 @@ func TestRevampServiceChartFreezeCancelsWaitlist(t *testing.T) {
 		t.Fatalf("Book() after freeze error = %v, want %v", err, ErrChartFrozen)
 	}
 }
+
+func TestRevampServiceRandomisedAdmissionPending(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	gateway, err := payment.NewMockGateway(0, 0, 1)
+	if err != nil {
+		t.Fatalf("NewMockGateway() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	admission, err := NewAdmissionWindow(OrderRandomised, time.Now().UTC(), 1, time.Hour, 8)
+	if err != nil {
+		t.Fatalf("NewAdmissionWindow() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second, RevampOptions{
+		OrderPolicy: OrderRandomised,
+		Admission:   admission,
+	})
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	bookingToken, err := tokens.Issue(token.Claims{
+		Subject:       "user-1",
+		ClassCode:     "SL",
+		Entitlement:   1,
+		QueuePosition: 2,
+		ExpiresAt:     now.Add(time.Hour),
+	})
+	if err != nil {
+		t.Fatalf("Issue() error = %v", err)
+	}
+
+	_, err = service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-randomised",
+		BookingToken:    bookingToken,
+	})
+	if !errors.Is(err, ErrAdmissionPending) {
+		t.Fatalf("Book() error = %v, want %v", err, ErrAdmissionPending)
+	}
+}
