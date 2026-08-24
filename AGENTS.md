@@ -176,6 +176,8 @@ That makes **claims 2 and 3 unprovable** (`PLAN.md` §2): bots still gain from s
 
 Neither is large. Both are the difference between a demo and the thesis.
 
+**While you are in there, add the window beacon** (`docs/08-bot-defence.md` §3.3). The documented bot technique is pre-staging payloads before the window opens. Publish 32 random bytes at `GET /window/beacon` **at window open and never before**, require `SHA256(beacon ‖ token ‖ idempotency_key)` on every booking, and a pre-staged request becomes structurally invalid. Roughly an hour's work, and combined with randomised order it retires the whole documented playbook.
+
 ### 6. 🔴 M5 — JMeter plans + Makefile
 T1–T8 from `PLAN.md` §13, plus the degradation run with Postgres and Redis stopped. `Makefile`: `up`, `test`, `bench`, `load`, `down`.
 

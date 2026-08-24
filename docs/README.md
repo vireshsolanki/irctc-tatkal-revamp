@@ -13,6 +13,8 @@ Read in order.
 
 | [07-storage-architecture.md](07-storage-architecture.md) | **The storage decision.** DynamoDB conditional writes as distributed CAS; why Postgres and Redis are gone; spot-instance design. |
 
+| [08-bot-defence.md](08-bot-defence.md) | Application-level bot defence beyond the WAF. Why blocking loses and removing the incentive wins. |
+
 **Sources:** [sources/](sources/) holds offline extracts of the primary documents — the CAG 2007 audit of the PRS, IRCTC official Tatkal FAQ, and the USENIX Security 2024 paper on ticket-grabbing apps.
 
 ## Confidence tags used throughout
