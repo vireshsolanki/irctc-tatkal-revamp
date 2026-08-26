@@ -26,10 +26,12 @@ import (
 	"tatkal/internal/token"
 )
 
-const defaultAppOrigin = "http://localhost:3000"
+const defaultAppOrigin = "http://localhost:3000,http://127.0.0.1:3000"
 
 // Config wires the gateway to the shared booking engine singletons. All
-// fields except AppOrigin and Clock are required.
+// fields except AppOrigin and Clock are required. AppOrigin may hold a
+// comma-separated allowlist; the first entry is the fallback when a request
+// carries no Origin header.
 type Config struct {
 	Registry  *booking.InventoryRegistry
 	Revamp    *booking.RevampService
@@ -42,16 +44,16 @@ type Config struct {
 
 // Gateway serves the frontend-facing /api/* surface.
 type Gateway struct {
-	registry  *booking.InventoryRegistry
-	revamp    *booking.RevampService
-	metrics   *metrics.Registry
-	tokens    *token.Service
-	trains    []inventory.TrainProfile
-	byNumber  map[string]inventory.TrainProfile
-	appOrigin string
-	clock     func() time.Time
-	location  *time.Location
-	sessions  SessionProvider
+	registry   *booking.InventoryRegistry
+	revamp     *booking.RevampService
+	metrics    *metrics.Registry
+	tokens     *token.Service
+	trains     []inventory.TrainProfile
+	byNumber   map[string]inventory.TrainProfile
+	appOrigins []string
+	clock      func() time.Time
+	location   *time.Location
+	sessions   SessionProvider
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -99,21 +101,30 @@ func New(cfg Config) (*Gateway, error) {
 		location = time.FixedZone("IST", 5*60*60+30*60)
 	}
 
-	origin := strings.TrimSpace(cfg.AppOrigin)
-	if origin == "" {
-		origin = defaultAppOrigin
+	configured := strings.TrimSpace(cfg.AppOrigin)
+	if configured == "" {
+		configured = defaultAppOrigin
+	}
+	var origins []string
+	for _, candidate := range strings.Split(configured, ",") {
+		if trimmed := strings.TrimSpace(candidate); trimmed != "" {
+			origins = append(origins, trimmed)
+		}
+	}
+	if len(origins) == 0 {
+		origins = strings.Split(defaultAppOrigin, ",")
 	}
 
 	gw := &Gateway{
-		registry:  cfg.Registry,
-		revamp:    cfg.Revamp,
-		metrics:   cfg.Metrics,
-		tokens:    cfg.Tokens,
-		trains:    enriched,
-		byNumber:  byNumber,
-		appOrigin: origin,
-		clock:     clock,
-		location:  location,
+		registry:   cfg.Registry,
+		revamp:     cfg.Revamp,
+		metrics:    cfg.Metrics,
+		tokens:     cfg.Tokens,
+		trains:     enriched,
+		byNumber:   byNumber,
+		appOrigins: origins,
+		clock:      clock,
+		location:   location,
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 
@@ -157,7 +168,16 @@ func (g *Gateway) Handler() http.Handler {
 
 func (g *Gateway) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", g.appOrigin)
+		allowed := g.appOrigins[0]
+		if origin := r.Header.Get("Origin"); origin != "" {
+			for _, candidate := range g.appOrigins {
+				if strings.EqualFold(candidate, origin) {
+					allowed = origin
+					break
+				}
+			}
+		}
+		w.Header().Set("Access-Control-Allow-Origin", allowed)
 		w.Header().Set("Vary", "Origin")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "content-type, authorization")

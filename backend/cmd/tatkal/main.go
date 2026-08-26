@@ -137,7 +137,7 @@ func main() {
 		Metrics:   metricsRegistry,
 		Tokens:    tokenService,
 		Trains:    trains,
-		AppOrigin: getenv("P10_APP_ORIGIN", "http://localhost:3000"),
+		AppOrigin: getenv("P10_APP_ORIGIN", ""),
 	})
 	if err != nil {
 		log.Fatalf("create frontend gateway: %v", err)

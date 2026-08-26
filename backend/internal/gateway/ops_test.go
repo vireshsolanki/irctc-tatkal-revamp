@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -212,5 +213,37 @@ func TestCORSHeadersOnGet(t *testing.T) {
 	readBody(t, resp)
 	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != testAppOrigin {
 		t.Fatalf("Access-Control-Allow-Origin = %q, want %q", got, testAppOrigin)
+	}
+}
+
+func TestCORSEchoesAllowlistedOrigin(t *testing.T) {
+	t.Parallel()
+	gw := &Gateway{appOrigins: []string{"http://localhost:3000", "http://127.0.0.1:3000"}}
+	handler := gw.withCORS(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	cases := []struct {
+		name   string
+		origin string
+		want   string
+	}{
+		{name: "no origin falls back to first entry", origin: "", want: "http://localhost:3000"},
+		{name: "first entry echoed", origin: "http://localhost:3000", want: "http://localhost:3000"},
+		{name: "second entry echoed", origin: "http://127.0.0.1:3000", want: "http://127.0.0.1:3000"},
+		{name: "unknown origin gets fallback, browser blocks", origin: "https://evil.example", want: "http://localhost:3000"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/api/time", nil)
+			if tc.origin != "" {
+				req.Header.Set("Origin", tc.origin)
+			}
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if got := rec.Header().Get("Access-Control-Allow-Origin"); got != tc.want {
+				t.Fatalf("Access-Control-Allow-Origin = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
