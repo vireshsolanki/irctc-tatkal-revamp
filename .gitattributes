@@ -1,0 +1,5 @@
+# Shell scripts and SQL must keep LF endings: they are mounted into Linux
+# containers (LocalStack init hooks, postgres initdb) where CRLF shebangs
+# make them unexecutable. Forces LF on checkout even with core.autocrlf=true.
+*.sh text eol=lf
+*.sql text eol=lf

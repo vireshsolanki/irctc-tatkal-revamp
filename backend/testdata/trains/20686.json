@@ -1,0 +1,28 @@
+{
+  "number": "20686",
+  "name": "GANDHIDHAM EXP",
+  "from_code": "YPR",
+  "to_code": "ST",
+  "runs_on": [0, 1, 2, 3, 4, 5, 6],
+  "stops": [
+    { "code": "SBC", "name": "KSR Bengaluru", "sequence": 1, "time": "23:50", "day_offset": 1 },
+    { "code": "YPR", "name": "Yesvantpur Jn", "sequence": 2, "time": "00:03", "day_offset": 2 },
+    { "code": "TK", "name": "Tumakuru", "sequence": 3, "time": "00:49", "day_offset": 2 },
+    { "code": "TTR", "name": "Tiptur", "sequence": 4, "time": "01:35", "day_offset": 2 },
+    { "code": "ST", "name": "Surat", "sequence": 5, "time": "01:38", "day_offset": 3 },
+    { "code": "BRC", "name": "Vadodara", "sequence": 6, "time": "04:12", "day_offset": 3 },
+    { "code": "ADI", "name": "Ahmedabad", "sequence": 7, "time": "07:20", "day_offset": 3 },
+    { "code": "GIMB", "name": "Gandhidham", "sequence": 8, "time": "12:45", "day_offset": 3 }
+  ],
+  "classes": [
+    {
+      "code": "SL",
+      "label": "Sleeper",
+      "fare": 680,
+      "coaches": [
+        { "id": "S1", "berths": 72 },
+        { "id": "S2", "berths": 72 }
+      ]
+    }
+  ]
+}

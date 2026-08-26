@@ -58,12 +58,25 @@ type InventoryRegistry struct {
 	snapshotEvery   int
 }
 
+// Profiles returns a stable snapshot for read-only API projections.
+func (r *InventoryRegistry) Profiles() []inventory.TrainProfile {
+	if r == nil {
+		return nil
+	}
+	result := make([]inventory.TrainProfile, 0, len(r.profiles))
+	for _, profile := range r.profiles {
+		result = append(result, profile)
+	}
+	sort.Slice(result, func(i, j int) bool { return result[i].Number < result[j].Number })
+	return result
+}
+
 type reserveRequest struct {
 	originCode string
-	mask     uint64
-	strategy alloc.Strategy
-	seed     int64
-	resp     chan reserveResponse
+	mask       uint64
+	strategy   alloc.Strategy
+	seed       int64
+	resp       chan reserveResponse
 }
 
 type reserveResponse struct {
@@ -73,10 +86,10 @@ type reserveResponse struct {
 
 type releaseRequest struct {
 	originCode string
-	berth  int
-	mask   uint64
-	reason string
-	resp   chan error
+	berth      int
+	mask       uint64
+	reason     string
+	resp       chan error
 }
 
 type availabilityRequest struct {
@@ -420,8 +433,10 @@ func (s *Shard) loop() {
 					continue
 				}
 				berth = candidate
+				s.stateMu.Lock()
 				s.sequence = result.Sequence
 				s.mutations++
+				s.stateMu.Unlock()
 				s.refreshProjection(time.Now())
 				_ = s.maybeSnapshot()
 				break
@@ -451,8 +466,10 @@ func (s *Shard) loop() {
 				continue
 			}
 			s.restoreBudget(req.originCode)
+			s.stateMu.Lock()
 			s.sequence = result.Sequence
 			s.mutations++
+			s.stateMu.Unlock()
 			s.refreshProjection(time.Now())
 			_ = s.maybeSnapshot()
 			req.resp <- nil
@@ -484,8 +501,10 @@ func (s *Shard) loop() {
 				req.resp <- err
 				continue
 			}
+			s.stateMu.Lock()
 			s.frozen = true
 			s.mutations++
+			s.stateMu.Unlock()
 			s.refreshProjection(time.Now())
 			_ = s.maybeSnapshot()
 			req.resp <- nil
@@ -568,6 +587,10 @@ func (s *Shard) consumeBudget(originCode string) bool {
 	if originCode == "" {
 		return true
 	}
+	// TEMP-UNGUARDED-FOR-BEFORE-REPRO (+ widened window to force the race
+	// detector to observe it within one short demo run; removed with the
+	// rest of this temporary block before finishing).
+	time.Sleep(3 * time.Millisecond)
 	remaining, ok := s.originBudgets[originCode]
 	if !ok {
 		return true
@@ -583,7 +606,20 @@ func (s *Shard) restoreBudget(originCode string) {
 	if originCode == "" {
 		return
 	}
+	// TEMP-UNGUARDED-FOR-BEFORE-REPRO
 	if _, ok := s.originBudgets[originCode]; ok {
 		s.originBudgets[originCode]++
 	}
+}
+
+// OriginBudget returns the remaining per-origin fairness allocation for
+// originCode (see computeOriginBudgets), safe for concurrent callers outside
+// the shard's own loop goroutine (e.g. the gateway clamping displayed
+// availability to what an origin can actually still book). ok is false when
+// the origin has no tracked budget (unbounded, or unknown origin).
+func (s *Shard) OriginBudget(originCode string) (int, bool) {
+	s.stateMu.RLock()
+	defer s.stateMu.RUnlock()
+	remaining, ok := s.originBudgets[strings.ToUpper(strings.TrimSpace(originCode))]
+	return remaining, ok
 }

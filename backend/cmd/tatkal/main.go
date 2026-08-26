@@ -14,7 +14,9 @@ import (
 
 	"tatkal/internal/accounts"
 	"tatkal/internal/api"
+	"tatkal/internal/auth"
 	"tatkal/internal/booking"
+	gatewaypkg "tatkal/internal/gateway"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/otp"
@@ -56,6 +58,7 @@ func main() {
 	}
 	var (
 		accountStore *accounts.Store
+		otpStore     *otp.Store
 		wallet       *payment.WalletService
 		gateway      payment.Gateway
 	)
@@ -77,7 +80,8 @@ func main() {
 		}
 	}
 	if strings.TrimSpace(os.Getenv("REDIS_ADDR")) != "" {
-		otpStore, otpErr := otp.OpenFromEnv()
+		var otpErr error
+		otpStore, otpErr = otp.OpenFromEnv()
 		if otpErr != nil {
 			log.Printf("otp plane unavailable: %v", otpErr)
 		} else if pingErr := otpStore.Ping(context.Background()); pingErr != nil {
@@ -85,6 +89,20 @@ func main() {
 		} else {
 			defer otpStore.Close()
 		}
+	}
+	var authService *auth.Service
+	if secret := strings.TrimSpace(os.Getenv("JWT_SECRET")); secret != "" && accountStore != nil && otpStore != nil {
+		var authErr error
+		lookup := func(ctx context.Context, loginID string) (auth.Credential, error) {
+			c, e := accountStore.LookupCredential(ctx, loginID)
+			return auth.Credential{ID: c.ID, LoginID: c.LoginID, PasswordHash: c.PasswordHash}, e
+		}
+		authService, authErr = auth.New(auth.Config{Secret: secret, Mode: getenv("AUTH_MODE", "jwt"), Demo: strings.EqualFold(getenv("DEMO_MODE", "false"), "true"), Lookup: lookup, Redis: otpStore})
+		if authErr != nil {
+			log.Fatalf("create auth service: %v", authErr)
+		}
+	} else if strings.TrimSpace(os.Getenv("JWT_SECRET")) != "" {
+		log.Printf("auth disabled: account and Redis stores are both required")
 	}
 	if wallet != nil {
 		gateway = wallet
@@ -102,16 +120,35 @@ func main() {
 		log.Fatalf("create revamp service: %v", err)
 	}
 	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, api.AppOptions{
-		AdminKey: getenv("TATKAL_ADMIN_KEY", ""),
-		Wallet:   wallet,
+		AdminKey:      getenv("TATKAL_ADMIN_KEY", ""),
+		Wallet:        wallet,
+		Auth:          authService,
+		AllowedOrigin: getenv("CORS_ALLOWED_ORIGIN", ""),
 	})
 	if err != nil {
 		log.Fatalf("create API app: %v", err)
 	}
 
+	// Frontend-facing /api/* gateway (contract.ts surface). The auth agent's
+	// SessionProvider slots in via gatewaypkg.Config when the auth plane lands.
+	frontendGateway, err := gatewaypkg.New(gatewaypkg.Config{
+		Registry:  registry,
+		Revamp:    revamp,
+		Metrics:   metricsRegistry,
+		Tokens:    tokenService,
+		Trains:    trains,
+		AppOrigin: getenv("P10_APP_ORIGIN", "http://localhost:3000"),
+	})
+	if err != nil {
+		log.Fatalf("create frontend gateway: %v", err)
+	}
+	root := http.NewServeMux()
+	root.Handle("/", app.Handler())
+	root.Handle("/api/", frontendGateway.Handler())
+
 	server := &http.Server{
 		Addr:              *addr,
-		Handler:           app.Handler(),
+		Handler:           root,
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      30 * time.Second,

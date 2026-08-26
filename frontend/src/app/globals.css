@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --color-midnight-rail: #0B1E33;
+  --color-chrome-text: #F8FAFC;
+  --color-chrome-muted: rgba(248, 250, 252, 0.64);
+  --color-canvas: #F2F5F8;
+  --color-surface: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-muted-steel: #64748B;
+  --color-hairline: #E2E8F0;
+  --color-disabled-ash: #94A3B8;
+  --color-saffron: #C05621;
+  --color-board-yellow: #EFC93D;
+  --color-clear: #15803D;
+  --color-caution: #A16207;
+  --color-held: #B91C1C;
+  --shadow-surface: 0 4px 14px rgba(11, 30, 51, .08);
+}
+
+@theme inline {
+  --color-rail: var(--color-midnight-rail);
+  --color-chrome: var(--color-chrome-text);
+  --color-chrome-muted: var(--color-chrome-muted);
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted-steel);
+  --color-hairline: var(--color-hairline);
+  --color-disabled-ash: var(--color-disabled-ash);
+  --color-saffron: var(--color-saffron);
+  --color-board: var(--color-board-yellow);
+  --color-clear: var(--color-clear);
+  --color-caution: var(--color-caution);
+  --color-held: var(--color-held);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-mono);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-jakarta), "Instrument Sans", system-ui, sans-serif; }
+button, input { font: inherit; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }

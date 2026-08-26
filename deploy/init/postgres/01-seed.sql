@@ -1,5 +1,10 @@
 CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
+    login_id TEXT UNIQUE,
+    password_hash TEXT,
+    password_updated_at TIMESTAMPTZ,
+    illustrative BOOLEAN NOT NULL DEFAULT FALSE,
+    illustrative BOOLEAN NOT NULL DEFAULT FALSE,
     email TEXT NOT NULL UNIQUE,
     phone TEXT NOT NULL UNIQUE,
     aadhaar_hash TEXT NOT NULL,
@@ -7,6 +12,13 @@ CREATE TABLE IF NOT EXISTS users (
     consent_state TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS login_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_updated_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS illustrative BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE UNIQUE INDEX IF NOT EXISTS users_login_id_idx ON users (LOWER(login_id)) WHERE login_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS passengers (
     id TEXT PRIMARY KEY,

@@ -1,0 +1,36 @@
+{
+  "number": "22998",
+  "name": "SURAT SUPERFAST",
+  "from_code": "YPR",
+  "to_code": "ST",
+  "runs_on": [1, 2, 4, 5, 6],
+  "stops": [
+    { "code": "SBC", "name": "KSR Bengaluru", "sequence": 1, "time": "20:40", "day_offset": 1 },
+    { "code": "YPR", "name": "Yesvantpur Jn", "sequence": 2, "time": "21:15", "day_offset": 1 },
+    { "code": "DVG", "name": "Davangere", "sequence": 3, "time": "00:55", "day_offset": 2 },
+    { "code": "BGM", "name": "Belagavi", "sequence": 4, "time": "05:10", "day_offset": 2 },
+    { "code": "PNVL", "name": "Panvel", "sequence": 5, "time": "14:35", "day_offset": 2 },
+    { "code": "ST", "name": "Surat", "sequence": 6, "time": "19:45", "day_offset": 2 },
+    { "code": "BRC", "name": "Vadodara", "sequence": 7, "time": "22:10", "day_offset": 2 },
+    { "code": "RTM", "name": "Ratlam", "sequence": 8, "time": "03:50", "day_offset": 3 }
+  ],
+  "classes": [
+    {
+      "code": "3A",
+      "label": "AC 3-Tier",
+      "fare": 1810,
+      "coaches": [
+        { "id": "B1", "berths": 64 },
+        { "id": "B2", "berths": 64 }
+      ]
+    },
+    {
+      "code": "2A",
+      "label": "AC 2-Tier",
+      "fare": 2565,
+      "coaches": [
+        { "id": "A1", "berths": 46 }
+      ]
+    }
+  ]
+}

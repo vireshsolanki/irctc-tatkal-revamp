@@ -12,7 +12,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+
 	"tatkal/internal/accounts"
+	"tatkal/internal/auth"
 	"tatkal/internal/booking"
 	"tatkal/internal/fairness"
 	"tatkal/internal/metrics"
@@ -23,20 +26,24 @@ import (
 )
 
 type App struct {
-	revamp      *booking.RevampService
-	registry    *booking.InventoryRegistry
-	metrics     *metrics.Registry
-	tokens      *token.Service
-	admission   *booking.AdmissionWindow
-	orderPolicy booking.OrderPolicy
-	adminKey    string
-	wallet      payment.WalletManager
-	feedLimiter [16]feedShard
+	revamp        *booking.RevampService
+	registry      *booking.InventoryRegistry
+	metrics       *metrics.Registry
+	tokens        *token.Service
+	admission     *booking.AdmissionWindow
+	orderPolicy   booking.OrderPolicy
+	adminKey      string
+	allowedOrigin string
+	wallet        payment.WalletManager
+	feedLimiter   [16]feedShard
+	auth          *auth.Service
 }
 
 type AppOptions struct {
-	AdminKey string
-	Wallet   payment.WalletManager
+	AdminKey      string
+	Wallet        payment.WalletManager
+	Auth          *auth.Service
+	AllowedOrigin string
 }
 
 type bookingRequest struct {
@@ -133,14 +140,16 @@ func NewApp(revamp *booking.RevampService, registry *booking.InventoryRegistry, 
 	}
 
 	app := &App{
-		revamp:      revamp,
-		registry:    registry,
-		metrics:     metricsRegistry,
-		tokens:      tokens,
-		admission:   revamp.Admission(),
-		orderPolicy: revamp.OrderPolicy(),
-		adminKey:    strings.TrimSpace(opts.AdminKey),
-		wallet:      opts.Wallet,
+		revamp:        revamp,
+		registry:      registry,
+		metrics:       metricsRegistry,
+		tokens:        tokens,
+		admission:     revamp.Admission(),
+		orderPolicy:   revamp.OrderPolicy(),
+		adminKey:      strings.TrimSpace(opts.AdminKey),
+		wallet:        opts.Wallet,
+		auth:          opts.Auth,
+		allowedOrigin: strings.TrimSpace(opts.AllowedOrigin),
 	}
 	for i := range app.feedLimiter {
 		app.feedLimiter[i].buckets = make(map[string]*feedBucket)
@@ -155,10 +164,28 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /feed/availability", a.handleAvailabilityFeed)
 	mux.HandleFunc("GET /visualizer/fragmentation", a.handleFragmentation)
 	mux.HandleFunc("GET /dashboard", a.handleDashboard)
-	mux.HandleFunc("GET /metrics", a.handleMetrics)
+	mux.Handle("GET /metrics", promhttp.Handler())
+	mux.HandleFunc("GET /metrics/summary", a.handleMetrics)
 	mux.HandleFunc("GET /reconciliation", a.handleReconciliation)
 	mux.HandleFunc("GET /waitlist", a.handleWaitlist)
 	mux.HandleFunc("GET /window/beacon", a.handleWindowBeacon)
+	mux.HandleFunc("GET /api/time", a.handleFrontendTime)
+	mux.HandleFunc("GET /api/trains", a.handleFrontendTrains)
+	if a.auth != nil {
+		mux.Handle("POST /api/book", a.auth.Auth(http.HandlerFunc(a.handleFrontendBook)))
+	} else {
+		mux.HandleFunc("POST /api/book", a.handleFrontendBook)
+	}
+	mux.HandleFunc("GET /api/pnr/{pnr}", a.handleFrontendPNR)
+	if a.auth != nil {
+		mux.HandleFunc("POST /auth/captcha", a.auth.Captcha)
+		mux.HandleFunc("POST /auth/login", a.auth.Login)
+		mux.HandleFunc("POST /auth/refresh", a.auth.Refresh)
+		mux.HandleFunc("POST /auth/logout", a.auth.Logout)
+		mux.Handle("GET /auth/captcha/{id}/visual", http.HandlerFunc(a.auth.Visual))
+		mux.Handle("GET /auth/captcha/{id}/audio", http.HandlerFunc(a.auth.Audio))
+		mux.Handle("GET /api/session", a.auth.Auth(http.HandlerFunc(a.handleSession)))
+	}
 	mux.HandleFunc("GET /wallet", a.handleWalletBalance)
 	mux.HandleFunc("POST /chart/freeze", a.handleChartFreeze)
 	mux.HandleFunc("POST /tokens/issue", a.handleIssueToken)
@@ -168,9 +195,39 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("POST /fairness/progressive-fill", a.handleProgressiveFill)
 	mux.HandleFunc("POST /draw/commit", a.handleDrawCommit)
 	mux.HandleFunc("POST /draw/verify", a.handleDrawVerify)
-	mux.HandleFunc("POST /bookings", a.handleBook)
+	if a.auth != nil {
+		mux.Handle("POST /bookings", a.auth.Auth(http.HandlerFunc(a.handleBook)))
+	} else {
+		mux.HandleFunc("POST /bookings", a.handleBook)
+	}
 	mux.HandleFunc("GET /bookings/status", a.handleBookingStatus)
-	return mux
+	return a.withCORS(mux)
+}
+
+func (a *App) withCORS(next http.Handler) http.Handler {
+	if a.allowedOrigin == "" {
+		return next
+	}
+	allowedOrigins := make(map[string]struct{})
+	for _, origin := range strings.Split(a.allowedOrigin, ",") {
+		if origin = strings.TrimSpace(origin); origin != "" {
+			allowedOrigins[origin] = struct{}{}
+		}
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := r.Header.Get("Origin")
+		if _, allowed := allowedOrigins[origin]; allowed {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		}
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (a *App) handleHealthz(w http.ResponseWriter, r *http.Request) {
@@ -184,6 +241,13 @@ func (a *App) handleHealthz(w http.ResponseWriter, r *http.Request) {
 		"ready":  health.Ready,
 		"warm":   health.Warm,
 		"detail": health.Detail,
+	})
+}
+
+func (a *App) handleSession(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{
+		"state":     "warm",
+		"expiresAt": auth.ExpiresAt(r.Context()).UnixMilli(),
 	})
 }
 
@@ -511,6 +575,14 @@ func (a *App) handleBook(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
+	if a.auth != nil {
+		userID := auth.UserID(r.Context())
+		if userID == "" || (req.UserID != "" && req.UserID != userID) {
+			writeError(w, http.StatusUnauthorized, fmt.Errorf("api: authenticated user does not match request"))
+			return
+		}
+		req.UserID = userID
+	}
 
 	journeyDate, err := parseDate(req.JourneyDate)
 	if err != nil {
@@ -622,7 +694,13 @@ func writeWalletError(w http.ResponseWriter, err error) {
 }
 
 func writeError(w http.ResponseWriter, status int, err error) {
-	writeJSON(w, status, map[string]any{"error": err.Error()})
+	message := "The request could not be completed."
+	recovery := "Review the request and try again."
+	if status >= http.StatusInternalServerError {
+		message = "The service is temporarily unavailable."
+		recovery = "Try again when your connection is ready."
+	}
+	writeJSON(w, status, map[string]any{"message": message, "recovery": recovery})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {

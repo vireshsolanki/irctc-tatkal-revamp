@@ -1,0 +1,37 @@
+{
+  "number": "16588",
+  "name": "MUMBAI EXPRESS",
+  "from_code": "YPR",
+  "to_code": "ST",
+  "runs_on": [0, 1, 2, 3, 4, 5, 6],
+  "stops": [
+    { "code": "YPR", "name": "Yesvantpur Jn", "sequence": 1, "time": "06:40", "day_offset": 1 },
+    { "code": "TK", "name": "Tumakuru", "sequence": 2, "time": "07:30", "day_offset": 1 },
+    { "code": "MRJ", "name": "Miraj", "sequence": 3, "time": "16:20", "day_offset": 1 },
+    { "code": "PUNE", "name": "Pune", "sequence": 4, "time": "23:50", "day_offset": 1 },
+    { "code": "NKI", "name": "Nashik Road", "sequence": 5, "time": "05:35", "day_offset": 2 },
+    { "code": "ST", "name": "Surat", "sequence": 6, "time": "13:30", "day_offset": 2 },
+    { "code": "BVI", "name": "Borivali", "sequence": 7, "time": "20:45", "day_offset": 2 },
+    { "code": "BDTS", "name": "Bandra Terminus", "sequence": 8, "time": "21:40", "day_offset": 2 }
+  ],
+  "classes": [
+    {
+      "code": "SL",
+      "label": "Sleeper",
+      "fare": 615,
+      "coaches": [
+        { "id": "S1", "berths": 72 },
+        { "id": "S2", "berths": 72 }
+      ]
+    },
+    {
+      "code": "3A",
+      "label": "AC 3-Tier",
+      "fare": 1610,
+      "coaches": [
+        { "id": "B1", "berths": 64 },
+        { "id": "B2", "berths": 64 }
+      ]
+    }
+  ]
+}

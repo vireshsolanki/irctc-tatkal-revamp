@@ -255,3 +255,20 @@ Plus two production gates:
 | **Survives 50k req/s** | 0 allocs/op; bounded goroutines; no unbounded map | ✅ core proven; ⚠️ end-to-end untested |
 | **Survives losing the account plane** | Postgres + Redis stopped, T1–T8 still green | 🔴 untested |
 | **Storage layer correctness** | `store` suite green on memory *and* LocalStack | 🔴 no tests exist |
+
+---
+
+# Repository layout — hackathon submission (frontend + backend)
+
+The Next.js Tatkal-booking frontend lives in `frontend/`. All build rules,
+design context, and the verification protocol are in `frontend/AGENTS.md`;
+read it (and the `frontend/context/` files it points to) before touching
+frontend code. Run every frontend command (`pnpm dev`, `typecheck`,
+`verify`, ...) from `frontend/`.
+
+`API_CONTRACT.md` at the repo root is the frontend <-> backend contract
+(endpoints, schemas, error envelope, latency budgets). The typed source of
+truth is `frontend/src/lib/contract.ts`; the backend must match it.
+
+Rules: keep frontend files inside `frontend/`, keep the contract and this
+file at root, and do not duplicate config between the two trees.
