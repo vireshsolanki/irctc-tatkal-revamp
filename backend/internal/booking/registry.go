@@ -587,10 +587,8 @@ func (s *Shard) consumeBudget(originCode string) bool {
 	if originCode == "" {
 		return true
 	}
-	// TEMP-UNGUARDED-FOR-BEFORE-REPRO (+ widened window to force the race
-	// detector to observe it within one short demo run; removed with the
-	// rest of this temporary block before finishing).
-	time.Sleep(3 * time.Millisecond)
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
 	remaining, ok := s.originBudgets[originCode]
 	if !ok {
 		return true
@@ -606,7 +604,8 @@ func (s *Shard) restoreBudget(originCode string) {
 	if originCode == "" {
 		return
 	}
-	// TEMP-UNGUARDED-FOR-BEFORE-REPRO
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
 	if _, ok := s.originBudgets[originCode]; ok {
 		s.originBudgets[originCode]++
 	}

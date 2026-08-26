@@ -221,31 +221,28 @@ func TestRaceConcurrentTrainsDuringOriginBudgetExhaustion(t *testing.T) {
 
 	stop := make(chan struct{})
 	var readers sync.WaitGroup
-	const readerCount = 8 // TEMP-WIDENED-FOR-BEFORE-REPRO
-	readers.Add(readerCount)
-	for r := 0; r < readerCount; r++ {
-		go func() {
-			defer readers.Done()
-			for {
-				select {
-				case <-stop:
-					return
-				default:
-				}
-				resp, err := http.Get(h.url("/api/trains?date=2026-08-21"))
-				if err != nil {
-					t.Errorf("GET /api/trains: %v", err)
-					return
-				}
-				_, _ = io.Copy(io.Discard, resp.Body)
-				resp.Body.Close()
-				if resp.StatusCode != http.StatusOK {
-					t.Errorf("GET /api/trains status = %d", resp.StatusCode)
-					return
-				}
+	readers.Add(1)
+	go func() {
+		defer readers.Done()
+		for {
+			select {
+			case <-stop:
+				return
+			default:
 			}
-		}()
-	}
+			resp, err := http.Get(h.url("/api/trains?date=2026-08-21"))
+			if err != nil {
+				t.Errorf("GET /api/trains: %v", err)
+				return
+			}
+			_, _ = io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				t.Errorf("GET /api/trains status = %d", resp.StatusCode)
+				return
+			}
+		}
+	}()
 
 	const bookers = 30
 	var bookersWG sync.WaitGroup
