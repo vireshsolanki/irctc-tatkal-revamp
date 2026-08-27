@@ -1,0 +1,358 @@
+import { authenticatedFetch } from "@/lib/auth";
+
+export type AvailabilityState = "AVL" | "RAC" | "WL" | "CLOSED";
+
+export interface AvailabilityDay {
+  date: string;
+  state: AvailabilityState;
+  value: string;
+  confirmChance: number | null;
+}
+
+export interface TrainClass {
+  code: string;
+  label: string;
+  fare: number;
+  availability: AvailabilityDay[];
+}
+
+export interface ScheduleStation {
+  code: string;
+  name: string;
+  time: string;
+  dayOffset: number;
+}
+
+export interface Train {
+  id: string;
+  number: string;
+  name: string;
+  from: string;
+  to: string;
+  departure: string;
+  arrival: string;
+  duration: string;
+  runsOn: number[];
+  illustrative: true;
+  classes: TrainClass[];
+  schedule: ScheduleStation[];
+}
+
+export interface TrainsResponse { trains: Train[]; generatedAt: number; }
+export interface ApiError { message: string; recovery: string; retryAfter?: number; }
+
+export interface CaptchaChallenge {
+  challengeId: string;
+  expiresAt: number;
+  visualUrl: string;
+  audioUrl: string;
+}
+
+export interface LoginRequest {
+  loginId: string;
+  password: string;
+  captchaId: string;
+  captchaAnswer: string;
+}
+
+export interface AuthTokens {
+  access: string;
+  refresh: string;
+  expiresAt: number;
+}
+
+export interface Passenger { id: string; name: string; age: number; type: string; }
+export interface PaymentMethod { id: string; label: string; detail: string; }
+export interface SavedRoute { label: string; from: string; to: string; }
+
+export type BookingStatus = "confirmed" | "waitlisted";
+
+export interface BookingRequest {
+  trainId: string;
+  classCode: string;
+  date: string;
+  passengers: Passenger[];
+  paymentMethodId: string;
+  farePerPassenger: number;
+  fail?: boolean;
+  token?: string;
+  proof?: string;
+  idempotencyKey?: string;
+  autoWaitlist?: boolean;
+}
+
+export type SessionState = "warm" | "refreshing" | "expired";
+export interface SessionResponse { state: SessionState; expiresAt: number; token?: string; }
+
+export interface ArmRequest { trainId: string; classCode: string; date: string; }
+export interface ArmResponse { token: string; beacon: string; expiresAt: number; }
+
+export interface PnrPassenger { name: string; type: string; fare: number; }
+export interface PnrResponse {
+  pnr: string;
+  trainId: string;
+  trainName: string;
+  trainNumber: string;
+  classCode: string;
+  quota: string;
+  date: string;
+  from: string;
+  to: string;
+  departure: string;
+  arrival: string;
+  status: BookingStatus;
+  coach: string;
+  berth: number;
+  waitlistPosition?: number;
+  passengers: PnrPassenger[];
+  fare: number;
+  bookedAt: number;
+}
+
+export interface BookingResult {
+  pnr: string;
+  trainId: string;
+  classCode: string;
+  date: string;
+  quota: string;
+  passengerCount: number;
+  fare: number;
+  status: BookingStatus;
+  coach: string;
+  berth: number;
+  waitlistPosition?: number;
+  bookedAt: number;
+}
+
+export const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "";
+
+export function apiUrl(path: string, params?: URLSearchParams | string): string {
+  const query = params ? `?${params.toString()}` : "";
+  return `${apiBase}${path}${query}`;
+}
+
+export async function fetchTrains(params?: URLSearchParams | string): Promise<TrainsResponse> {
+  const response = await fetch(apiUrl("/api/trains", params));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "Availability could not be loaded.");
+  }
+  return response.json() as Promise<TrainsResponse>;
+}
+
+export async function fetchTime(now?: string | null): Promise<number> {
+  const params = now ? new URLSearchParams({ now }) : undefined;
+  const response = await fetch(apiUrl("/api/time", params));
+  if (!response.ok) throw new Error("Server time could not be loaded.");
+  const data = await response.json() as { epoch: number };
+  return data.epoch;
+}
+
+export async function submitBooking(request: BookingRequest): Promise<BookingResult> {
+  if (apiBase) {
+    const response = await authenticatedFetch(apiUrl("/api/book"), { method: "POST", body: JSON.stringify(request) });
+    if (!response.ok) {
+      const error = await response.json().catch(() => null) as ApiError | null;
+      throw new Error(error?.message ?? "The payment handoff did not finish.");
+    }
+    return response.json() as Promise<BookingResult>;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 650));
+  if (request.fail) {
+    throw new Error("The payment handoff did not finish.");
+  }
+  return {
+    pnr: "demo",
+    trainId: request.trainId,
+    classCode: request.classCode,
+    date: request.date,
+    quota: "Tatkal",
+    passengerCount: request.passengers.length,
+    fare: request.farePerPassenger * request.passengers.length,
+    status: "confirmed",
+    coach: "B2",
+    berth: 42,
+    bookedAt: Date.now(),
+  };
+}
+
+function authHeaders(token?: string): HeadersInit | undefined {
+  return token ? { authorization: `Bearer ${token}` } : undefined;
+}
+
+export async function fetchSession(token?: string): Promise<SessionResponse> {
+  const response = await fetch(apiUrl("/api/session"), { headers: authHeaders(token) });
+  if (!response.ok) throw new Error("Session state could not be loaded.");
+  return response.json() as Promise<SessionResponse>;
+}
+
+export async function refreshSession(token?: string): Promise<SessionResponse> {
+  const response = await fetch(apiUrl("/api/session"), { method: "POST", headers: authHeaders(token) });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "Session state could not be refreshed.");
+  }
+  return response.json() as Promise<SessionResponse>;
+}
+
+export async function armBooking(request: ArmRequest): Promise<ArmResponse> {
+  const response = await fetch(apiUrl("/api/arm"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request) });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "This booking could not be armed.");
+  }
+  return response.json() as Promise<ArmResponse>;
+}
+
+export async function computeBeaconProof(beacon: string, token: string, idempotencyKey: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`${beacon}\u0000${token}\u0000${idempotencyKey}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function fetchPnr(pnr: string): Promise<PnrResponse> {
+  const response = await authenticatedFetch(apiUrl(`/api/pnr/${encodeURIComponent(pnr)}`));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "This reservation chart could not be loaded.");
+  }
+  return response.json() as Promise<PnrResponse>;
+}
+
+export function stationLabel(name: string): string {
+  return name.toLowerCase().replace(/(^|\s)\S/g, (character) => character.toUpperCase());
+}
+
+export function stationCode(train: Train, which: "from" | "to"): string {
+  const name = which === "from" ? train.from : train.to;
+  const station = train.schedule.find((item) => item.name.toUpperCase() === name.toUpperCase());
+  return station?.code ?? name;
+}
+
+export function findTrain(trains: Train[], id: string | null | undefined): Train | undefined {
+  return trains.find((train) => train.id === id);
+}
+
+export function findClass(train: Train, code: string | null | undefined): TrainClass {
+  return train.classes.find((item) => item.code === code) ?? train.classes[0];
+}
+
+export interface OpsModeMetrics {
+  requests: number;
+  reqPerSecond: number;
+  allocations: number;
+  rejects: number;
+  oversells: number;
+  ticketsSold: number;
+  paymentFailures: number;
+  compensations: number;
+}
+
+export interface OpsLedgerEntry { id: string; pnr: string; type: string; amountRupees: number; at: number; }
+
+export interface OpsMetrics {
+  legacy: OpsModeMetrics;
+  revamp: OpsModeMetrics;
+  overall: OpsModeMetrics;
+  jainIndex: number;
+  stationCounts: Record<string, number>;
+  invariantOk: boolean;
+  reconciliationOk: boolean;
+  ledgerEntries: OpsLedgerEntry[];
+}
+
+export interface OpsShard {
+  key: string;
+  trainNumber: string;
+  classCode: string;
+  journeyDate: string;
+  updatedAt: number;
+  sequence: number;
+  occupiedLegs: number;
+  berths: number;
+  defaultStrategy: string;
+  frozen: boolean;
+}
+
+export interface OpsDashboard {
+  metrics: OpsMetrics;
+  shards: OpsShard[];
+  reconciliation: { ok: boolean; entries: OpsLedgerEntry[] };
+  generatedAt: number;
+}
+
+export interface FragmentationRow {
+  berth: number;
+  coach: string;
+  seat: number;
+  occupancy: string;
+  usedLegs: number;
+  freeLegs: number;
+}
+
+export interface FragmentationResponse {
+  trainId: string;
+  trainName: string;
+  classCode: string;
+  date: string;
+  legs: string[];
+  rows: FragmentationRow[];
+  generatedAt: number;
+}
+
+export type WaitlistStatus = "waitlisted" | "pending_payment" | "chart_frozen";
+
+export interface WaitlistEntry {
+  pnr?: string;
+  position: number;
+  status: WaitlistStatus;
+  from: string;
+  to: string;
+  amountRupees: number;
+  requestedAt: number;
+  lastUpdatedAt: number;
+}
+
+export interface WaitlistResponse {
+  trainId: string;
+  classCode: string;
+  date: string;
+  entries: WaitlistEntry[];
+  generatedAt: number;
+}
+
+function mergeParams(base: Record<string, string>, extra?: URLSearchParams | string): URLSearchParams {
+  const merged = new URLSearchParams(base);
+  const extraParams = typeof extra === "string" ? new URLSearchParams(extra) : extra;
+  extraParams?.forEach((value, key) => merged.set(key, value));
+  return merged;
+}
+
+export async function fetchOpsDashboard(params?: URLSearchParams | string): Promise<OpsDashboard> {
+  const response = await fetch(apiUrl("/api/ops/dashboard", params));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "The ops feed could not be loaded.");
+  }
+  return response.json() as Promise<OpsDashboard>;
+}
+
+export async function fetchFragmentation(trainId: string, classCode: string, date: string, params?: URLSearchParams | string): Promise<FragmentationResponse> {
+  const query = mergeParams({ train: trainId, class: classCode, date }, params);
+  const response = await fetch(apiUrl("/api/ops/fragmentation", query));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "The fragmentation map could not be loaded.");
+  }
+  return response.json() as Promise<FragmentationResponse>;
+}
+
+export async function fetchWaitlist(trainId: string, classCode: string, date: string, params?: URLSearchParams | string): Promise<WaitlistResponse> {
+  const query = mergeParams({ train: trainId, class: classCode, date }, params);
+  const response = await fetch(apiUrl("/api/ops/waitlist", query));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "The waitlist could not be loaded.");
+  }
+  return response.json() as Promise<WaitlistResponse>;
+}

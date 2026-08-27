@@ -3,6 +3,7 @@ package accounts
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
@@ -31,6 +32,28 @@ type User struct {
 	ConsentState string
 }
 
+type Credential struct {
+	ID           string
+	LoginID      string
+	PasswordHash string
+}
+
+var ErrCredentialNotFound = sql.ErrNoRows
+
+// LookupCredential is intentionally narrow so the auth package cannot depend
+// on account-plane profile data or accidentally put it on the booking path.
+func (s *Store) LookupCredential(ctx context.Context, loginID string) (Credential, error) {
+	var c Credential
+	err := s.db.QueryRowContext(ctx, `SELECT id, login_id, password_hash FROM users WHERE login_id = $1`, strings.ToLower(strings.TrimSpace(loginID))).Scan(&c.ID, &c.LoginID, &c.PasswordHash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Credential{}, ErrCredentialNotFound
+	}
+	if err != nil {
+		return Credential{}, fmt.Errorf("accounts: lookup credential: %w", err)
+	}
+	return c, nil
+}
+
 type Passenger struct {
 	ID         string
 	UserID     string
@@ -41,16 +64,16 @@ type Passenger struct {
 }
 
 type BookingHistory struct {
-	ID             string
-	UserID         string
-	PNR            string
-	TrainNumber    string
-	ClassCode      string
-	JourneyDate    time.Time
-	OriginCode     string
+	ID              string
+	UserID          string
+	PNR             string
+	TrainNumber     string
+	ClassCode       string
+	JourneyDate     time.Time
+	OriginCode      string
 	DestinationCode string
-	Status         string
-	AmountPaise    int64
+	Status          string
+	AmountPaise     int64
 }
 
 func Open(cfg Config) (*Store, error) {

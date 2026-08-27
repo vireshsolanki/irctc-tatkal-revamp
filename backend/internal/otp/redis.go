@@ -110,6 +110,29 @@ func (s *Store) AllowAttempt(ctx context.Context, bucket string, limit int64, wi
 	return count <= limit, count, nil
 }
 
+// AuthGet/AuthSet/AuthDel/AuthRotate provide the small atomic surface used by
+// authentication. Keys are already namespaced by the caller.
+func (s *Store) Get(ctx context.Context, key string) (string, error) {
+	return s.client.Get(ctx, s.key("auth", key)).Result()
+}
+func (s *Store) Set(ctx context.Context, key, value string, ttl time.Duration) error {
+	return s.client.Set(ctx, s.key("auth", key), value, ttl).Err()
+}
+func (s *Store) Del(ctx context.Context, key string) error {
+	return s.client.Del(ctx, s.key("auth", key)).Err()
+}
+func (s *Store) Touch(ctx context.Context, key string, ttl time.Duration) error {
+	return s.client.Expire(ctx, s.key("auth", key), ttl).Err()
+}
+func (s *Store) Consume(ctx context.Context, key string) (string, error) {
+	return s.client.GetDel(ctx, s.key("auth", key)).Result()
+}
+func (s *Store) Rotate(ctx context.Context, oldKey, newKey, value string, ttl time.Duration) (bool, error) {
+	script := redis.NewScript(`local v=redis.call('GET',KEYS[1]); if not v then return 0 end; redis.call('DEL',KEYS[1]); redis.call('SET',KEYS[2],ARGV[1],'PX',ARGV[2]); return 1`)
+	n, err := script.Run(ctx, s.client, []string{s.key("auth", oldKey), s.key("auth", newKey)}, value, ttl.Milliseconds()).Int()
+	return n == 1, err
+}
+
 func (s *Store) key(kind, value string) string {
 	return s.prefix + ":" + kind + ":" + subtleTrim(value)
 }

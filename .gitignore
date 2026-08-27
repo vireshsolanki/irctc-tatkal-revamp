@@ -13,3 +13,14 @@ backend/tatkal
 # JMeter run artefacts
 jmeter/results/
 *.jtl
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/.pnpm-store/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+.pnpm-store/
+
+# Local scratch
+.zcode/
+AGENTS.local.tmp

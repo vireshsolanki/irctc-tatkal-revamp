@@ -630,7 +630,7 @@ func waitForStatus(t *testing.T, baseURL, idempotencyKey, wantStatus string) map
 
 func getMetrics(t *testing.T, baseURL string) map[string]any {
 	t.Helper()
-	resp, err := http.Get(baseURL + "/metrics")
+	resp, err := http.Get(baseURL + "/metrics/summary")
 	if err != nil {
 		t.Fatalf("GET metrics error = %v", err)
 	}

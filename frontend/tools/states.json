@@ -1,0 +1,16 @@
+[
+  { "name": "trains-default", "path": "/trains?seed=7&now=2026-08-23T09:40:00%2B05:30", "mobile": true },
+  { "name": "trains-loading", "path": "/trains?seed=7&latency=3000", "waitMs": 1000 },
+  { "name": "trains-error", "path": "/trains?seed=7&fail=1" }
+  ,{ "name": "search-default", "path": "/" }
+  ,{ "name": "search-login", "path": "/", "click": "Sign in" }
+  ,{ "name": "book-filled", "path": "/book?state=prefilled" }
+  ,{ "name": "ready-armed", "path": "/ready?state=armed&now=2026-08-23T09:55:00%2B05:30", "mobile": true }
+  ,{ "name": "pnr-confirmed", "path": "/pnr/demo" }
+  ,{ "name": "ops-default", "path": "/ops?now=2026-08-26T09:40:00%2B05:30", "mobile": true }
+  ,{ "name": "ops-loading", "path": "/ops?latency=3000" }
+  ,{ "name": "ops-error", "path": "/ops?fail=1" }
+  ,{ "name": "waitlist-default", "path": "/waitlist?train=20686&class=SL&date=2026-08-27&now=2026-08-26T09:40:00%2B05:30", "mobile": true }
+  ,{ "name": "waitlist-empty", "path": "/waitlist?state=empty&now=2026-08-26T09:40:00%2B05:30" }
+  ,{ "name": "waitlist-error", "path": "/waitlist?fail=1" }
+]
