@@ -46,6 +46,10 @@ type Config struct {
 	Auth           *authsvc.Service
 	Wallet         payment.WalletManager
 	WindowFeedPath string
+	// DemoMode is intentionally opt-in for local hackathon demos. It leaves
+	// production Tatkal timing untouched while allowing the complete booking
+	// flow to be shown outside the live window.
+	DemoMode bool
 }
 
 // Gateway serves the frontend-facing /api/* surface.
@@ -64,6 +68,7 @@ type Gateway struct {
 	wallet     payment.WalletManager
 	store      store.Store
 	windows    *windowPlanner
+	demoMode   bool
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -144,6 +149,7 @@ func New(cfg Config) (*Gateway, error) {
 		wallet:     cfg.Wallet,
 		store:      cfg.Registry.Store(),
 		windows:    windows,
+		demoMode:   cfg.DemoMode,
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 

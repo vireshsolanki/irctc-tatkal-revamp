@@ -154,6 +154,17 @@ containers. Outlining every element is banned; it reads as wireframe.
 - Race rule: between 09:59:55 and booking submission, nothing animates except the
   Clock and the progress stream.
 
+**v2 motion update (human-approved scope change):** framer-motion (v13) is now an
+allowed dependency for fluid motion in v2 (the scheduled one-tap flow) — spring
+transitions (stiffness ~100, damping ~20) for the digit-roll countdown, the staged
+pay stream, the ticket reveal, the suggester card cascade, and the shared-layout
+plan→race transition are expected, not banned. This supersedes the old minimal
+120–160ms-transitions rule above for those surfaces; it does not relax anything
+else. The T-0 quiet-zone rule still holds (nothing animates between T-5s and
+submission except the clock and the progress stream), design tokens/Saffron law/
+text-labelled states still apply, and `prefers-reduced-motion` must collapse all
+springs to instant swaps (via framer-motion's `useReducedMotion`).
+
 ## 8. Anti-Patterns (Banned)
 
 Design: Inter/Geist/serifs · pure black · purple or neon anything · gradient text ·

@@ -142,6 +142,7 @@ func main() {
 		Auth:           authService,
 		Wallet:         wallet,
 		WindowFeedPath: getenv("TATKAL_WINDOW_FEED_FILE", filepath.Join(filepath.Dir(*seedDir), "windows", "tatkal-window-feed.json")),
+		DemoMode:       strings.EqualFold(getenv("TATKAL_HACKATHON_MODE", "false"), "true"),
 	})
 	if err != nil {
 		log.Fatalf("create frontend gateway: %v", err)

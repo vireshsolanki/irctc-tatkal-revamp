@@ -132,6 +132,14 @@ func TestBookBadProofRejected(t *testing.T) {
 	if envelope.Recovery != "Re-open the Ready Room to re-arm, then try again." {
 		t.Fatalf("recovery = %q", envelope.Recovery)
 	}
+
+	dashResp := doRequest(t, http.MethodGet, h.url("/api/ops/dashboard"), nil)
+	dashRaw := readBody(t, dashResp)
+	var dashboard opsDashboardResponse
+	decodeInto(t, dashRaw, &dashboard)
+	if dashboard.Metrics.Revamp.VerificationRejects < 1 {
+		t.Fatalf("revamp.verificationRejects = %d, want >= 1 after forged-proof POST", dashboard.Metrics.Revamp.VerificationRejects)
+	}
 }
 
 func TestBookInvalidTokenRejected(t *testing.T) {

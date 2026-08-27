@@ -2,7 +2,6 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { add, format } from "date-fns";
 import { Button } from "./Button";
 import { savedRoutes } from "@/fixtures/trains";
 
@@ -33,18 +32,17 @@ export function SearchForm() {
   const params = useSearchParams();
   const [from, setFrom] = useState(params.get("from") ?? "");
   const [to, setTo] = useState(params.get("to") ?? "");
-  const [date, setDate] = useState(params.get("date") ?? format(add(new Date(), { days: 1 }), "yyyy-MM-dd"));
   const [quota, setQuota] = useState(params.get("quota") ?? "Tatkal");
   const [classCode, setClassCode] = useState(params.get("class") ?? "");
   const [options, setOptions] = useState(() => (params.get("options") ?? "").split(",").filter(Boolean));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!from || !to || !date) return;
-    const query = new URLSearchParams({ from, to, date, quota });
+    if (!from || !to) return;
+    const query = new URLSearchParams({ from, to, quota });
     if (classCode) query.set("class", classCode);
     if (options.length) query.set("options", options.join(","));
-    router.push(`/trains?${query.toString()}`);
+    router.push(`/plan/new?${query.toString()}`);
   }
 
   function chooseRoute(route: (typeof savedRoutes)[number]) {
@@ -57,7 +55,7 @@ export function SearchForm() {
   }
 
   return (
-    <div className="mt-8 rounded-2xl bg-surface p-5 shadow-[var(--shadow-surface)] sm:p-7">
+    <section className="mt-8 rounded-2xl bg-surface p-5 shadow-[var(--shadow-surface)] sm:p-7">
       <form onSubmit={submit} className="space-y-5" aria-label="Search trains">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-medium">From
@@ -65,9 +63,6 @@ export function SearchForm() {
           </label>
           <label className="text-sm font-medium">To
             <input required value={to} onChange={(event) => setTo(event.target.value.toUpperCase())} placeholder="Station code or name" className="mt-2 min-h-12 w-full rounded-xl bg-canvas px-4 text-sm text-ink placeholder:text-muted focus:ring-2 focus:ring-saffron" />
-          </label>
-          <label className="text-sm font-medium">Journey date
-            <input required type="date" value={date} onChange={(event) => setDate(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl bg-canvas px-4 text-sm text-ink focus:ring-2 focus:ring-saffron" />
           </label>
           <label className="text-sm font-medium">Quota
             <select value={quota} onChange={(event) => setQuota(event.target.value)} className="mt-2 min-h-12 w-full rounded-xl bg-canvas px-4 text-sm text-ink focus:ring-2 focus:ring-saffron">
@@ -98,6 +93,6 @@ export function SearchForm() {
         </div>
         <Button type="submit" className="w-full sm:w-auto">Search trains →</Button>
       </form>
-    </div>
+    </section>
   );
 }

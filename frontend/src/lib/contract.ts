@@ -84,6 +84,10 @@ export interface TatkalWindowResponse {
 
 export type BookingStatus = "confirmed" | "waitlisted";
 
+/** Demo-only outcome hint the mock booking path honours. The real backend uses a
+ * tolerant JSON decoder and ignores this field, so it is safe on the wire. */
+export type BookingDemoOutcome = "soldout" | "waitlisted";
+
 export interface BookingRequest {
   trainId: string;
   classCode: string;
@@ -96,13 +100,22 @@ export interface BookingRequest {
   proof?: string;
   idempotencyKey?: string;
   autoWaitlist?: boolean;
+  demoState?: BookingDemoOutcome;
 }
 
 export type SessionState = "warm" | "refreshing" | "expired";
 export interface SessionResponse { state: SessionState; expiresAt: number; token?: string; }
 
 export interface ArmRequest { trainId: string; classCode: string; date: string; }
-export interface ArmResponse { token: string; beacon: string; expiresAt: number; }
+export interface ArmResponse {
+  token: string;
+  beacon: string;
+  expiresAt: number;
+  /** Booking-token use budget (entitlement). Surfaced by the ArmedChip as "N attempts". */
+  entitlement: number;
+  /** Fairness-lottery wave slot under the randomised order policy (0 under arrival policy). */
+  queuePosition?: number;
+}
 
 export interface PnrPassenger { name: string; type: string; fare: number; }
 export interface PnrResponse {
@@ -178,19 +191,24 @@ export async function submitBooking(request: BookingRequest): Promise<BookingRes
   if (request.fail) {
     throw new Error("The payment handoff did not finish.");
   }
-  return {
-    pnr: "demo",
+  // Demo-only outcomes so the suggester and waitlist paths verify offline.
+  if (request.demoState === "soldout") {
+    throw new Error("Seats for this train were taken at confirm time.");
+  }
+  const base = {
+    pnr: request.demoState === "waitlisted" ? "WL0000000003" : "demo",
     trainId: request.trainId,
     classCode: request.classCode,
     date: request.date,
     quota: "Tatkal",
     passengerCount: request.passengers.length,
     fare: request.farePerPassenger * request.passengers.length,
-    status: "confirmed",
-    coach: "B2",
-    berth: 42,
     bookedAt: Date.now(),
   };
+  if (request.demoState === "waitlisted") {
+    return { ...base, status: "waitlisted", coach: "", berth: 0, waitlistPosition: 3 };
+  }
+  return { ...base, status: "confirmed", coach: "B2", berth: 42 };
 }
 
 function authHeaders(token?: string): HeadersInit | undefined {
@@ -282,6 +300,8 @@ export interface OpsModeMetrics {
   ticketsSold: number;
   paymentFailures: number;
   compensations: number;
+  /** Bot-defence: bookings blocked at proof/token verification (401 re-arm). */
+  verificationRejects: number;
 }
 
 export interface OpsLedgerEntry { id: string; pnr: string; type: string; amountRupees: number; at: number; }

@@ -2,9 +2,9 @@ import type { FragmentationResponse, FragmentationRow, OpsDashboard, OpsLedgerEn
 
 const generatedAt = Date.parse("2026-08-28T09:41:00+05:30");
 
-const legacy: OpsModeMetrics = { requests: 26500, reqPerSecond: 46.2, allocations: 96, rejects: 26404, oversells: 0, ticketsSold: 84, paymentFailures: 5, compensations: 5 };
-const revamp: OpsModeMetrics = { requests: 21700, reqPerSecond: 51.8, allocations: 118, rejects: 21499, oversells: 0, ticketsSold: 104, paymentFailures: 4, compensations: 4 };
-const overall: OpsModeMetrics = { requests: 48200, reqPerSecond: 98.0, allocations: 214, rejects: 47903, oversells: 0, ticketsSold: 188, paymentFailures: 9, compensations: 9 };
+const legacy: OpsModeMetrics = { requests: 26500, reqPerSecond: 46.2, allocations: 96, rejects: 26404, oversells: 0, ticketsSold: 84, paymentFailures: 5, compensations: 5, verificationRejects: 0 };
+const revamp: OpsModeMetrics = { requests: 21700, reqPerSecond: 51.8, allocations: 118, rejects: 21499, oversells: 0, ticketsSold: 104, paymentFailures: 4, compensations: 4, verificationRejects: 18742 };
+const overall: OpsModeMetrics = { requests: 48200, reqPerSecond: 98.0, allocations: 214, rejects: 47903, oversells: 0, ticketsSold: 188, paymentFailures: 9, compensations: 9, verificationRejects: 18742 };
 
 // The full backing ledger — one entry per allocation, cycling through the settlement lifecycle.
 // Generated deterministically so the fixture never drifts between reads.

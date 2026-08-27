@@ -3,9 +3,9 @@
 import { BoardHeader } from "./BoardHeader";
 import { Button } from "./Button";
 import { FreshnessLabel } from "./FreshnessLabel";
-import { SignalStrip } from "./SignalStrip";
 import { findClass, stationLabel } from "@/lib/contract";
 import type { AvailabilityState, Train } from "@/lib/contract";
+import { deriveWindow, formatOpensAt } from "@/lib/window";
 
 const semantic: Record<AvailabilityState, { text: string; fill: string; accent: string }> = {
   AVL: { text: "text-clear", fill: "bg-clear", accent: "accent-clear" },
@@ -14,24 +14,27 @@ const semantic: Record<AvailabilityState, { text: string; fill: string; accent: 
   CLOSED: { text: "text-muted", fill: "bg-muted", accent: "accent-muted" },
 };
 
-export function TrainRow({ train, date, classCode, generatedAt, onDate, onClass, onSchedule, onArm }: {
+export function TrainRow({ train, classCode, generatedAt, nowEpoch, tatkalDate, onClass, onCreate }: {
   train: Train;
-  date: string;
   classCode: string | null;
   generatedAt: number;
-  onDate: (date: string) => void;
+  /** Server clock — decides whether the Tatkal window has opened yet. */
+  nowEpoch: number;
+  /** The single journey date this plan books against. */
+  tatkalDate: string;
   onClass: (code: string) => void;
-  onSchedule: (trainId: string) => void;
-  onArm: (train: Train, classCode: string) => void;
+  /** Create a plan for this train using the resolved class + the Tatkal date. */
+  onCreate: (train: Train, classCode: string, date: string) => void;
 }) {
   const active = findClass(train, classCode);
-  const day = active.availability.find((item) => item.date === date) ?? active.availability[0];
-  const tone = semantic[day.state];
-  const estimate = day.confirmChance === null ? "est. unavailable" : `~${day.confirmChance}% confirms`;
+  const tatkalWindow = deriveWindow(train.id, active.code, tatkalDate, nowEpoch);
+  const upcoming = tatkalWindow?.state === "upcoming";
+  const day = active.availability.find((item) => item.date === tatkalDate);
+  const tone = day ? semantic[day.state] : semantic.CLOSED;
+  const estimate = day?.confirmChance == null ? "est. unavailable" : `~${day.confirmChance}% confirms`;
   return <article className="train-row">
     <div className="train-row-top">
       <BoardHeader name={train.name} number={train.number} />
-      <button className="schedule-link" onClick={() => onSchedule(train.id)}>View schedule</button>
     </div>
     <div className="journey-times">
       <div><strong>{train.departure}</strong><span>{stationLabel(train.from)}</span></div>
@@ -45,13 +48,20 @@ export function TrainRow({ train, date, classCode, generatedAt, onDate, onClass,
       <span>₹{active.fare.toLocaleString("en-IN")}</span>
       <FreshnessLabel generatedAt={generatedAt} />
     </div>
-    <SignalStrip days={active.availability} selectedDate={date} onSelect={onDate} />
-    <div className="availability-line">
-      <span className={`availability-dot ${tone.fill}`} />
-      <strong className={tone.text}>{day.value} · {estimate}</strong>
-      <span>Estimate based on illustrative availability</span>
-      <meter min={0} max={100} value={day.confirmChance ?? 0} className={tone.accent} />
-    </div>
-    <Button onClick={() => onArm(train, active.code)}>Arm booking race →</Button>
+    {upcoming ? (
+      <div className="availability-line">
+        <span className="availability-dot bg-muted" />
+        <strong className="text-muted">Tatkal opens {formatOpensAt(tatkalWindow)} IST</strong>
+        <span>Booking opens the day before departure — no waitlist yet</span>
+      </div>
+    ) : (
+      <div className="availability-line">
+        <span className={`availability-dot ${tone.fill}`} />
+        <strong className={tone.text}>{day?.value ?? "Not open"} · {estimate}</strong>
+        <span>Estimate based on illustrative availability</span>
+        <meter min={0} max={100} value={day?.confirmChance ?? 0} className={tone.accent} />
+      </div>
+    )}
+    <Button onClick={() => onCreate(train, active.code, tatkalDate)}>Schedule this plan →</Button>
   </article>;
 }

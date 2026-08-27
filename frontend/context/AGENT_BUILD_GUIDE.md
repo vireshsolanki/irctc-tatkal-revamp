@@ -96,19 +96,18 @@ matches the server, and zero surprises after login.
 ## 3. Screen Map
 
 ```
-/                      Search (from/to/date/quota) + saved-route chips
-/trains                Results: filter chips row, train rows (board header, class
-                       tabs, signal strip, availability badge), Ready Room dock
-/trains?schedule=ID    Schedule modal (F6) — modal via intercepted route
-/book                  One-page booking: passenger chips, berth pref, payment arm
-/ready                 Full-screen Ready Room + Clock (the pre-10AM waiting view)
+/                      Plans home: create-a-plan setup card + pre-seeded plan
+                       cards (window countdown, availability health badge)
+/race/[planId]         The race: countdown → verified-armed → one-tap pay
+                       (staged progress stream) → confirmed / suggester
 /pnr/[id]              Confirmation, styled like a reservation chart printout
-/ops                   Race Ops Dashboard: live metrics, shard board, berth-calendar
-                       heatmap (backend /api/ops/dashboard + /api/ops/fragmentation)
-/waitlist              Waitlist board for a train/class/date (backend /api/ops/waitlist)
+/ops                   Race Ops Dashboard: live metrics (incl. verification
+                       rejects), shard board, berth-calendar heatmap
+/waitlist              Waitlist board for a train/class/date
 ```
-Eight views. No more in v1.1. (v1 was six; /ops and /waitlist were added with the
-backend integration — human-approved scope change recorded in src/NOTES.md.)
+Five views. No more in v2. (v1.1 had eight — the Search/trains/ready/book journey
+was absorbed into Plans + Race in a human-approved v2 scope change recorded in
+src/NOTES.md.)
 
 ---
 

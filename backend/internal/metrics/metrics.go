@@ -20,14 +20,15 @@ const (
 )
 
 type ModeSnapshot struct {
-	Requests        int64   `json:"requests"`
-	ReqPerSecond    float64 `json:"req_per_second"`
-	Allocations     int64   `json:"allocations"`
-	Rejects         int64   `json:"rejects"`
-	Oversells       int64   `json:"oversells"`
-	TicketsSold     int64   `json:"tickets_sold"`
-	PaymentFailures int64   `json:"payment_failures"`
-	Compensations   int64   `json:"compensations"`
+	Requests            int64   `json:"requests"`
+	ReqPerSecond        float64 `json:"req_per_second"`
+	Allocations         int64   `json:"allocations"`
+	Rejects             int64   `json:"rejects"`
+	VerificationRejects int64   `json:"verification_rejects"`
+	Oversells           int64   `json:"oversells"`
+	TicketsSold         int64   `json:"tickets_sold"`
+	PaymentFailures     int64   `json:"payment_failures"`
+	Compensations       int64   `json:"compensations"`
 }
 
 type Snapshot struct {
@@ -43,13 +44,14 @@ type Snapshot struct {
 }
 
 type counters struct {
-	requests        atomic.Int64
-	allocations     atomic.Int64
-	rejects         atomic.Int64
-	oversells       atomic.Int64
-	ticketsSold     atomic.Int64
-	paymentFailures atomic.Int64
-	compensations   atomic.Int64
+	requests            atomic.Int64
+	allocations         atomic.Int64
+	rejects             atomic.Int64
+	verificationRejects atomic.Int64
+	oversells           atomic.Int64
+	ticketsSold         atomic.Int64
+	paymentFailures     atomic.Int64
+	compensations       atomic.Int64
 }
 
 type Registry struct {
@@ -84,13 +86,14 @@ func (r *Registry) SetInvariantChecker(checker InvariantChecker) {
 	r.checker = checker
 }
 
-func (r *Registry) IncRequests(mode Mode)        { r.forMode(mode).requests.Add(1) }
-func (r *Registry) IncAllocations(mode Mode)     { r.forMode(mode).allocations.Add(1) }
-func (r *Registry) IncRejects(mode Mode)         { r.forMode(mode).rejects.Add(1) }
-func (r *Registry) IncTicketsSold(mode Mode)     { r.forMode(mode).ticketsSold.Add(1) }
-func (r *Registry) IncPaymentFailures(mode Mode) { r.forMode(mode).paymentFailures.Add(1) }
-func (r *Registry) IncCompensations(mode Mode)   { r.forMode(mode).compensations.Add(1) }
-func (r *Registry) IncOversells(mode Mode)       { r.forMode(mode).oversells.Add(1) }
+func (r *Registry) IncRequests(mode Mode)            { r.forMode(mode).requests.Add(1) }
+func (r *Registry) IncAllocations(mode Mode)         { r.forMode(mode).allocations.Add(1) }
+func (r *Registry) IncRejects(mode Mode)             { r.forMode(mode).rejects.Add(1) }
+func (r *Registry) IncVerificationRejects(mode Mode) { r.forMode(mode).verificationRejects.Add(1) }
+func (r *Registry) IncTicketsSold(mode Mode)         { r.forMode(mode).ticketsSold.Add(1) }
+func (r *Registry) IncPaymentFailures(mode Mode)     { r.forMode(mode).paymentFailures.Add(1) }
+func (r *Registry) IncCompensations(mode Mode)       { r.forMode(mode).compensations.Add(1) }
+func (r *Registry) IncOversells(mode Mode)           { r.forMode(mode).oversells.Add(1) }
 
 func (r *Registry) ObserveOriginStation(origin string) {
 	r.stationMu.Lock()
@@ -118,14 +121,15 @@ func (r *Registry) Snapshot() Snapshot {
 		ReconciliationOK: true,
 	}
 	snap.Overall = ModeSnapshot{
-		Requests:        snap.Legacy.Requests + snap.Revamp.Requests,
-		ReqPerSecond:    snap.Legacy.ReqPerSecond + snap.Revamp.ReqPerSecond,
-		Allocations:     snap.Legacy.Allocations + snap.Revamp.Allocations,
-		Rejects:         snap.Legacy.Rejects + snap.Revamp.Rejects,
-		Oversells:       snap.Legacy.Oversells + snap.Revamp.Oversells,
-		TicketsSold:     snap.Legacy.TicketsSold + snap.Revamp.TicketsSold,
-		PaymentFailures: snap.Legacy.PaymentFailures + snap.Revamp.PaymentFailures,
-		Compensations:   snap.Legacy.Compensations + snap.Revamp.Compensations,
+		Requests:            snap.Legacy.Requests + snap.Revamp.Requests,
+		ReqPerSecond:        snap.Legacy.ReqPerSecond + snap.Revamp.ReqPerSecond,
+		Allocations:         snap.Legacy.Allocations + snap.Revamp.Allocations,
+		Rejects:             snap.Legacy.Rejects + snap.Revamp.Rejects,
+		VerificationRejects: snap.Legacy.VerificationRejects + snap.Revamp.VerificationRejects,
+		Oversells:           snap.Legacy.Oversells + snap.Revamp.Oversells,
+		TicketsSold:         snap.Legacy.TicketsSold + snap.Revamp.TicketsSold,
+		PaymentFailures:     snap.Legacy.PaymentFailures + snap.Revamp.PaymentFailures,
+		Compensations:       snap.Legacy.Compensations + snap.Revamp.Compensations,
 	}
 
 	r.checkerMu.RLock()
@@ -193,13 +197,14 @@ func JainIndexFromMap(values map[string]int) float64 {
 func (r *Registry) snapshotMode(c *counters) ModeSnapshot {
 	elapsed := time.Since(r.start).Seconds()
 	snap := ModeSnapshot{
-		Requests:        c.requests.Load(),
-		Allocations:     c.allocations.Load(),
-		Rejects:         c.rejects.Load(),
-		Oversells:       c.oversells.Load(),
-		TicketsSold:     c.ticketsSold.Load(),
-		PaymentFailures: c.paymentFailures.Load(),
-		Compensations:   c.compensations.Load(),
+		Requests:            c.requests.Load(),
+		Allocations:         c.allocations.Load(),
+		Rejects:             c.rejects.Load(),
+		VerificationRejects: c.verificationRejects.Load(),
+		Oversells:           c.oversells.Load(),
+		TicketsSold:         c.ticketsSold.Load(),
+		PaymentFailures:     c.paymentFailures.Load(),
+		Compensations:       c.compensations.Load(),
 	}
 	if elapsed > 0 {
 		snap.ReqPerSecond = float64(snap.Requests) / elapsed

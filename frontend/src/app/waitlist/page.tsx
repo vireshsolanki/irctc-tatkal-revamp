@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import { WaitlistBoard } from "../../components/WaitlistBoard";
+import { resolveInitialEpoch } from "@/lib/window";
 
 type WaitlistSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const first = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-
 export default async function WaitlistPage({ searchParams }: { searchParams: WaitlistSearchParams }) {
-  const params = await searchParams;
+  const sp = await searchParams;
+  const { frozenNow } = resolveInitialEpoch(typeof sp.now === "string" ? sp.now : undefined);
   return (
     <Suspense fallback={<main data-ready="true" className="min-h-[100dvh] bg-canvas" />}>
-      <WaitlistBoard frozenNow={first(params.now)} />
+      <WaitlistBoard frozenNow={frozenNow} />
     </Suspense>
   );
 }

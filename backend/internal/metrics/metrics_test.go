@@ -38,6 +38,26 @@ func TestSnapshot(t *testing.T) {
 	}
 }
 
+func TestSnapshotTracksVerificationRejects(t *testing.T) {
+	t.Parallel()
+
+	reg := NewRegistry()
+	reg.IncVerificationRejects(ModeRevamp)
+	reg.IncVerificationRejects(ModeRevamp)
+	reg.IncVerificationRejects(ModeLegacy)
+
+	snap := reg.Snapshot()
+	if snap.Revamp.VerificationRejects != 2 {
+		t.Fatalf("Revamp.VerificationRejects = %d, want 2", snap.Revamp.VerificationRejects)
+	}
+	if snap.Legacy.VerificationRejects != 1 {
+		t.Fatalf("Legacy.VerificationRejects = %d, want 1", snap.Legacy.VerificationRejects)
+	}
+	if snap.Overall.VerificationRejects != 3 {
+		t.Fatalf("Overall.VerificationRejects = %d, want 3", snap.Overall.VerificationRejects)
+	}
+}
+
 func TestSnapshotTracksInvariantFailure(t *testing.T) {
 	t.Parallel()
 

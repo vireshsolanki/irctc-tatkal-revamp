@@ -63,6 +63,16 @@ export function runtimeConfig() {
     routeTo: env.E2E_ROUTE_TO || "ST",
     paymentMethodID: env.E2E_PAYMENT_METHOD_ID || "railwallet-primary",
     topUpPaise: readInt(env.E2E_TOPUP_PAISE, 500_000),
+    // v2 revamp: the auto-hydrated demo plan on Plans home (`SEED_PLAN` in
+    // frontend/src/lib/plans.ts) that the browser journey drives through
+    // `/race/[planId]`. Keep these in sync with that fixture.
+    seedPlanId: env.E2E_SEED_PLAN_ID || "seed-22998-2a",
+    seedTrainID: env.E2E_SEED_TRAIN_ID || "22998",
+    seedTrainName: env.E2E_SEED_TRAIN_NAME || "SURAT SUPERFAST",
+    seedClassCode: env.E2E_SEED_CLASS_CODE || "2A",
+    seedJourneyDate: env.E2E_SEED_JOURNEY_DATE || "2026-08-29",
+    seedPassengerCount: readInt(env.E2E_SEED_PASSENGER_COUNT, 2),
+    seedFarePerPassenger: readInt(env.E2E_SEED_FARE_PER_PASSENGER, 2565),
   };
   return cachedConfig;
 }

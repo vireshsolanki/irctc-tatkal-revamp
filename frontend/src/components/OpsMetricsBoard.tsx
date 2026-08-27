@@ -9,12 +9,14 @@ function StatusChip({ ok, okLabel, badLabel }: { ok: boolean; okLabel: string; b
   );
 }
 
-// Fixed 8-cell layout: index-based borders keep this a single joined surface (never separate cards).
+// Fixed 9-cell layout (3x3): index-based borders keep this a single joined surface (never separate cards).
+const CELL_COUNT = 9;
+const CELL_COLS = 3;
 function cellBorder(index: number) {
   const classes = ["border-hairline"];
-  if (index !== 7) classes.push("border-b");
-  if (index % 4 !== 3) classes.push("sm:border-r");
-  if (index >= 4 && index < 7) classes.push("sm:border-b-0");
+  if (index !== CELL_COUNT - 1) classes.push("border-b");
+  if (index % CELL_COLS !== CELL_COLS - 1) classes.push("sm:border-r");
+  if (index >= CELL_COUNT - CELL_COLS && index < CELL_COUNT - 1) classes.push("sm:border-b-0");
   return classes.join(" ");
 }
 
@@ -28,6 +30,7 @@ export function OpsMetricsBoard({ metrics, ledger }: { metrics: OpsMetrics; ledg
     { label: "Requests", value: overall.requests.toLocaleString("en-IN") },
     { label: "Allocations", value: overall.allocations.toLocaleString("en-IN") },
     { label: "Rejects", value: overall.rejects.toLocaleString("en-IN") },
+    { label: "Blocked attempts", value: overall.verificationRejects.toLocaleString("en-IN"), caption: "verification" },
     { label: "Tickets sold", value: overall.ticketsSold.toLocaleString("en-IN") },
     { label: "Oversells", value: overall.oversells.toLocaleString("en-IN"), tone: overall.oversells === 0 ? "text-clear" : "text-held", caption: overall.oversells === 0 ? "zero oversells" : "oversell detected" },
     { label: "Jain index", value: metrics.jainIndex.toFixed(2) },
@@ -38,12 +41,12 @@ export function OpsMetricsBoard({ metrics, ledger }: { metrics: OpsMetrics; ledg
 
   return (
     <section className="overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-surface)]">
-      <div className="grid grid-cols-1 sm:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3">
         {cells.map((cell, index) => (
           <div key={cell.label} className={`px-5 py-5 ${cellBorder(index)}`}>
             <p className="text-[13px] font-medium text-muted">{cell.label}</p>
             <p className={`mt-1 text-2xl font-extrabold tabular-nums ${cell.tone ?? "text-ink"}`}>{cell.value}</p>
-            {cell.caption && <p className={`mt-1 text-xs font-medium ${cell.tone}`}>{cell.caption}</p>}
+            {cell.caption && <p className={`mt-1 text-xs font-medium ${cell.tone ?? "text-muted"}`}>{cell.caption}</p>}
           </div>
         ))}
       </div>

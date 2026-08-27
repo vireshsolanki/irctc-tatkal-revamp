@@ -31,3 +31,52 @@ export async function seedRefreshSession(page, refreshToken) {
     window.sessionStorage.setItem("platform-10-refresh", token);
   }, refreshToken);
 }
+
+/**
+ * v2 revamp: the multi-step Search → Trains → Ready Room → Book journey was
+ * replaced by scheduled "plans" on `/` that open into a one-tap race screen
+ * at `/race/[planId]`. These helpers build/navigate to app URLs with the
+ * harness-only query params the contract pins (see frontend/checks/race.md):
+ *   - `now`   freezes the server clock (ISO string)
+ *   - `state` forces a specific race state (before|armed|payable|paying|
+ *             confirmed|soldout|waitlisted|reverify|error) and always wins
+ *             over the clock-derived state
+ *   - `demo`  ("1") runs the booking mechanics against mocked data instead
+ *             of the real backend
+ */
+export function buildAppURL(baseURL, pathname, params = {}) {
+  const url = new URL(pathname, baseURL);
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) {
+      continue;
+    }
+    url.searchParams.set(key, String(value));
+  }
+  return url.toString();
+}
+
+export function raceURL(config, planId, params = {}) {
+  return buildAppURL(config.webBaseURL, `/race/${encodeURIComponent(planId)}`, params);
+}
+
+export async function openPlansHome(page, config, params = {}) {
+  await page.goto(buildAppURL(config.webBaseURL, "/", params), { waitUntil: "domcontentloaded" });
+}
+
+export async function openSeededPlan(page, config, params = {}) {
+  await page.goto(raceURL(config, config.seedPlanId, params), { waitUntil: "domcontentloaded" });
+}
+
+/**
+ * Mirrors the Tatkal-window rule documented in frontend/src/lib/window.ts
+ * (`deriveWindow`) and pinned by frontend/checks/race.md: the window opens
+ * at 10:00 IST one calendar day before the journey date. Returns the ISO
+ * instant for "T-0" (window open / payable) so tests can offset from it
+ * without depending on frontend source.
+ */
+export function windowOpensAtISO(journeyDate) {
+  const [year, month, day] = journeyDate.split("-").map(Number);
+  // 10:00 IST == 04:30 UTC. JS Date normalises a day-of-month of 0 (or
+  // negative) back across the month/year boundary, so `day - 1` is safe.
+  return new Date(Date.UTC(year, month - 1, day - 1, 4, 30, 0)).toISOString();
+}

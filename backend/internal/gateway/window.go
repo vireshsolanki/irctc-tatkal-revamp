@@ -121,7 +121,12 @@ func (g *Gateway) resolveWindow(profile inventory.TrainProfile, classCode string
 			}
 		}
 	}
-	return g.windows.window(profile, classCode, journeyDate, g.now(), frozen)
+	window := g.windows.window(profile, classCode, journeyDate, g.now(), frozen)
+	if g.demoMode && !frozen {
+		window.State = "open"
+		window.Rule = "Hackathon demo mode keeps this booking flow available for testing."
+	}
+	return window
 }
 
 func (p *windowPlanner) window(profile inventory.TrainProfile, classCode string, journeyDate, now time.Time, frozen bool) windowResponse {

@@ -38,7 +38,7 @@ func TestOpsDashboardCamelCaseKeys(t *testing.T) {
 	if !ok {
 		t.Fatalf("overall is not an object: %v", metricsMap["overall"])
 	}
-	for _, key := range []string{"requests", "reqPerSecond", "allocations", "rejects", "oversells", "ticketsSold", "paymentFailures", "compensations"} {
+	for _, key := range []string{"requests", "reqPerSecond", "allocations", "rejects", "verificationRejects", "oversells", "ticketsSold", "paymentFailures", "compensations"} {
 		if _, ok := overall[key]; !ok {
 			t.Fatalf("overall metrics key %q missing: %v", key, overall)
 		}

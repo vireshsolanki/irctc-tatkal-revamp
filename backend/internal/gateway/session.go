@@ -131,9 +131,11 @@ type armRequest struct {
 }
 
 type armResponse struct {
-	Token     string `json:"token"`
-	Beacon    string `json:"beacon"`
-	ExpiresAt int64  `json:"expiresAt"`
+	Token         string `json:"token"`
+	Beacon        string `json:"beacon"`
+	ExpiresAt     int64  `json:"expiresAt"`
+	Entitlement   int    `json:"entitlement"`
+	QueuePosition int    `json:"queuePosition,omitempty"`
 }
 
 func (g *Gateway) handleArm(w http.ResponseWriter, r *http.Request) {
@@ -197,5 +199,11 @@ func (g *Gateway) handleArm(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusCreated, armResponse{Token: tok, Beacon: beacon, ExpiresAt: expiresAt.UnixMilli()})
+	writeJSON(w, http.StatusCreated, armResponse{
+		Token:         tok,
+		Beacon:        beacon,
+		ExpiresAt:     expiresAt.UnixMilli(),
+		Entitlement:   armEntitlement,
+		QueuePosition: queuePosition,
+	})
 }

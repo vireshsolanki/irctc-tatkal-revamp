@@ -9,26 +9,28 @@ import (
 )
 
 type modeMetricsJSON struct {
-	Requests        int64   `json:"requests"`
-	ReqPerSecond    float64 `json:"reqPerSecond"`
-	Allocations     int64   `json:"allocations"`
-	Rejects         int64   `json:"rejects"`
-	Oversells       int64   `json:"oversells"`
-	TicketsSold     int64   `json:"ticketsSold"`
-	PaymentFailures int64   `json:"paymentFailures"`
-	Compensations   int64   `json:"compensations"`
+	Requests            int64   `json:"requests"`
+	ReqPerSecond        float64 `json:"reqPerSecond"`
+	Allocations         int64   `json:"allocations"`
+	Rejects             int64   `json:"rejects"`
+	VerificationRejects int64   `json:"verificationRejects"`
+	Oversells           int64   `json:"oversells"`
+	TicketsSold         int64   `json:"ticketsSold"`
+	PaymentFailures     int64   `json:"paymentFailures"`
+	Compensations       int64   `json:"compensations"`
 }
 
 func toModeMetricsJSON(m metrics.ModeSnapshot) modeMetricsJSON {
 	return modeMetricsJSON{
-		Requests:        m.Requests,
-		ReqPerSecond:    m.ReqPerSecond,
-		Allocations:     m.Allocations,
-		Rejects:         m.Rejects,
-		Oversells:       m.Oversells,
-		TicketsSold:     m.TicketsSold,
-		PaymentFailures: m.PaymentFailures,
-		Compensations:   m.Compensations,
+		Requests:            m.Requests,
+		ReqPerSecond:        m.ReqPerSecond,
+		Allocations:         m.Allocations,
+		Rejects:             m.Rejects,
+		VerificationRejects: m.VerificationRejects,
+		Oversells:           m.Oversells,
+		TicketsSold:         m.TicketsSold,
+		PaymentFailures:     m.PaymentFailures,
+		Compensations:       m.Compensations,
 	}
 }
 

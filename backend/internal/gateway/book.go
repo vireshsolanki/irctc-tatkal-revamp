@@ -10,6 +10,7 @@ import (
 
 	"tatkal/internal/accounts"
 	"tatkal/internal/booking"
+	"tatkal/internal/metrics"
 	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
@@ -182,16 +183,19 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 
 	claims, err := g.tokens.Verify(req.Token, g.now())
 	if err != nil {
+		g.metrics.IncVerificationRejects(metrics.ModeRevamp)
 		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
 		return
 	}
 
 	admission := g.revamp.Admission()
 	if admission == nil || !admission.VerifyProof(req.Token, req.IdempotencyKey, req.Proof) {
+		g.metrics.IncVerificationRejects(metrics.ModeRevamp)
 		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
 		return
 	}
 	if accessClaims, ok := g.verifyAccessToken(r); ok && accessClaims.Sub != claims.Subject {
+		g.metrics.IncVerificationRejects(metrics.ModeRevamp)
 		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
 		return
 	}

@@ -50,6 +50,7 @@ export const trains: Train[] = [
       { code: "3A", label: "AC 3-Tier", fare: 1610, availability: availability([["CLOSED", "Not open", null], ["WL", "WL 35", 55], ["WL", "WL 28", 60], ["WL", "WL 52", 42], ["WL", "WL 16", 68], ["RAC", "RAC 4", 87], ["AVL", "AVL 12", 96]]) },
     ],
     schedule: [
+      { code: "SBC", name: "KSR Bengaluru", time: "06:05", dayOffset: 1 },
       { code: "YPR", name: "Yesvantpur Jn", time: "06:40", dayOffset: 1 },
       { code: "TK", name: "Tumakuru", time: "07:30", dayOffset: 1 },
       { code: "MRJ", name: "Miraj", time: "16:20", dayOffset: 1 },
