@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+tsconfig.tsbuildinfo
+.env.local
+.vercel/
+
+# The repository root ignores generic runtime data directories. Showcase data is source.
+!src/data/
+!src/data/**

@@ -1,0 +1,334 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+const systemSections = [
+  ["Architecture", "architecture-section"],
+  ["Payments", "payments-section"],
+  ["Bot defence", "security-section"],
+  ["Inventory & fairness", "inventory-section"],
+  ["Ops & evidence", "ops-section"],
+  ["Research & compliance", "research-section"],
+] as const;
+
+const primaryTabs = [
+  { label: "Product demo", tab: "demo", testId: "product-demo" },
+  { label: "Product thinking", tab: "thinking", testId: "product-thinking" },
+  { label: "System explorer", tab: "system", testId: "system-explorer" },
+  { label: "Demo film", tab: "video", testId: "video-page" },
+] as const;
+
+const surfaces = [
+  { name: "product demo", url: "/?tab=demo", testId: "product-demo" },
+  { name: "product thinking", url: "/?tab=thinking", testId: "product-thinking" },
+  { name: "system architecture", url: "/?tab=system&section=architecture", testId: "architecture-section" },
+  { name: "system inventory", url: "/?tab=system&section=inventory", testId: "inventory-section" },
+  { name: "demo film", url: "/?tab=video", testId: "video-page" },
+] as const;
+
+const pageWidths = (page: Page) => page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+const isOpen = (details: Locator) => details.evaluate((element) => (element as HTMLDetailsElement).open);
+
+// Driver.js silently falls back to a zero-size #driver-dummy-element when a step selector matches nothing,
+// so a step only counts as real when the highlighted node is a genuine, on-screen element.
+const expectRealHighlight = async (page: Page) => {
+  const highlighted = page.locator(".driver-active-element");
+  await expect(highlighted).toHaveCount(1);
+  await expect(page.locator("#driver-dummy-element")).toHaveCount(0);
+  await expect(highlighted).toBeVisible();
+  await expect(highlighted).toBeInViewport();
+};
+
+test("primary tabs and every system subsection are shareable", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  await expect(page.getByTestId("product-demo")).toBeVisible();
+  await page.getByRole("button", { name: "System explorer" }).click();
+  await expect(page).toHaveURL(/tab=system/);
+
+  for (const [label, testId] of systemSections) {
+    await page.getByRole("button", { name: new RegExp(label) }).click();
+    await expect(page.getByTestId(testId)).toBeVisible();
+  }
+});
+
+test("all four primary tabs are reachable from the header", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  for (const { label, tab, testId } of primaryTabs) {
+    await page.getByRole("button", { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(`tab=${tab}`));
+    await expect(page.getByTestId(testId)).toBeVisible();
+  }
+});
+
+for (const { label, tab, testId } of primaryTabs) {
+  test(`the ?tab=${tab} deep link loads directly and survives a reload`, async ({ page }) => {
+    await page.goto(`/?tab=${tab}`);
+    await expect(page.getByTestId(testId)).toBeVisible();
+    await page.reload();
+    await expect(page).toHaveURL(new RegExp(`tab=${tab}`));
+    await expect(page.getByTestId(testId)).toBeVisible();
+    await expect(page.getByRole("button", { name: label })).toHaveAttribute("aria-current", "page");
+  });
+}
+
+test("an unknown tab falls back to the product demo", async ({ page }) => {
+  await page.goto("/?tab=not-a-tab");
+  await expect(page.getByTestId("product-demo")).toBeVisible();
+  await expect(page.getByTestId("product-thinking")).toHaveCount(0);
+  await expect(page.getByTestId("video-page")).toHaveCount(0);
+});
+
+test.describe("booking scenario branches", () => {
+  for (const [scenario, title] of [
+    ["happy-path", "Berth B2 · 42 confirmed"],
+    ["sold-out", "This train sold out"],
+    ["waitlist", "Waitlist position WL 12"],
+    ["payment-delayed", "Confirmed · settlement caught up"],
+    ["payment-declined", "Payment declined · booking reversed"],
+  ] as const) {
+    test(`${scenario} reaches its deterministic result`, async ({ page }) => {
+      await page.goto(`/?tab=demo&scenario=${scenario}`);
+      await page.getByRole("button", { name: "Play scenario" }).click();
+      await expect(page.getByTestId("scenario-result")).toContainText(title, { timeout: 10000 });
+      await expect(page.getByTestId("scenario-result")).toContainText("No seat sold twice");
+      await expect(page.getByTestId("scenario-result")).toContainText("Payment protected");
+    });
+  }
+});
+
+test("a scenario the product demo no longer offers falls back to one prepared booking", async ({ page }) => {
+  await page.goto("/?tab=demo&scenario=duplicate");
+  await page.getByRole("button", { name: "Play scenario" }).click();
+  const result = page.getByTestId("scenario-result");
+  await expect(result).toContainText("Berth B2 · 42 confirmed", { timeout: 10000 });
+  await expect(result).toContainText("TK4214071");
+  await expect(result.getByText("Booking reference", { exact: true })).toHaveCount(1);
+});
+
+test("security deep links preserve the rejection boundary", async ({ page }) => {
+  for (const scenario of ["forged-token", "invalid-proof", "proof-replay", "spent-entitlement"]) {
+    await page.goto(`/?tab=system&section=security&scenario=${scenario}`);
+    await expect(page.getByTestId("security-section")).toContainText("Inventory unchanged");
+    await expect(page.getByTestId("security-section")).toContainText("Wallet unchanged");
+    await expect(page.getByTestId("security-section")).toContainText("Verification rejects");
+  }
+});
+
+test("reload restores the same baseline while retaining the query", async ({ page }) => {
+  await page.goto("/?tab=demo&scenario=sold-out");
+  await page.getByRole("button", { name: "Step" }).click();
+  await expect(page.locator(".event-active")).toHaveCount(1);
+  await page.reload();
+  await expect(page).toHaveURL(/scenario=sold-out/);
+  await expect(page.locator(".event-active")).toHaveCount(0);
+  await expect(page.getByText("Outcome appears here")).toBeVisible();
+});
+
+test("the product demo no longer carries the film", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  await expect(page.getByTestId("product-demo")).toBeVisible();
+  await expect(page.locator("[data-video-state]")).toHaveCount(0);
+  await expect(page.locator(".video-card")).toHaveCount(0);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(page.locator("video")).toHaveCount(0);
+});
+
+test("absent video uses the polished local placeholder on the film tab", async ({ page }) => {
+  test.skip(Boolean(process.env.NEXT_PUBLIC_DEMO_VIDEO_URL), "This assertion is for the environment-free export");
+  await page.goto("/?tab=video");
+  const frame = page.locator("[data-video-state]");
+  await expect(frame).toHaveAttribute("data-video-state", "none");
+  await expect(frame).toContainText("Add the backend demo when it is ready");
+});
+
+test("configured direct video renders the native player", async ({ page }) => {
+  test.skip(!process.env.NEXT_PUBLIC_DEMO_VIDEO_URL, "Run against an export built with a configured demo video");
+  await page.route("https://media.example/**", (route) => route.abort());
+  await page.goto("/?tab=video");
+  const frame = page.locator("[data-video-state]");
+  await expect(frame).toHaveAttribute("data-video-state", "native");
+  await expect(frame.locator("video")).toHaveAttribute("aria-label", "Platform 10 backend walkthrough");
+  await expect(frame.locator("source")).toHaveAttribute("src", process.env.NEXT_PUBLIC_DEMO_VIDEO_URL!);
+});
+
+test("the film tab guides the evaluator back to the interactive demo", async ({ page }) => {
+  await page.goto("/?tab=video");
+  await expect(page.getByRole("heading", { name: "Three things to watch for" })).toBeVisible();
+  await page.getByRole("button", { name: "Open interactive demo" }).click();
+  await expect(page).toHaveURL(/tab=demo/);
+  await expect(page.getByTestId("product-demo")).toBeVisible();
+});
+
+test("the product thinking tab leads with the thesis and links to the demo", async ({ page }) => {
+  await page.goto("/?tab=thinking");
+  await expect(page.getByTestId("product-thinking")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Tatkal is a typing race/ })).toBeVisible();
+  await expect(page.getByTestId("product-thinking")).toContainText("2 lakh");
+  await page.getByRole("button", { name: "See the new journey" }).click();
+  await expect(page).toHaveURL(/tab=demo/);
+  await expect(page.getByTestId("product-demo")).toBeVisible();
+});
+
+test("the emotion graph ships an expandable table fallback that matches the plot", async ({ page }) => {
+  await page.goto("/?tab=thinking");
+  const plot = page.locator(".emotion-plot");
+  await expect(plot).toBeVisible();
+  await expect(plot).toHaveAttribute("role", "img");
+  await expect(plot).toHaveAttribute("aria-label", /minus five/);
+  await expect(page.locator(".emotion-point")).toHaveCount(11);
+
+  const fallback = page.locator("details.chart-data");
+  await expect(fallback).toBeVisible();
+  await expect(fallback.getByText("Read the chart as a table")).toBeVisible();
+  expect(await isOpen(fallback)).toBe(false);
+
+  await fallback.locator("summary").click();
+  expect(await isOpen(fallback)).toBe(true);
+  await expect(fallback.locator("li")).toHaveCount(11);
+  await expect(fallback.locator("li").first()).toBeVisible();
+  await expect(fallback.locator("li").filter({ hasText: "The window opens" })).toContainText("-5");
+});
+
+test("the product thinking tab states the anti-persona test, the measures and the limits", async ({ page }) => {
+  await page.goto("/?tab=thinking");
+
+  const agentTest = page.getByTestId("agent-test");
+  await expect(agentTest).toBeVisible();
+  await expect(agentTest.getByRole("heading", { name: "Does this actually hurt the agent shop?" })).toBeVisible();
+  await expect(agentTest.locator(".agent-test-row")).toHaveCount(5);
+  await expect(agentTest.locator(".agent-test-row.hurts-most")).toContainText("Random draw, not first-come");
+
+  const measures = page.getByTestId("fairness-measures");
+  await expect(measures).toBeVisible();
+  await expect(measures.getByRole("heading", { name: "How we would know this worked" })).toBeVisible();
+  await expect(measures.locator(".measure-card")).toHaveCount(6);
+  await expect(measures.locator(".measure-card.primary")).toHaveCount(1);
+  await expect(measures).toContainText("resale premium");
+
+  const limits = page.getByTestId("known-limits");
+  await expect(limits).toBeVisible();
+  await expect(limits.getByRole("heading", { name: "What we are deliberately not solving" })).toBeVisible();
+  await expect(limits.locator(".limit-card")).toHaveCount(6);
+  await expect(limits).toContainText("Scarcity is real. A typing race is a choice.");
+});
+
+test("the tour opens a Driver.js popover and Escape closes it", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  await page.locator("button.tour-button").click();
+  const popover = page.locator(".driver-popover.platform-tour");
+  await expect(popover).toBeVisible();
+  await expect(popover).toHaveAttribute("role", "dialog");
+  await expect(page.locator("body")).toHaveClass(/driver-active/);
+  await expectRealHighlight(page);
+
+  await page.keyboard.press("Escape");
+  await expect(popover).toHaveCount(0);
+  await expect(page.locator("body")).not.toHaveClass(/driver-active/);
+  await expect(page.locator(".driver-active-element")).toHaveCount(0);
+});
+
+test("the tour starts from a non-demo tab and still highlights a real element", async ({ page }) => {
+  await page.goto("/?tab=thinking");
+  await page.locator("button.tour-button").click();
+  await expect(page.locator(".driver-popover.platform-tour")).toBeVisible();
+  await expectRealHighlight(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".driver-popover.platform-tour")).toHaveCount(0);
+});
+
+test("the ?tour=1 deep link starts the tour without a click", async ({ page }) => {
+  await page.goto("/?tab=demo&tour=1");
+  await expect(page.locator(".driver-popover.platform-tour")).toBeVisible();
+  await expectRealHighlight(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".driver-popover.platform-tour")).toHaveCount(0);
+});
+
+test("every tour step highlights an element that really exists", async ({ page }) => {
+  // Driver.js only commits its active-element bookkeeping once the step transition ends, so clicking Next faster
+  // than the animation leaves stale highlight classes behind. Reduced motion disables that animation and makes
+  // every step individually observable.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?tab=demo");
+  await page.locator("button.tour-button").click();
+  const popover = page.locator(".driver-popover.platform-tour");
+
+  let visited = 0;
+  for (let guard = 0; guard < 24; guard += 1) {
+    await expect(popover).toBeVisible();
+    await expectRealHighlight(page);
+    visited += 1;
+    const nextButton = popover.locator(".driver-popover-next-btn");
+    const isFinalStep = await nextButton.evaluate((element) => element.classList.contains("driver-popover-done-btn"));
+    await nextButton.click();
+    if (isFinalStep) break;
+  }
+
+  expect(visited).toBeGreaterThan(1);
+  await expect(popover).toHaveCount(0);
+  await expect(page.locator("body")).not.toHaveClass(/driver-active/);
+});
+
+test("keyboard focus is visible and navigation is semantic", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  // toBeFocused also requires document.hasFocus(), which is briefly false for a freshly navigated headless page.
+  await page.bringToFront();
+  await expect.poll(() => page.evaluate(() => document.hasFocus())).toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+  const focusOutline = await page.getByRole("button", { name: "System explorer" }).evaluate((element) => getComputedStyle(element, ":focus-visible").outlineStyle);
+  expect(focusOutline).not.toBe("none");
+});
+
+test.describe("reduced motion", () => {
+  // Playwright 1.62 exposes reducedMotion through contextOptions rather than as a top-level test option.
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  test("reduced motion keeps the experience operable", async ({ page }) => {
+    await page.goto("/?tab=demo&scenario=happy-path");
+    await page.getByRole("button", { name: "Play scenario" }).click();
+    await expect(page.getByTestId("scenario-result")).toBeVisible({ timeout: 10000 });
+    const duration = await page.locator(".scenario-result").evaluate((element) => getComputedStyle(element).animationDuration);
+    expect(["0.00001s", "1e-05s", "0s"]).toContain(duration);
+  });
+
+  test("reduced motion runs the tour without Driver.js animation", async ({ page }) => {
+    await page.goto("/?tab=demo");
+    await page.getByRole("button", { name: "Take the tour" }).click();
+    await expect(page.locator(".driver-popover.platform-tour")).toBeVisible();
+    await expect(page.locator("body")).toHaveClass(/driver-simple/);
+    await expect(page.locator("body")).not.toHaveClass(/driver-fade/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".driver-popover.platform-tour")).toHaveCount(0);
+  });
+});
+
+for (const width of [375, 768, 1440]) {
+  for (const surface of surfaces) {
+    test(`the ${surface.name} layout fits ${width}px without page overflow`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(surface.url);
+      await expect(page.getByTestId(surface.testId)).toBeVisible();
+      const dimensions = await pageWidths(page);
+      expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+    });
+  }
+}
+
+test("the static showcase never calls an API, localhost, or backend origin", async ({ page }) => {
+  const forbidden: string[] = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    if (/\/api(?:\/|\?|$)/.test(url) || /localhost/i.test(url) || /:8080|backend/i.test(url)) forbidden.push(url);
+  });
+  await page.goto("/?tab=demo&scenario=happy-path");
+  await page.getByRole("button", { name: "Play scenario" }).click();
+  await expect(page.getByTestId("scenario-result")).toBeVisible({ timeout: 10000 });
+  await page.getByRole("button", { name: "Product thinking" }).click();
+  await expect(page.getByTestId("product-thinking")).toBeVisible();
+  await page.getByRole("button", { name: "Demo film" }).click();
+  await expect(page.getByTestId("video-page")).toBeVisible();
+  await page.getByRole("button", { name: "System explorer" }).click();
+  await page.getByRole("button", { name: /Payments/ }).click();
+  expect(forbidden).toEqual([]);
+});
