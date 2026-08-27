@@ -2,7 +2,17 @@ package gateway
 
 import (
 	"net/http"
+	"net/http/httptest"
+	"path/filepath"
 	"testing"
+	"time"
+
+	"tatkal/internal/booking"
+	"tatkal/internal/inventory"
+	"tatkal/internal/metrics"
+	"tatkal/internal/payment"
+	"tatkal/internal/store"
+	"tatkal/internal/token"
 )
 
 func TestPnrRoundTripConfirmed(t *testing.T) {
@@ -117,5 +127,102 @@ func TestPnrNotFound(t *testing.T) {
 	}
 	if envelope.Recovery != "Check the number or make a new booking." {
 		t.Fatalf("recovery = %q", envelope.Recovery)
+	}
+}
+
+func TestPnrRoundTripAcrossGatewayInstances(t *testing.T) {
+	t.Parallel()
+
+	trains, err := inventory.LoadDir(filepath.Join("..", "..", "testdata", "trains"))
+	if err != nil {
+		t.Fatalf("LoadDir() error = %v", err)
+	}
+	sharedStore := store.NewMemoryStore()
+	registryA, err := booking.NewInventoryRegistry(trains, booking.RegistryOptions{Store: sharedStore, SnapshotEvery: 1})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry(registryA) error = %v", err)
+	}
+	registryB, err := booking.NewInventoryRegistry(trains, booking.RegistryOptions{Store: sharedStore, SnapshotEvery: 1})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry(registryB) error = %v", err)
+	}
+	tokens, err := token.NewService("test-signing-key")
+	if err != nil {
+		t.Fatalf("token.NewService() error = %v", err)
+	}
+	payments, err := payment.NewMockGateway(0, 0, 1)
+	if err != nil {
+		t.Fatalf("payment.NewMockGateway() error = %v", err)
+	}
+	revampA, err := booking.NewRevampService(registryA, payments, tokens, metrics.NewRegistry(), 2*time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService(revampA) error = %v", err)
+	}
+	revampB, err := booking.NewRevampService(registryB, payments, tokens, metrics.NewRegistry(), 2*time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService(revampB) error = %v", err)
+	}
+
+	makeGateway := func(t *testing.T, registry *booking.InventoryRegistry, revamp *booking.RevampService) *httptest.Server {
+		t.Helper()
+		gw, err := New(Config{
+			Registry:  registry,
+			Revamp:    revamp,
+			Metrics:   metrics.NewRegistry(),
+			Tokens:    tokens,
+			Trains:    trains,
+			AppOrigin: testAppOrigin,
+			Clock:     func() time.Time { return fixedNow },
+		})
+		if err != nil {
+			t.Fatalf("gateway.New() error = %v", err)
+		}
+		server := httptest.NewServer(gw.Handler())
+		t.Cleanup(server.Close)
+		return server
+	}
+
+	serverA := makeGateway(t, registryA, revampA)
+	serverB := makeGateway(t, registryB, revampB)
+
+	armResp := doRequest(t, http.MethodPost, serverA.URL+"/api/arm", armRequest{
+		TrainID:   "20686",
+		ClassCode: "SL",
+		Date:      "2026-08-28",
+	})
+	armRaw := readBody(t, armResp)
+	if armResp.StatusCode != http.StatusCreated {
+		t.Fatalf("arm status = %d, want 201; body = %s", armResp.StatusCode, armRaw)
+	}
+	var arm armResponse
+	decodeInto(t, armRaw, &arm)
+
+	idemKey := "pnr-cross-gateway"
+	bookResp := doRequest(t, http.MethodPost, serverA.URL+"/api/book", bookRequest{
+		TrainID:          "20686",
+		ClassCode:        "SL",
+		Date:             "2026-08-28",
+		Passengers:       []passengerJSON{{ID: "cross", Name: "Cross Gateway", Age: 33, Type: "Adult"}},
+		FarePerPassenger: 680,
+		Token:            arm.Token,
+		Proof:            computeProof(arm.Beacon, arm.Token, idemKey),
+		IdempotencyKey:   idemKey,
+	})
+	bookRaw := readBody(t, bookResp)
+	if bookResp.StatusCode != http.StatusCreated {
+		t.Fatalf("book status = %d, want 201; body = %s", bookResp.StatusCode, bookRaw)
+	}
+	var booked bookingResult
+	decodeInto(t, bookRaw, &booked)
+
+	pnrResp := doRequest(t, http.MethodGet, serverB.URL+"/api/pnr/"+booked.PNR, nil)
+	pnrRaw := readBody(t, pnrResp)
+	if pnrResp.StatusCode != http.StatusOK {
+		t.Fatalf("pnr status = %d, want 200; body = %s", pnrResp.StatusCode, pnrRaw)
+	}
+	var pnr pnrResponse
+	decodeInto(t, pnrRaw, &pnr)
+	if pnr.PNR != booked.PNR || pnr.Status != "confirmed" || len(pnr.Passengers) != 1 || pnr.Passengers[0].Name != "Cross Gateway" {
+		t.Fatalf("pnr response = %+v", pnr)
 	}
 }

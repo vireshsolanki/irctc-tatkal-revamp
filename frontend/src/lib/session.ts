@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useEffectEvent, useRef, useState } from "react";
 import { apiBase, fetchSession, fetchTime, refreshSession, type SessionState } from "./contract";
 import { useBookingStore } from "./store";
 
@@ -51,17 +51,30 @@ export function useSessionHeartbeat(raceEpoch: number, nowEpoch: number): { stat
   const { armCredentials, setArmCredentials } = useBookingStore();
   const refreshStartedRef = useRef(false);
   const nowRef = useRef(nowEpoch);
-  nowRef.current = nowEpoch;
+  useEffect(() => {
+    nowRef.current = nowEpoch;
+  }, [nowEpoch]);
 
   const phase = apiBase ? phaseOf(nowEpoch, raceEpoch) : "before";
   const token = armCredentials?.token;
+  const onPing = useEffectEvent((nextState: SessionState) => {
+    startTransition(() => setState(nextState));
+  });
+  const onRefresh = useEffectEvent((tokenValue: string, expiresAt: number, beacon: string, hardStop: number) => {
+    if (nowRef.current >= hardStop) return;
+    setArmCredentials({ token: tokenValue, beacon, expiresAt });
+    startTransition(() => setState("warm"));
+  });
+  const onRefreshError = useEffectEvent(() => {
+    startTransition(() => setState("expired"));
+  });
 
   useEffect(() => {
     if (!apiBase || phase !== "pinging" || !token) return;
     let cancelled = false;
     const ping = () => {
       fetchSession(token).then((response) => {
-        if (!cancelled) setState(response.state);
+        if (!cancelled) onPing(response.state);
       }).catch(() => {
         // heartbeat miss: leave the last known state in place
       });
@@ -90,14 +103,12 @@ export function useSessionHeartbeat(raceEpoch: number, nowEpoch: number): { stat
     }
 
     refreshStartedRef.current = true;
-    setState("refreshing");
+    startTransition(() => setState("refreshing"));
     refreshSession(credentials.token)
       .then((response) => {
-        if (nowRef.current >= hardStop) return;
-        setArmCredentials({ token: response.token ?? credentials.token, beacon: credentials.beacon, expiresAt: response.expiresAt });
-        setState("warm");
+        onRefresh(response.token ?? credentials.token, response.expiresAt, credentials.beacon, hardStop);
       })
-      .catch(() => setState("expired"));
+      .catch(() => onRefreshError());
   }, [nowEpoch, raceEpoch, armCredentials, setArmCredentials]);
 
   return { state: apiBase ? state : "warm" };

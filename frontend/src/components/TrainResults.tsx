@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "./Button";
 import { Chip } from "./Chip";
@@ -30,7 +31,15 @@ export function TrainResults() {
   const selectedFilters = (params.get("filters") ?? "").split(",").filter(Boolean);
   const query = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrains(params.toString()) });
 
-  const setParam = (key: string, value: string) => { const next = new URLSearchParams(params); value ? next.set(key, value) : next.delete(key); router.replace(`/trains?${next}`); };
+  const setParam = (key: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
+    router.replace(`/trains?${next}`);
+  };
   const toggleFilter = (filter: string) => { const next = selectedFilters.includes(filter) ? selectedFilters.filter((item) => item !== filter) : [...selectedFilters, filter]; setParam("filters", next.join(",")); };
 
   if (query.isLoading) return <section className="results-list"><Skeleton className="results-skeleton" /><Skeleton className="results-skeleton" /></section>;
@@ -64,7 +73,7 @@ export function TrainResults() {
 
   return <main data-ready="true" className="results-page">
     <section className="chrome">
-      <div className="chrome-inner"><a className="brand" href="/">Platform <span>10</span></a><p>{fromName} → {toName} · {dateLabel} · {quota}</p><a className="clock-link" href="/ready">Ready Room</a></div>
+      <div className="chrome-inner"><Link className="brand" href="/">Platform <span>10</span></Link><p>{fromName} → {toName} · {dateLabel} · {quota}</p><Link className="clock-link" href="/ready">Ready Room</Link></div>
       <div className="progress-label">{query.isFetching ? "Checking availability · 7 days" : ""}</div>
     </section>
     {sorted.length === 0 ? <section className="results-empty"><h2>{selectedFilters.length ? "No trains fit these filters." : "No trains found for this route yet."}</h2><p>{selectedFilters.length ? "Clear a filter to see the full week of departures." : "Try a nearby pair of stations — your date and quota stay with the search."}</p>{selectedFilters.length ? <Button onClick={() => setParam("filters", "")}>Clear filters</Button> : <Button onClick={() => router.push("/")}>Change search</Button>}</section> : <div className="results-layout"><section>

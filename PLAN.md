@@ -243,6 +243,7 @@ Allocation core (bitmask, sharded by `(train,date)`, single-writer) · **shard-o
 The first deployable version is **AWS-first** and must run on **Amazon ECS**.
 
 - **Compute:** ECS services for API/admission, shard owners, async settlement workers, and read/feed workers
+- **Frontend deploy:** ship the Next.js frontend through **SST on AWS**, behind the same ALB as the backend, so `/api/*` and `/auth/*` stay same-origin in production
 - **Traffic:** ALB in front of stateless HTTP services; route each booking request deterministically to the owning shard owner
 - **Persistence — three planes:** **DynamoDB** for allocation, **Postgres + Redis** for user accounts, in-process cache for reads. See `docs/07-storage-architecture.md`
 - **The app tier holds only rebuildable cache**, so spot instances are safe by construction
@@ -251,6 +252,7 @@ The first deployable version is **AWS-first** and must run on **Amazon ECS**.
 - **Hot path constraint:** berth allocation itself still stays **in-memory + WAL**, not in Postgres transactions and not in Redis data structures
 - **Scalability rule:** scale reads horizontally through feed/cache layers; scale writes by adding more shard owners, not by fan-out on the same shard
 - **Packaging:** one container image, multiple ECS task roles/modes
+- **Local replication:** LocalStack mirrors **DynamoDB + S3 + SQS/DLQ** for functional tests. The ECS/Fargate stack stays as checked-in templates because LocalStack Community does not implement ECS end to end.
 
 ### In — P1 (high demo leverage)
 Berth-selection strategies (`random`/`first-fit`/`best-fit`) · max-min progressive filling · Jain index reporting · live dashboard · fragmentation visualiser · public draw-verification endpoint · **public availability feed (§6.1)**

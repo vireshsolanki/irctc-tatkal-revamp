@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 )
@@ -13,14 +14,16 @@ type MemoryStore struct {
 	shards      map[string]*memoryShard
 	snapshots   map[string]Snapshot
 	idempotency map[string]IdempotencyRecord
+	sequences   map[string]int64
+	pnrs        map[string]PNRRecord
 	ledger      []LedgerEntry
 }
 
 type memoryShard struct {
-	spec     ShardSpec
+	spec      ShardSpec
 	occupancy []uint64
-	frozen   bool
-	sequence int64
+	frozen    bool
+	sequence  int64
 }
 
 func NewMemoryStore() *MemoryStore {
@@ -28,6 +31,8 @@ func NewMemoryStore() *MemoryStore {
 		shards:      make(map[string]*memoryShard),
 		snapshots:   make(map[string]Snapshot),
 		idempotency: make(map[string]IdempotencyRecord),
+		sequences:   make(map[string]int64),
+		pnrs:        make(map[string]PNRRecord),
 	}
 }
 
@@ -190,6 +195,47 @@ func (s *MemoryStore) DeleteIdempotency(_ context.Context, key string) error {
 	defer s.mu.Unlock()
 	delete(s.idempotency, key)
 	return nil
+}
+
+func (s *MemoryStore) NextSequence(_ context.Context, name string) (int64, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return 0, fmt.Errorf("store: sequence name is required")
+	}
+	s.sequences[name]++
+	return s.sequences[name], nil
+}
+
+func (s *MemoryStore) SavePNR(_ context.Context, record PNRRecord) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	record.PNR = strings.TrimSpace(record.PNR)
+	if record.PNR == "" {
+		return fmt.Errorf("store: pnr is required")
+	}
+	if record.UpdatedAt.IsZero() {
+		record.UpdatedAt = time.Now().UTC()
+	}
+	copyRecord := record
+	copyRecord.Payload = slices.Clone(record.Payload)
+	s.pnrs[record.PNR] = copyRecord
+	return nil
+}
+
+func (s *MemoryStore) GetPNR(_ context.Context, pnr string) (PNRRecord, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	record, ok := s.pnrs[strings.TrimSpace(pnr)]
+	if !ok {
+		return PNRRecord{}, false, nil
+	}
+	record.Payload = slices.Clone(record.Payload)
+	return record, true, nil
 }
 
 func (s *MemoryStore) AppendLedger(_ context.Context, entry LedgerEntry) error {

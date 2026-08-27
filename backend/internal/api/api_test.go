@@ -7,10 +7,13 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -288,7 +291,7 @@ func TestWaitlistFreezeAndChartEndpoints(t *testing.T) {
 		"amount_paise":     1000,
 		"idempotency_key":  "idem-frozen-api",
 		"booking_token":    frozenToken,
-	}, http.StatusBadRequest)
+	}, http.StatusConflict)
 
 }
 
@@ -325,6 +328,441 @@ func TestAdminEndpointsRequireAuthorization(t *testing.T) {
 	}, http.StatusUnauthorized)
 }
 
+func TestWalletEndpointsRequireAuthorization(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	postJSON(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"reference":       "unauthorized-topup",
+		"idempotency_key": "unauthorized-topup-key",
+	}, http.StatusUnauthorized)
+	postJSON(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "unauthorized-auth-key",
+	}, http.StatusUnauthorized)
+
+	req, err := http.NewRequest(http.MethodGet, server.URL+"/wallet?user_id=user-1", nil)
+	if err != nil {
+		t.Fatalf("http.NewRequest() error = %v", err)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("GET /wallet error = %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("GET /wallet status = %d, want %d", resp.StatusCode, http.StatusUnauthorized)
+	}
+}
+
+func TestWalletEndpointErrors(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    0,
+		"reference":       "zero-topup",
+		"idempotency_key": "zero-topup-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusBadRequest)
+
+	postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"reference":       "ok-topup",
+		"idempotency_key": "ok-topup-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+
+	postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "missing-user",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "missing-user-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusConflict)
+
+	postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    5000,
+		"ttl_seconds":     600,
+		"idempotency_key": "insufficient-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusConflict)
+
+	req, err := http.NewRequest(http.MethodGet, server.URL+"/wallet?user_id=never-seen-user", nil)
+	if err != nil {
+		t.Fatalf("http.NewRequest() error = %v", err)
+	}
+	req.Header.Set("Authorization", testAdminAuth)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("GET /wallet error = %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("GET /wallet missing user status = %d, want %d", resp.StatusCode, http.StatusNotFound)
+	}
+}
+
+func TestBookingStatusNotFound(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	resp, err := http.Get(server.URL + "/bookings/status?idempotency_key=missing")
+	if err != nil {
+		t.Fatalf("GET /bookings/status error = %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("GET /bookings/status status = %d, want %d", resp.StatusCode, http.StatusNotFound)
+	}
+}
+
+func TestAvailabilityRejectsInvalidDate(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	resp, err := http.Get(server.URL + "/availability?train_number=12001&class_code=SL&origin_code=NDLS&destination_code=ALD&journey_date=2026/08/24")
+	if err != nil {
+		t.Fatalf("GET /availability error = %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("GET /availability invalid date status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+}
+
+func TestAvailabilityRejectsInvalidRoute(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	resp, err := http.Get(server.URL + "/availability?train_number=12001&class_code=SL&origin_code=ALD&destination_code=NDLS&journey_date=2026-08-24")
+	if err != nil {
+		t.Fatalf("GET /availability error = %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("GET /availability invalid route status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+}
+
+func TestChartFreezeRejectsInvalidInput(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	postJSONWithHeaders(t, server.URL+"/chart/freeze", map[string]any{
+		"train_number":        "12001",
+		"class_code":          "SL",
+		"journey_date":        "2026/08/24",
+		"release_to_waitlist": false,
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusBadRequest)
+
+	postJSONWithHeaders(t, server.URL+"/chart/freeze", map[string]any{
+		"train_number":        "99999",
+		"class_code":          "SL",
+		"journey_date":        "2026-08-24",
+		"release_to_waitlist": false,
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusBadRequest)
+}
+
+func TestBookingRejectsInvalidTokensAndReplay(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    3000,
+		"reference":       "token-rejection-topup",
+		"idempotency_key": "token-rejection-topup-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+
+	validPayment := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "valid-payment-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)["token"].(string)
+
+	validBooking := issueToken(t, server.URL, map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	})
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-missing-payment-token",
+		"booking_token":    validBooking,
+	}, http.StatusBadRequest)
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-invalid-booking-token",
+		"booking_token":    "bad-token",
+		"payment_token":    validPayment,
+	}, http.StatusUnauthorized)
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-invalid-payment-token",
+		"booking_token":    validBooking,
+		"payment_token":    "bad-token",
+	}, http.StatusUnauthorized)
+
+	shortPayment := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     1,
+		"idempotency_key": "short-payment-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)["token"].(string)
+	time.Sleep(1100 * time.Millisecond)
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-expired-payment-token",
+		"booking_token":    validBooking,
+		"payment_token":    shortPayment,
+	}, http.StatusUnauthorized)
+
+	idempotentPayment := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "idempotent-payment-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)["token"].(string)
+	idempotentBooking := issueToken(t, server.URL, map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	})
+	first := postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-api-replay",
+		"booking_token":    idempotentBooking,
+		"payment_token":    idempotentPayment,
+	}, http.StatusAccepted, http.StatusCreated)
+	second := postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-api-replay",
+		"booking_token":    idempotentBooking,
+		"payment_token":    idempotentPayment,
+	}, http.StatusAccepted, http.StatusCreated)
+	if first["pnr"] != second["pnr"] {
+		t.Fatalf("idempotent replay pnr mismatch: %v vs %v", first["pnr"], second["pnr"])
+	}
+}
+
+func TestBookingRejectsBadRequestShapes(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    3000,
+		"reference":       "shape-topup",
+		"idempotency_key": "shape-topup-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	paymentToken := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "shape-auth-key",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)["token"].(string)
+	bookingToken := issueToken(t, server.URL, map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	})
+
+	longKey := strings.Repeat("x", 129)
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  longKey,
+		"booking_token":    bookingToken,
+		"payment_token":    paymentToken,
+	}, http.StatusBadRequest)
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "ALD",
+		"destination_code": "NDLS",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-invalid-route",
+		"booking_token":    bookingToken,
+		"payment_token":    paymentToken,
+	}, http.StatusBadRequest)
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026/08/24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-invalid-date",
+		"booking_token":    bookingToken,
+		"payment_token":    paymentToken,
+	}, http.StatusBadRequest)
+}
+
+func TestDecodeJSONRejectsMalformedUnknownAndOversizedBodies(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	for _, tc := range []struct {
+		name string
+		url  string
+		body string
+	}{
+		{
+			name: "malformed_json",
+			url:  server.URL + "/tokens/issue",
+			body: `{"subject":"user-1"`,
+		},
+		{
+			name: "unknown_field",
+			url:  server.URL + "/tokens/issue",
+			body: `{"subject":"user-1","class_code":"SL","entitlement":1,"ttl_seconds":600,"unexpected":true}`,
+		},
+		{
+			name: "oversized_body",
+			url:  server.URL + "/tokens/issue",
+			body: fmt.Sprintf(`{"subject":"%s","class_code":"SL","entitlement":1,"ttl_seconds":600}`, strings.Repeat("x", 1<<20)),
+		},
+	} {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			status, _, err := doRawJSONRequest(http.MethodPost, tc.url, tc.body, map[string]string{
+				"Authorization": testAdminAuth,
+			})
+			if err != nil {
+				t.Fatalf("doRawJSONRequest() error = %v", err)
+			}
+			if status != http.StatusBadRequest {
+				t.Fatalf("status = %d, want %d", status, http.StatusBadRequest)
+			}
+		})
+	}
+}
+
+func TestIssueTokenValidationAndExpiry(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	postJSONWithHeaders(t, server.URL+"/tokens/issue", map[string]any{
+		"subject":     "",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 600,
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusBadRequest)
+
+	shortTokenResp := postJSONWithHeaders(t, server.URL+"/tokens/issue", map[string]any{
+		"subject":     "user-1",
+		"class_code":  "SL",
+		"entitlement": 1,
+		"ttl_seconds": 1,
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	time.Sleep(1100 * time.Millisecond)
+
+	postBooking(t, server.URL, map[string]any{
+		"train_number":     "12001",
+		"class_code":       "SL",
+		"origin_code":      "NDLS",
+		"destination_code": "ALD",
+		"journey_date":     "2026-08-24",
+		"user_id":          "user-1",
+		"amount_paise":     1000,
+		"idempotency_key":  "idem-expired-booking-token",
+		"booking_token":    shortTokenResp["token"].(string),
+	}, http.StatusUnauthorized)
+}
+
+func TestDrawVerifyRejectsWrongHash(t *testing.T) {
+	t.Parallel()
+
+	server := newTestServer(t, 0)
+	defer server.Close()
+
+	body := postJSON(t, server.URL+"/draw/verify", map[string]any{
+		"applicants":    []string{"u1", "u2", "u3"},
+		"seed":          42,
+		"expected_hash": "not-the-right-hash",
+	}, http.StatusOK)
+	if body["ok"].(bool) {
+		t.Fatalf("draw verify ok = true, want false")
+	}
+}
+
 func TestWalletTopupAuthorizeAndBookFlow(t *testing.T) {
 	t.Parallel()
 
@@ -332,9 +770,10 @@ func TestWalletTopupAuthorizeAndBookFlow(t *testing.T) {
 	defer server.Close()
 
 	_ = postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
-		"user_id":      "user-1",
-		"amount_paise": 2500,
-		"reference":    "test-topup",
+		"user_id":         "user-1",
+		"amount_paise":    2500,
+		"reference":       "test-topup",
+		"idempotency_key": "wallet-api-topup-key",
 	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
 
 	balance := getJSONWithHeaders(t, server.URL+"/wallet?user_id=user-1", map[string]string{"Authorization": testAdminAuth})
@@ -343,9 +782,10 @@ func TestWalletTopupAuthorizeAndBookFlow(t *testing.T) {
 	}
 
 	paymentAuth := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
-		"user_id":      "user-1",
-		"amount_paise": 1000,
-		"ttl_seconds":  600,
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "wallet-api-auth-key",
 	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
 	paymentToken := paymentAuth["token"].(string)
 
@@ -376,6 +816,82 @@ func TestWalletTopupAuthorizeAndBookFlow(t *testing.T) {
 	if int(finalBalance["held_paise"].(float64)) != 0 {
 		t.Fatalf("held_paise after booking = %v, want 0", finalBalance["held_paise"])
 	}
+}
+
+func TestWalletTopupIsIdempotentAndRejectsMismatches(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	first := postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    2500,
+		"reference":       "idem-topup",
+		"idempotency_key": "wallet-topup-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	if int(first["available_paise"].(float64)) != 2500 {
+		t.Fatalf("first available_paise = %v, want 2500", first["available_paise"])
+	}
+
+	second := postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    2500,
+		"reference":       "idem-topup",
+		"idempotency_key": "wallet-topup-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	if int(second["available_paise"].(float64)) != 2500 {
+		t.Fatalf("replay available_paise = %v, want 2500", second["available_paise"])
+	}
+
+	postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    2600,
+		"reference":       "idem-topup",
+		"idempotency_key": "wallet-topup-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusConflict)
+}
+
+func TestWalletAuthorizationIsIdempotentAndRejectsMismatches(t *testing.T) {
+	t.Parallel()
+
+	server := newWalletTestServer(t)
+	defer server.Close()
+
+	_ = postJSONWithHeaders(t, server.URL+"/wallet/topups", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    3000,
+		"reference":       "auth-topup",
+		"idempotency_key": "auth-topup-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+
+	first := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "wallet-auth-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	second := postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1000,
+		"ttl_seconds":     600,
+		"idempotency_key": "wallet-auth-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusCreated)
+	if first["token"] != second["token"] {
+		t.Fatalf("authorization replay token mismatch: %v vs %v", first["token"], second["token"])
+	}
+
+	balance := getJSONWithHeaders(t, server.URL+"/wallet?user_id=user-1", map[string]string{"Authorization": testAdminAuth})
+	if int(balance["available_paise"].(float64)) != 2000 || int(balance["held_paise"].(float64)) != 1000 {
+		t.Fatalf("balance after auth replay = %v, want available=2000 held=1000", balance)
+	}
+
+	postJSONWithHeaders(t, server.URL+"/wallet/authorizations", map[string]any{
+		"user_id":         "user-1",
+		"amount_paise":    1200,
+		"ttl_seconds":     600,
+		"idempotency_key": "wallet-auth-idem",
+	}, map[string]string{"Authorization": testAdminAuth}, http.StatusConflict)
 }
 
 func TestFeedLimiterUsesTokenBucket(t *testing.T) {
@@ -723,6 +1239,27 @@ func getJSONWithHeaders(t *testing.T, url string, headers map[string]string) map
 	return getJSON(t, url, headers)
 }
 
+func doRawJSONRequest(method, url, body string, headers map[string]string) (int, string, error) {
+	req, err := http.NewRequest(method, url, bytes.NewBufferString(body))
+	if err != nil {
+		return 0, "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	for key, value := range headers {
+		req.Header.Set(key, value)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return 0, "", err
+	}
+	defer resp.Body.Close()
+	raw, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return 0, "", err
+	}
+	return resp.StatusCode, string(raw), nil
+}
+
 type apiWalletAccountState struct {
 	available int64
 	held      int64
@@ -743,12 +1280,14 @@ type apiWalletStore struct {
 	mu       sync.Mutex
 	accounts map[string]*apiWalletAccountState
 	holds    map[string]*apiWalletHoldState
+	topups   map[string]accounts.WalletTopUp
 }
 
 func newAPIWalletStore() *apiWalletStore {
 	return &apiWalletStore{
 		accounts: make(map[string]*apiWalletAccountState),
 		holds:    make(map[string]*apiWalletHoldState),
+		topups:   make(map[string]accounts.WalletTopUp),
 	}
 }
 
@@ -756,8 +1295,17 @@ func (s *apiWalletStore) TopUpWallet(_ context.Context, topUp accounts.WalletTop
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if existing, ok := s.topups[topUp.ID]; ok {
+		if existing.UserID != topUp.UserID || existing.AmountPaise != topUp.AmountPaise || existing.Reference != topUp.Reference {
+			return accounts.WalletAccount{}, accounts.ErrIdempotencyConflict
+		}
+		account := s.ensure(topUp.UserID)
+		return accounts.WalletAccount{UserID: topUp.UserID, AvailablePaise: account.available, HeldPaise: account.held, UpdatedAt: time.Now().UTC()}, nil
+	}
+
 	account := s.ensure(topUp.UserID)
 	account.available += topUp.AmountPaise
+	s.topups[topUp.ID] = topUp
 	return accounts.WalletAccount{UserID: topUp.UserID, AvailablePaise: account.available, HeldPaise: account.held, UpdatedAt: time.Now().UTC()}, nil
 }
 
@@ -775,6 +1323,21 @@ func (s *apiWalletStore) WalletBalance(_ context.Context, userID string) (accoun
 func (s *apiWalletStore) CreateWalletHold(_ context.Context, hold accounts.WalletHold) (accounts.WalletHold, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	if existing, ok := s.holds[hold.ID]; ok {
+		if existing.userID != hold.UserID || existing.amountPaise != hold.AmountPaise || existing.reference != hold.Reference {
+			return accounts.WalletHold{}, accounts.ErrIdempotencyConflict
+		}
+		return accounts.WalletHold{
+			ID:          hold.ID,
+			UserID:      existing.userID,
+			AmountPaise: existing.amountPaise,
+			Status:      existing.status,
+			Reference:   existing.reference,
+			ExpiresAt:   existing.expiresAt,
+			UpdatedAt:   time.Now().UTC(),
+		}, nil
+	}
 
 	account := s.ensure(hold.UserID)
 	if account.available < hold.AmountPaise {

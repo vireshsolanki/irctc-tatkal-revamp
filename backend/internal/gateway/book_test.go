@@ -3,7 +3,10 @@ package gateway
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"tatkal/internal/booking"
 )
 
 func TestBookConfirmedMapsCoach(t *testing.T) {
@@ -54,6 +57,48 @@ func TestBookConfirmedMapsCoach(t *testing.T) {
 	}
 	if result.PNR == "" {
 		t.Fatal("pnr is empty")
+	}
+}
+
+func TestBookIdempotentReplayKeepsBookedAt(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, harnessOptions{})
+
+	arm := h.arm("20686", "SL", "2026-08-24")
+	idemKey := "book-replay-stable"
+	proof := computeProof(arm.Beacon, arm.Token, idemKey)
+	req := bookRequest{
+		TrainID:          "20686",
+		ClassCode:        "SL",
+		Date:             "2026-08-24",
+		Passengers:       []passengerJSON{{ID: "p1", Name: "Replay Rider", Age: 30, Type: "Adult"}},
+		FarePerPassenger: 680,
+		Token:            arm.Token,
+		Proof:            proof,
+		IdempotencyKey:   idemKey,
+	}
+
+	resp1 := doRequest(t, http.MethodPost, h.url("/api/book"), req)
+	raw1 := readBody(t, resp1)
+	if resp1.StatusCode != http.StatusCreated {
+		t.Fatalf("first status = %d, want 201; body = %s", resp1.StatusCode, raw1)
+	}
+	var first bookingResult
+	decodeInto(t, raw1, &first)
+
+	resp2 := doRequest(t, http.MethodPost, h.url("/api/book"), req)
+	raw2 := readBody(t, resp2)
+	if resp2.StatusCode != http.StatusCreated {
+		t.Fatalf("replay status = %d, want 201; body = %s", resp2.StatusCode, raw2)
+	}
+	var replay bookingResult
+	decodeInto(t, raw2, &replay)
+
+	if replay.PNR != first.PNR {
+		t.Fatalf("replay pnr = %q, want %q", replay.PNR, first.PNR)
+	}
+	if replay.BookedAt != first.BookedAt {
+		t.Fatalf("replay bookedAt = %d, want %d", replay.BookedAt, first.BookedAt)
 	}
 }
 
@@ -152,6 +197,29 @@ func assertPaymentFailEnvelope(t *testing.T, raw []byte) {
 	}
 	if envelope.Recovery != "Your passengers and preferences are still saved." {
 		t.Fatalf("recovery = %q", envelope.Recovery)
+	}
+}
+
+func TestWriteBookErrorAdmissionPendingIsRetryable(t *testing.T) {
+	t.Parallel()
+
+	recorder := httptest.NewRecorder()
+	(&Gateway{}).writeBookError(recorder, booking.ErrAdmissionPending)
+
+	if recorder.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503", recorder.Code)
+	}
+	if retryAfter := recorder.Header().Get("Retry-After"); retryAfter != "1" {
+		t.Fatalf("Retry-After = %q, want 1", retryAfter)
+	}
+
+	var envelope apiError
+	decodeInto(t, recorder.Body.Bytes(), &envelope)
+	if envelope.Message != msgQueuePending {
+		t.Fatalf("message = %q, want %q", envelope.Message, msgQueuePending)
+	}
+	if envelope.Recovery != recoveryQueuePending {
+		t.Fatalf("recovery = %q, want %q", envelope.Recovery, recoveryQueuePending)
 	}
 }
 

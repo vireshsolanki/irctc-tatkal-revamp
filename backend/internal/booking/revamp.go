@@ -8,7 +8,6 @@ import (
 	"hash/fnv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"tatkal/internal/alloc"
@@ -41,7 +40,6 @@ type RevampService struct {
 	settleQueue chan settleJob
 	records     sync.Map
 	waitlists   sync.Map
-	nextPNR     atomic.Uint64
 }
 
 type settleJob struct {
@@ -186,7 +184,10 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		return s.failBooking(ctx, record, Ticket{}, err)
 	}
 	if err == ErrOriginBudgetExhausted && req.AutoWaitlist {
-		ticket := s.waitlist(req, shard, mask, record)
+		ticket, err := s.waitlist(ctx, req, shard, mask, record)
+		if err != nil {
+			return s.failBooking(ctx, record, Ticket{}, err)
+		}
 		if persistErr := s.persistTicket(ctx, record, ticket, nil); persistErr != nil {
 			return Ticket{}, persistErr
 		}
@@ -197,7 +198,10 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 	}
 	if berth < 0 {
 		if req.AutoWaitlist {
-			ticket := s.waitlist(req, shard, mask, record)
+			ticket, err := s.waitlist(ctx, req, shard, mask, record)
+			if err != nil {
+				return s.failBooking(ctx, record, Ticket{}, err)
+			}
 			if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
 				return Ticket{}, err
 			}
@@ -207,9 +211,14 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		return s.failBooking(ctx, record, Ticket{}, ErrSoldOut)
 	}
 	s.metrics.IncAllocations(metrics.ModeRevamp)
+	pnr, err := s.nextTicketNumber(ctx, "PNR")
+	if err != nil {
+		_ = shard.Release(req.OriginCode, berth, mask, "pnr_sequence_failed")
+		return s.failBooking(ctx, record, Ticket{}, err)
+	}
 
 	ticket := Ticket{
-		PNR:            fmt.Sprintf("PNR%010d", s.nextPNR.Add(1)),
+		PNR:            pnr,
 		TrainNumber:    shard.TrainNumber,
 		ClassCode:      shard.ClassCode,
 		JourneyDate:    shard.JourneyDate,
@@ -424,6 +433,17 @@ func seedFromString(value string) int64 {
 	hasher := fnv.New64a()
 	_, _ = hasher.Write([]byte(value))
 	return int64(hasher.Sum64())
+}
+
+func (s *RevampService) nextTicketNumber(ctx context.Context, prefix string) (string, error) {
+	if s.store == nil {
+		return "", fmt.Errorf("booking: store is not configured")
+	}
+	sequence, err := s.store.NextSequence(ctx, prefix)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s%010d", prefix, sequence), nil
 }
 
 func (s *RevampService) OrderPolicy() OrderPolicy {

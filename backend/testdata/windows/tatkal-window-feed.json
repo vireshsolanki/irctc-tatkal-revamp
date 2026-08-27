@@ -1,0 +1,34 @@
+{
+  "windows": [
+    {
+      "trainId": "20686",
+      "classCode": "SL",
+      "date": "2026-08-29",
+      "bookingDate": "2026-08-28",
+      "opensAt": "2026-08-28T10:00:00+05:30",
+      "closesAt": "2026-08-29T00:03:00+05:30",
+      "source": "railway-feed",
+      "rule": "Imported from the upstream railway booking-window feed."
+    },
+    {
+      "trainId": "22998",
+      "classCode": "3A",
+      "date": "2026-08-30",
+      "bookingDate": "2026-08-29",
+      "opensAt": "2026-08-29T10:00:00+05:30",
+      "closesAt": "2026-08-30T21:15:00+05:30",
+      "source": "railway-feed",
+      "rule": "Imported from the upstream railway booking-window feed."
+    },
+    {
+      "trainId": "16588",
+      "classCode": "SL",
+      "date": "2026-08-31",
+      "bookingDate": "2026-08-30",
+      "opensAt": "2026-08-30T10:00:00+05:30",
+      "closesAt": "2026-08-31T06:40:00+05:30",
+      "source": "railway-feed",
+      "rule": "Imported from the upstream railway booking-window feed."
+    }
+  ]
+}

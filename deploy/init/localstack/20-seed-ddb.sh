@@ -17,7 +17,7 @@ put_train_profile() {
     \"SK\":{\"S\":\"PROFILE\"},
     \"trainName\":{\"S\":\"${train_name}\"},
     \"profile\":{\"S\":\"${escaped_profile}\"},
-    \"updatedAt\":{\"S\":\"2026-08-24T00:00:00Z\"}
+    \"updatedAt\":{\"S\":\"2026-08-28T00:00:00Z\"}
   }"
 }
 
@@ -32,7 +32,7 @@ seed_shard() {
     \"SK\":{\"S\":\"STATE\"},
     \"frozen\":{\"BOOL\":false},
     \"ver\":{\"N\":\"0\"},
-    \"updatedAt\":{\"S\":\"2026-08-24T00:00:00Z\"}
+    \"updatedAt\":{\"S\":\"2026-08-28T00:00:00Z\"}
   }"
 
   berth=0
@@ -43,7 +43,7 @@ seed_shard() {
       \"SK\":{\"S\":\"STATE\"},
       \"occ\":{\"N\":\"0\"},
       \"ver\":{\"N\":\"0\"},
-      \"updatedAt\":{\"S\":\"2026-08-24T00:00:00Z\"}
+      \"updatedAt\":{\"S\":\"2026-08-28T00:00:00Z\"}
     }"
     berth=$((berth + 1))
   done
@@ -98,7 +98,7 @@ put_train_profile "22691" "South Link Superfast" '{
   ]
 }'
 
-for date in 2026-08-24 2026-08-25 2026-08-26; do
+for date in 2026-08-29 2026-08-30 2026-08-31; do
   seed_shard "12001" "$date" "SL" 144
   seed_shard "12001" "$date" "3A" 128
   seed_shard "12951" "$date" "CC" 156

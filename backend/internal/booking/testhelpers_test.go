@@ -103,6 +103,7 @@ type walletTestStore struct {
 	mu         sync.Mutex
 	accounts   map[string]*walletAccountState
 	holds      map[string]*walletHoldState
+	topups     map[string]accounts.WalletTopUp
 	captureErr error
 }
 
@@ -110,6 +111,7 @@ func newWalletTestStore() *walletTestStore {
 	return &walletTestStore{
 		accounts: make(map[string]*walletAccountState),
 		holds:    make(map[string]*walletHoldState),
+		topups:   make(map[string]accounts.WalletTopUp),
 	}
 }
 
@@ -117,8 +119,22 @@ func (s *walletTestStore) TopUpWallet(_ context.Context, topUp accounts.WalletTo
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if existing, ok := s.topups[topUp.ID]; ok {
+		if existing.UserID != topUp.UserID || existing.AmountPaise != topUp.AmountPaise || existing.Reference != topUp.Reference {
+			return accounts.WalletAccount{}, accounts.ErrIdempotencyConflict
+		}
+		account := s.ensure(topUp.UserID)
+		return accounts.WalletAccount{
+			UserID:         topUp.UserID,
+			AvailablePaise: account.available,
+			HeldPaise:      account.held,
+			UpdatedAt:      time.Now().UTC(),
+		}, nil
+	}
+
 	account := s.ensure(topUp.UserID)
 	account.available += topUp.AmountPaise
+	s.topups[topUp.ID] = topUp
 	return accounts.WalletAccount{
 		UserID:         topUp.UserID,
 		AvailablePaise: account.available,
@@ -146,6 +162,13 @@ func (s *walletTestStore) WalletBalance(_ context.Context, userID string) (accou
 func (s *walletTestStore) CreateWalletHold(_ context.Context, hold accounts.WalletHold) (accounts.WalletHold, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	if existing, ok := s.holds[hold.ID]; ok {
+		if existing.userID != hold.UserID || existing.amountPaise != hold.AmountPaise || existing.reference != hold.Reference {
+			return accounts.WalletHold{}, accounts.ErrIdempotencyConflict
+		}
+		return s.snapshotHold(hold.ID, existing), nil
+	}
 
 	account := s.ensure(hold.UserID)
 	if account.available < hold.AmountPaise {

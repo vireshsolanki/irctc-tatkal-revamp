@@ -46,12 +46,16 @@ type waitlistState struct {
 	entry  WaitlistEntry
 }
 
-func (s *RevampService) waitlist(req Request, shard *Shard, mask uint64, record *bookingRecord) Ticket {
+func (s *RevampService) waitlist(ctx context.Context, req Request, shard *Shard, mask uint64, record *bookingRecord) (Ticket, error) {
 	queue := s.waitlistQueue(shard.Key)
 	queue.mu.Lock()
 	defer queue.mu.Unlock()
 
 	position := len(queue.entries) + 1
+	pnr, err := s.nextTicketNumber(ctx, "WL")
+	if err != nil {
+		return Ticket{}, err
+	}
 	entry := WaitlistEntry{
 		IdempotencyKey:  strings.TrimSpace(req.IdempotencyKey),
 		UserID:          strings.TrimSpace(req.UserID),
@@ -76,7 +80,7 @@ func (s *RevampService) waitlist(req Request, shard *Shard, mask uint64, record 
 	})
 
 	ticket := Ticket{
-		PNR:              fmt.Sprintf("WL%010d", s.nextPNR.Add(1)),
+		PNR:              pnr,
 		TrainNumber:      shard.TrainNumber,
 		ClassCode:        shard.ClassCode,
 		JourneyDate:      shard.JourneyDate,
@@ -89,7 +93,7 @@ func (s *RevampService) waitlist(req Request, shard *Shard, mask uint64, record 
 		WaitlistPosition: position,
 	}
 	record.setTicket(ticket)
-	return ticket
+	return ticket, nil
 }
 
 func (s *RevampService) waitlistQueue(shardKey string) *waitlistQueue {

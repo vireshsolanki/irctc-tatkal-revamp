@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -41,9 +42,9 @@ type Releaser interface {
 }
 
 type WalletManager interface {
-	TopUp(ctx context.Context, userID string, amountPaise int64, reference string) (accounts.WalletAccount, error)
+	TopUp(ctx context.Context, userID string, amountPaise int64, reference, idempotencyKey string) (accounts.WalletAccount, error)
 	Balance(ctx context.Context, userID string) (accounts.WalletAccount, error)
-	Authorize(ctx context.Context, userID string, amountPaise int64, ttl time.Duration) (Authorization, error)
+	Authorize(ctx context.Context, userID string, amountPaise int64, ttl time.Duration, idempotencyKey string) (Authorization, error)
 }
 
 type WalletStore interface {
@@ -73,7 +74,7 @@ func NewWalletService(signingKey string, store WalletStore) (*WalletService, err
 	}, nil
 }
 
-func (s *WalletService) TopUp(ctx context.Context, userID string, amountPaise int64, reference string) (accounts.WalletAccount, error) {
+func (s *WalletService) TopUp(ctx context.Context, userID string, amountPaise int64, reference, idempotencyKey string) (accounts.WalletAccount, error) {
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
 		return accounts.WalletAccount{}, fmt.Errorf("payment: wallet user ID is required")
@@ -81,11 +82,15 @@ func (s *WalletService) TopUp(ctx context.Context, userID string, amountPaise in
 	if amountPaise <= 0 {
 		return accounts.WalletAccount{}, fmt.Errorf("payment: wallet top-up amount must be positive")
 	}
+	idempotencyKey = strings.TrimSpace(idempotencyKey)
+	if idempotencyKey == "" {
+		return accounts.WalletAccount{}, fmt.Errorf("payment: wallet top-up idempotency key is required")
+	}
 	if strings.TrimSpace(reference) == "" {
-		reference = fmt.Sprintf("topup-%08d", s.nextID.Add(1))
+		reference = idempotencyKey
 	}
 	return s.store.TopUpWallet(ctx, accounts.WalletTopUp{
-		ID:          fmt.Sprintf("wallet-topup-%08d", s.nextID.Add(1)),
+		ID:          operationID("wallet-topup", userID, idempotencyKey),
 		UserID:      userID,
 		AmountPaise: amountPaise,
 		Reference:   reference,
@@ -96,7 +101,7 @@ func (s *WalletService) Balance(ctx context.Context, userID string) (accounts.Wa
 	return s.store.WalletBalance(ctx, strings.TrimSpace(userID))
 }
 
-func (s *WalletService) Authorize(ctx context.Context, userID string, amountPaise int64, ttl time.Duration) (Authorization, error) {
+func (s *WalletService) Authorize(ctx context.Context, userID string, amountPaise int64, ttl time.Duration, idempotencyKey string) (Authorization, error) {
 	userID = strings.TrimSpace(userID)
 	if userID == "" {
 		return Authorization{}, fmt.Errorf("payment: wallet user ID is required")
@@ -107,14 +112,18 @@ func (s *WalletService) Authorize(ctx context.Context, userID string, amountPais
 	if ttl <= 0 {
 		return Authorization{}, fmt.Errorf("payment: wallet authorisation TTL must be positive")
 	}
+	idempotencyKey = strings.TrimSpace(idempotencyKey)
+	if idempotencyKey == "" {
+		return Authorization{}, fmt.Errorf("payment: wallet authorisation idempotency key is required")
+	}
 
-	holdID := fmt.Sprintf("wallet-hold-%08d", s.nextID.Add(1))
-	expiresAt := time.Now().UTC().Add(ttl)
+	holdID := operationID("wallet-hold", userID, idempotencyKey)
+	expiresAt := canonicalSpendExpiry(time.Now().UTC().Add(ttl))
 	hold, err := s.store.CreateWalletHold(ctx, accounts.WalletHold{
 		ID:          holdID,
 		UserID:      userID,
 		AmountPaise: amountPaise,
-		Reference:   holdID,
+		Reference:   idempotencyKey,
 		ExpiresAt:   expiresAt,
 	})
 	if err != nil {
@@ -125,7 +134,7 @@ func (s *WalletService) Authorize(ctx context.Context, userID string, amountPais
 		HoldID:      hold.ID,
 		Subject:     hold.UserID,
 		AmountPaise: hold.AmountPaise,
-		ExpiresAt:   hold.ExpiresAt,
+		ExpiresAt:   canonicalSpendExpiry(hold.ExpiresAt),
 	}
 	tokenValue, err := s.issueSpendToken(claims)
 	if err != nil {
@@ -245,4 +254,13 @@ func (s *WalletService) sign(payload []byte) []byte {
 	mac := hmac.New(sha256.New, s.key)
 	_, _ = mac.Write(payload)
 	return mac.Sum(nil)
+}
+
+func operationID(prefix, subject, idempotencyKey string) string {
+	sum := sha256.Sum256([]byte(prefix + "\x00" + subject + "\x00" + idempotencyKey))
+	return prefix + "-" + hex.EncodeToString(sum[:12])
+}
+
+func canonicalSpendExpiry(value time.Time) time.Time {
+	return value.UTC().Truncate(time.Microsecond)
 }

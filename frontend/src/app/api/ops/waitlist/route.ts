@@ -3,26 +3,26 @@ import type { ApiError, WaitlistEntry, WaitlistResponse, WaitlistStatus } from "
 
 const DEFAULT_TRAIN = "20686";
 const DEFAULT_CLASS = "SL";
-const DEFAULT_DATE = "2026-08-27";
+const DEFAULT_DATE = "2026-08-29";
 
-// Fixed epoch ms — the Tatkal booking window on the morning of 2026-08-26 (IST = UTC+5:30),
-// the day before the default 2026-08-27 journey. Deterministic: never Date.now().
+// Fixed epoch ms — the Tatkal booking window on the morning of 2026-08-28 (IST = UTC+5:30),
+// the day before the default 2026-08-29 journey. Deterministic: never Date.now().
 const REQUESTED_AT = [
-  Date.UTC(2026, 7, 26, 3, 32, 0), // 09:02 IST
-  Date.UTC(2026, 7, 26, 3, 37, 0), // 09:07 IST
-  Date.UTC(2026, 7, 26, 3, 45, 0), // 09:15 IST
-  Date.UTC(2026, 7, 26, 3, 52, 0), // 09:22 IST
-  Date.UTC(2026, 7, 26, 4, 1, 0), // 09:31 IST
-  Date.UTC(2026, 7, 26, 4, 10, 0), // 09:40 IST
+  Date.UTC(2026, 7, 28, 3, 32, 0), // 09:02 IST
+  Date.UTC(2026, 7, 28, 3, 37, 0), // 09:07 IST
+  Date.UTC(2026, 7, 28, 3, 45, 0), // 09:15 IST
+  Date.UTC(2026, 7, 28, 3, 52, 0), // 09:22 IST
+  Date.UTC(2026, 7, 28, 4, 1, 0), // 09:31 IST
+  Date.UTC(2026, 7, 28, 4, 10, 0), // 09:40 IST
 ];
 
 const LAST_UPDATED_AT = [
-  Date.UTC(2026, 7, 26, 3, 34, 0),
-  Date.UTC(2026, 7, 26, 3, 40, 0),
-  Date.UTC(2026, 7, 26, 3, 50, 0),
-  Date.UTC(2026, 7, 26, 3, 58, 0),
-  Date.UTC(2026, 7, 26, 4, 6, 0),
-  Date.UTC(2026, 7, 26, 4, 16, 0),
+  Date.UTC(2026, 7, 28, 3, 34, 0),
+  Date.UTC(2026, 7, 28, 3, 40, 0),
+  Date.UTC(2026, 7, 28, 3, 50, 0),
+  Date.UTC(2026, 7, 28, 3, 58, 0),
+  Date.UTC(2026, 7, 28, 4, 6, 0),
+  Date.UTC(2026, 7, 28, 4, 16, 0),
 ];
 
 const STATUSES: WaitlistStatus[] = ["waitlisted", "waitlisted", "waitlisted", "waitlisted", "pending_payment", "chart_frozen"];

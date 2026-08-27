@@ -70,15 +70,17 @@ type issueTokenRequest struct {
 }
 
 type walletTopupRequest struct {
-	UserID      string `json:"user_id"`
-	AmountPaise int64  `json:"amount_paise"`
-	Reference   string `json:"reference"`
+	UserID         string `json:"user_id"`
+	AmountPaise    int64  `json:"amount_paise"`
+	Reference      string `json:"reference"`
+	IdempotencyKey string `json:"idempotency_key"`
 }
 
 type walletAuthorizeRequest struct {
-	UserID      string `json:"user_id"`
-	AmountPaise int64  `json:"amount_paise"`
-	TTLSeconds  int    `json:"ttl_seconds"`
+	UserID         string `json:"user_id"`
+	AmountPaise    int64  `json:"amount_paise"`
+	TTLSeconds     int    `json:"ttl_seconds"`
+	IdempotencyKey string `json:"idempotency_key"`
 }
 
 type queueRequest struct {
@@ -482,7 +484,7 @@ func (a *App) handleWalletTopup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err)
 		return
 	}
-	account, err := a.wallet.TopUp(r.Context(), req.UserID, req.AmountPaise, req.Reference)
+	account, err := a.wallet.TopUp(r.Context(), req.UserID, req.AmountPaise, req.Reference, req.IdempotencyKey)
 	if err != nil {
 		writeWalletError(w, err)
 		return
@@ -510,7 +512,7 @@ func (a *App) handleWalletAuthorize(w http.ResponseWriter, r *http.Request) {
 	if req.TTLSeconds <= 0 {
 		req.TTLSeconds = 600
 	}
-	auth, err := a.wallet.Authorize(r.Context(), req.UserID, req.AmountPaise, time.Duration(req.TTLSeconds)*time.Second)
+	auth, err := a.wallet.Authorize(r.Context(), req.UserID, req.AmountPaise, time.Duration(req.TTLSeconds)*time.Second, req.IdempotencyKey)
 	if err != nil {
 		writeWalletError(w, err)
 		return
@@ -664,7 +666,7 @@ func decodeJSON(r *http.Request, dst any) error {
 func writeBookingError(w http.ResponseWriter, err error) {
 	status := http.StatusBadRequest
 	switch {
-	case errors.Is(err, booking.ErrSoldOut):
+	case errors.Is(err, booking.ErrSoldOut), errors.Is(err, booking.ErrChartFrozen):
 		status = http.StatusConflict
 	case errors.Is(err, booking.ErrBusy):
 		status = http.StatusServiceUnavailable
@@ -685,6 +687,8 @@ func writeWalletError(w http.ResponseWriter, err error) {
 		status = http.StatusConflict
 	case errors.Is(err, accounts.ErrWalletNotFound):
 		status = http.StatusNotFound
+	case errors.Is(err, accounts.ErrIdempotencyConflict):
+		status = http.StatusConflict
 	case errors.Is(err, accounts.ErrHoldExpired), errors.Is(err, accounts.ErrHoldCaptured), errors.Is(err, accounts.ErrHoldReleased):
 		status = http.StatusConflict
 	case errors.Is(err, payment.ErrInvalidSpendToken), errors.Is(err, payment.ErrExpiredSpendToken):

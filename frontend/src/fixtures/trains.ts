@@ -1,8 +1,12 @@
 import type { AvailabilityDay, Passenger, PaymentMethod, SavedRoute, Train } from "@/lib/contract";
 
-const firstDay = "2026-08-23";
+const firstDay = "2026-08-29";
 
-const availability = (values: Array<[AvailabilityDay["state"], string, number | null]>): AvailabilityDay[] => values.map(([state, value, confirmChance], index) => ({ date: `2026-08-${String(23 + index).padStart(2, "0")}`, state, value, confirmChance }));
+const availability = (values: Array<[AvailabilityDay["state"], string, number | null]>): AvailabilityDay[] => values.map(([state, value, confirmChance], index) => {
+  const day = new Date(`${firstDay}T00:00:00+05:30`);
+  day.setDate(day.getDate() + index);
+  return { date: day.toISOString().slice(0, 10), state, value, confirmChance };
+});
 
 export const trains: Train[] = [
   {
@@ -64,8 +68,7 @@ export const savedPassengers: Passenger[] = [
 ];
 
 export const paymentMethods: PaymentMethod[] = [
-  { id: "upi-anita", label: "UPI", detail: "anita@okaxis" },
-  { id: "card-4242", label: "Card", detail: "•••• 4242" },
+  { id: "railwallet-primary", label: "RailWallet", detail: "RailwayCoins" },
 ];
 
 export const savedRoutes: SavedRoute[] = [

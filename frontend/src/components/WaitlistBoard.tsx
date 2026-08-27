@@ -11,7 +11,7 @@ import type { WaitlistEntry, WaitlistStatus } from "@/lib/contract";
 
 const DEFAULT_TRAIN = "20686";
 const DEFAULT_CLASS = "SL";
-const DEFAULT_DATE = "2026-08-27";
+const DEFAULT_DATE = "2026-08-29";
 
 const STATUS_META: Record<WaitlistStatus, { label: string; className: string }> = {
   waitlisted: { label: "Waitlisted", className: "bg-held/10 text-held" },

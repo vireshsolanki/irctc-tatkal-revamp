@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash TEXT,
     password_updated_at TIMESTAMPTZ,
     illustrative BOOLEAN NOT NULL DEFAULT FALSE,
-    illustrative BOOLEAN NOT NULL DEFAULT FALSE,
     email TEXT NOT NULL UNIQUE,
     phone TEXT NOT NULL UNIQUE,
     aadhaar_hash TEXT NOT NULL,
@@ -104,6 +103,38 @@ VALUES
     ('user-3', 'user3@example.com', '+919900000003', 'aadhaar-hash-user-3', 'pending', 'granted')
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO users (
+    id, login_id, password_hash, password_updated_at, illustrative,
+    email, phone, aadhaar_hash, kyc_status, consent_state
+)
+VALUES
+    (
+        'user_000001', 'user_000001',
+        '$2a$10$WsdAQObqsx/Hvil.4oGLmufCJRT1a40lKD151eHDCBgzPdU.bp1ly',
+        NOW(), TRUE,
+        'illustrative-1@platform10.invalid', '9000000001',
+        'not-collected', 'verified', 'granted'
+    ),
+    (
+        'user_000002', 'user_000002',
+        '$2a$10$WsdAQObqsx/Hvil.4oGLmufCJRT1a40lKD151eHDCBgzPdU.bp1ly',
+        NOW(), TRUE,
+        'illustrative-2@platform10.invalid', '9000000002',
+        'not-collected', 'verified', 'granted'
+    ),
+    (
+        'user_000003', 'user_000003',
+        '$2a$10$WsdAQObqsx/Hvil.4oGLmufCJRT1a40lKD151eHDCBgzPdU.bp1ly',
+        NOW(), TRUE,
+        'illustrative-3@platform10.invalid', '9000000003',
+        'not-collected', 'verified', 'granted'
+    )
+ON CONFLICT (id) DO UPDATE
+SET login_id = EXCLUDED.login_id,
+    password_hash = EXCLUDED.password_hash,
+    password_updated_at = EXCLUDED.password_updated_at,
+    illustrative = EXCLUDED.illustrative;
+
 INSERT INTO passengers (id, user_id, full_name, age, gender, preference)
 VALUES
     ('passenger-1', 'user-1', 'Asha Sharma', 32, 'F', 'LB'),
@@ -123,14 +154,20 @@ INSERT INTO wallet_accounts (user_id, available_paise, held_paise)
 VALUES
     ('user-1', 250000, 0),
     ('user-2', 180000, 0),
-    ('user-3', 90000, 0)
+    ('user-3', 90000, 0),
+    ('user_000001', 300000, 0),
+    ('user_000002', 180000, 0),
+    ('user_000003', 90000, 0)
 ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO wallet_ledger (id, user_id, entry_type, amount_paise, reference, status)
 VALUES
     ('wallet-topup-user-1', 'user-1', 'topup', 250000, 'seed-topup-user-1', 'completed'),
     ('wallet-topup-user-2', 'user-2', 'topup', 180000, 'seed-topup-user-2', 'completed'),
-    ('wallet-topup-user-3', 'user-3', 'topup', 90000, 'seed-topup-user-3', 'completed')
+    ('wallet-topup-user-3', 'user-3', 'topup', 90000, 'seed-topup-user-3', 'completed'),
+    ('wallet-topup-user-000001', 'user_000001', 'topup', 300000, 'seed-topup-user-000001', 'completed'),
+    ('wallet-topup-user-000002', 'user_000002', 'topup', 180000, 'seed-topup-user-000002', 'completed'),
+    ('wallet-topup-user-000003', 'user_000003', 'topup', 90000, 'seed-topup-user-000003', 'completed')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO booking_history (
@@ -138,9 +175,9 @@ INSERT INTO booking_history (
     origin_code, destination_code, status, amount_paise
 )
 VALUES
-    ('history-1', 'user-1', 'PNR0000000001', '12001', 'SL', DATE '2026-08-24', 'NDLS', 'ALD', 'confirmed', 1000),
-    ('history-2', 'user-2', 'PNR0000000002', '12951', 'CC', DATE '2026-08-25', 'MMCT', 'ST', 'confirmed', 1250),
-    ('history-3', 'user-3', 'WL0000000001', '22691', '3A', DATE '2026-08-26', 'SBC', 'MAS', 'waitlisted', 1900)
+    ('history-1', 'user-1', 'PNR0000000001', '12001', 'SL', DATE '2026-08-29', 'NDLS', 'ALD', 'confirmed', 1000),
+    ('history-2', 'user-2', 'PNR0000000002', '12951', 'CC', DATE '2026-08-30', 'MMCT', 'ST', 'confirmed', 1250),
+    ('history-3', 'user-3', 'WL0000000001', '22691', '3A', DATE '2026-08-31', 'SBC', 'MAS', 'waitlisted', 1900)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO train_profiles (train_number, train_name, profile)

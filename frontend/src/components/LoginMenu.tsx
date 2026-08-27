@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Eye, EyeOff, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
@@ -29,7 +30,7 @@ export function LoginMenu() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [loadCaptcha, open]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +68,7 @@ export function LoginMenu() {
           </div>
           <fieldset className="rounded-xl bg-canvas p-3">
             <legend className="px-1 text-sm font-medium text-ink">Verification challenge</legend>
-            {audio ? <button type="button" onClick={() => { if (challenge?.audioUrl) new Audio(challenge.audioUrl).play().catch(() => undefined); }} className="min-h-11 rounded-lg bg-surface px-3 text-sm font-bold text-ink focus:ring-2 focus:ring-saffron">Play audio challenge</button> : challenge?.visualUrl ? <img src={challenge.visualUrl} alt="Visual verification challenge" className="h-16 w-full rounded-lg bg-surface object-contain" /> : <div className="h-16 animate-pulse rounded-lg bg-hairline" />}
+            {audio ? <button type="button" onClick={() => { if (challenge?.audioUrl) new Audio(challenge.audioUrl).play().catch(() => undefined); }} className="min-h-11 rounded-lg bg-surface px-3 text-sm font-bold text-ink focus:ring-2 focus:ring-saffron">Play audio challenge</button> : challenge?.visualUrl ? <Image src={challenge.visualUrl} alt="Visual verification challenge" width={320} height={64} unoptimized className="h-16 w-full rounded-lg bg-surface object-contain" /> : <div className="h-16 animate-pulse rounded-lg bg-hairline" />}
             <div className="mt-2 flex items-center gap-2"><input required value={captchaAnswer} onChange={(event) => setCaptchaAnswer(event.target.value)} aria-label="Challenge answer" placeholder="Enter the answer" className="min-h-11 min-w-0 flex-1 rounded-lg bg-surface px-3 text-base text-ink placeholder:text-muted focus:ring-2 focus:ring-saffron" /><button type="button" onClick={() => setAudio((value) => !value)} className="min-h-11 rounded-lg px-3 text-sm font-bold text-saffron underline focus:ring-2 focus:ring-saffron">{audio ? "Use visual" : "Use audio"}</button></div>
           </fieldset>
           {error && <p role="alert" className="rounded-xl bg-canvas p-3 text-sm leading-5 text-held">{error.message} {error.recovery}</p>}

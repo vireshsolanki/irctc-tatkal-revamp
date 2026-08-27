@@ -16,11 +16,12 @@ const (
 )
 
 var (
-	ErrInsufficientFunds = errors.New("accounts: insufficient wallet balance")
-	ErrHoldExpired       = errors.New("accounts: wallet hold expired")
-	ErrHoldCaptured      = errors.New("accounts: wallet hold already captured")
-	ErrHoldReleased      = errors.New("accounts: wallet hold already released")
-	ErrWalletNotFound    = errors.New("accounts: wallet not found")
+	ErrInsufficientFunds   = errors.New("accounts: insufficient wallet balance")
+	ErrHoldExpired         = errors.New("accounts: wallet hold expired")
+	ErrHoldCaptured        = errors.New("accounts: wallet hold already captured")
+	ErrHoldReleased        = errors.New("accounts: wallet hold already released")
+	ErrWalletNotFound      = errors.New("accounts: wallet not found")
+	ErrIdempotencyConflict = errors.New("accounts: idempotency key reused with different payload")
 )
 
 type WalletAccount struct {
@@ -99,6 +100,38 @@ func (s *Store) TopUpWallet(ctx context.Context, topUp WalletTopUp) (WalletAccou
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	inserted, err := insertWalletLedgerIfAbsent(ctx, tx, walletLedgerInsert{
+		ID:          topUp.ID,
+		UserID:      topUp.UserID,
+		EntryType:   "topup",
+		AmountPaise: topUp.AmountPaise,
+		Reference:   topUp.Reference,
+		Status:      "completed",
+	})
+	if err != nil {
+		return WalletAccount{}, err
+	}
+	if !inserted {
+		if err := ensureWalletLedgerMatch(ctx, tx, walletLedgerExpectation{
+			ID:          topUp.ID,
+			UserID:      topUp.UserID,
+			EntryType:   "topup",
+			AmountPaise: topUp.AmountPaise,
+			Reference:   topUp.Reference,
+			Status:      "completed",
+		}); err != nil {
+			return WalletAccount{}, err
+		}
+		account, err := walletBalanceTx(ctx, tx, topUp.UserID)
+		if err != nil {
+			return WalletAccount{}, err
+		}
+		if err := tx.Commit(); err != nil {
+			return WalletAccount{}, fmt.Errorf("accounts: commit wallet top-up replay %s: %w", topUp.ID, err)
+		}
+		return account, nil
+	}
+
 	account, err := ensureWalletAccountTx(ctx, tx, topUp.UserID)
 	if err != nil {
 		return WalletAccount{}, err
@@ -112,13 +145,6 @@ func (s *Store) TopUpWallet(ctx context.Context, topUp WalletTopUp) (WalletAccou
 		WHERE user_id = $1
 	`, topUp.UserID, account.AvailablePaise, account.UpdatedAt); err != nil {
 		return WalletAccount{}, fmt.Errorf("accounts: top up wallet %s: %w", topUp.UserID, err)
-	}
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO wallet_ledger (id, user_id, entry_type, amount_paise, reference, status)
-		VALUES ($1, $2, 'topup', $3, $4, 'completed')
-		ON CONFLICT (id) DO NOTHING
-	`, topUp.ID, topUp.UserID, topUp.AmountPaise, topUp.Reference); err != nil {
-		return WalletAccount{}, fmt.Errorf("accounts: record wallet top-up %s: %w", topUp.ID, err)
 	}
 	if err := tx.Commit(); err != nil {
 		return WalletAccount{}, fmt.Errorf("accounts: commit wallet top-up %s: %w", topUp.ID, err)
@@ -152,6 +178,28 @@ func (s *Store) CreateWalletHold(ctx context.Context, hold WalletHold) (WalletHo
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	now := time.Now().UTC()
+	hold.Status = WalletHoldStatusHeld
+	hold.CreatedAt = now
+	hold.UpdatedAt = now
+	inserted, err := insertWalletHoldIfAbsent(ctx, tx, hold)
+	if err != nil {
+		return WalletHold{}, err
+	}
+	if !inserted {
+		existing, err := walletHoldForUpdate(ctx, tx, hold.ID)
+		if err != nil {
+			return WalletHold{}, err
+		}
+		if existing.UserID != hold.UserID || existing.AmountPaise != hold.AmountPaise || existing.Reference != hold.Reference {
+			return WalletHold{}, ErrIdempotencyConflict
+		}
+		if err := tx.Commit(); err != nil {
+			return WalletHold{}, fmt.Errorf("accounts: commit wallet hold replay %s: %w", hold.ID, err)
+		}
+		return existing, nil
+	}
+
 	account, err := ensureWalletAccountTx(ctx, tx, hold.UserID)
 	if err != nil {
 		return WalletHold{}, err
@@ -170,22 +218,9 @@ func (s *Store) CreateWalletHold(ctx context.Context, hold WalletHold) (WalletHo
 	`, hold.UserID, account.AvailablePaise, account.HeldPaise, account.UpdatedAt); err != nil {
 		return WalletHold{}, fmt.Errorf("accounts: reserve wallet funds %s: %w", hold.UserID, err)
 	}
-
-	now := time.Now().UTC()
-	hold.Status = WalletHoldStatusHeld
-	hold.CreatedAt = now
-	hold.UpdatedAt = now
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO wallet_holds (
-			id, user_id, amount_paise, status, reference, expires_at, created_at, updated_at
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-	`, hold.ID, hold.UserID, hold.AmountPaise, hold.Status, hold.Reference, hold.ExpiresAt, hold.CreatedAt, hold.UpdatedAt); err != nil {
-		return WalletHold{}, fmt.Errorf("accounts: create wallet hold %s: %w", hold.ID, err)
-	}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO wallet_ledger (id, user_id, hold_id, entry_type, amount_paise, reference, status)
 		VALUES ($1, $2, $3, 'hold', $4, $5, 'held')
-		ON CONFLICT (id) DO NOTHING
 	`, hold.ID+"-hold", hold.UserID, hold.ID, hold.AmountPaise, hold.Reference); err != nil {
 		return WalletHold{}, fmt.Errorf("accounts: record wallet hold %s: %w", hold.ID, err)
 	}
@@ -219,6 +254,9 @@ func (s *Store) CaptureWalletHold(ctx context.Context, holdID, bookingRef string
 	}
 	switch hold.Status {
 	case WalletHoldStatusCaptured:
+		if hold.BookingRef != "" && hold.BookingRef != bookingRef {
+			return WalletHold{}, ErrIdempotencyConflict
+		}
 		return hold, tx.Commit()
 	case WalletHoldStatusReleased:
 		return WalletHold{}, ErrHoldReleased
@@ -397,4 +435,94 @@ func walletHoldForUpdate(ctx context.Context, tx *sql.Tx, holdID string) (Wallet
 		return WalletHold{}, fmt.Errorf("accounts: load wallet hold %s: %w", holdID, err)
 	}
 	return hold, nil
+}
+
+type walletLedgerInsert struct {
+	ID          string
+	UserID      string
+	HoldID      string
+	BookingRef  string
+	EntryType   string
+	AmountPaise int64
+	Reference   string
+	Status      string
+}
+
+type walletLedgerExpectation struct {
+	ID          string
+	UserID      string
+	EntryType   string
+	AmountPaise int64
+	Reference   string
+	Status      string
+}
+
+func insertWalletLedgerIfAbsent(ctx context.Context, tx *sql.Tx, entry walletLedgerInsert) (bool, error) {
+	var insertedID string
+	err := tx.QueryRowContext(ctx, `
+		INSERT INTO wallet_ledger (id, user_id, hold_id, booking_ref, entry_type, amount_paise, reference, status)
+		VALUES ($1, $2, NULLIF($3, ''), NULLIF($4, ''), $5, $6, $7, $8)
+		ON CONFLICT (id) DO NOTHING
+		RETURNING id
+	`, entry.ID, entry.UserID, entry.HoldID, entry.BookingRef, entry.EntryType, entry.AmountPaise, entry.Reference, entry.Status).Scan(&insertedID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("accounts: insert wallet ledger %s: %w", entry.ID, err)
+	}
+	return true, nil
+}
+
+func ensureWalletLedgerMatch(ctx context.Context, tx *sql.Tx, expected walletLedgerExpectation) error {
+	var actual walletLedgerExpectation
+	err := tx.QueryRowContext(ctx, `
+		SELECT id, user_id, entry_type, amount_paise, reference, status
+		FROM wallet_ledger
+		WHERE id = $1
+	`, expected.ID).Scan(&actual.ID, &actual.UserID, &actual.EntryType, &actual.AmountPaise, &actual.Reference, &actual.Status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrWalletNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("accounts: load wallet ledger %s: %w", expected.ID, err)
+	}
+	if actual.UserID != expected.UserID || actual.EntryType != expected.EntryType || actual.AmountPaise != expected.AmountPaise || actual.Reference != expected.Reference || actual.Status != expected.Status {
+		return ErrIdempotencyConflict
+	}
+	return nil
+}
+
+func insertWalletHoldIfAbsent(ctx context.Context, tx *sql.Tx, hold WalletHold) (bool, error) {
+	var insertedID string
+	err := tx.QueryRowContext(ctx, `
+		INSERT INTO wallet_holds (
+			id, user_id, amount_paise, status, reference, expires_at, created_at, updated_at
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+		ON CONFLICT (id) DO NOTHING
+		RETURNING id
+	`, hold.ID, hold.UserID, hold.AmountPaise, hold.Status, hold.Reference, hold.ExpiresAt, hold.CreatedAt, hold.UpdatedAt).Scan(&insertedID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("accounts: create wallet hold %s: %w", hold.ID, err)
+	}
+	return true, nil
+}
+
+func walletBalanceTx(ctx context.Context, tx *sql.Tx, userID string) (WalletAccount, error) {
+	var account WalletAccount
+	err := tx.QueryRowContext(ctx, `
+		SELECT user_id, available_paise, held_paise, updated_at
+		FROM wallet_accounts
+		WHERE user_id = $1
+	`, userID).Scan(&account.UserID, &account.AvailablePaise, &account.HeldPaise, &account.UpdatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return WalletAccount{}, ErrWalletNotFound
+	}
+	if err != nil {
+		return WalletAccount{}, fmt.Errorf("accounts: wallet balance %s: %w", userID, err)
+	}
+	return account, nil
 }

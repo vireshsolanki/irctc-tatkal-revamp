@@ -64,6 +64,23 @@ export interface AuthTokens {
 export interface Passenger { id: string; name: string; age: number; type: string; }
 export interface PaymentMethod { id: string; label: string; detail: string; }
 export interface SavedRoute { label: string; from: string; to: string; }
+export interface WalletBalanceResponse {
+  userId: string;
+  availablePaise: number;
+  heldPaise: number;
+  currency: string;
+}
+export interface TatkalWindowResponse {
+  trainId: string;
+  classCode: string;
+  date: string;
+  bookingDate: string;
+  opensAt: number;
+  closesAt: number;
+  state: "upcoming" | "open" | "closed";
+  source: string;
+  rule: string;
+}
 
 export type BookingStatus = "confirmed" | "waitlisted";
 
@@ -196,7 +213,7 @@ export async function refreshSession(token?: string): Promise<SessionResponse> {
 }
 
 export async function armBooking(request: ArmRequest): Promise<ArmResponse> {
-  const response = await fetch(apiUrl("/api/arm"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(request) });
+  const response = await authenticatedFetch(apiUrl("/api/arm"), { method: "POST", body: JSON.stringify(request) });
   if (!response.ok) {
     const error = await response.json().catch(() => null) as ApiError | null;
     throw new Error(error?.message ?? "This booking could not be armed.");
@@ -217,6 +234,25 @@ export async function fetchPnr(pnr: string): Promise<PnrResponse> {
     throw new Error(error?.message ?? "This reservation chart could not be loaded.");
   }
   return response.json() as Promise<PnrResponse>;
+}
+
+export async function fetchWalletBalance(): Promise<WalletBalanceResponse> {
+  const response = await authenticatedFetch(apiUrl("/api/wallet"));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "RailWallet could not be loaded.");
+  }
+  return response.json() as Promise<WalletBalanceResponse>;
+}
+
+export async function fetchTatkalWindow(trainId: string, classCode: string, date: string): Promise<TatkalWindowResponse> {
+  const params = new URLSearchParams({ trainId, classCode, date });
+  const response = await fetch(apiUrl("/api/window", params));
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as ApiError | null;
+    throw new Error(error?.message ?? "Tatkal window details could not be loaded.");
+  }
+  return response.json() as Promise<TatkalWindowResponse>;
 }
 
 export function stationLabel(name: string): string {

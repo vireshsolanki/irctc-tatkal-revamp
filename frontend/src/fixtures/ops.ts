@@ -1,6 +1,6 @@
 import type { FragmentationResponse, FragmentationRow, OpsDashboard, OpsLedgerEntry, OpsModeMetrics, OpsShard } from "@/lib/contract";
 
-const generatedAt = Date.parse("2026-08-26T09:41:00+05:30");
+const generatedAt = Date.parse("2026-08-28T09:41:00+05:30");
 
 const legacy: OpsModeMetrics = { requests: 26500, reqPerSecond: 46.2, allocations: 96, rejects: 26404, oversells: 0, ticketsSold: 84, paymentFailures: 5, compensations: 5 };
 const revamp: OpsModeMetrics = { requests: 21700, reqPerSecond: 51.8, allocations: 118, rejects: 21499, oversells: 0, ticketsSold: 104, paymentFailures: 4, compensations: 4 };
@@ -38,9 +38,9 @@ const reconciliationEntries: OpsLedgerEntry[] = [
 ];
 
 const shards: OpsShard[] = [
-  { key: "20686|2026-08-27|SL", trainNumber: "20686", classCode: "SL", journeyDate: "2026-08-27", updatedAt: generatedAt - 2000, sequence: 4821, occupiedLegs: 96, berths: 144, defaultStrategy: "greedy-nearest", frozen: false },
-  { key: "22998|2026-08-27|3A", trainNumber: "22998", classCode: "3A", journeyDate: "2026-08-27", updatedAt: generatedAt - 4000, sequence: 2210, occupiedLegs: 58, berths: 72, defaultStrategy: "greedy-nearest", frozen: false },
-  { key: "16588|2026-08-27|SL", trainNumber: "16588", classCode: "SL", journeyDate: "2026-08-27", updatedAt: generatedAt - 1500, sequence: 3312, occupiedLegs: 112, berths: 144, defaultStrategy: "fifo", frozen: false },
+  { key: "20686|2026-08-29|SL", trainNumber: "20686", classCode: "SL", journeyDate: "2026-08-29", updatedAt: generatedAt - 2000, sequence: 4821, occupiedLegs: 96, berths: 144, defaultStrategy: "greedy-nearest", frozen: false },
+  { key: "22998|2026-08-29|3A", trainNumber: "22998", classCode: "3A", journeyDate: "2026-08-29", updatedAt: generatedAt - 4000, sequence: 2210, occupiedLegs: 58, berths: 72, defaultStrategy: "greedy-nearest", frozen: false },
+  { key: "16588|2026-08-29|SL", trainNumber: "16588", classCode: "SL", journeyDate: "2026-08-29", updatedAt: generatedAt - 1500, sequence: 3312, occupiedLegs: 112, berths: 144, defaultStrategy: "fifo", frozen: false },
 ];
 
 export const opsDashboard: OpsDashboard = {
@@ -86,7 +86,7 @@ export const opsFragmentation: FragmentationResponse = {
   trainId: "20686",
   trainName: "GANDHIDHAM EXP",
   classCode: "SL",
-  date: "2026-08-27",
+  date: "2026-08-29",
   legs,
   rows: occupancyPatterns.map((pattern, index) => fragmentationRow(index, pattern)),
   generatedAt,

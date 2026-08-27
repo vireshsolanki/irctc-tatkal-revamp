@@ -30,7 +30,7 @@ func TestStoreContractMemory(t *testing.T) {
 	t.Parallel()
 	store := NewMemoryStore()
 	runStoreContractSuite(t, storeHarness{
-		store:       store,
+		store: store,
 		loadLedger: func(_ context.Context, key string) ([]LedgerEntry, error) {
 			store.mu.Lock()
 			defer store.mu.Unlock()
@@ -178,6 +178,69 @@ func runStoreContractSuite(t *testing.T, harness storeHarness) {
 			if got[i].ID != entries[i].ID {
 				t.Fatalf("loadLedger()[%d].ID = %q, want %q", i, got[i].ID, entries[i].ID)
 			}
+		}
+	})
+
+	t.Run("NextSequenceUniqueUnderConcurrency", func(t *testing.T) {
+		const workers = 32
+		const perWorker = 8
+
+		values := make(chan int64, workers*perWorker)
+		var wg sync.WaitGroup
+		for i := 0; i < workers; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for j := 0; j < perWorker; j++ {
+					next, err := harness.store.NextSequence(ctx, "pnr")
+					if err != nil {
+						t.Errorf("NextSequence() error = %v", err)
+						return
+					}
+					values <- next
+				}
+			}()
+		}
+		wg.Wait()
+		close(values)
+
+		seen := make(map[int64]struct{}, workers*perWorker)
+		for value := range values {
+			if _, ok := seen[value]; ok {
+				t.Fatalf("duplicate sequence value %d", value)
+			}
+			seen[value] = struct{}{}
+		}
+		want := workers * perWorker
+		if len(seen) != want {
+			t.Fatalf("unique sequence count = %d, want %d", len(seen), want)
+		}
+		for i := 1; i <= want; i++ {
+			if _, ok := seen[int64(i)]; !ok {
+				t.Fatalf("sequence value %d missing", i)
+			}
+		}
+	})
+
+	t.Run("PNRRoundTrip", func(t *testing.T) {
+		record := PNRRecord{
+			PNR:            "PNR0000000042",
+			IdempotencyKey: "idem-pnr-42",
+			Payload:        []byte(`{"fare":615}`),
+			UpdatedAt:      time.Date(2026, time.August, 27, 10, 0, 0, 0, time.UTC),
+		}
+		if err := harness.store.SavePNR(ctx, record); err != nil {
+			t.Fatalf("SavePNR() error = %v", err)
+		}
+		got, ok, err := harness.store.GetPNR(ctx, record.PNR)
+		if err != nil {
+			t.Fatalf("GetPNR() error = %v", err)
+		}
+		if !ok {
+			t.Fatal("GetPNR() ok = false, want true")
+		}
+		if got.PNR != record.PNR || got.IdempotencyKey != record.IdempotencyKey || string(got.Payload) != string(record.Payload) {
+			t.Fatalf("GetPNR() = %+v, want %+v", got, record)
 		}
 	})
 

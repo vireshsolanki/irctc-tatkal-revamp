@@ -2,16 +2,20 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
 	"time"
 
+	"tatkal/internal/accounts"
 	"tatkal/internal/booking"
+	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
 
 const quotaTatkal = "Tatkal"
+const railWalletMethodPrimary = "railwallet-primary"
 
 const (
 	msgPaymentFail      = "The payment handoff did not finish."
@@ -23,10 +27,20 @@ const (
 	msgSoldOut      = "Seats for this train were taken at confirm time."
 	recoverySoldOut = "Pick another day or class — your passengers stay saved."
 
-	msgChartFrozen = "Booking for this train and date has closed."
+	msgChartFrozen   = "Booking for this train and date has closed."
+	msgWindowNotOpen = "Tatkal booking is not open for this train yet."
+
+	msgQueuePending      = "Your queue slot is not open yet."
+	recoveryQueuePending = "Keep the Ready Room open and try again in a moment."
 
 	msgPnrNotFound      = "This PNR could not be found."
 	recoveryPnrNotFound = "Check the number or make a new booking."
+
+	msgPaymentMethodRequired   = "Choose a payment method before the booking window opens."
+	recoveryPaymentMethodSetup = "Save a payment method, then retry this booking."
+
+	msgInsufficientFunds      = "This payment method could not cover the fare."
+	recoveryInsufficientFunds = "Add more RailwayCoins or choose another saved method."
 )
 
 type passengerJSON struct {
@@ -69,24 +83,49 @@ type bookingResult struct {
 // engine only tracks tickets by idempotency key; the gateway holds the
 // passenger/quota/fare details the frontend PNR page needs.
 type pnrRecord struct {
-	idemKey          string
-	passengers       []passengerJSON
-	quota            string
-	farePerPassenger int
-	bookedAt         int64
-	trainNumber      string
-	classCode        string
-	date             string
+	IdemKey          string          `json:"idemKey"`
+	Passengers       []passengerJSON `json:"passengers"`
+	Quota            string          `json:"quota"`
+	FarePerPassenger int             `json:"farePerPassenger"`
+	BookedAt         int64           `json:"bookedAt"`
+	TrainNumber      string          `json:"trainNumber"`
+	ClassCode        string          `json:"classCode"`
+	Date             string          `json:"date"`
 }
 
-func (g *Gateway) storePNR(pnr string, record pnrRecord) {
+func (g *Gateway) storePNR(ctx context.Context, pnr string, record pnrRecord) {
 	g.pnrIndex.Store(pnr, record)
+	if g == nil || g.store == nil {
+		return
+	}
+	payload, err := json.Marshal(record)
+	if err != nil {
+		return
+	}
+	_ = g.store.SavePNR(ctx, store.PNRRecord{
+		PNR:            pnr,
+		IdempotencyKey: record.IdemKey,
+		Payload:        payload,
+		UpdatedAt:      time.Now().UTC(),
+	})
 }
 
-func (g *Gateway) loadPNR(pnr string) (pnrRecord, bool) {
+func (g *Gateway) loadPNR(ctx context.Context, pnr string) (pnrRecord, bool) {
 	value, ok := g.pnrIndex.Load(pnr)
 	if !ok {
-		return pnrRecord{}, false
+		if g == nil || g.store == nil {
+			return pnrRecord{}, false
+		}
+		record, ok, err := g.store.GetPNR(ctx, pnr)
+		if err != nil || !ok || len(record.Payload) == 0 {
+			return pnrRecord{}, false
+		}
+		var cached pnrRecord
+		if err := json.Unmarshal(record.Payload, &cached); err != nil {
+			return pnrRecord{}, false
+		}
+		g.pnrIndex.Store(pnr, cached)
+		return cached, true
 	}
 	return value.(pnrRecord), true
 }
@@ -130,6 +169,16 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 		writeEnvelope(w, http.StatusBadRequest, "This date could not be read.", "Pick a date from the results list.")
 		return
 	}
+	window := g.resolveWindow(profile, class.Code, journeyDate)
+	switch window.State {
+	case "upcoming":
+		openAt := time.UnixMilli(window.OpensAt).In(g.location).Format("Mon, 02 Jan 2006 15:04 MST")
+		writeEnvelope(w, http.StatusConflict, msgWindowNotOpen, "Return after "+openAt+".")
+		return
+	case "closed":
+		writeEnvelope(w, http.StatusConflict, msgChartFrozen, recoverySoldOut)
+		return
+	}
 
 	claims, err := g.tokens.Verify(req.Token, g.now())
 	if err != nil {
@@ -142,10 +191,37 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
 		return
 	}
+	if accessClaims, ok := g.verifyAccessToken(r); ok && accessClaims.Sub != claims.Subject {
+		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
+		return
+	}
+	if g.revamp.OrderPolicy() == booking.OrderRandomised && !admission.Admit(claims.QueuePosition, g.now()) {
+		g.writeBookError(w, booking.ErrAdmissionPending)
+		return
+	}
 
 	autoWaitlist := true
 	if req.AutoWaitlist != nil {
 		autoWaitlist = *req.AutoWaitlist
+	}
+	amountPaise := int64(req.FarePerPassenger) * 100 * int64(len(req.Passengers))
+	paymentToken := ""
+	if g.wallet != nil {
+		if !validRailWalletMethod(req.PaymentMethodID) {
+			writeEnvelope(w, http.StatusBadRequest, msgPaymentMethodRequired, recoveryPaymentMethodSetup)
+			return
+		}
+		ttl := time.Until(claims.ExpiresAt)
+		if ttl <= 0 {
+			writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
+			return
+		}
+		authorization, err := g.wallet.Authorize(r.Context(), claims.Subject, amountPaise, ttl, "gateway-book:"+req.IdempotencyKey)
+		if err != nil {
+			g.writeWalletError(w, err)
+			return
+		}
+		paymentToken = authorization.Token
 	}
 
 	bookingReq := booking.Request{
@@ -155,9 +231,10 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 		DestinationCode: profile.ToCode,
 		JourneyDate:     journeyDate,
 		UserID:          claims.Subject,
-		AmountPaise:     int64(req.FarePerPassenger) * 100 * int64(len(req.Passengers)),
+		AmountPaise:     amountPaise,
 		IdempotencyKey:  req.IdempotencyKey,
 		BookingToken:    req.Token,
+		PaymentToken:    paymentToken,
 		AutoWaitlist:    autoWaitlist,
 	}
 
@@ -179,6 +256,9 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 
 	fare := req.FarePerPassenger * len(req.Passengers)
 	bookedAt := g.now().UnixMilli()
+	if cached, ok := g.loadPNR(r.Context(), ticket.PNR); ok && cached.IdemKey == req.IdempotencyKey && cached.BookedAt > 0 {
+		bookedAt = cached.BookedAt
+	}
 
 	switch ticket.Status {
 	case booking.StatusConfirmed:
@@ -187,15 +267,15 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 			writeEnvelope(w, http.StatusServiceUnavailable, msgPaymentFail, recoveryPaymentFail)
 			return
 		}
-		g.storePNR(ticket.PNR, pnrRecord{
-			idemKey:          req.IdempotencyKey,
-			passengers:       req.Passengers,
-			quota:            quotaTatkal,
-			farePerPassenger: req.FarePerPassenger,
-			bookedAt:         bookedAt,
-			trainNumber:      profile.Number,
-			classCode:        class.Code,
-			date:             req.Date,
+		g.storePNR(r.Context(), ticket.PNR, pnrRecord{
+			IdemKey:          req.IdempotencyKey,
+			Passengers:       req.Passengers,
+			Quota:            quotaTatkal,
+			FarePerPassenger: req.FarePerPassenger,
+			BookedAt:         bookedAt,
+			TrainNumber:      profile.Number,
+			ClassCode:        class.Code,
+			Date:             req.Date,
 		})
 		writeJSON(w, http.StatusCreated, bookingResult{
 			PNR:            ticket.PNR,
@@ -211,15 +291,15 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 			BookedAt:       bookedAt,
 		})
 	case booking.StatusWaitlisted:
-		g.storePNR(ticket.PNR, pnrRecord{
-			idemKey:          req.IdempotencyKey,
-			passengers:       req.Passengers,
-			quota:            quotaTatkal,
-			farePerPassenger: req.FarePerPassenger,
-			bookedAt:         bookedAt,
-			trainNumber:      profile.Number,
-			classCode:        class.Code,
-			date:             req.Date,
+		g.storePNR(r.Context(), ticket.PNR, pnrRecord{
+			IdemKey:          req.IdempotencyKey,
+			Passengers:       req.Passengers,
+			Quota:            quotaTatkal,
+			FarePerPassenger: req.FarePerPassenger,
+			BookedAt:         bookedAt,
+			TrainNumber:      profile.Number,
+			ClassCode:        class.Code,
+			Date:             req.Date,
 		})
 		writeJSON(w, http.StatusAccepted, bookingResult{
 			PNR:              ticket.PNR,
@@ -243,17 +323,42 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func validRailWalletMethod(paymentMethodID string) bool {
+	switch strings.TrimSpace(paymentMethodID) {
+	case railWalletMethodPrimary, "wallet-primary":
+		return true
+	default:
+		return false
+	}
+}
+
 func (g *Gateway) writeBookError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, token.ErrInvalidToken), errors.Is(err, token.ErrExpiredToken), errors.Is(err, token.ErrSpentToken):
 		writeEnvelope(w, http.StatusUnauthorized, msgReArm, recoveryReArm)
 	case errors.Is(err, booking.ErrChartFrozen):
 		writeEnvelope(w, http.StatusConflict, msgChartFrozen, recoverySoldOut)
-	case errors.Is(err, booking.ErrSoldOut), errors.Is(err, booking.ErrOriginBudgetExhausted), errors.Is(err, booking.ErrAdmissionPending):
+	case errors.Is(err, booking.ErrAdmissionPending):
+		w.Header().Set("Retry-After", "1")
+		writeEnvelope(w, http.StatusServiceUnavailable, msgQueuePending, recoveryQueuePending)
+	case errors.Is(err, booking.ErrSoldOut), errors.Is(err, booking.ErrOriginBudgetExhausted):
 		writeEnvelope(w, http.StatusConflict, msgSoldOut, recoverySoldOut)
 	case errors.Is(err, booking.ErrBusy):
 		w.Header().Set("Retry-After", "1")
 		writeEnvelope(w, http.StatusServiceUnavailable, "The booking queue is catching its breath.", "Try again in a moment.")
+	default:
+		writeEnvelope(w, http.StatusServiceUnavailable, msgPaymentFail, recoveryPaymentFail)
+	}
+}
+
+func (g *Gateway) writeWalletError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, accounts.ErrInsufficientFunds):
+		writeEnvelope(w, http.StatusConflict, msgInsufficientFunds, recoveryInsufficientFunds)
+	case errors.Is(err, accounts.ErrWalletNotFound):
+		writeEnvelope(w, http.StatusBadRequest, msgPaymentMethodRequired, recoveryPaymentMethodSetup)
+	case errors.Is(err, accounts.ErrIdempotencyConflict), errors.Is(err, accounts.ErrHoldExpired), errors.Is(err, accounts.ErrHoldCaptured), errors.Is(err, accounts.ErrHoldReleased):
+		writeEnvelope(w, http.StatusServiceUnavailable, msgPaymentFail, recoveryPaymentFail)
 	default:
 		writeEnvelope(w, http.StatusServiceUnavailable, msgPaymentFail, recoveryPaymentFail)
 	}
@@ -290,19 +395,19 @@ func (g *Gateway) handlePNR(w http.ResponseWriter, r *http.Request) {
 	applyLatency(r)
 
 	pnr := r.PathValue("pnr")
-	record, ok := g.loadPNR(pnr)
+	record, ok := g.loadPNR(r.Context(), pnr)
 	if !ok {
 		writeEnvelope(w, http.StatusNotFound, msgPnrNotFound, recoveryPnrNotFound)
 		return
 	}
 
-	ticket, ticketErr, found := g.revamp.Get(record.idemKey)
+	ticket, ticketErr, found := g.revamp.Get(record.IdemKey)
 	if !found || ticketErr != nil {
 		writeEnvelope(w, http.StatusNotFound, msgPnrNotFound, recoveryPnrNotFound)
 		return
 	}
 
-	profile, ok := g.byNumber[record.trainNumber]
+	profile, ok := g.byNumber[record.TrainNumber]
 	if !ok {
 		writeEnvelope(w, http.StatusNotFound, msgPnrNotFound, recoveryPnrNotFound)
 		return
@@ -326,14 +431,14 @@ func (g *Gateway) handlePNR(w http.ResponseWriter, r *http.Request) {
 	berth := 0
 	if ticket.Status == booking.StatusConfirmed {
 		status = "confirmed"
-		if c, s, coachErr := profile.CoachFor(record.classCode, ticket.Berth); coachErr == nil {
+		if c, s, coachErr := profile.CoachFor(record.ClassCode, ticket.Berth); coachErr == nil {
 			coach, berth = c, s
 		}
 	}
 
-	passengers := make([]pnrPassengerJSON, 0, len(record.passengers))
-	for _, p := range record.passengers {
-		passengers = append(passengers, pnrPassengerJSON{Name: p.Name, Type: p.Type, Fare: record.farePerPassenger})
+	passengers := make([]pnrPassengerJSON, 0, len(record.Passengers))
+	for _, p := range record.Passengers {
+		passengers = append(passengers, pnrPassengerJSON{Name: p.Name, Type: p.Type, Fare: record.FarePerPassenger})
 	}
 
 	resp := pnrResponse{
@@ -341,9 +446,9 @@ func (g *Gateway) handlePNR(w http.ResponseWriter, r *http.Request) {
 		TrainID:     profile.Number,
 		TrainName:   strings.ToUpper(profile.Name),
 		TrainNumber: profile.Number,
-		ClassCode:   record.classCode,
-		Quota:       record.quota,
-		Date:        record.date,
+		ClassCode:   record.ClassCode,
+		Quota:       record.Quota,
+		Date:        record.Date,
 		From:        strings.ToUpper(fromStop.Name),
 		To:          strings.ToUpper(toStop.Name),
 		Departure:   fromStop.Time,
@@ -352,8 +457,8 @@ func (g *Gateway) handlePNR(w http.ResponseWriter, r *http.Request) {
 		Coach:       coach,
 		Berth:       berth,
 		Passengers:  passengers,
-		Fare:        record.farePerPassenger * len(record.passengers),
-		BookedAt:    record.bookedAt,
+		Fare:        record.FarePerPassenger * len(record.Passengers),
+		BookedAt:    record.BookedAt,
 	}
 	if status == "waitlisted" {
 		resp.WaitlistPosition = ticket.WaitlistPosition

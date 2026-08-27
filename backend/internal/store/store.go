@@ -73,6 +73,13 @@ type LedgerEntry struct {
 	Metadata       map[string]string `json:"metadata,omitempty"`
 }
 
+type PNRRecord struct {
+	PNR            string    `json:"pnr"`
+	IdempotencyKey string    `json:"idempotency_key"`
+	Payload        []byte    `json:"payload,omitempty"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
 type Store interface {
 	EnsureShard(ctx context.Context, spec ShardSpec) error
 	LoadShard(ctx context.Context, spec ShardSpec) (ShardState, error)
@@ -85,6 +92,9 @@ type Store interface {
 	GetIdempotency(ctx context.Context, key string) (IdempotencyRecord, bool, error)
 	SaveIdempotency(ctx context.Context, record IdempotencyRecord) error
 	DeleteIdempotency(ctx context.Context, key string) error
+	NextSequence(ctx context.Context, name string) (int64, error)
+	SavePNR(ctx context.Context, record PNRRecord) error
+	GetPNR(ctx context.Context, pnr string) (PNRRecord, bool, error)
 	AppendLedger(ctx context.Context, entry LedgerEntry) error
 	Health(ctx context.Context) Health
 }

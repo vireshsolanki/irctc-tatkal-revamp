@@ -8,7 +8,7 @@ backend. If the two ever disagree, fix the backend to `contract.ts`.
 > Maintenance note: this document describes the integration contract; `frontend/src/lib/contract.ts` remains the typed source of truth.
 
 **Integration rule:** every frontend call is prefixed with `NEXT_PUBLIC_API_BASE`.
-The local app uses the Go backend at `http://localhost:8090`; authentication
+The local app uses the Go backend at `http://localhost:8080`; authentication
 never falls back to a Next.js mock route.
 
 ## Endpoint status
@@ -17,6 +17,8 @@ never falls back to a Next.js mock route.
 | --- | --- | --- |
 | `/api/trains` | GET | **Live.** Called by `/trains`, `/ready`, `/book`, `/pnr` via one shared query. |
 | `/api/time` | GET | Helper ready (`fetchTime`). Clock currently server-rendered; this becomes the clock source once `API_BASE` is set. |
+| `/api/window` | GET | **Live.** Returns the Tatkal opening/closing window for a selected train, class, and journey date. |
+| `/api/wallet` | GET | **Live.** Returns the signed-in user's RailWallet balance and held amount. |
 | `/api/book` | POST | Seam ready (`submitBooking`). Client simulates 650 ms locally until `API_BASE` is set, then POSTs for real. |
 | `/api/pnr/{pnr}` | GET | Contract ready (`fetchPnr`). PNR page currently derives from the last booking; can render purely from this endpoint later. |
 | `/api/session` | GET | Contract ready (`fetchSession`). It verifies the bearer access token. |
@@ -143,17 +145,21 @@ The one call the whole product is built around. Everything (passengers, berth
 preference, payment method) is collected **before** 10:00; this request is the
 single confirm. **Never charge before this call** — the UI promises it.
 
+For example, a journey departing on **Saturday, August 29, 2026** opens for
+Tatkal on **Friday, August 28, 2026 at 10:00 IST**. The frontend stages the
+request before that moment, checks RailWallet balance, and only then submits.
+
 **Request body** — `BookingRequest`:
 
 ```json
 {
   "trainId": "20686",
   "classCode": "SL",
-  "date": "2026-08-24",
+  "date": "2026-08-29",
   "passengers": [
     { "id": "anita", "name": "Anita Rao", "age": 34, "type": "Adult" }
   ],
-  "paymentMethodId": "upi-anita",
+  "paymentMethodId": "railwallet-primary",
   "farePerPassenger": 680,
   "fail": false
 }
@@ -162,6 +168,8 @@ single confirm. **Never charge before this call** — the UI promises it.
 - `farePerPassenger` is the armed fare the user saw. The backend is the
   authority — if the final `BookingResult.fare` differs, the UI shows yours.
 - `fail` is a demo flag (forces the error path); ignore it in production.
+- `paymentMethodId` identifies the pre-funded internal RailWallet method. The
+  wallet must already hold enough RailwayCoins before this call.
 
 **201 response** — `BookingResult`:
 
@@ -170,7 +178,7 @@ single confirm. **Never charge before this call** — the UI promises it.
   "pnr": "demo",
   "trainId": "20686",
   "classCode": "SL",
-  "date": "2026-08-24",
+  "date": "2026-08-29",
   "quota": "Tatkal",
   "passengerCount": 1,
   "fare": 680,
@@ -209,7 +217,7 @@ the sole source, which also makes PNRs shareable across devices.
   "trainNumber": "20686",
   "classCode": "SL",
   "quota": "Tatkal",
-  "date": "2026-08-24",
+  "date": "2026-08-29",
   "from": "YESVANTPUR JN",
   "to": "SURAT",
   "departure": "00:03",
@@ -224,6 +232,68 @@ the sole source, which also makes PNRs shareable across devices.
 ```
 
 - **404** + error envelope for an unknown PNR.
+
+---
+
+## 4.1 `GET /api/window` — Tatkal timing for a journey
+
+The frontend uses this to drive the Ready Room countdown and to verify the
+selected journey is still within its Tatkal booking window.
+
+**Query params**
+
+| Param | Required | Semantics |
+| --- | --- | --- |
+| `trainId` | yes | Train number, for example `20686`. |
+| `classCode` | yes | Booking class, for example `SL`. |
+| `date` | yes | Journey date at the boarding origin, `yyyy-MM-dd`. |
+
+**200 response**
+
+```json
+{
+  "trainId": "20686",
+  "classCode": "SL",
+  "date": "2026-08-29",
+  "bookingDate": "2026-08-28",
+  "opensAt": 1787881800000,
+  "closesAt": 1787932380000,
+  "state": "upcoming",
+  "source": "railway-feed",
+  "rule": "Imported from the upstream railway booking-window feed."
+}
+```
+
+- `source` is `railway-feed` when an upstream window feed entry exists and
+  `timetable-rule` when the backend falls back to the standard Tatkal rule.
+- `state` is `upcoming`, `open`, or `closed`.
+
+**Errors:** `400` + error envelope for incomplete or invalid journey details.
+
+---
+
+## 4.2 `GET /api/wallet` — RailWallet balance
+
+The frontend calls this after login so the user knows before the Tatkal bell
+whether enough RailwayCoins are present for the staged booking.
+
+**Auth:** bearer access token required.
+
+**200 response**
+
+```json
+{
+  "userId": "user_000001",
+  "availablePaise": 300000,
+  "heldPaise": 0,
+  "currency": "INR"
+}
+```
+
+**Errors**
+- `401` when the user is not signed in.
+- `404` when no RailWallet exists for the signed-in user.
+- `503` when the account plane cannot serve the read.
 
 ---
 

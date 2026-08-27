@@ -33,7 +33,7 @@ export function PnrConfirmation({ id }: { id: string }) {
     ?? savedPassengers.slice(0, count).map((passenger) => ({ key: passenger.id, name: passenger.name, type: passenger.type, fare: farePerPassenger ?? 0 }));
   const berth = pnrData ? { coach: pnrData.coach, berth: pnrData.berth } : lastBooking ? { coach: lastBooking.coach, berth: lastBooking.berth } : illustrativeBerth;
   const quota = pnrData?.quota ?? lastBooking?.quota ?? "Tatkal";
-  const bookedAt = pnrData?.bookedAt ?? lastBooking?.bookedAt ?? query.data?.generatedAt ?? Date.now();
+  const bookedAt = pnrData?.bookedAt ?? lastBooking?.bookedAt ?? query.data?.generatedAt ?? departureDate.getTime();
   const status: BookingStatus = pnrData?.status ?? lastBooking?.status ?? "confirmed";
   const waitlistPosition = pnrData?.waitlistPosition ?? lastBooking?.waitlistPosition;
   const pill = statusPill(status);

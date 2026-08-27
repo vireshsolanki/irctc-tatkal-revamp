@@ -5,7 +5,10 @@ Parameters:
   EnvironmentName:
     Type: String
     Default: tatkal-local
-  AppImage:
+  FrontendImage:
+    Type: String
+    Default: nginx:alpine
+  BackendImage:
     Type: String
     Default: nginx:alpine
   QueueName:
@@ -98,6 +101,27 @@ Resources:
     Properties:
       ClusterName: !Sub ${EnvironmentName}-cluster
 
+  ApplicationLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub ${EnvironmentName}-alb
+      Scheme: internet-facing
+      SecurityGroups:
+        - !Ref ServiceSecurityGroup
+      Subnets:
+        - !Ref PublicSubnetA
+        - !Ref PublicSubnetB
+
+  HttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ApplicationLoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref FrontendTargetGroup
+
   LogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -147,10 +171,72 @@ Resources:
         deadLetterTargetArn: !GetAtt DeadLetterQueue.Arn
         maxReceiveCount: 5
 
-  TaskDefinition:
+  BackendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-api
+      Port: 8080
+      Protocol: HTTP
+      TargetType: ip
+      VpcId: !Ref Vpc
+      HealthCheckEnabled: true
+      HealthCheckPath: /healthz
+
+  FrontendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-web
+      Port: 3000
+      Protocol: HTTP
+      TargetType: ip
+      VpcId: !Ref Vpc
+
+  ApiRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref HttpListener
+      Priority: 100
+      Conditions:
+        - Field: path-pattern
+          PathPatternConfig:
+            Values:
+              - /api/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref BackendTargetGroup
+
+  AuthRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref HttpListener
+      Priority: 110
+      Conditions:
+        - Field: path-pattern
+          PathPatternConfig:
+            Values:
+              - /auth/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref BackendTargetGroup
+
+  HealthRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref HttpListener
+      Priority: 120
+      Conditions:
+        - Field: path-pattern
+          PathPatternConfig:
+            Values:
+              - /healthz
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref BackendTargetGroup
+
+  BackendTaskDefinition:
     Type: AWS::ECS::TaskDefinition
     Properties:
-      Family: !Sub ${EnvironmentName}-task
+      Family: !Sub ${EnvironmentName}-api-task
       Cpu: '256'
       Memory: '512'
       NetworkMode: awsvpc
@@ -159,15 +245,17 @@ Resources:
       ExecutionRoleArn: !GetAtt ExecutionRole.Arn
       TaskRoleArn: !GetAtt TaskRole.Arn
       ContainerDefinitions:
-        - Name: tatkal
-          Image: !Ref AppImage
+        - Name: tatkal-api
+          Image: !Ref BackendImage
           Essential: true
           PortMappings:
-            - ContainerPort: 80
+            - ContainerPort: 8080
               Protocol: tcp
           Environment:
             - Name: TATKAL_SQS_QUEUE
               Value: !Ref QueueName
+            - Name: TATKAL_ADDR
+              Value: :8080
           LogConfiguration:
             LogDriver: awslogs
             Options:
@@ -175,16 +263,72 @@ Resources:
               awslogs-region: ap-south-1
               awslogs-stream-prefix: ecs
 
-  Service:
+  FrontendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-web-task
+      Cpu: '256'
+      Memory: '512'
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ContainerDefinitions:
+        - Name: tatkal-web
+          Image: !Ref FrontendImage
+          Essential: true
+          PortMappings:
+            - ContainerPort: 3000
+              Protocol: tcp
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: ap-south-1
+              awslogs-stream-prefix: ecs
+
+  BackendService:
     Type: AWS::ECS::Service
     DependsOn:
       - Cluster
+      - ApiRule
+      - AuthRule
+      - HealthRule
     Properties:
       Cluster: !Ref Cluster
-      ServiceName: !Sub ${EnvironmentName}-service
+      ServiceName: !Sub ${EnvironmentName}-api
       LaunchType: FARGATE
       DesiredCount: 1
-      TaskDefinition: !Ref TaskDefinition
+      TaskDefinition: !Ref BackendTaskDefinition
+      LoadBalancers:
+        - ContainerName: tatkal-api
+          ContainerPort: 8080
+          TargetGroupArn: !Ref BackendTargetGroup
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          SecurityGroups:
+            - !Ref ServiceSecurityGroup
+          Subnets:
+            - !Ref PublicSubnetA
+            - !Ref PublicSubnetB
+
+  FrontendService:
+    Type: AWS::ECS::Service
+    DependsOn:
+      - Cluster
+      - HttpListener
+    Properties:
+      Cluster: !Ref Cluster
+      ServiceName: !Sub ${EnvironmentName}-web
+      LaunchType: FARGATE
+      DesiredCount: 1
+      TaskDefinition: !Ref FrontendTaskDefinition
+      LoadBalancers:
+        - ContainerName: tatkal-web
+          ContainerPort: 3000
+          TargetGroupArn: !Ref FrontendTargetGroup
       NetworkConfiguration:
         AwsvpcConfiguration:
           AssignPublicIp: ENABLED
@@ -197,9 +341,13 @@ Resources:
 Outputs:
   ClusterName:
     Value: !Ref Cluster
-  ServiceName:
-    Value: !Ref Service
+  BackendServiceName:
+    Value: !Ref BackendService
+  FrontendServiceName:
+    Value: !Ref FrontendService
   QueueUrl:
     Value: !Ref SettlementQueue
   DeadLetterQueueUrl:
     Value: !Ref DeadLetterQueue
+  PublicUrl:
+    Value: !Sub http://${ApplicationLoadBalancer.DNSName}

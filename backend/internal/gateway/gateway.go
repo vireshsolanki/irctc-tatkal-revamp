@@ -20,9 +20,12 @@ import (
 	// keeps time.LoadLocation("Asia/Kolkata") reliable everywhere.
 	_ "time/tzdata"
 
+	authsvc "tatkal/internal/auth"
 	"tatkal/internal/booking"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
+	"tatkal/internal/payment"
+	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
 
@@ -33,13 +36,16 @@ const defaultAppOrigin = "http://localhost:3000,http://127.0.0.1:3000"
 // comma-separated allowlist; the first entry is the fallback when a request
 // carries no Origin header.
 type Config struct {
-	Registry  *booking.InventoryRegistry
-	Revamp    *booking.RevampService
-	Metrics   *metrics.Registry
-	Tokens    *token.Service
-	Trains    []inventory.TrainProfile
-	AppOrigin string
-	Clock     func() time.Time
+	Registry       *booking.InventoryRegistry
+	Revamp         *booking.RevampService
+	Metrics        *metrics.Registry
+	Tokens         *token.Service
+	Trains         []inventory.TrainProfile
+	AppOrigin      string
+	Clock          func() time.Time
+	Auth           *authsvc.Service
+	Wallet         payment.WalletManager
+	WindowFeedPath string
 }
 
 // Gateway serves the frontend-facing /api/* surface.
@@ -54,6 +60,10 @@ type Gateway struct {
 	clock      func() time.Time
 	location   *time.Location
 	sessions   SessionProvider
+	auth       *authsvc.Service
+	wallet     payment.WalletManager
+	store      store.Store
+	windows    *windowPlanner
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -115,6 +125,11 @@ func New(cfg Config) (*Gateway, error) {
 		origins = strings.Split(defaultAppOrigin, ",")
 	}
 
+	windows, err := loadWindowPlanner(location, cfg.WindowFeedPath)
+	if err != nil {
+		return nil, err
+	}
+
 	gw := &Gateway{
 		registry:   cfg.Registry,
 		revamp:     cfg.Revamp,
@@ -125,6 +140,10 @@ func New(cfg Config) (*Gateway, error) {
 		appOrigins: origins,
 		clock:      clock,
 		location:   location,
+		auth:       cfg.Auth,
+		wallet:     cfg.Wallet,
+		store:      cfg.Registry.Store(),
+		windows:    windows,
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 
@@ -155,6 +174,8 @@ func (g *Gateway) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/trains", g.handleTrains)
 	mux.HandleFunc("GET /api/time", g.handleTime)
+	mux.HandleFunc("GET /api/window", g.handleWindow)
+	mux.HandleFunc("GET /api/wallet", g.handleWallet)
 	mux.HandleFunc("POST /api/book", g.handleBook)
 	mux.HandleFunc("GET /api/pnr/{pnr}", g.handlePNR)
 	mux.HandleFunc("GET /api/session", g.handleSessionGet)

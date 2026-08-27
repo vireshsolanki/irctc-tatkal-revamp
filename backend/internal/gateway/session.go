@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"tatkal/internal/booking"
 	"tatkal/internal/token"
 )
 
@@ -106,6 +107,13 @@ func bearerToken(r *http.Request) string {
 
 func (g *Gateway) handleSessionGet(w http.ResponseWriter, r *http.Request) {
 	applyLatency(r)
+	if claims, ok := g.verifyAccessToken(r); ok {
+		writeJSON(w, http.StatusOK, toSessionResponseJSON(SessionState{
+			State:     sessionStateWarm,
+			ExpiresAt: claims.ExpiresAt,
+		}))
+		return
+	}
 	result, _ := g.sessions.State(r.Context(), bearerToken(r), g.now())
 	writeJSON(w, http.StatusOK, toSessionResponseJSON(result))
 }
@@ -155,18 +163,31 @@ func (g *Gateway) handleArm(w http.ResponseWriter, r *http.Request) {
 	now := g.now()
 	expiresAt := now.Add(armTTL)
 	subject := fmt.Sprintf("guest-%d", g.guestSeq.Add(1))
+	if g.auth != nil {
+		claims, ok := g.verifyAccessToken(r)
+		if !ok {
+			writeEnvelope(w, http.StatusUnauthorized, msgSignInRequired, recoverySignInRequired)
+			return
+		}
+		subject = claims.Sub
+	}
+	queuePosition := 0
+	admission := g.revamp.Admission()
+	if g.revamp.OrderPolicy() == booking.OrderRandomised && admission != nil {
+		queuePosition = admission.IssuePosition()
+	}
 	tok, err := g.tokens.Issue(token.Claims{
-		Subject:     subject,
-		ClassCode:   req.ClassCode,
-		Entitlement: armEntitlement,
-		ExpiresAt:   expiresAt,
+		Subject:       subject,
+		ClassCode:     req.ClassCode,
+		Entitlement:   armEntitlement,
+		QueuePosition: queuePosition,
+		ExpiresAt:     expiresAt,
 	})
 	if err != nil {
 		writeEnvelope(w, http.StatusServiceUnavailable, "The Ready Room could not be armed.", "Try again in a moment.")
 		return
 	}
 
-	admission := g.revamp.Admission()
 	beacon, ok := "", false
 	if admission != nil {
 		beacon, ok = admission.Current()

@@ -437,6 +437,96 @@ func TestRevampServiceChartFreezeCancelsWaitlist(t *testing.T) {
 	}
 }
 
+func TestRevampServiceChartFreezeReleaseToWaitlistPromotesAvailableSeat(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{DataDir: t.TempDir(), SnapshotEvery: 1})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	gateway, err := payment.NewMockGateway(0, 0, 1)
+	if err != nil {
+		t.Fatalf("NewMockGateway() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second)
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	seatToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
+	waitToken, _ := tokens.Issue(token.Claims{Subject: "user-2", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
+
+	_, err = service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-seat-release",
+		BookingToken:    seatToken,
+	})
+	if err != nil {
+		t.Fatalf("seat Book() error = %v", err)
+	}
+	seatFinal, err := service.Wait(context.Background(), "idem-seat-release")
+	if err != nil {
+		t.Fatalf("Wait(seat) error = %v", err)
+	}
+	if seatFinal.Status != StatusConfirmed {
+		t.Fatalf("seatFinal.Status = %q, want %q", seatFinal.Status, StatusConfirmed)
+	}
+
+	waitlisted, err := service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-2",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-wait-release",
+		BookingToken:    waitToken,
+		AutoWaitlist:    true,
+	})
+	if err != nil {
+		t.Fatalf("waitlisted Book() error = %v", err)
+	}
+	if waitlisted.Status != StatusWaitlisted {
+		t.Fatalf("waitlisted.Status = %q, want %q", waitlisted.Status, StatusWaitlisted)
+	}
+
+	shard, err := registry.ShardFor(train.Number, "SL", now)
+	if err != nil {
+		t.Fatalf("ShardFor() error = %v", err)
+	}
+	if err := shard.Release(seatFinal.OriginCode, seatFinal.Berth, seatFinal.Mask, "test_pre_freeze_release"); err != nil {
+		t.Fatalf("Release() error = %v", err)
+	}
+
+	if err := service.FreezeChart(context.Background(), train.Number, "SL", now, true); err != nil {
+		t.Fatalf("FreezeChart() error = %v", err)
+	}
+
+	waitFinal, err := service.Wait(context.Background(), "idem-wait-release")
+	if err != nil {
+		t.Fatalf("Wait(waitlisted) error = %v", err)
+	}
+	if waitFinal.Status != StatusConfirmed {
+		t.Fatalf("waitFinal.Status = %q, want %q", waitFinal.Status, StatusConfirmed)
+	}
+	if waitFinal.WaitlistPosition != 0 {
+		t.Fatalf("waitFinal.WaitlistPosition = %d, want 0", waitFinal.WaitlistPosition)
+	}
+}
+
 func TestRevampServiceRandomisedAdmissionPending(t *testing.T) {
 	t.Parallel()
 
@@ -582,7 +672,7 @@ func TestRevampServiceWalletSettlementCapturesHold(t *testing.T) {
 
 	now := time.Now().UTC()
 	bookingToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
-	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour)
+	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour, "wallet-capture-auth")
 	if err != nil {
 		t.Fatalf("Authorize() error = %v", err)
 	}
@@ -651,7 +741,7 @@ func TestRevampServiceWalletSettlementReleaseOnFailure(t *testing.T) {
 
 	now := time.Now().UTC()
 	bookingToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
-	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour)
+	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour, "wallet-release-auth")
 	if err != nil {
 		t.Fatalf("Authorize() error = %v", err)
 	}

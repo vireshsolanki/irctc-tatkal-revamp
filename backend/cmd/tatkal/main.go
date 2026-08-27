@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -132,12 +133,15 @@ func main() {
 	// Frontend-facing /api/* gateway (contract.ts surface). The auth agent's
 	// SessionProvider slots in via gatewaypkg.Config when the auth plane lands.
 	frontendGateway, err := gatewaypkg.New(gatewaypkg.Config{
-		Registry:  registry,
-		Revamp:    revamp,
-		Metrics:   metricsRegistry,
-		Tokens:    tokenService,
-		Trains:    trains,
-		AppOrigin: getenv("P10_APP_ORIGIN", ""),
+		Registry:       registry,
+		Revamp:         revamp,
+		Metrics:        metricsRegistry,
+		Tokens:         tokenService,
+		Trains:         trains,
+		AppOrigin:      getenv("P10_APP_ORIGIN", ""),
+		Auth:           authService,
+		Wallet:         wallet,
+		WindowFeedPath: getenv("TATKAL_WINDOW_FEED_FILE", filepath.Join(filepath.Dir(*seedDir), "windows", "tatkal-window-feed.json")),
 	})
 	if err != nil {
 		log.Fatalf("create frontend gateway: %v", err)

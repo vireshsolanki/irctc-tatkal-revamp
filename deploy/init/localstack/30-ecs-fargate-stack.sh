@@ -9,4 +9,5 @@ awslocal cloudformation deploy \
     EnvironmentName=tatkal-local \
     QueueName="${TATKAL_SQS_QUEUE:-tatkal-settlement}" \
     DeadLetterQueueName="${TATKAL_SQS_DLQ:-tatkal-settlement-dlq}" \
-    AppImage=nginx:alpine >/dev/null
+    FrontendImage=nginx:alpine \
+    BackendImage=nginx:alpine >/dev/null

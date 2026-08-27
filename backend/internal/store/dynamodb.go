@@ -279,8 +279,8 @@ func (s *DynamoDBStore) ClaimIdempotency(ctx context.Context, key string, ttl ti
 	record.UpdatedAt = now
 
 	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
-		TableName: aws.String(s.tableName),
-		Item:      idempotencyItem(record),
+		TableName:           aws.String(s.tableName),
+		Item:                idempotencyItem(record),
 		ConditionExpression: aws.String("attribute_not_exists(PK) OR expiresAt <= :now"),
 		ExpressionAttributeValues: map[string]types.AttributeValue{
 			":now": &types.AttributeValueMemberN{Value: strconv.FormatInt(now.Unix(), 10)},
@@ -350,6 +350,92 @@ func (s *DynamoDBStore) DeleteIdempotency(ctx context.Context, key string) error
 	return nil
 }
 
+func (s *DynamoDBStore) NextSequence(ctx context.Context, name string) (int64, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return 0, fmt.Errorf("store: sequence name is required")
+	}
+
+	output, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+		TableName: aws.String(s.tableName),
+		Key: map[string]types.AttributeValue{
+			"PK": &types.AttributeValueMemberS{Value: sequencePK(name)},
+			"SK": &types.AttributeValueMemberS{Value: "COUNTER"},
+		},
+		UpdateExpression: aws.String("ADD seq :one SET updatedAt = :updated"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":one":     &types.AttributeValueMemberN{Value: "1"},
+			":updated": &types.AttributeValueMemberS{Value: time.Now().UTC().Format(time.RFC3339Nano)},
+		},
+		ReturnValues: types.ReturnValueUpdatedNew,
+	})
+	if err != nil {
+		return 0, fmt.Errorf("store: increment sequence %s: %w", name, err)
+	}
+	return parseInt(output.Attributes["seq"]), nil
+}
+
+func (s *DynamoDBStore) SavePNR(ctx context.Context, record PNRRecord) error {
+	record.PNR = strings.TrimSpace(record.PNR)
+	if record.PNR == "" {
+		return fmt.Errorf("store: pnr is required")
+	}
+	if record.UpdatedAt.IsZero() {
+		record.UpdatedAt = time.Now().UTC()
+	}
+
+	item := map[string]types.AttributeValue{
+		"PK":             &types.AttributeValueMemberS{Value: pnrPK(record.PNR)},
+		"SK":             &types.AttributeValueMemberS{Value: "RECORD"},
+		"pnr":            &types.AttributeValueMemberS{Value: record.PNR},
+		"idempotencyKey": &types.AttributeValueMemberS{Value: record.IdempotencyKey},
+		"updatedAt":      &types.AttributeValueMemberS{Value: record.UpdatedAt.UTC().Format(time.RFC3339Nano)},
+	}
+	if len(record.Payload) > 0 {
+		item["payload"] = &types.AttributeValueMemberB{Value: record.Payload}
+	}
+
+	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName: aws.String(s.tableName),
+		Item:      item,
+	})
+	if err != nil {
+		return fmt.Errorf("store: save pnr %s: %w", record.PNR, err)
+	}
+	return nil
+}
+
+func (s *DynamoDBStore) GetPNR(ctx context.Context, pnr string) (PNRRecord, bool, error) {
+	pnr = strings.TrimSpace(pnr)
+	if pnr == "" {
+		return PNRRecord{}, false, nil
+	}
+
+	item, err := s.ddb.GetItem(ctx, &dynamodb.GetItemInput{
+		TableName: aws.String(s.tableName),
+		Key: map[string]types.AttributeValue{
+			"PK": &types.AttributeValueMemberS{Value: pnrPK(pnr)},
+			"SK": &types.AttributeValueMemberS{Value: "RECORD"},
+		},
+		ConsistentRead: aws.Bool(true),
+	})
+	if err != nil {
+		return PNRRecord{}, false, fmt.Errorf("store: get pnr %s: %w", pnr, err)
+	}
+	if item.Item == nil {
+		return PNRRecord{}, false, nil
+	}
+	record := PNRRecord{
+		PNR:            parseString(item.Item["pnr"]),
+		IdempotencyKey: parseString(item.Item["idempotencyKey"]),
+		Payload:        parseBytes(item.Item["payload"]),
+	}
+	if updatedAt := parseString(item.Item["updatedAt"]); updatedAt != "" {
+		record.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updatedAt)
+	}
+	return record, true, nil
+}
+
 func (s *DynamoDBStore) AppendLedger(ctx context.Context, entry LedgerEntry) error {
 	payload, err := json.Marshal(entry.Metadata)
 	if err != nil {
@@ -409,6 +495,14 @@ func idemPK(key string) string {
 
 func ledgerPK(key string) string {
 	return "LEDGER#" + key
+}
+
+func sequencePK(name string) string {
+	return "SEQ#" + name
+}
+
+func pnrPK(pnr string) string {
+	return "PNR#" + pnr
 }
 
 func ledgerSK(entry LedgerEntry) string {

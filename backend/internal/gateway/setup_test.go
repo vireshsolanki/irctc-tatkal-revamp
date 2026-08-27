@@ -107,13 +107,14 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 	}
 
 	gw, err := New(Config{
-		Registry:  registry,
-		Revamp:    revamp,
-		Metrics:   metricsRegistry,
-		Tokens:    tokens,
-		Trains:    trains,
-		AppOrigin: testAppOrigin,
-		Clock:     clock,
+		Registry:       registry,
+		Revamp:         revamp,
+		Metrics:        metricsRegistry,
+		Tokens:         tokens,
+		Trains:         trains,
+		AppOrigin:      testAppOrigin,
+		Clock:          clock,
+		WindowFeedPath: defaultGatewayWindowFeed(t, trains),
 	})
 	if err != nil {
 		t.Fatalf("gateway.New() error = %v", err)
@@ -133,6 +134,40 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 		paymentGateway: mockGateway,
 		server:         server,
 	}
+}
+
+func defaultGatewayWindowFeed(t *testing.T, trains []inventory.TrainProfile) string {
+	t.Helper()
+
+	dates := []string{
+		"2026-08-21",
+		"2026-08-24",
+		"2026-08-25",
+		"2026-08-27",
+		"2026-08-28",
+		"2026-09-05",
+		"2026-09-06",
+	}
+	entries := make([]windowFeedEntry, 0, len(trains)*len(dates))
+	opensAt := fixedNow.Add(-time.Minute).Format(time.RFC3339)
+	closesAt := fixedNow.Add(time.Hour).Format(time.RFC3339)
+	for _, train := range trains {
+		for _, class := range train.Classes {
+			for _, date := range dates {
+				entries = append(entries, windowFeedEntry{
+					TrainID:     train.Number,
+					ClassCode:   class.Code,
+					Date:        date,
+					BookingDate: date,
+					OpensAt:     opensAt,
+					ClosesAt:    closesAt,
+					Source:      windowSourceFeed,
+					Rule:        "Gateway test override window.",
+				})
+			}
+		}
+	}
+	return writeGatewayWindowFeed(t, entries...)
 }
 
 func (h *harness) url(path string) string {
@@ -164,6 +199,11 @@ func computeProof(beacon, tok, idempotencyKey string) string {
 
 func doRequest(t *testing.T, method, url string, body any) *http.Response {
 	t.Helper()
+	return doRequestWithHeaders(t, method, url, body, nil)
+}
+
+func doRequestWithHeaders(t *testing.T, method, url string, body any, headers map[string]string) *http.Response {
+	t.Helper()
 	var reader io.Reader
 	if body != nil {
 		raw, err := json.Marshal(body)
@@ -178,6 +218,9 @@ func doRequest(t *testing.T, method, url string, body any) *http.Response {
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	for key, value := range headers {
+		req.Header.Set(key, value)
 	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
