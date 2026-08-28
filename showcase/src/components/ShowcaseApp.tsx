@@ -10,12 +10,11 @@ import { ProductThinking } from "@/features/thinking/ProductThinking";
 import { VideoExperience } from "@/features/video/VideoExperience";
 import { sections, SystemExplorer } from "@/features/system/SystemExplorer";
 import { tourSteps, type TourStep } from "@/features/tour/steps";
+import { defaultRepositoryURL, defaultVideoURL } from "@/lib/showcase";
 import type { DemoScenario, ShowcaseTab, SystemSection, VideoConfig } from "@/types/showcase";
 
 const isSection = (value: string | null): value is SystemSection => sections.some((section) => section.id === value);
 const isTab = (value: string | null): value is ShowcaseTab => ["demo", "thinking", "system", "engineering", "video"].includes(value ?? "");
-const defaultVideoURL = "/platform-10-demo.mp4";
-const defaultRepositoryURL = "https://github.com/vireshsolanki/irctc-tatkal-revamp";
 
 /** Where the tour is standing, so it only rewrites the URL when the location actually changes. */
 type TourPlace = { tab: ShowcaseTab; section: SystemSection; scenario?: string | null };

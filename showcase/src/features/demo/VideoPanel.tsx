@@ -49,7 +49,7 @@ export function VideoPanel({ config }: { config: VideoConfig }) {
         <span className="evidence-badge evidence-implemented">Recorded evidence</span>
       </div>
       <div className="video-frame" data-video-state={media.type}>
-        {media.type === "native" && <video controls preload="metadata" poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
+        {media.type === "native" && <video controls preload="auto" playsInline poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
         {media.type === "embed" && <iframe src={media.src} title="Platform 10 backend walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
         {(media.type === "none" || media.type === "invalid") && (
           <div className="video-placeholder">
