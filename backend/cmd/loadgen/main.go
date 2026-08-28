@@ -93,6 +93,7 @@ func main() {
 		date        = flag.String("date", "", "journey date YYYY-MM-DD (default: tomorrow)")
 		rampMS      = flag.Int("ramp-ms", 1000, "spread arrivals over this window; 0 = all at once")
 		trainPool   = flag.Int("train-pool", 40, "how many trains the load is concentrated on")
+		concurrency = flag.Int("concurrency", 4000, "simultaneous in-flight users; 0 = one goroutine per user")
 		out         = flag.String("out", "reports/loadtest.json", "output JSON path")
 		timeout     = flag.Duration("timeout", 30*time.Second, "per-request timeout")
 		seed        = flag.Int64("seed", 42, "RNG seed; fixed so runs are reproducible")
@@ -115,32 +116,57 @@ func main() {
 	client := &http.Client{
 		Timeout: *timeout,
 		Transport: &http.Transport{
-			MaxIdleConns:        *users + 1000,
-			MaxIdleConnsPerHost: *users + 1000,
+			MaxIdleConns:        *concurrency + 256,
+			MaxIdleConnsPerHost: *concurrency + 256,
 			MaxConnsPerHost:     0, // unlimited; we want the server to push back, not us
 			IdleConnTimeout:     90 * time.Second,
 			DisableCompression:  true,
 		},
 	}
 
+	// Logical users are decoupled from simultaneous connections. Real Tatkal has
+	// tens of thousands of users but they do not each hold a socket open for the
+	// whole window — they arrive, act, and leave. Modelling it as one goroutine
+	// per user exhausts the client's ephemeral ports long before the server is
+	// stressed, so we would be measuring our own socket budget instead.
+	workers := *concurrency
+	if workers <= 0 || workers > *users {
+		workers = *users
+	}
+	log.Printf("driving %d logical users through %d concurrent connections", *users, workers)
+
 	records := make([]record, *users)
+	queue := make(chan int, workers*2)
 	var wg sync.WaitGroup
 	start := time.Now()
 
-	for i := 0; i < *users; i++ {
+	for w := 0; w < workers; w++ {
 		wg.Add(1)
-		go func(idx int) {
+		go func() {
 			defer wg.Done()
-			rng := rand.New(rand.NewSource(*seed + int64(idx)))
-
-			// Spread arrivals across the ramp so the burst has a realistic shape
-			// instead of every goroutine unblocking on the same scheduler tick.
-			if *rampMS > 0 {
-				time.Sleep(time.Duration(rng.Intn(*rampMS)) * time.Millisecond)
+			for idx := range queue {
+				rng := rand.New(rand.NewSource(*seed + int64(idx)))
+				records[idx] = runUser(client, *url, idx, *date, profiles, rng, start)
 			}
-			records[idx] = runUser(client, *url, idx, *date, profiles, rng, start)
-		}(i)
+		}()
 	}
+
+	// Feed the queue across the ramp so arrivals have a burst shape rather than
+	// all unblocking on one scheduler tick.
+	go func() {
+		defer close(queue)
+		gap := time.Duration(0)
+		if *rampMS > 0 && *users > 0 {
+			gap = time.Duration(*rampMS) * time.Millisecond / time.Duration(*users)
+		}
+		for i := 0; i < *users; i++ {
+			queue <- i
+			if gap > 0 {
+				time.Sleep(gap)
+			}
+		}
+	}()
+
 	wg.Wait()
 	elapsed := time.Since(start)
 

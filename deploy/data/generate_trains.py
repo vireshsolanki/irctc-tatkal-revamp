@@ -30,6 +30,22 @@ CLASS_MAP = {
     "first_class":("FC",  1, 26, 1.20,  450),
 }
 TATKAL_PREMIUM = 1.30  # 30% of basic fare for all classes above second sitting
+
+# Real Tatkal quota per coach, per Railway Board rules. Tatkal is a SLICE of the
+# rake, not the whole train — seeding full coaches understates contention by an
+# order of magnitude and makes any load result meaningless.
+#   SL        10% of coach accommodation
+#   3A / CC   6 berths per coach
+#   2A        4 berths per coach
+# First AC and Executive carry NO Tatkal quota at all (IRCTC Tatkal FAQ).
+TATKAL_PER_COACH = {
+    "SL": lambda b: max(1, round(b * 0.10)),
+    "3A": lambda b: 6,
+    "2A": lambda b: 4,
+    "CC": lambda b: 6,
+    "FC": lambda b: 2,
+}
+NO_TATKAL = {"1A", "EC"}
 MAX_LEGS = 63  # one uint64 per berth, leaving headroom
 
 
@@ -94,6 +110,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--limit", type=int, default=300)
     ap.add_argument("--min-stops", type=int, default=6)
+    ap.add_argument("--tatkal-quota", action="store_true",
+                    help="seed only the real Tatkal slice of each rake")
+    ap.add_argument("--max-stations", type=int, default=0,
+                    help="greedily pick trains until about this many stations are covered")
     args = ap.parse_args()
 
     trains = load(args.src, "trains.json")
@@ -128,14 +148,19 @@ def main():
         for flag, (code, coaches, berths, rate, floor) in CLASS_MAP.items():
             if int(p.get(flag) or 0) <= 0:
                 continue
+            if args.tatkal_quota and code in NO_TATKAL:
+                continue  # no Tatkal quota exists in these classes
+            per_coach = berths
+            if args.tatkal_quota:
+                per_coach = TATKAL_PER_COACH.get(code, lambda b: max(1, round(b * 0.10)))(berths)
             fare = int(max(floor, round(distance * rate)) * TATKAL_PREMIUM)
             classes.append({
                 "code": code,
                 "fare": fare,
-                "coaches": [{"id": f"{code}{i+1}", "berths": berths} for i in range(coaches)],
+                "coaches": [{"id": f"{code}{i+1}", "berths": per_coach} for i in range(coaches)],
             })
         if not classes:
-            stats["no_reserved_class"] += 1
+            stats["no_tatkal_class" if args.tatkal_quota else "no_reserved_class"] += 1
             continue
 
         out.append({
@@ -153,10 +178,24 @@ def main():
     # Stratified sample across route length. Taking only the longest routes would
     # produce a monoculture; real load mixes short hops with end-to-end runs, and
     # the fragmentation behaviour we care about only shows up in that mix.
-    out.sort(key=lambda t: len(t["stops"]))
-    if len(out) > args.limit:
-        step = len(out) / args.limit
-        out = [out[int(i * step)] for i in range(args.limit)]
+    if args.max_stations:
+        # Greedy set cover: repeatedly take the train adding the most unseen
+        # stations, so the network spans the country instead of N trains all
+        # running the same corridor.
+        out.sort(key=lambda t: len(t["stops"]), reverse=True)
+        covered, picked = set(), []
+        while out and len(picked) < args.limit:
+            best = max(out, key=lambda t: len({x["code"] for x in t["stops"]} - covered))
+            gained = {x["code"] for x in best["stops"]} - covered
+            covered |= gained
+            picked.append(best)
+            out.remove(best)
+        out = picked
+    else:
+        out.sort(key=lambda t: len(t["stops"]))
+        if len(out) > args.limit:
+            step = len(out) / args.limit
+            out = [out[int(i * step)] for i in range(args.limit)]
 
     os.makedirs(args.out, exist_ok=True)
     for t in out:
@@ -168,7 +207,11 @@ def main():
     print(f"wrote {len(out)} trains -> {args.out}")
     print(f"  legs      min={min(legs)} max={max(legs)} mean={sum(legs)/len(legs):.1f}")
     print(f"  berths    {berths:,} across {sum(len(t['classes']) for t in out)} train-classes")
+    stations = {x["code"] for t in out for x in t["stops"]}
+    print(f"  mode      {'REAL TATKAL QUOTA' if args.tatkal_quota else 'full rake'}")
+    print(f"  stations  {len(stations):,} distinct")
     print(f"  zones     {len(set(t['zone'] for t in out))}")
+    print(f"  classes   {sorted({c['code'] for t in out for c in t['classes']})}")
     print(f"  skipped   {dict(stats)}")
 
 

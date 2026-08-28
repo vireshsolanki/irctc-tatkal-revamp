@@ -1,0 +1,27 @@
+# Load-test environment overlay.
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build app
+#
+# Differences from the default stack, all deliberate:
+#   * 50 real trains at REAL Tatkal quota (4,378 berths) instead of the 6-train demo seed
+#   * order=randomised, with admission waves TUNED TO INVENTORY (docs/09 §8.3) —
+#     a wave larger than the berth count consumes all inventory in wave one and
+#     randomisation then changes nothing
+#   * hackathon mode keeps the Tatkal window open so a run is not gated on the
+#     real 10:00 / 11:00 clock
+#
+# Everything else — DynamoDB, Postgres, Redis, S3, SQS — is the real path.
+version: "3.8"
+services:
+  app:
+    environment:
+      TATKAL_SEED_DIR: /app/testdata/trains-prod
+      TATKAL_ORDER_POLICY: randomised
+      TATKAL_WAVE_SIZE: "4"
+      TATKAL_WAVE_EVERY_MS: "200"
+      TATKAL_HACKATHON_MODE: "true"
+    deploy:
+      resources:
+        limits:
+          cpus: "6"
+          memory: 2G

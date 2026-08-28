@@ -133,67 +133,126 @@ Makefile                   ← TO CREATE: up · test · bench · load · down
 
 | Milestone | Status |
 |---|---|
-| **M0** clear the decks | 🟡 Hardening done; **cluster + legacy still present, auth missing** |
-| **M1** storage | ✅ `store` interface + memory/DynamoDB, wired into booking, idempotency with TTL, `/healthz` warm-aware |
-| **M2** hot path | ✅ Allocation-free, bounded settler pool, benchmarks green |
-| **M3** account plane | 🟡 `accounts` + `otp` exist and `boundary_test.go` enforces isolation — **but zero tests** |
-| **M4** infrastructure | 🟡 Dockerfile, compose (localstack 3.7 / postgres 16 / redis 7), deploy/init — **no Makefile** |
-| **M5** proof | 🔴 Not started — no JMeter plans |
+| **M0** clear the decks | ✅ `cluster` + legacy deleted, auth enforced, HTTP hardened |
+| **M1** storage | ✅ `store` interface + memory/DynamoDB, idempotency with TTL, `/healthz` warm-aware |
+| **M2** hot path | ✅ Allocation-free (**89.14 ns/op, 0 allocs/op**), bounded settler pool |
+| **M3** account plane | 🟡 `accounts` + `otp` wired, `boundary_test.go` enforces isolation — **still zero tests** |
+| **M4** infrastructure | ✅ Full stack runs: LocalStack (DynamoDB/Streams/S3/SQS), Postgres, Redis, app, frontend |
+| **M5** proof | 🟡 Load harness + results at 10k/20k **on memory only** — see §Next |
+
+### The production environment now exists — use it
+
+```bash
+docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build app
+```
+
+| Component | State |
+|---|---|
+| **Trains** | `backend/testdata/trains-prod/` — **50 real trains** from [datameet/railways](https://github.com/datameet/railways), **real Tatkal quota** (SL 10%/coach, 3A+CC 6/coach, 2A 4/coach, no 1A), **4,378 berths, 3,175 stations, 17 zones** |
+| **Also available** | `trains-real/` — 300 trains at full-rake inventory, for throughput rather than scarcity |
+| **Users** | Postgres loaded: **50,006 users · 107,974 passengers · 91,042 consent records · 72,839 booking history rows · 41,044 KYC-verified** |
+| **Store** | `TATKAL_STORE_DRIVER=dynamodb` against LocalStack — **the real path, not memory** |
+| **Policy** | `order=randomised`, `TATKAL_WAVE_SIZE=4`, `TATKAL_WAVE_EVERY_MS=200` |
+| Endpoints | app `:8080` · frontend `:3000` · LocalStack `:4566` |
+
+Regenerate either dataset with `deploy/data/generate_trains.py`; regenerate the population with `deploy/data/generate_users.py`.
+
+> **On "real" user data.** The trains, stations, routes, distances and class composition are genuinely real. The *people* are realistic synthetic identities, and must stay that way — seeding actual passenger PII would breach the DPDP Act and the Aadhaar Act. **Aadhaar is stored only as a salted SHA-256 hash; the number is never generated.** What is real is the shape: regional name distributions, valid Indian mobile prefixes, family group sizes, KYC/consent distributions, and history against the real trains.
 
 ---
 
 ## Do this next — in order
 
-### 1. 🔴 Finish M0 — it is the only thing left that is actively misleading
-- **Delete `internal/cluster`** entirely, and its wiring in `main.go`. It simulates an ownership model that DynamoDB conditional writes made unnecessary. Anyone reading the repo will think it is real.
-- **Delete `internal/booking/legacy.go` + tests**, the `mode` flag, `resolveMode`, the `case "legacy"` branch, `defaultMode`.
-- Keep the comparison as `OrderPolicy` (`arrival` | `randomised`) on the one code path.
+> **The honest gap.** Every number in `docs/09-engineering.md` was measured on the **in-memory store, single process, no infrastructure**. The DynamoDB / Postgres / Redis path has never been load-tested, and the frontend has never been driven end-to-end under load. Tasks 1 and 2 close that.
 
-### 2. 🔴 Auth on privileged endpoints
-`/tokens/issue` is unauthenticated. **Anyone can mint a token with any subject and any entitlement, which bypasses the entire identity layer the fairness thesis rests on.** Same for `/chart/freeze`.
+### 1. 🔴 50k load test on the FULL stack
 
-Add an `adminOnly` middleware checking a key from env. Do not put token issuance on the public listener.
+The environment is up and configured (§Where we are). Run against `:8080`, which is **DynamoDB-backed**, not memory.
 
-*(It does not block load testing — it makes testing easier. It absolutely blocks deployment.)*
+```bash
+cd backend && go run ./cmd/loadgen \
+  -url http://localhost:8080 -users 50000 -trains testdata/trains-prod \
+  -train-pool 50 -concurrency 4000 -ramp-ms 10000 \
+  -out ../reports/loadtest-50k-dynamodb.json
+```
 
-### 3. 🔴 Tests for `internal/store`
-`store` is now the source of truth for idempotency and the ledger and **has no tests at all**. Load-testing the DynamoDB path before this produces failures nobody can attribute.
+**`-concurrency` is not optional at this scale.** Logical users are decoupled from sockets on purpose: one goroutine per user exhausts the client's ephemeral ports around 20k (`cannot assign requested address`) and you end up measuring your own socket budget instead of the server. Keep concurrency ≤ 4000 and raise `-ramp-ms` rather than raising concurrency.
 
-Write **one suite that runs against both implementations** — memory and DynamoDB-on-LocalStack. Cover: claim/idempotency race under concurrency, TTL expiry, `ConditionalCheckFailedException` handled as a lost CAS, ledger append ordering, snapshot round-trip.
+What to capture, in order of importance:
 
-Do the same for `accounts` and `otp`.
+1. **`duplicatePnrs` must be 0.** This is the whole correctness claim, now across a *distributed* CAS rather than an in-process one.
+2. **Failure mix.** `backpressure` is designed behaviour. `server_error` or `transport_error` are not — investigate before reporting.
+3. **Where DynamoDB latency lands** vs the ~5 ms design assumption, and whether LocalStack throttles.
+4. **p50/p95/p99** for arm and book separately.
 
-### 4. 🟡 `feedLimiter` — unbounded map behind a global mutex
-`api.go` `allowFeedRequest` never evicts keys and serialises every call. It only guards `/feed/availability`, so it does **not** block booking load tests — but fix it before load-testing the feed. Sharded buckets + periodic eviction, and a token bucket rather than a fixed window (a fixed window allows 2× the limit across a boundary).
+Then repeat with **Postgres and Redis stopped** (`docker-compose stop postgres redis`). **Bookings must still succeed** — the signed token carries identity, so the booking path never queries the account plane. If a booking test fails, something crept into the hot path and that is a P0 defect.
 
-### 5. 🔴 Wire the fairness mechanisms into the booking path
-**`internal/queue` and `internal/fairness` exist but are not imported by `internal/booking`.** They are reachable only as standalone endpoints, so **`POST /bookings` is still first-come-first-served** — the fastest HTTP request wins the berth.
+### 2. 🔴 End-to-end through the real frontend
 
-That makes **claims 2 and 3 unprovable** (`PLAN.md` §2): bots still gain from speed, and no station share is applied. See `docs/03-hld.md` §15.
+Playwright already exists (`e2e/`, `showcase/e2e/`). Frontend is on `:3000` against the live stack.
 
-- **② Randomised order** — assign a position at token issue, sign it into the token, admit in waves. This is the `OrderPolicy` (`arrival` | `randomised`) flag, which also restores the comparison legacy mode used to give us.
-- **③ Station share** — run `ProgressiveFill` **once per shard per window** to produce a per-origin budget; the allocator decrements it before attempting a berth. Pre-computed, so it costs nothing on the hot path.
+Drive a **real user journey through the UI** — browse trains, pick a journey, arm, book, see the PNR — while the 50k load runs underneath. That is the test nobody has done: the API holds up under load, but we have never confirmed a human can still complete a booking while it does.
 
-Neither is large. Both are the difference between a demo and the thesis.
+**Do not put login flows in the docs.** Exercise them in tests; keep them out of published documentation.
 
-**While you are in there, add the window beacon** (`docs/08-bot-defence.md` §3.3). The documented bot technique is pre-staging payloads before the window opens. Publish 32 random bytes at `GET /window/beacon` **at window open and never before**, require `SHA256(beacon ‖ token ‖ idempotency_key)` on every booking, and a pre-staged request becomes structurally invalid. Roughly an hour's work, and combined with randomised order it retires the whole documented playbook.
+### 3. 🔴 Model the real Tatkal windows
 
-### 6. 🔴 M5 — JMeter plans + Makefile
-T1–T8 from `PLAN.md` §13, plus the degradation run with Postgres and Redis stopped. `Makefile`: `up`, `test`, `bench`, `load`, `down`.
+Currently `TATKAL_HACKATHON_MODE=true` forces the window open, which is fine for a load run and wrong as a product model. Implement the real shape:
+
+| Window | Opens | Duration | Who |
+|---|---|---|---|
+| **AC** (2A/3A/CC/EC) | 10:00 IST | 10 minutes | public |
+| **Non-AC** (SL/FC/2S) | 11:00 IST | 10 minutes | public |
+| Agent / private-player window | after the public window closes | — | authorised agents |
+
+The 30-minute agent embargo already exists in policy (`docs/01-research-dossier.md` §2.6) — make it enforced, not documented. A load scenario should run all three phases back to back so the graphs show the AC burst, the lull, the non-AC burst, then agent traffic.
+
+### 4. 🔴 Wire the results into the showcase app
+
+`reports/loadtest-summary.json` is the contract — ~55 KB, already shaped for graphing. Every report carries `timeline` (40 buckets), `latencyHistogram`, `failures` by cause, `byOffice`, `byTrain`, `byLegSpan`, and `fairness.winnersByArrivalDecile`.
+
+Rebuild it after any run with `python3 deploy/data/summarise_reports.py`. **Do not hand-write numbers into the app** — read the JSON, so the showcase can never drift from what was actually measured.
+
+### 5. 🔴 Show the bot defence working, not just described
+
+Add a `-bot-fraction` mode to `loadgen` that makes some cohort behave like the documented tout software: pre-staged payloads, many identities driven from one operator, requests fired in the first milliseconds. Then graph:
+
+- **Bot win-rate under `order=arrival` vs `order=randomised`** — the whole thesis in one chart
+- **Beacon rejections** — pre-staged requests are structurally invalid (`docs/08-bot-defence.md` §3.3)
+- **Entitlement exhaustion** — one identity, one budget
+
+The framing that matters: *we did not out-run the bots, we removed the thing they are for.*
+
+### 6. 🟡 Tests for `internal/store`, `accounts`, `otp`
+All three still have **zero tests**, and `store` is now the source of truth for idempotency and the ledger. One suite, run against both the memory and DynamoDB implementations: idempotency race under concurrency, TTL expiry, `ConditionalCheckFailedException` treated as a lost CAS, ledger ordering, snapshot round-trip.
+
+### 7. 🟡 Known defects
+- **`TestPnrRoundTripAcrossGatewayInstances` fails** — hardcodes journey date `2026-08-28`, which has now arrived. Use relative dates.
+- **`TATKAL_WAVE_EVERY_MS` has no default**, so `waveEvery == 0` and the admission gate admits everyone — randomised ordering is silently inert. Give it a default, and derive `waveSize` from the shard's berth count rather than a constant.
+- **`feedLimiter`** is an unevicted map behind a global mutex, fixed-window (allows 2× across a boundary). Only guards `/feed/availability`, so it does not block booking load — fix before load-testing the feed.
+- **Max–min `ProgressiveFill` is still not on the booking path**, so per-station fairness remains unproven. Run it once per shard per window to produce a per-origin budget the allocator decrements.
 
 ---
 
 ## Load testing — how to run it
 
-**Booking load tests can start now** on the memory store. Nothing blocks them.
-
 ```bash
-TATKAL_STORE_DRIVER=memory ./tatkal -addr :8080 -payment-latency 3s
+# Full stack (DynamoDB + Postgres + Redis) — the real path
+docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build app
+cd backend && go run ./cmd/loadgen -url http://localhost:8080 -users 50000 \
+  -trains testdata/trains-prod -train-pool 50 -concurrency 4000 -ramp-ms 10000 \
+  -out ../reports/loadtest-50k-dynamodb.json
+
+# Rebuild the showcase feed
+python3 deploy/data/summarise_reports.py
 ```
 
-> 🔴 **Always set `-payment-latency` to something realistic (2–5s).** At the default of 0 the settler pool never exercises backpressure. With real latency, 32 workers and a 1024 buffer will saturate and shed — **that is correct behaviour**, but you must see it happen and size the pool deliberately rather than discover it on stage.
+> 🔴 **Set `-payment-latency` on the server to something realistic (2–5s)** when testing backpressure. At the default of 0 the settler pool never saturates, so 32 workers looks perfectly healthy right up until it isn't.
 
-Sequence: memory store first (proves claims 1, 2, 5 with no infrastructure) → write `store` tests → then LocalStack and the DynamoDB path.
+**Two sizing rules learned the hard way, both in `docs/09-engineering.md` §8:**
+
+1. **Wave size is tuned against inventory, not traffic.** With ~35 Tatkal berths per shard, a wave of 128 consumes everything in wave one and randomisation changes nothing. Measured: winners from the earliest 10% of arrivals went 100% → 85.8% → **11.4%** as the wave shrank.
+2. **Concurrency is tuned against the client's socket budget**, not the user count.
 
 ---
 
