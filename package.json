@@ -10,8 +10,8 @@
     "frontend:typecheck": "npm --prefix frontend run typecheck",
     "frontend:lint": "npm --prefix frontend run lint",
     "frontend:verify": "npm --prefix frontend run verify",
-    "e2e:test": "node e2e/reset-local-auth-state.mjs && npm --prefix frontend exec playwright test ../e2e/tests --config ../e2e/playwright.config.mjs --workers=1",
-    "e2e:test:headed": "node e2e/reset-local-auth-state.mjs && npm --prefix frontend exec playwright test ../e2e/tests --config ../e2e/playwright.config.mjs --workers=1 --headed",
+    "e2e:test": "node e2e/reset-local-auth-state.mjs && npm --prefix frontend exec -- playwright test e2e/tests --config e2e/playwright.config.mjs --workers=1",
+    "e2e:test:headed": "node e2e/reset-local-auth-state.mjs && npm --prefix frontend exec -- playwright test e2e/tests --config e2e/playwright.config.mjs --workers=1 --headed",
     "sst:dev": "sst dev",
     "sst:deploy": "sst deploy",
     "sst:remove": "sst remove"

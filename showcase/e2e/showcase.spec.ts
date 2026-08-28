@@ -134,12 +134,13 @@ test("the product demo no longer carries the film", async ({ page }) => {
   await expect(page.locator("video")).toHaveCount(0);
 });
 
-test("absent video uses the polished local placeholder on the film tab", async ({ page }) => {
-  test.skip(Boolean(process.env.NEXT_PUBLIC_DEMO_VIDEO_URL), "This assertion is for the environment-free export");
+test("the film tab renders the bundled local walkthrough by default", async ({ page }) => {
+  test.skip(Boolean(process.env.NEXT_PUBLIC_DEMO_VIDEO_URL), "This assertion is for the default bundled film");
   await page.goto("/?tab=video");
   const frame = page.locator("[data-video-state]");
-  await expect(frame).toHaveAttribute("data-video-state", "none");
-  await expect(frame).toContainText("Add the backend demo when it is ready");
+  await expect(frame).toHaveAttribute("data-video-state", "native");
+  await expect(frame.locator("video")).toHaveAttribute("aria-label", "Platform 10 backend walkthrough");
+  await expect(frame.locator("source")).toHaveAttribute("src", /platform-10-demo\.mp4$/);
 });
 
 test("configured direct video renders the native player", async ({ page }) => {
@@ -158,6 +159,13 @@ test("the film tab guides the evaluator back to the interactive demo", async ({ 
   await page.getByRole("button", { name: "Open interactive demo" }).click();
   await expect(page).toHaveURL(/tab=demo/);
   await expect(page.getByTestId("product-demo")).toBeVisible();
+});
+
+test("the product demo exposes a visible GitHub repo button", async ({ page }) => {
+  await page.goto("/?tab=demo");
+  const repoLink = page.getByRole("link", { name: "View GitHub repo" });
+  await expect(repoLink).toBeVisible();
+  await expect(repoLink).toHaveAttribute("href", "https://github.com/vireshsolanki/irctc-tatkal-revamp");
 });
 
 test("the product thinking tab leads with the thesis and links to the demo", async ({ page }) => {

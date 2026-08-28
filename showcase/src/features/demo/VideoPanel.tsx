@@ -7,6 +7,7 @@ type Media = { type: "native"; src: string } | { type: "embed"; src: string } | 
 
 export function resolveVideo(url?: string): Media {
   if (!url) return { type: "none" };
+  if (url.startsWith("/")) return /\.(mp4|webm)(?:$|\?)/i.test(url) ? { type: "native", src: url } : { type: "invalid" };
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return { type: "invalid" };

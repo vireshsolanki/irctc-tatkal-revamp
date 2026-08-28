@@ -115,6 +115,12 @@ func newWalletTestStore() *walletTestStore {
 	}
 }
 
+func (s *walletTestStore) SetCaptureErr(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.captureErr = err
+}
+
 func (s *walletTestStore) TopUpWallet(_ context.Context, topUp accounts.WalletTopUp) (accounts.WalletAccount, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

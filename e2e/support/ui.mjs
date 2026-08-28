@@ -32,6 +32,17 @@ export async function seedRefreshSession(page, refreshToken) {
   }, refreshToken);
 }
 
+export async function seedPlans(page, plans) {
+  await page.addInitScript((items) => {
+    window.localStorage.setItem("platform-10-plans", JSON.stringify({
+      state: {
+        plans: items,
+      },
+      version: 0,
+    }));
+  }, plans);
+}
+
 /**
  * v2 revamp: the multi-step Search → Trains → Ready Room → Book journey was
  * replaced by scheduled "plans" on `/` that open into a one-tap race screen

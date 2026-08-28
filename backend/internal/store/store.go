@@ -90,6 +90,7 @@ type Store interface {
 	LoadSnapshot(ctx context.Context, spec ShardSpec) (Snapshot, bool, error)
 	ClaimIdempotency(ctx context.Context, key string, ttl time.Duration, record IdempotencyRecord) (IdempotencyRecord, bool, error)
 	GetIdempotency(ctx context.Context, key string) (IdempotencyRecord, bool, error)
+	ListIdempotencyByStatus(ctx context.Context, status string, limit int) ([]IdempotencyRecord, error)
 	SaveIdempotency(ctx context.Context, record IdempotencyRecord) error
 	DeleteIdempotency(ctx context.Context, key string) error
 	NextSequence(ctx context.Context, name string) (int64, error)

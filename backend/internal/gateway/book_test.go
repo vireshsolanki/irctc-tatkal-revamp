@@ -12,15 +12,16 @@ import (
 func TestBookConfirmedMapsCoach(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "book-confirmed-1"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 
 	req := bookRequest{
 		TrainID:   "20686",
 		ClassCode: "SL",
-		Date:      "2026-08-24",
+		Date:      journeyDate,
 		Passengers: []passengerJSON{
 			{ID: "anita", Name: "Anita Rao", Age: 34, Type: "Adult"},
 		},
@@ -63,14 +64,15 @@ func TestBookConfirmedMapsCoach(t *testing.T) {
 func TestBookIdempotentReplayKeepsBookedAt(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "book-replay-stable"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "Replay Rider", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -105,14 +107,15 @@ func TestBookIdempotentReplayKeepsBookedAt(t *testing.T) {
 func TestBookBadProofRejected(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "book-bad-proof-1"
 
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -145,12 +148,13 @@ func TestBookBadProofRejected(t *testing.T) {
 func TestBookInvalidTokenRejected(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
 	idemKey := "book-bad-token-1"
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            "not-a-real-token",
@@ -179,11 +183,12 @@ func TestBookFailQueryParamShortCircuits(t *testing.T) {
 func TestBookFailBodyFieldShortCircuits(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Fail:             true,
@@ -234,11 +239,12 @@ func TestWriteBookErrorAdmissionPendingIsRetryable(t *testing.T) {
 func TestBookDefaultWaitlistedHasPosition(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
 
 	// 22998/2A has 46 physical berths but a much smaller per-origin fairness
 	// budget from YPR; filling it drives the shard into waitlist territory
 	// quickly regardless of the exact budget number.
-	_, waitlisted := h.fillToWaitlistBoundary("22998", "2A", "2026-08-24", 2565, "default-waitlist", 60)
+	_, waitlisted := h.fillToWaitlistBoundary("22998", "2A", journeyDate, 2565, "default-waitlist", 60)
 	if waitlisted.Status != "waitlisted" {
 		t.Fatalf("status = %q, want waitlisted", waitlisted.Status)
 	}
@@ -256,20 +262,21 @@ func TestBookDefaultWaitlistedHasPosition(t *testing.T) {
 func TestBookAutoWaitlistFalseSoldOut(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
 
 	// Drive the shard to its waitlist boundary first (default autoWaitlist).
-	h.fillToWaitlistBoundary("22998", "2A", "2026-08-24", 2565, "soldout-fill", 60)
+	h.fillToWaitlistBoundary("22998", "2A", journeyDate, 2565, "soldout-fill", 60)
 
 	// A fresh request with autoWaitlist:false must now be rejected outright
 	// instead of being queued.
-	arm := h.arm("22998", "2A", "2026-08-24")
+	arm := h.arm("22998", "2A", journeyDate)
 	idemKey := "soldout-final"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	autoWaitlist := false
 	req := bookRequest{
 		TrainID:          "22998",
 		ClassCode:        "2A",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 2565,
 		Token:            arm.Token,
@@ -292,14 +299,15 @@ func TestBookAutoWaitlistFalseSoldOut(t *testing.T) {
 func TestBookPaymentFailureRateGatewayReturns503(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{failureRate: 1})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "payment-fail-1"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -317,14 +325,15 @@ func TestBookPaymentFailureRateGatewayReturns503(t *testing.T) {
 func TestBookFreshIdempotencyKeyRetrySucceeds(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{failureRate: 1})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "retry-first-attempt"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -341,13 +350,13 @@ func TestBookFreshIdempotencyKeyRetrySucceeds(t *testing.T) {
 	// failed key would replay the stored failure) must now succeed.
 	h.paymentGateway.FailureRate = 0
 
-	arm2 := h.arm("20686", "SL", "2026-08-24")
+	arm2 := h.arm("20686", "SL", journeyDate)
 	idemKey2 := "retry-second-attempt"
 	proof2 := computeProof(arm2.Beacon, arm2.Token, idemKey2)
 	req2 := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm2.Token,
@@ -369,8 +378,9 @@ func TestBookFreshIdempotencyKeyRetrySucceeds(t *testing.T) {
 func TestBookPassengerCountValidation(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "too-many-passengers"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 
@@ -381,7 +391,7 @@ func TestBookPassengerCountValidation(t *testing.T) {
 	req := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       passengers,
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -398,15 +408,16 @@ func TestBookPassengerCountValidation(t *testing.T) {
 func TestBookTolerantDecoderIgnoresUnknownFields(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "book-unknown-fields"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 
 	payload := map[string]any{
 		"trainId":          "20686",
 		"classCode":        "SL",
-		"date":             "2026-08-24",
+		"date":             journeyDate,
 		"passengers":       []map[string]any{{"id": "p1", "name": "P One", "age": 30, "type": "Adult"}},
 		"farePerPassenger": 680,
 		"token":            arm.Token,

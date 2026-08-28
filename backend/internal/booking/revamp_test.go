@@ -11,6 +11,7 @@ import (
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
+	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
 
@@ -717,7 +718,7 @@ func TestRevampServiceWalletSettlementReleaseOnFailure(t *testing.T) {
 		t.Fatalf("NewInventoryRegistry() error = %v", err)
 	}
 	walletStore := newWalletTestStore()
-	walletStore.captureErr = context.DeadlineExceeded
+	walletStore.SetCaptureErr(accounts.ErrHoldExpired)
 	if _, err := walletStore.TopUpWallet(context.Background(), accounts.WalletTopUp{
 		ID:          "topup-3",
 		UserID:      "user-1",
@@ -775,5 +776,109 @@ func TestRevampServiceWalletSettlementReleaseOnFailure(t *testing.T) {
 	}
 	if balance.AvailablePaise != 1800 || balance.HeldPaise != 0 {
 		t.Fatalf("wallet balance = %+v, want available=1800 held=0", balance)
+	}
+}
+
+func TestRevampServiceRecoversPendingWalletSettlement(t *testing.T) {
+	t.Parallel()
+
+	train := TrainProfileForTest()
+	bookingStore := store.NewMemoryStore()
+	registry, err := NewInventoryRegistry([]inventory.TrainProfile{train}, RegistryOptions{
+		DataDir: t.TempDir(),
+		Store:   bookingStore,
+	})
+	if err != nil {
+		t.Fatalf("NewInventoryRegistry() error = %v", err)
+	}
+	walletStore := newWalletTestStore()
+	walletStore.SetCaptureErr(context.DeadlineExceeded)
+	if _, err := walletStore.TopUpWallet(context.Background(), accounts.WalletTopUp{
+		ID:          "topup-4",
+		UserID:      "user-1",
+		AmountPaise: 1800,
+		Reference:   "seed",
+	}); err != nil {
+		t.Fatalf("TopUpWallet() error = %v", err)
+	}
+	gateway, err := payment.NewWalletService("wallet-secret", walletStore)
+	if err != nil {
+		t.Fatalf("NewWalletService() error = %v", err)
+	}
+	tokens, err := token.NewService("secret")
+	if err != nil {
+		t.Fatalf("NewService() error = %v", err)
+	}
+	service, err := NewRevampService(registry, gateway, tokens, metrics.NewRegistry(), time.Second, RevampOptions{
+		SettlementRecoveryEvery: 20 * time.Millisecond,
+		SettlementRecoveryBatch: 8,
+	})
+	if err != nil {
+		t.Fatalf("NewRevampService() error = %v", err)
+	}
+
+	now := time.Now().UTC()
+	bookingToken, _ := tokens.Issue(token.Claims{Subject: "user-1", ClassCode: "SL", Entitlement: 1, ExpiresAt: now.Add(time.Hour)})
+	paymentAuth, err := gateway.Authorize(context.Background(), "user-1", 1000, time.Hour, "wallet-recovery-auth")
+	if err != nil {
+		t.Fatalf("Authorize() error = %v", err)
+	}
+
+	ticket, err := service.Book(context.Background(), Request{
+		TrainNumber:     train.Number,
+		ClassCode:       "SL",
+		OriginCode:      "AAA",
+		DestinationCode: "BBB",
+		JourneyDate:     now,
+		UserID:          "user-1",
+		AmountPaise:     1000,
+		IdempotencyKey:  "idem-wallet-recovery",
+		BookingToken:    bookingToken,
+		PaymentToken:    paymentAuth.Token,
+	})
+	if err != nil {
+		t.Fatalf("Book() error = %v", err)
+	}
+	if ticket.Status != StatusPending {
+		t.Fatalf("Book() status = %q, want %q", ticket.Status, StatusPending)
+	}
+
+	waitCtx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if _, err := service.Wait(waitCtx, "idem-wallet-recovery"); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("Wait() initial error = %v, want %v", err, context.DeadlineExceeded)
+	}
+
+	pending, pendingErr, ok := service.Get("idem-wallet-recovery")
+	if !ok {
+		t.Fatal("Get() ok = false, want true")
+	}
+	if pendingErr != nil {
+		t.Fatalf("Get() error = %v, want nil", pendingErr)
+	}
+	if pending.Status != StatusPending {
+		t.Fatalf("Get() status = %q, want %q", pending.Status, StatusPending)
+	}
+
+	walletStore.SetCaptureErr(nil)
+
+	finalDeadline := time.Now().Add(2 * time.Second)
+	for {
+		final, err := service.Wait(context.Background(), "idem-wallet-recovery")
+		if err == nil && final.Status == StatusConfirmed {
+			break
+		}
+		if time.Now().After(finalDeadline) {
+			t.Fatalf("pending booking did not recover: ticket=%+v err=%v", final, err)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+
+	balance, err := walletStore.WalletBalance(context.Background(), "user-1")
+	if err != nil {
+		t.Fatalf("WalletBalance() error = %v", err)
+	}
+	if balance.AvailablePaise != 800 || balance.HeldPaise != 0 {
+		t.Fatalf("wallet balance = %+v, want available=800 held=0", balance)
 	}
 }

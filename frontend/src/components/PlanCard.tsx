@@ -75,7 +75,7 @@ export function PlanCard({ plan, train, nowEpoch, onOpen }: PlanCardProps) {
       )}
 
       <span className="mt-4 flex min-h-11 w-full items-center justify-center rounded-xl bg-rail px-5 py-3 text-sm font-bold text-chrome">
-        Open plan
+        Open race
       </span>
     </motion.button>
   );

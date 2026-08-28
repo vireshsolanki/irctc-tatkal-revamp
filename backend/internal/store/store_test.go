@@ -125,6 +125,50 @@ func runStoreContractSuite(t *testing.T, harness storeHarness) {
 		}
 	})
 
+	t.Run("ListIdempotencyByStatusFiltersExpired", func(t *testing.T) {
+		pendingPayload := []byte(`{"ticket":{"status":"pending_payment"}}`)
+		if _, claimed, err := harness.store.ClaimIdempotency(ctx, "idem-pending-list", time.Minute, IdempotencyRecord{
+			Status:  "pending_payment",
+			Payload: pendingPayload,
+		}); err != nil {
+			t.Fatalf("ClaimIdempotency(pending) error = %v", err)
+		} else if !claimed {
+			t.Fatal("ClaimIdempotency(pending) claimed = false, want true")
+		}
+		if _, claimed, err := harness.store.ClaimIdempotency(ctx, "idem-confirmed-list", time.Minute, IdempotencyRecord{
+			Status: "confirmed",
+		}); err != nil {
+			t.Fatalf("ClaimIdempotency(confirmed) error = %v", err)
+		} else if !claimed {
+			t.Fatal("ClaimIdempotency(confirmed) claimed = false, want true")
+		}
+		if _, claimed, err := harness.store.ClaimIdempotency(ctx, "idem-expired-list", 50*time.Millisecond, IdempotencyRecord{
+			Status:  "pending_payment",
+			Payload: pendingPayload,
+		}); err != nil {
+			t.Fatalf("ClaimIdempotency(expired) error = %v", err)
+		} else if !claimed {
+			t.Fatal("ClaimIdempotency(expired) claimed = false, want true")
+		}
+		time.Sleep(80 * time.Millisecond)
+
+		records, err := harness.store.ListIdempotencyByStatus(ctx, "pending_payment", 16)
+		if err != nil {
+			t.Fatalf("ListIdempotencyByStatus() error = %v", err)
+		}
+		if len(records) == 0 {
+			t.Fatal("ListIdempotencyByStatus() returned 0 rows, want pending row")
+		}
+		for _, record := range records {
+			if record.Status != "pending_payment" {
+				t.Fatalf("ListIdempotencyByStatus() status = %q, want pending_payment", record.Status)
+			}
+			if record.Key == "idem-expired-list" {
+				t.Fatal("ListIdempotencyByStatus() returned expired row")
+			}
+		}
+	})
+
 	t.Run("ConditionalCheckFailedReturnsCurrentState", func(t *testing.T) {
 		first, err := harness.store.TryReserve(ctx, ReserveRequest{
 			ShardKey:          spec.Key,

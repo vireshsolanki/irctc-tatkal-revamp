@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useReducer } from "react";
-import { ArrowRight, CalendarCheck, CircleCheck, CircleDollarSign, Clock3, Hand, Pause, Play, RotateCcw, Ticket, UsersRound, WalletCards } from "lucide-react";
+import { ArrowRight, CalendarCheck, CircleCheck, CircleDollarSign, Clock3, Github, Hand, Pause, Play, RotateCcw, Ticket, UsersRound, WalletCards } from "lucide-react";
 import { journeyFixture } from "@/data/fixtures";
 import { isDemoScenario, scenarioDefinitions } from "@/data/scenarios";
 import { createDemoState, demoReducer } from "@/simulation/engine";
@@ -38,7 +38,7 @@ const stageCopy: Record<string, { label: string; detail: string }> = {
   compensate: { label: "Seat returned", detail: "The seat and reserved money go back through the normal path." },
 };
 
-export function DemoExperience({ initialScenario, onScenarioChange }: { initialScenario?: string | null; onScenarioChange: (scenario: DemoScenario) => void }) {
+export function DemoExperience({ initialScenario, repositoryUrl, onScenarioChange }: { initialScenario?: string | null; repositoryUrl?: string; onScenarioChange: (scenario: DemoScenario) => void }) {
   const requestedScenario = initialScenario ?? null;
   const seededScenario: DemoScenario = isDemoScenario(requestedScenario) && productScenarios.some((item) => item.id === requestedScenario) ? requestedScenario : "happy-path";
   const [state, dispatch] = useReducer(demoReducer, seededScenario, createDemoState);
@@ -66,6 +66,7 @@ export function DemoExperience({ initialScenario, onScenarioChange }: { initialS
           <span className="eyebrow">The idea in one line</span>
           <h1 id="demo-title">Stop rewarding the fastest typer.<br /><span>Prepare once. Review and pay.</span></h1>
           <p>People prepare their journey when they are calm, show they are present before 10:00, and when the window opens they simply review and pay. Verified requests are admitted in randomized waves, so the outcome depends on the rule—not the phone.</p>
+          {repositoryUrl && <div className="hero-actions"><a className="button button-secondary" href={repositoryUrl} target="_blank" rel="noreferrer"><Github aria-hidden="true" size={17} /> View GitHub repo</a></div>}
           <div className="hero-proof"><div><strong>20 lakh</strong><span>people trying</span></div><i>for</i><div><strong>2 lakh</strong><span>scarce seats</span></div><b>10:1</b></div>
         </div>
         <div className="hero-ticket" aria-label="Prepared booking plan">
