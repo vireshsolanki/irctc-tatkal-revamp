@@ -141,6 +141,7 @@ test("the film tab renders the bundled local walkthrough by default", async ({ p
   await expect(frame).toHaveAttribute("data-video-state", "native");
   await expect(frame.locator("video")).toHaveAttribute("aria-label", "Platform 10 backend walkthrough");
   await expect(frame.locator("video")).toHaveAttribute("preload", "auto");
+  await expect(frame.locator("video")).toHaveAttribute("poster", /platform-10-demo-poster\.svg$/);
   await expect(frame.locator("source")).toHaveAttribute("src", /platform-10-demo\.mp4$/);
 });
 

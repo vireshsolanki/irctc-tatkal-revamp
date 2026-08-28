@@ -9,15 +9,15 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const videoURL = process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || defaultVideoURL;
   const bootScript = `
     (() => {
-      const src = ${JSON.stringify(defaultVideoURL)};
+      const src = ${JSON.stringify(videoURL)};
       const cacheName = ${JSON.stringify(defaultVideoCacheName)};
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
       const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      const slow = connection && (connection.saveData || connection.effectiveType === "slow-2g" || connection.effectiveType === "2g");
-      const shouldWarm = !slow;
+      const saveData = Boolean(connection && connection.saveData);
       const addLink = (rel, priority) => {
         if (document.head.querySelector('link[data-platform-video="' + rel + '"]')) return;
         const link = document.createElement("link");
@@ -29,9 +29,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         document.head.appendChild(link);
       };
       if (tab === "video") addLink("preload", "high");
-      else if (shouldWarm) addLink("prefetch", "low");
+      else addLink("prefetch", "low");
 
-      if ("Worker" in window && shouldWarm) {
+      if ("Worker" in window && !saveData) {
         try {
           const worker = new Worker("/video-warm-worker.js");
           worker.postMessage({ type: "warm-video", url: src });
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
       if ("serviceWorker" in navigator && window.isSecureContext) {
         navigator.serviceWorker.register("/video-cache-sw.js").then((registration) => {
-          if (!shouldWarm || !navigator.serviceWorker.controller) return;
+          if (saveData || !navigator.serviceWorker.controller) return;
           const worker = registration.active || navigator.serviceWorker.controller;
           worker && worker.postMessage({ type: "warm-video", url: src, cacheName });
         }).catch(() => {});

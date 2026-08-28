@@ -10,7 +10,7 @@ import { ProductThinking } from "@/features/thinking/ProductThinking";
 import { VideoExperience } from "@/features/video/VideoExperience";
 import { sections, SystemExplorer } from "@/features/system/SystemExplorer";
 import { tourSteps, type TourStep } from "@/features/tour/steps";
-import { defaultRepositoryURL, defaultVideoURL } from "@/lib/showcase";
+import { defaultRepositoryURL, defaultVideoPosterURL, defaultVideoURL } from "@/lib/showcase";
 import type { DemoScenario, ShowcaseTab, SystemSection, VideoConfig } from "@/types/showcase";
 
 const isSection = (value: string | null): value is SystemSection => sections.some((section) => section.id === value);
@@ -57,7 +57,7 @@ export function ShowcaseApp() {
   const tourRequested = params.get("tour") === "1";
   const videoConfig: VideoConfig = {
     url: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || defaultVideoURL,
-    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL,
+    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL || defaultVideoPosterURL,
     repositoryUrl: process.env.NEXT_PUBLIC_REPOSITORY_URL || defaultRepositoryURL,
   };
 
