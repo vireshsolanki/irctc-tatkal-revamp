@@ -23,17 +23,17 @@ export interface EngineeringEnvironmentRow {
 
 export const engineeringHero = {
   eyebrow: "Engineering report",
-  title: "Measured claims, real environment, and the gaps still open.",
-  intro:
-    "This screen condenses the repo's engineering docs into one evaluator-friendly briefing. It uses the current repository claims from Friday, August 28, 2026 instead of hand-waving the hard parts.",
-  source: "docs/09-engineering.md · AGENTS.md",
+  title: "Measured evidence for Platform 10's booking engine",
+  subtitle: "Allocator benchmarks, the live stack, failure handling, and what's still open.",
+  intro: "These numbers come from allocator benchmarks and live-stack load tests, detailed in docs/09-engineering.md.",
+  source: "docs/09-engineering.md",
 };
 
 export const engineeringMetrics: EngineeringMetric[] = [
-  { label: "Allocator", value: "89.14 ns/op", note: "0 allocs/op on BenchmarkBookParallel" },
-  { label: "Fast reject", value: "0.65 ns/op", note: "The common sold-out path stays in-process" },
-  { label: "Correctness", value: "0 overlaps", note: "10,000 concurrent goroutines, 1,200 berths" },
-  { label: "Burst proof", value: "20k users", note: "2,143 req/s, 0 duplicate PNRs in docs/09" },
+  { label: "Allocator", value: "89.14 ns/op", note: "Nanoseconds per operation; 0 allocs/op on BenchmarkBookParallel." },
+  { label: "Fast reject", value: "0.65 ns/op", note: "The common sold-out path stays in-process." },
+  { label: "Correctness", value: "0 overlaps", note: "10,000 concurrent goroutines, 1,200 berths." },
+  { label: "Live stack", value: "1k clean", note: "1,000/1,000 accepted on the live DynamoDB path; limits at 5k, 50k still open." },
 ];
 
 export const engineeringSections: EngineeringSection[] = [
@@ -41,39 +41,39 @@ export const engineeringSections: EngineeringSection[] = [
     id: "core",
     title: "The correctness core",
     status: "implemented",
-    source: "AGENTS.md · docs/09-engineering.md §2-4",
+    source: "docs/09-engineering.md §2-4 · internal/alloc",
     summary:
-      "A berth is modeled as one 64-bit leg mask. In-process allocation is the fast filter; DynamoDB conditional writes are the distributed collision gate.",
+      "Each berth is a per-segment seat occupancy record; DynamoDB backs it with a conditional write — a database write that only succeeds if the seat is still free.",
     points: [
-      "Double-booking becomes unrepresentable on the occupancy word.",
+      "Double-booking is structurally impossible on the occupancy record.",
       "Memory is a hint; DynamoDB is truth across processes.",
-      "The booking path stays off Postgres and Redis during the Tatkal window.",
+      "The booking path stays off Postgres and Redis during the window.",
     ],
   },
   {
     id: "payments",
-    title: "RailWallet and settlement safety",
+    title: "RailwayCoins and settlement safety",
     status: "implemented",
     source: "docs/09-engineering.md §6 · internal/payment · internal/booking",
     summary:
-      "Wallet funds move through explicit hold, capture, and release states. Temporary settlement failures now stay durable as pending work instead of immediately dropping the booking.",
+      "RailwayCoins funds move through explicit hold, capture, and release states, with settlement failures held as durable pending work.",
     points: [
-      "A signed spend authorization carries payment authority into the booking path.",
-      "Permanent wallet failures compensate and release inventory cleanly.",
-      "Retryable wallet or account-plane failures recover from durable idempotency state.",
+      "A signed booking authorization carries payment authority through booking.",
+      "Permanent RailwayCoins failures compensate and release inventory cleanly.",
+      "Retryable wallet or account services (Postgres and Redis) failures recover from idempotency state.",
     ],
   },
   {
     id: "environment",
     title: "What the measured stack actually was",
     status: "implemented",
-    source: "AGENTS.md §Where we are · docs/09-engineering.md §8",
+    source: "docs/09-engineering.md §8",
     summary:
-      "The repository now includes a live local stack, not only in-memory proofs. The showcase calls out exactly what was running when the evidence was captured.",
+      "This section states exactly what was running on the live local stack when evidence was captured.",
     points: [
       "Frontend on :3000, backend on :8080, LocalStack on :4566.",
-      "Booking store set to DynamoDB, with Postgres and Redis available for the account plane.",
-      "Real train topology and synthetic user population are seeded for repeatable testing.",
+      "Booking store is DynamoDB; account services (Postgres and Redis) handle the rest.",
+      "Real train topology and synthetic users are seeded for repeatable testing.",
     ],
   },
   {
@@ -82,80 +82,80 @@ export const engineeringSections: EngineeringSection[] = [
     status: "implemented",
     source: "docs/09-engineering.md §6",
     summary:
-      "The system fails closed on fairness, overload, and invalid proof boundaries. It does not silently downgrade back to first-come-first-served.",
+      "The system fails closed on fairness, overload, and invalid-proof boundaries, never downgrading to first-come-first-served.",
     points: [
-      "Admission waves return Retry-After instead of skipping the queue.",
-      "Bounded settlement exposes backpressure instead of spawning unbounded goroutines.",
-      "Chart freeze promotes waitlist once, then closes the shard explicitly.",
+      "Randomized admission returns Retry-After instead of skipping the queue.",
+      "Bounded settlement declines extra work with a clear retry signal.",
+      "Final chart preparation promotes the waitlist once, then closes the shard.",
     ],
   },
   {
     id: "proof-gaps",
     title: "What is still open",
     status: "planned",
-    source: "AGENTS.md §Do this next · docs/09-engineering.md",
+    source: "docs/09-engineering.md §10",
     summary:
-      "The showcase should be trusted more for being honest about open proof work, not less. The allocator is proven; full hosted production proof is not.",
+      "The allocator is proven under benchmark and load-test conditions; hosted production-scale proof is not yet complete.",
     points: [
       "A credible distributed 50k proof on the full stack is still open.",
-      "A bookings-with-Postgres-and-Redis-stopped drill remains an explicit production gate.",
-      "Hosted bot win-rate and Jain-index evidence must come from measured runs, not this screen.",
+      "A booking drill with account services (Postgres and Redis) down remains a gate.",
+      "Hosted bot win-rate and bot-fairness Jain results are not yet measured.",
     ],
   },
 ];
 
 export const engineeringEnvironment: EngineeringEnvironmentRow[] = [
   { component: "Trains", state: "50 production-like trains", note: "4,378 Tatkal berths across 3,175 stations and 17 zones" },
-  { component: "Users", state: "50,006 synthetic accounts", note: "Includes passengers, consent records, booking history and KYC distributions" },
-  { component: "Booking store", state: "LocalStack DynamoDB", note: "Real booking path, with Streams and S3 snapshots in the stack" },
-  { component: "Account plane", state: "Postgres + Redis", note: "Used for users, OTP, revocation and wallet, but isolated from booking commit" },
-  { component: "Policy", state: "order=randomised", note: "Admission waves enabled so fairness is enforceable, not decorative" },
+  { component: "Users", state: "50,006 synthetic accounts", note: "Passengers, consent records, booking history and KYC distributions" },
+  { component: "Booking store", state: "LocalStack DynamoDB", note: "Real booking path, with Streams and S3 snapshots" },
+  { component: "Account services", state: "Postgres + Redis", note: "Users, OTP, revocation and wallet; isolated from booking commit" },
+  { component: "Policy", state: "order=randomised", note: "Randomized admission enabled so fairness is enforceable, not decorative" },
 ];
 
 export const engineeringDocMap = [
   {
     title: "Research dossier",
     path: "docs/01-research-dossier.md",
-    summary: "The source material for IRCTC failures, comparable systems, and the policy case for changing the rule.",
+    summary: "Source material: IRCTC failures, comparable systems, and the case for change.",
   },
   {
     title: "How it works",
     path: "docs/02-how-it-works.md",
-    summary: "The short domain explanation of route legs, berths, and why the same berth can be sold on non-overlapping segments.",
+    summary: "Domain basics: berths, journey segments, and selling one berth twice safely.",
   },
   {
     title: "High-level design",
     path: "docs/03-hld.md",
-    summary: "The implementation shape: admission, fairness, allocator, storage, wallet, waitlist, and deployment boundaries.",
+    summary: "Implementation shape: admission, fairness, allocator, storage, wallet, waitlist, deployment.",
   },
   {
     title: "International comparison",
     path: "docs/04-international-comparison.md",
-    summary: "Which rationing ideas we borrowed, and which ones we explicitly rejected.",
+    summary: "Which rationing ideas we borrowed, and which we rejected.",
   },
   {
     title: "India compliance",
     path: "docs/05-india-compliance.md",
-    summary: "DPDP, Aadhaar, consent, and why the repo uses synthetic people and hashed identifiers only.",
+    summary: "DPDP, Aadhaar, consent, and why the repo uses synthetic, hashed identities.",
   },
   {
     title: "Japan and Switzerland",
     path: "docs/06-japan-switzerland.md",
-    summary: "Operational lessons from systems that avoid the IRCTC-style scramble in different ways.",
+    summary: "Operational lessons from systems that avoid the IRCTC-style scramble.",
   },
   {
     title: "Storage architecture",
     path: "docs/07-storage-architecture.md",
-    summary: "Why DynamoDB is the write truth while Postgres and Redis stay in the account plane.",
+    summary: "Why DynamoDB holds write truth while Postgres and Redis run account services.",
   },
   {
     title: "Bot defence",
     path: "docs/08-bot-defence.md",
-    summary: "Randomized order, proof binding, beacon timing, and the argument for removing the bot value proposition.",
+    summary: "Randomized admission, proof binding, beacon timing, and removing the bot's edge.",
   },
   {
     title: "Engineering report",
     path: "docs/09-engineering.md",
-    summary: "Measured numbers, failure handling, environment notes, and the remaining production proof work.",
+    summary: "Measured numbers, failure handling, environment notes, and remaining proof work.",
   },
 ];

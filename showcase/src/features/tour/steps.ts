@@ -18,7 +18,7 @@ export interface TourStep {
 
 /**
  * The evaluator walkthrough, in narrative order:
- * the problem → moving work out of 10:00 → the presence check → the honest draw →
+ * the problem → moving work out of 10:00 → the presence check → review and pay →
  * fair failure → the evidence → proving it → stated limits → the engineering → the film.
  *
  * Steps are grouped by tab so the tour moves forward through the app once,
@@ -28,8 +28,8 @@ export const tourSteps: TourStep[] = [
   {
     tab: "demo",
     selector: "[data-tour='problem']",
-    title: "Scarcity is real. A race is a choice.",
-    description: "Two lakh seats, twenty lakh people. Software cannot make more seats. It can stop handing them to whoever types fastest.",
+    title: "Scarcity is real. A typing race is a choice.",
+    description: "2 lakh seats, 20 lakh people trying to book them. Software cannot make more seats. It can stop handing them to whoever types fastest.",
     side: "bottom",
     align: "start",
   },
@@ -45,14 +45,14 @@ export const tourSteps: TourStep[] = [
     tab: "demo",
     selector: "[data-tour='presence']",
     title: "Keep one human moment",
-    description: "One tap before ten to say you are still travelling. It is the only thing we ask for inside the window, and it is what stops twenty saved plans from costing an agent shop nothing.",
+    description: "One tap before 10:00 to say you are still travelling. It is the only thing we ask for inside the window, and it is what stops twenty saved plans from costing an agent shop nothing.",
     side: "bottom",
     align: "center",
   },
   {
     tab: "demo",
     selector: "[data-tour='simulator']",
-    title: "Never an unreadable spinner",
+    title: "Always know what happens next",
     description: "Pick any outcome and watch the same prepared plan move through it. At every step the person is told what is happening and what happens next.",
     side: "top",
     align: "center",
@@ -68,7 +68,7 @@ export const tourSteps: TourStep[] = [
   {
     tab: "thinking",
     selector: "[data-tour='emotion']",
-    title: "Where today actually breaks",
+    title: "Where today breaks",
     description: "This is the feeling line of a real booking. It falls off a cliff at 10:00 — the exact moment a person has the least time, patience and second chances.",
     side: "top",
     align: "center",
@@ -76,8 +76,8 @@ export const tourSteps: TourStep[] = [
   {
     tab: "thinking",
     selector: "[data-tour='people']",
-    title: "Fairness has to change who wins",
-    description: "Ramesh has never once got a Tatkal ticket himself. Priya wins six times in ten on fibre. A fair draw takes something away from Priya — that is the point, not a side effect.",
+    title: "Fairness must change who wins",
+    description: "Ramesh has never once won a Tatkal ticket himself. Priya wins six times in ten on fibre. A speed-neutral rule takes something away from Priya — that is the point, not a side effect.",
     side: "top",
     align: "center",
   },
@@ -92,7 +92,7 @@ export const tourSteps: TourStep[] = [
   {
     tab: "thinking",
     selector: "[data-tour='measures']",
-    title: "How we would know it worked",
+    title: "How we would know this worked",
     description: "A fairness claim nobody can measure is a slogan. If a ₹9,000 phone still loses to a laptop on fibre, we only redecorated the rule.",
     side: "top",
     align: "center",
@@ -100,8 +100,8 @@ export const tourSteps: TourStep[] = [
   {
     tab: "thinking",
     selector: "[data-tour='limits']",
-    title: "What we are not solving",
-    description: "A night-shift worker still cannot tap at ten. The draw cannot tell a funeral from a holiday. We would rather name these here than let a demo imply otherwise.",
+    title: "What we are deliberately not solving",
+    description: "A night-shift worker still cannot tap at 10:00. The rule cannot tell a funeral from a holiday. We would rather name these here than let a demo imply otherwise.",
     side: "top",
     align: "center",
   },
@@ -117,8 +117,8 @@ export const tourSteps: TourStep[] = [
   {
     tab: "engineering",
     selector: "[data-tour='engineering-proof']",
-    title: "The repo evidence in one reading pass",
-    description: "This tab turns the markdown set into a reviewer briefing: measured allocator numbers, local-stack environment, failure policy, and the proof gaps that are still open.",
+    title: "One pass through the evidence",
+    description: "This tab turns the repository's engineering docs into a clear summary: measured allocator numbers, the environment it runs on, what happens when something fails, and the gaps still open.",
     side: "bottom",
     align: "center",
   },

@@ -26,27 +26,27 @@ type AgentEffect = "helps" | "hurts" | "hurts-most";
 
 const agentTest: { icon: LucideIcon; decision: string; effect: AgentEffect; verdict: string; detail: string }[] = [
   { icon: CalendarCheck, decision: "Plans made in advance", effect: "helps", verdict: "Helps him slightly", detail: "He stages twenty plans as easily as Ramesh stages one. We are not pretending otherwise." },
-  { icon: Shuffle, decision: "Random draw, not first-come", effect: "hurts-most", verdict: "Hurts him most", detail: "His scripts exist to shave milliseconds. In a draw, milliseconds buy nothing—this deletes the reason his setup is worth ₹400." },
+  { icon: Shuffle, decision: "Randomized admission, not first-come", effect: "hurts-most", verdict: "Hurts him most", detail: "His scripts exist to shave milliseconds. When the gateway admits verified requests in randomized waves, milliseconds buy nothing—this deletes the reason his setup is worth ₹400." },
   { icon: Hand, decision: "Presence check in a ten-minute window", effect: "hurts", verdict: "Hurts him", detail: "Twenty identities now need twenty humans tapping. Cost per identity stops being zero." },
   { icon: CircleSlash, decision: "One plan per person, per train, per day", effect: "hurts", verdict: "Hurts him", detail: "Caps the multiplier. His only remaining lever is identities, not plans." },
   { icon: Fingerprint, decision: "Ticket bound to the verified passenger", effect: "hurts", verdict: "Hurts him structurally", detail: "A ticket he cannot transfer is a ticket he cannot resell." },
 ];
 
 const measures: { icon: LucideIcon; title: string; status: EvidenceStatus; body: string; primary?: boolean }[] = [
-  { icon: Gauge, title: "Win rate by connection speed", status: "planned", primary: true, body: "Today success correlates with bandwidth and hardware. Under a fair draw this line should be flat. If a ₹9,000 phone still loses to a laptop on fibre, we only redecorated the rule.", },
-  { icon: Scale, title: "Spread across boarding stations", status: "implemented", body: "A Jain fairness index over per-station allocation counts. Closer to 1.0 means intermediate stations are not starved by the origin." },
+  { icon: Gauge, title: "Win rate by connection speed", status: "planned", primary: true, body: "Today success correlates with bandwidth and hardware. Once speed stops deciding, this line should be flat. If a ₹9,000 phone still loses to a laptop on fibre, we only redecorated the rule.", },
+  { icon: Scale, title: "Spread across boarding stations", status: "implemented", body: "The Jain fairness index (a standard 0-to-1 score; 1.0 means perfectly even) applied to per-station allocation counts. Closer to 1.0 means intermediate stations are not starved by the origin." },
   { icon: UserRound, title: "Share of first-time winners", status: "planned", body: "Ramesh has never once won a Tatkal ticket. If that population does not move, nothing real happened." },
-  { icon: ShieldCheck, title: "Draw verifiability", status: "implemented", body: "Entrants are committed to before the draw, the seed is published after, and anyone can recompute the result. Trust should not require taking our word for it." },
-  { icon: Activity, title: "Time to a clear outcome", status: "simulated", body: "Measured from draw close to the moment a person knows their result. Nobody should be left reading an ambiguous spinner." },
+  { icon: ShieldCheck, title: "Admission verifiability", status: "implemented", body: "Admission order under load is randomized at the gateway and recorded, so anyone can audit that speed did not decide. Trust should not require taking our word for it." },
+  { icon: Activity, title: "Time to a clear outcome", status: "simulated", body: "Measured from the moment a person pays to the moment they know their result. Nobody should be left reading an ambiguous spinner." },
   { icon: HeartHandshake, title: "Do people who lose understand why?", status: "planned", body: "Qualitative, from user testing. The failure screen is the actual product, and this is the only measure that tells us whether it works." },
 ];
 
 const limits: { icon: LucideIcon; tag: string; title: string; body: string }[] = [
   { icon: TicketCheck, tag: "Scarcity", title: "We do not create seats", body: "Roughly 18 of every 20 people still do not travel on the train they wanted. This is about how we choose, not how many we serve." },
   { icon: MoonStar, tag: "Access", title: "Presence excludes some people", body: "A night-shift worker or someone in hospital cannot tap at 10:00. They lose today too, but our design makes that an explicit rule—which raises the obligation to offer an alternative we do not yet have." },
-  { icon: Fingerprint, tag: "Dependency", title: "Identity is load-bearing", body: "If one person can cheaply hold twenty verified identities, the draw degrades back toward the agent shop. Our fairness is only as strong as the verification underneath it." },
+  { icon: Fingerprint, tag: "Dependency", title: "Identity is load-bearing", body: "If one person can cheaply hold twenty verified identities, the fairness degrades back toward the agent shop. It is only as strong as the verification underneath it." },
   { icon: Building2, tag: "Channel", title: "The offline counter is untouched", body: "PRS counters and the physical shop near the bus stand still exist and still run on their own rules." },
-  { icon: Scale, tag: "By design", title: "The draw is blind to need", body: "A funeral and a holiday get identical odds. Any field a person can self-declare to improve their odds will be declared by everyone within a week, and we cannot verify grief. We chose honest randomness over a promise we cannot keep." },
+  { icon: Scale, tag: "By design", title: "The rule is blind to need", body: "A funeral and a holiday get identical treatment. Any field a person can self-declare to improve their chances will be declared by everyone within a week, and we cannot verify grief. We chose one honest, uniform rule over a promise we cannot keep." },
   { icon: Clock3, tag: "Load", title: "We move the spike, not remove it", body: "10:00 is still a peak—presence taps instead of full form submissions, so smaller and far more predictable, but it has not gone away." },
 ];
 
@@ -60,7 +60,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
     <section className="thinking-hero" aria-labelledby="thinking-title">
       <div>
         <span className="eyebrow">The product thesis</span>
-        <h1 id="thinking-title">Tatkal is a typing race.<br /><span>We turn it into a fair draw.</span></h1>
+        <h1 id="thinking-title">Tatkal is a typing race.<br /><span>We remove the race, not the scarcity.</span></h1>
         <p>There will never be enough scarce seats for everyone. The product decision is how we choose who gets them—and whether that choice quietly excludes the people Tatkal exists to serve.</p>
         <button className="button button-race thinking-cta" onClick={onOpenDemo}>See the new journey <ArrowRight aria-hidden="true" size={17} /></button>
       </div>
@@ -73,7 +73,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
     </section>
 
     <section className="emotion-section" data-tour="emotion" aria-labelledby="emotion-title">
-      <div className="thinking-section-head"><div><span className="section-number">01</span><span className="eyebrow">The current journey</span><h2 id="emotion-title">Hope falls off a cliff at 10:00</h2><p>This qualitative emotion line comes directly from the product one-pager. The shape—not statistical precision—is the insight.</p></div><span className="source-pill">Source · product_thinking.md</span></div>
+      <div className="thinking-section-head"><div><span className="section-number">01</span><span className="eyebrow">The current journey</span><h2 id="emotion-title">Hope falls off a cliff at 10:00</h2><p>This traces how the journey feels today, from calm planning to the moment booking opens. The shape matters more than statistical precision.</p></div><span className="source-pill">From the product one-pager</span></div>
       <div className="emotion-card">
         <div className="emotion-axis" aria-hidden="true"><span>+5 calm</span><span>0</span><span>−5 broken</span></div>
         <div className="emotion-plot" role="img" aria-label="Emotion starts at plus one, declines through preparation, and falls to minus five when Tatkal opens">
@@ -92,7 +92,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
       <div className="selection-grid">
         <article className="selection-card current"><div className="selection-icon"><Signal aria-hidden="true" size={24} /></div><span>Current rule</span><h3>Fastest request wins</h3><ul><li><Check aria-hidden="true" size={15} /> Fast connection</li><li><Check aria-hidden="true" size={15} /> Fast typing</li><li><Check aria-hidden="true" size={15} /> Form practice</li></ul><p>The system rewards advantages unrelated to who needs the journey.</p></article>
         <div className="selection-switch" aria-hidden="true"><span>Change the rule</span><ArrowRight size={24} /></div>
-        <article className="selection-card proposed"><div className="selection-icon"><UsersRound aria-hidden="true" size={24} /></div><span>Proposed rule</span><h3>Verified people enter a draw</h3><ul><li><Check aria-hidden="true" size={15} /> Same train</li><li><Check aria-hidden="true" size={15} /> Same presence window</li><li><Check aria-hidden="true" size={15} /> Speed-neutral chance</li></ul><p>Being slower with a form no longer makes a person less deserving.</p></article>
+        <article className="selection-card proposed"><div className="selection-icon"><UsersRound aria-hidden="true" size={24} /></div><span>Proposed rule</span><h3>Verified people, speed-neutral admission</h3><ul><li><Check aria-hidden="true" size={15} /> Same train</li><li><Check aria-hidden="true" size={15} /> Same presence window</li><li><Check aria-hidden="true" size={15} /> Speed-neutral chance</li></ul><p>Being slower with a form no longer makes a person less deserving.</p></article>
       </div>
     </section>
 
@@ -109,7 +109,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
       <div className="thinking-section-head"><div><span className="section-number">04</span><span className="eyebrow">Who the rule affects</span><h2 id="people-title">Fairness must change who wins</h2></div></div>
       <div className="persona-grid">
         <article><div className="persona-top"><span className="persona-avatar ramesh"><UserRound aria-hidden="true" size={24} /></span><div><strong>Ramesh Yadav</strong><small>41 · mason · ₹9,000 Android phone</small></div></div><blockquote>“I have never got a Tatkal ticket myself.”</blockquote><p>He types with one finger on ordinary 4G and pays a shop ₹400 extra because the race is otherwise unwinnable.</p><div className="need-line"><Smartphone aria-hidden="true" size={17} /><span>Needs the hard work moved to a calm moment.</span></div></article>
-        <article><div className="persona-top"><span className="persona-avatar priya"><WifiOff aria-hidden="true" size={24} /></span><div><strong>Priya Nair</strong><small>29 · engineer · fibre and fast laptop</small></div></div><blockquote>“I win maybe six times out of ten.”</blockquote><p>The fair draw removes an advantage she bought with broadband. That loss is intentional, not an edge case.</p><div className="need-line"><HeartHandshake aria-hidden="true" size={17} /><span>A fair system must be willing to change current winners.</span></div></article>
+        <article><div className="persona-top"><span className="persona-avatar priya"><WifiOff aria-hidden="true" size={24} /></span><div><strong>Priya Nair</strong><small>29 · engineer · fibre and fast laptop</small></div></div><blockquote>“I win maybe six times out of ten.”</blockquote><p>Speed-neutral admission removes an advantage she bought with broadband. That loss is intentional, not an edge case.</p><div className="need-line"><HeartHandshake aria-hidden="true" size={17} /><span>A fair system must be willing to change current winners.</span></div></article>
         <article className="anti-persona"><div className="persona-top"><span className="persona-avatar agent"><Bot aria-hidden="true" size={24} /></span><div><strong>The agent shop</strong><small>20 tabs · 20 profiles · 200 ms scripts</small></div></div><blockquote>Today’s most successful “user.”</blockquote><p>Every decision is tested against one question: does it make this setup less valuable?</p><div className="need-line"><MousePointerClick aria-hidden="true" size={17} /><span>Presence plus randomized order makes raw speed less useful.</span></div></article>
       </div>
     </section>
@@ -119,7 +119,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
       <ol className="north-star-journey">
         <li><span>01</span><CalendarCheck aria-hidden="true" size={21} /><div><strong>Make a plan</strong><p>Save the journey and passengers when there is time.</p></div><b>Feeling +2</b></li>
         <li><span>02</span><Hand aria-hidden="true" size={21} /><div><strong>Show you’re here</strong><p>One presence check. Nothing to type or remember.</p></div><b>Feeling +3</b></li>
-        <li><span>03</span><UsersRound aria-hidden="true" size={21} /><div><strong>Enter the fair draw</strong><p>See exactly what is happening. Never guess whether to refresh.</p></div><b>Feeling +2</b></li>
+        <li><span>03</span><UsersRound aria-hidden="true" size={21} /><div><strong>The window opens</strong><p>See exactly what is happening. Never guess whether to refresh.</p></div><b>Feeling +2</b></li>
         <li><span>04</span><CircleDollarSign aria-hidden="true" size={21} /><div><strong>Review and pay</strong><p>Everything is filled. The payment window is visible.</p></div><b>Feeling +4</b></li>
         <li><span>05</span><TicketCheck aria-hidden="true" size={21} /><div><strong>Get a clear outcome</strong><p>A ticket, or an honest miss with realistic alternatives.</p></div><b>Success +3 · miss ≈ 0</b></li>
       </ol>
@@ -132,7 +132,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
     </section>
 
     <section className="agent-test-section" data-testid="agent-test" data-tour="agent-test" aria-labelledby="agent-test-title">
-      <div className="thinking-section-head"><div><span className="section-number">07</span><span className="eyebrow">The anti-persona test</span><h2 id="agent-test-title">Does this actually hurt the agent shop?</h2><p>We promised to check every decision against one question: does it make his setup less valuable? Here is the honest scorecard.</p></div><span className="source-pill">Source · product_thinking.md</span></div>
+      <div className="thinking-section-head"><div><span className="section-number">07</span><span className="eyebrow">The anti-persona test</span><h2 id="agent-test-title">Does this actually hurt the agent shop?</h2><p>We promised to check every decision against one question: does it make his setup less valuable? Here is the honest scorecard.</p></div><span className="source-pill">From the product one-pager</span></div>
       <div className="agent-test-grid">
         {agentTest.map(({ icon: Icon, decision, effect, verdict, detail }) => <article className={`agent-test-row ${effect}`} key={decision}>
           <span className="agent-test-icon"><Icon aria-hidden="true" size={21} /></span>
@@ -140,7 +140,7 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
           <span className="agent-test-verdict">{verdict}</span>
         </article>)}
       </div>
-      <div className="tradeoff-callout"><strong>What we are not claiming</strong><p>We do not eliminate him. A shop with twenty real identities still enters twenty draws. But today he wins because he is <em>faster</em>; afterwards twenty identities get twenty chances—exactly what twenty ordinary people get. His advantage stops being structural and becomes merely arithmetic. The remaining gap is an <strong>identity</strong> problem, not a <strong>scheduling</strong> one, and it belongs to whoever owns verification.</p></div>
+      <div className="tradeoff-callout"><strong>What we are not claiming</strong><p>We do not eliminate him. A shop with twenty real identities still holds twenty plans. But today he wins because he is <em>faster</em>; afterwards twenty identities get twenty equal chances—exactly what twenty ordinary people get. His advantage stops being structural and becomes merely arithmetic. The remaining gap is an <strong>identity</strong> problem, not a <strong>scheduling</strong> one, and it belongs to whoever owns verification.</p></div>
     </section>
 
     <section className="measures-section" data-testid="fairness-measures" data-tour="measures" aria-labelledby="measures-title">

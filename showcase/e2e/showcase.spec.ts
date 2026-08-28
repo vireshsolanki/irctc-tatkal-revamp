@@ -197,7 +197,7 @@ test("the product thinking tab states the anti-persona test, the measures and th
   await expect(agentTest).toBeVisible();
   await expect(agentTest.getByRole("heading", { name: "Does this actually hurt the agent shop?" })).toBeVisible();
   await expect(agentTest.locator(".agent-test-row")).toHaveCount(5);
-  await expect(agentTest.locator(".agent-test-row.hurts-most")).toContainText("Random draw, not first-come");
+  await expect(agentTest.locator(".agent-test-row.hurts-most")).toContainText("Randomized admission, not first-come");
 
   const measures = page.getByTestId("fairness-measures");
   await expect(measures).toBeVisible();
@@ -217,7 +217,7 @@ test("the engineering blog tab summarizes the measured system, environment and d
   await page.goto("/?tab=engineering");
   const blog = page.getByTestId("engineering-blog");
   await expect(blog).toBeVisible();
-  await expect(blog.getByRole("heading", { name: "Engineering proof, not a vibes deck." })).toBeVisible();
+  await expect(blog.getByRole("heading", { name: "Measured evidence for Platform 10's booking engine" })).toBeVisible();
   await expect(blog).toContainText("Measured on Friday, August 28, 2026");
   await expect(blog).toContainText("89.14 ns/op");
   await expect(blog).toContainText("0 overlaps");

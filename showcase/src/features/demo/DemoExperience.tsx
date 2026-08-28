@@ -23,10 +23,10 @@ const productScenarios: Array<{ id: DemoScenario; label: string }> = [
 ];
 
 const stageCopy: Record<string, { label: string; detail: string }> = {
-  armed: { label: "Plan ready", detail: "Journey, passenger and payment choice are already prepared." },
-  proof: { label: "Presence confirmed", detail: "Anita checked in for this draw." },
+  armed: { label: "Plan ready", detail: "Journey, passengers and the signed booking authorization are ready." },
+  proof: { label: "Presence confirmed", detail: "Anita checked in for the 10:00 window." },
   hold: { label: "Payment reserved", detail: "The fare is set aside while the seat is decided." },
-  allocate: { label: "Seat assigned", detail: "One suitable seat is reserved exactly once." },
+  allocate: { label: "Berth assigned", detail: "One suitable berth is reserved exactly once." },
   settle: { label: "Payment complete", detail: "The reserved amount is paid after the seat is secured." },
   pnr: { label: "Ticket ready", detail: "A single booking reference is ready to use." },
   scan: { label: "No seat available", detail: "Every suitable seat was already taken for this journey." },
@@ -64,8 +64,8 @@ export function DemoExperience({ initialScenario, onScenarioChange }: { initialS
       <section className="demo-hero" aria-labelledby="demo-title" data-tour="problem">
         <div className="demo-hero-copy">
           <span className="eyebrow">The idea in one line</span>
-          <h1 id="demo-title">Stop rewarding the fastest typer.<br /><span>Run a fair draw.</span></h1>
-          <p>People prepare their journey when they are calm, show they are present before 10:00, and enter the same speed-neutral draw. Winning should depend on the rule—not the phone.</p>
+          <h1 id="demo-title">Stop rewarding the fastest typer.<br /><span>Prepare once. Review and pay.</span></h1>
+          <p>People prepare their journey when they are calm, show they are present before 10:00, and when the window opens they simply review and pay. Verified requests are admitted in randomized waves, so the outcome depends on the rule—not the phone.</p>
           <div className="hero-proof"><div><strong>20 lakh</strong><span>people trying</span></div><i>for</i><div><strong>2 lakh</strong><span>scarce seats</span></div><b>10:1</b></div>
         </div>
         <div className="hero-ticket" aria-label="Prepared booking plan">
@@ -78,7 +78,7 @@ export function DemoExperience({ initialScenario, onScenarioChange }: { initialS
 
       <section className="journey-ribbon" aria-labelledby="journey-title" data-tour="journey">
         <div className="journey-ribbon-head"><span className="eyebrow">The new journey</span><h2 id="journey-title">Move the work. Keep the human.</h2></div>
-        <ol><li><span>Before</span><CalendarCheck aria-hidden="true" size={21} /><div><strong>Make a plan</strong><small>Route, people, preferences</small></div></li><li data-tour="presence"><span>9:50</span><Hand aria-hidden="true" size={21} /><div><strong>Show you’re here</strong><small>One presence check</small></div></li><li><span>10:00</span><UsersRound aria-hidden="true" size={21} /><div><strong>Enter the draw</strong><small>Random, not fastest</small></div></li><li><span>Your turn</span><CircleDollarSign aria-hidden="true" size={21} /><div><strong>Review and pay</strong><small>Everything already filled</small></div></li></ol>
+        <ol><li><span>Before</span><CalendarCheck aria-hidden="true" size={21} /><div><strong>Make a plan</strong><small>Route, people, preferences</small></div></li><li data-tour="presence"><span>9:50</span><Hand aria-hidden="true" size={21} /><div><strong>Show you’re here</strong><small>One presence check</small></div></li><li><span>10:00</span><UsersRound aria-hidden="true" size={21} /><div><strong>The window opens</strong><small>Speed does not decide</small></div></li><li><span>Your turn</span><CircleDollarSign aria-hidden="true" size={21} /><div><strong>Review and pay</strong><small>Everything already filled</small></div></li></ol>
       </section>
 
       <section className="simulator-section" aria-labelledby="simulator-title" data-tour="simulator">
@@ -130,7 +130,7 @@ export function DemoExperience({ initialScenario, onScenarioChange }: { initialS
 
       <section className="outcome-philosophy" aria-labelledby="scope-title" data-tour="outcome">
         <div><span className="eyebrow">The trust test</span><h2 id="scope-title">Most people will still miss out.</h2><p>A fair product does not hide that. It explains the result, returns the money cleanly, and gives a realistic next step.</p></div>
-        <div className="outcome-compare"><article><span>Today</span><strong>“No seats available.”</strong><p>No reason. No place. No useful next move.</p><b>Feeling −5</b></article><ArrowRight aria-hidden="true" size={24} /><article><span>Platform 10</span><strong>“Not this time. Here are your options.”</strong><p>The draw is clear, payment is safe, and alternatives are ready.</p><b>Feeling ≈ 0</b></article></div>
+        <div className="outcome-compare"><article><span>Today</span><strong>“No seats available.”</strong><p>No reason. No place. No useful next move.</p><b>Feeling −5</b></article><ArrowRight aria-hidden="true" size={24} /><article><span>Platform 10</span><strong>“Not this time. Here are your options.”</strong><p>The outcome is clear, payment is safe, and alternatives are ready.</p><b>Feeling ≈ 0</b></article></div>
       </section>
     </div>
   );

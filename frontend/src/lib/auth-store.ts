@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { clearAuth, fetchSession, getStoredRefreshToken, issueCaptcha, login, logout, refresh, type AuthErrorBody, type CaptchaChallenge, type LoginRequest } from "@/lib/auth";
+import { clearAuth, fetchSession, getAccessToken, getStoredRefreshToken, issueCaptcha, login, logout, refresh, tokenExpiresAt, type AuthErrorBody, type CaptchaChallenge, type LoginRequest } from "@/lib/auth";
 import type { AuthSession } from "@/lib/auth";
 
 interface AuthState {
@@ -32,6 +32,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     catch (error) { set({ status: "signed-out", error: normalizedError(error) }); void issueCaptcha().then((challenge) => set({ challenge })).catch(() => undefined); throw error; }
   },
   restore: async () => {
+    // A still-valid access token needs no rotation — refresh tokens are single-use,
+    // so rotating on every mount turns any replay into a forced sign-out.
+    if (getAccessToken() && Date.now() < tokenExpiresAt() - 30_000) {
+      try { const session: AuthSession = await fetchSession(); set({ status: session.state, error: null }); return; }
+      catch { /* fall through to a full refresh */ }
+    }
     if (!getStoredRefreshToken()) return;
     set({ status: "refreshing", error: null });
     try { await refresh(); const session: AuthSession = await fetchSession(); set({ status: session.state, error: null }); }

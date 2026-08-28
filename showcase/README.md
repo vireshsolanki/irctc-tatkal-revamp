@@ -12,7 +12,7 @@ Primary tabs:
 
 ## Evidence and environment
 
-The showcase is still static, but its evidence copy now references measured repository artefacts:
+The showcase remains static. Its evidence copy references measured repository artefacts:
 
 - `reports/jmeter/func-20260828-scale1k-report/statistics.json` and `reports/jmeter/func-20260828-scale1k.jtl` for the corrected live-stack JMeter rerun on **Friday, August 28, 2026**
 - `reports/jmeter/func-20260828-scale5k-sustained-report/statistics.json` and `reports/jmeter/func-20260828-scale10k-report/statistics.json` for the local boundary runs on the same day

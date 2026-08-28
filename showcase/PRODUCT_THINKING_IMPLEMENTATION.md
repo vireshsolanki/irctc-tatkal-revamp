@@ -29,13 +29,13 @@ The existing frontend and backend trees were not modified.
 
 `src/features/thinking/ProductThinking.tsx` has been added as a new tab surface based on `product_thinking.md`. It includes:
 
-- The core thesis: “Tatkal is a typing race. We turn it into a fair draw.”
+- The core thesis: “Tatkal is a typing race. We remove the race, not the scarcity.”
 - Scarcity visual comparing 20 lakh demand with 2 lakh seats.
 - An emotion-journey graph showing the current experience falling to −5 at 10:00.
 - A current-rule versus proposed-rule comparison.
 - A “move the work” visual separating preparation from presence and payment.
 - Ramesh, Priya, and agent-shop personas.
-- The five-step new journey: make a plan, show you are here, enter the draw, review/pay, clear outcome.
+- The five-step new journey: make a plan, show you are here, the window opens, review/pay, clear outcome.
 - The deliberate constraint explaining why full automation was not chosen.
 - Accessible table fallback for the emotion chart.
 
@@ -43,7 +43,7 @@ The existing frontend and backend trees were not modified.
 
 `src/features/demo/DemoExperience.tsx` was rewritten to:
 
-- Lead with the fair-draw product idea rather than a technical/backend disclaimer.
+- Lead with the review-and-pay, randomized-admission product idea rather than a technical/backend disclaimer.
 - Use plain-language copy such as “Presence confirmed”, “Payment reserved”, and “Seat assigned”.
 - Show the 20 lakh / 2 lakh scarcity ratio in the hero.
 - Add a four-step “new journey” ribbon.
@@ -59,7 +59,7 @@ The existing frontend and backend trees were not modified.
 
 - A dedicated Demo film hero.
 - The existing safe video player/placeholder.
-- Three evaluator prompts: preparation before the race window, allocation versus settlement, and legible failure.
+- Three evaluator prompts: preparation before the 10:00 window, allocation versus settlement, and legible failure.
 - A link back to the interactive product demo.
 
 ### Navigation and evaluator tour

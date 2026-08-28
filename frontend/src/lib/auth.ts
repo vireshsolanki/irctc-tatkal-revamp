@@ -12,19 +12,27 @@ const base = process.env.NEXT_PUBLIC_API_BASE ?? "";
 export function authUrl(path: string): string { return `${base}${path}`; }
 
 export function getAccessToken(): string | null { return accessToken; }
+// localStorage (not sessionStorage) so a sign-in carries across tabs and reloads —
+// the demo flow keeps several app tabs open at once.
 export function getStoredRefreshToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(refreshKey);
+  return window.localStorage.getItem(refreshKey) ?? window.sessionStorage.getItem(refreshKey);
 }
 function setTokens(tokens: AuthTokens): void {
   accessToken = tokens.access;
   accessExpiresAt = tokens.expiresAt;
-  if (typeof window !== "undefined") window.sessionStorage.setItem(refreshKey, tokens.refresh);
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(refreshKey, tokens.refresh);
+    window.sessionStorage.removeItem(refreshKey);
+  }
 }
 function clearTokens(): void {
   accessToken = null;
   accessExpiresAt = 0;
-  if (typeof window !== "undefined") window.sessionStorage.removeItem(refreshKey);
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(refreshKey);
+    window.sessionStorage.removeItem(refreshKey);
+  }
 }
 
 async function readError(response: Response): Promise<AuthErrorBody> {
