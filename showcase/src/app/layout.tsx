@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Platform 10 · Tatkal, without the scramble",
-  description: "A deterministic, backend-free product and system showcase for fairer Tatkal booking.",
+  description: "A deterministic Tatkal showcase covering the product story, system model, engineering report, and demo film.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

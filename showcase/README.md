@@ -2,6 +2,14 @@
 
 A standalone, deterministic, backend-free product and system walkthrough. It exports to static files in `out/` and intentionally contains no API routes, authentication, cookies, server actions, backend rewrites, or runtime data fetching.
 
+Primary tabs:
+
+- Product demo
+- Product thinking
+- System explorer
+- Engineering blog
+- Demo film
+
 ## Evidence and environment
 
 The showcase is still static, but its evidence copy now references measured repository artefacts:
@@ -10,6 +18,8 @@ The showcase is still static, but its evidence copy now references measured repo
 - `reports/jmeter/func-20260828-scale5k-sustained-report/statistics.json` and `reports/jmeter/func-20260828-scale10k-report/statistics.json` for the local boundary runs on the same day
 - `docs/09-engineering.md` for the engineering narrative and exact commands
 - `e2e/README.md` for the live local-stack Playwright suite
+
+The Engineering blog tab is the short-form evaluator briefing for those artefacts. It summarizes the measured allocator numbers, the live local-stack environment, the failure-handling posture, and the production proof that is still open.
 
 Those measurements were taken against the local AWS-shaped stack:
 

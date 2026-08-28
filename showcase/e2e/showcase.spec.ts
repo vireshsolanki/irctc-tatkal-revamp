@@ -13,6 +13,7 @@ const primaryTabs = [
   { label: "Product demo", tab: "demo", testId: "product-demo" },
   { label: "Product thinking", tab: "thinking", testId: "product-thinking" },
   { label: "System explorer", tab: "system", testId: "system-explorer" },
+  { label: "Engineering blog", tab: "engineering", testId: "engineering-blog" },
   { label: "Demo film", tab: "video", testId: "video-page" },
 ] as const;
 
@@ -21,6 +22,7 @@ const surfaces = [
   { name: "product thinking", url: "/?tab=thinking", testId: "product-thinking" },
   { name: "system architecture", url: "/?tab=system&section=architecture", testId: "architecture-section" },
   { name: "system inventory", url: "/?tab=system&section=inventory", testId: "inventory-section" },
+  { name: "engineering blog", url: "/?tab=engineering", testId: "engineering-blog" },
   { name: "demo film", url: "/?tab=video", testId: "video-page" },
 ] as const;
 
@@ -49,7 +51,7 @@ test("primary tabs and every system subsection are shareable", async ({ page }) 
   }
 });
 
-test("all four primary tabs are reachable from the header", async ({ page }) => {
+test("all primary tabs are reachable from the header", async ({ page }) => {
   await page.goto("/?tab=demo");
   for (const { label, tab, testId } of primaryTabs) {
     await page.getByRole("button", { name: label }).click();
@@ -73,6 +75,7 @@ test("an unknown tab falls back to the product demo", async ({ page }) => {
   await page.goto("/?tab=not-a-tab");
   await expect(page.getByTestId("product-demo")).toBeVisible();
   await expect(page.getByTestId("product-thinking")).toHaveCount(0);
+  await expect(page.getByTestId("engineering-blog")).toHaveCount(0);
   await expect(page.getByTestId("video-page")).toHaveCount(0);
 });
 
@@ -210,6 +213,22 @@ test("the product thinking tab states the anti-persona test, the measures and th
   await expect(limits).toContainText("Scarcity is real. A typing race is a choice.");
 });
 
+test("the engineering blog tab summarizes the measured system, environment and doc map", async ({ page }) => {
+  await page.goto("/?tab=engineering");
+  const blog = page.getByTestId("engineering-blog");
+  await expect(blog).toBeVisible();
+  await expect(blog.getByRole("heading", { name: "Engineering proof, not a vibes deck." })).toBeVisible();
+  await expect(blog).toContainText("Measured on Friday, August 28, 2026");
+  await expect(blog).toContainText("89.14 ns/op");
+  await expect(blog).toContainText("0 overlaps");
+
+  const docMap = page.getByTestId("engineering-doc-map");
+  await expect(docMap).toBeVisible();
+  await expect(docMap.locator("article")).toHaveCount(9);
+  await expect(docMap).toContainText("docs/09-engineering.md");
+  await expect(docMap).toContainText("docs/08-bot-defence.md");
+});
+
 test("the tour opens a Driver.js popover and Escape closes it", async ({ page }) => {
   await page.goto("/?tab=demo");
   await page.locator("button.tour-button").click();
@@ -326,6 +345,8 @@ test("the static showcase never calls an API, localhost, or backend origin", asy
   await expect(page.getByTestId("scenario-result")).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "Product thinking" }).click();
   await expect(page.getByTestId("product-thinking")).toBeVisible();
+  await page.getByRole("button", { name: "Engineering blog" }).click();
+  await expect(page.getByTestId("engineering-blog")).toBeVisible();
   await page.getByRole("button", { name: "Demo film" }).click();
   await expect(page.getByTestId("video-page")).toBeVisible();
   await page.getByRole("button", { name: "System explorer" }).click();

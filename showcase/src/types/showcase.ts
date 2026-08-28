@@ -1,4 +1,4 @@
-export type ShowcaseTab = "demo" | "thinking" | "system" | "video";
+export type ShowcaseTab = "demo" | "thinking" | "system" | "engineering" | "video";
 
 export type SystemSection =
   | "architecture"

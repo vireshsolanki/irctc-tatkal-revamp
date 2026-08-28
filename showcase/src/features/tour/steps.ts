@@ -115,6 +115,14 @@ export const tourSteps: TourStep[] = [
     align: "center",
   },
   {
+    tab: "engineering",
+    selector: "[data-tour='engineering-proof']",
+    title: "The repo evidence in one reading pass",
+    description: "This tab turns the markdown set into a reviewer briefing: measured allocator numbers, local-stack environment, failure policy, and the proof gaps that are still open.",
+    side: "bottom",
+    align: "center",
+  },
+  {
     tab: "video",
     selector: "[data-tour='film']",
     title: "That is the tour",
