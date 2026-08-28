@@ -21,7 +21,7 @@ export const architectureNodes = [
   { illustrative: true, phase: "+6 ms", title: "DynamoDB commit", detail: "A conditional write is the authoritative distributed collision gate.", status: "implemented" },
   { illustrative: true, phase: "+10 ms", title: "Settlement queue", detail: "Bounded workers capture or release the prepared RailwayCoins hold.", status: "implemented" },
   { illustrative: true, phase: "+3 s", title: "Ledger + PNR", detail: "Settlement and compensation append evidence; the booking exposes a PNR.", status: "implemented" },
-  { illustrative: true, phase: "Ongoing", title: "Operations", detail: "Invariant, reconciliation and queue-pressure signals make failure visible.", status: "simulated" },
+  { illustrative: true, phase: "Ongoing", title: "Operations", detail: "Load reports and real-stack Playwright runs confirm the failure envelopes, auth, waitlist and PNR paths on the local AWS-shaped stack.", status: "implemented" },
 ] as const;
 
 export const heatmapFixture = {
@@ -46,18 +46,18 @@ export const shardFixture = [
 ] as const;
 
 export const metricsFixture = {
-  illustrative: true,
-  requests: 48200,
-  requestsPerSecond: 98,
-  allocations: 214,
-  ticketsSold: 188,
+  illustrative: false,
+  measuredAt: "2026-08-28T13:21:11+05:30",
+  scenario: "1k live JMeter stampede · DynamoDB path · 20s ramp",
+  requests: 1000,
+  requestsPerSecond: 36,
+  accepted: 1000,
+  errors: 0,
   oversells: 0,
-  verificationRejects: 18742,
-  compensations: 9,
-  jainIndex: 0.94,
-  baselineJainIndex: 0.31,
-  reconciliationOk: true,
-  invariantOk: true,
+  duplicatePnrs: 0,
+  p95Ms: 8062,
+  dataSource: "reports/jmeter/func-20260828-scale1k-report/statistics.json · reports/jmeter/func-20260828-scale1k.jtl",
+  boundaryNote: "5k sustained accepted 4,223 / 5,000 with 15.54% tail failures; 10k failed at 89.96% errors on the same local rig.",
 } as const;
 
 export const ledgerFixture = [
@@ -72,5 +72,5 @@ export const fairnessFixture = {
   illustrative: true,
   fcfs: { humans: 21, automated: 79, jain: 0.31 },
   randomised: { humans: 51, automated: 49, jain: 0.96 },
-  note: "Valid automated clients receive the same randomized admission treatment; speed alone does not select the winner.",
+  note: "Valid automated clients enter the same randomized waves as everyone else; if admission or an origin budget fails, the request is retried, waitlisted, or rejected rather than bypassing fairness.",
 } as const;

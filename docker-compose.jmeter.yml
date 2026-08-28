@@ -1,0 +1,10 @@
+version: "3.8"
+services:
+  app:
+    environment:
+      TATKAL_SEED_DIR: /app/testdata/trains-prod
+      TATKAL_ORDER_POLICY: randomised
+      TATKAL_QUEUE_SIZE: "65536"
+      TATKAL_WAVE_SIZE: "65536"
+      TATKAL_WAVE_EVERY_MS: "200"
+      TATKAL_HACKATHON_MODE: "true"

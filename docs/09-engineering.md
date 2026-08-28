@@ -234,6 +234,16 @@ Deliberately named by *cause*, not by status code, because that is what a graph 
 - We never accept a booking we cannot settle; the queue is bounded and rejects with `Retry-After`
 - We never report success before the berth is committed
 
+### 6.4 Fairness on failure
+
+Fairness is not a best-effort hint. The code fails closed:
+
+- **Admission wave not open** → `ErrAdmissionPending` → `503 Retry-After`. The request is told to wait; it does not skip the queue.
+- **Per-origin budget exhausted** → `ErrOriginBudgetExhausted`. If `autoWaitlist=true`, the request becomes an explicit waitlist entry. If not, it returns the same sold-out envelope as a physical miss. In either case, it never bypasses the fairness budget and never "falls back" to FCFS.
+- **Chart freeze** → `FreezeChart(..., releaseToWaitlist=true)` gives the queue one final promotion pass through the same shard reserve path, then freezes the shard and marks remaining entries `chart_frozen` with reason `chart freeze closed the waitlist`.
+
+This is the behaviour we want: **fairness failure becomes a visible product state, not a silent policy downgrade.**
+
 ---
 
 ## 7. Load test — method
@@ -322,6 +332,63 @@ The general rule: **`waveSize` must be a small fraction of the berths available,
 
 Each report carries `timeline` (40 buckets), `latencyHistogram`, `failures`, `byOffice`, `byTrain`, `byLegSpan`, and `fairness` — all directly graphable.
 
+### 8.5 Functional E2E on the live local stack
+
+On **Friday, August 28, 2026**, the browser/API suite passed **14/14** with:
+
+```bash
+E2E_SKIP_STACK_RESET=1 npm run e2e:test
+```
+
+Environment under test:
+
+| Layer | Configuration |
+|---|---|
+| Frontend | Next.js app on `http://localhost:3000` |
+| Backend | Go service on `http://localhost:8080` |
+| Store path | DynamoDB via LocalStack `3.7` |
+| Account plane | Postgres `16` + Redis `7` |
+| Compose | `docker-compose.yml` + `docker-compose.loadtest.yml` |
+| Seed set | `/app/testdata/trains-prod` |
+| Fairness mode | `TATKAL_ORDER_POLICY=randomised`, `TATKAL_WAVE_SIZE=4`, `TATKAL_WAVE_EVERY_MS=200` |
+| Window mode | `TATKAL_HACKATHON_MODE=true` for the backend; frontend `?now=` tests derive the frozen window locally |
+
+The harness now discovers live train/class/date targets from `/api/trains` rather than assuming the older demo train numbers. That keeps the E2E suite valid when the load-test overlay swaps in the larger production-style seed set.
+
+### 8.6 Corrected JMeter batch on the live DynamoDB path
+
+On **Friday, August 28, 2026**, the JMeter plan was rerun against the compose-backed live stack after fixing one reporting bug: `jmeter/live-bookings.jmx` had been incorrectly treating `401 Unauthorized` as success. The corrected plan now counts only `201`, `202`, `409`, `429`, and `503` as expected statuses.
+
+Fresh cohorts were generated for **Saturday, August 29, 2026** by calling the running app's admin setup endpoints, so the booking token, payment token, access token, and beacon proof all matched the live process state rather than a stale CSV.
+
+Environment actually tested:
+
+| Layer | Configuration |
+|---|---|
+| Host | AMD Ryzen 5 5625U laptop, `12` CPU threads, `14 GiB` RAM |
+| Client | `alpine/jmeter:latest` = Apache JMeter `5.6.3` |
+| Backend | Go service on `http://localhost:8080` |
+| Store path | DynamoDB via LocalStack `3.7` |
+| Account plane | Postgres `16` + Redis `7` |
+| Compose overlays | `docker-compose.yml` + `docker-compose.loadtest.yml` + `docker-compose.jmeter.yml` |
+| Seed set | `backend/testdata/trains-prod` |
+| JMeter overlay policy | `TATKAL_ORDER_POLICY=randomised`, `TATKAL_QUEUE_SIZE=65536`, `TATKAL_WAVE_SIZE=65536`, `TATKAL_WAVE_EVERY_MS=200`, `TATKAL_HACKATHON_MODE=true` |
+| Token/beacon prep | `backend/cmd/jmeterprep` against the live app |
+
+| Scenario | Samples | Raw result | Mean | p95 | Notes |
+|---|---:|---|---:|---:|---|
+| Smoke stampede | 80 | `80 × 202` | 8.99 ms | 65.85 ms | Clean |
+| Smoke nearby | 60 | `60 × 202` | 10.98 ms | 97.20 ms | Clean |
+| Smoke mixed | 60 | `60 × 202` | 37.20 ms | 184.75 ms | Clean after warm-up |
+| Fresh 1k stampede | 1,000 | `1000 × 202` | 5.62 s | 8.06 s | Clean, no hidden auth rejects |
+| 5k spike stampede | 5,000 | `80 × 202`, `2 × 201`, `3 × 400`, `4915 × timeout` | 29.54 s | 30.03 s | **Rig failure, not a backend success claim** |
+| 5k sustained stampede | 5,000 | `4223 × 202`, `667 × timeout`, `110 × no response` | 11.85 s | 30.03 s | Better with `180 s` ramp, but still not clean |
+| 10k stampede | 10,000 | `1004 × 202`, `8963 × timeout`, `32 × 400`, `1 × no response` | 27.03 s | 30.03 s | **Rig failure, not a backend success claim** |
+
+The important line is the invariant line, not the headline throughput: after the corrected reruns the backend still reported **`oversells=0`**, **`invariant_ok=true`**, and **`reconciliation_ok=true`**.
+
+The success point on this laptop is the clean **1k** rerun. The **5k sustained** run is useful because it shows the real local boundary: with a slower `180 s` ramp the stack accepted **4,223 / 5,000** requests and failed the tail with **15.54%** errors, mostly 30-second timeouts and connection drops. The **5k spike** and **10k** runs then show the collapse mode more clearly: on this single machine the bottleneck becomes **JMeter + LocalStack**, not the allocator or the booking logic. At 10k, the JMeter run finished with **89.96%** errors, almost all **30-second socket timeouts**; during the run the app used about `343 MiB` RAM while LocalStack rose above `2 GiB` and roughly `195%–290%` CPU. These runs do **not** justify any 50k claim. A credible 50k proof still needs distributed generators and a target that is not sharing one laptop with the client.
+
 ---
 
 ## 9. Defects found by this work
@@ -342,17 +409,19 @@ if g.wallet != nil { … }              // passes! then the first method call pa
 
 Fixed by assigning the field only when the concrete pointer is non-nil, with a comment explaining why. **The guard was not wrong; the assignment was.**
 
-### 9.2 🔴 Randomised admission was inert by default — *found, needs a decision*
+### 9.2 🔴 Randomised admission was inert by default — *fixed*
 
-`TATKAL_WAVE_EVERY_MS` has no default, so `waveEvery == 0`, so `Admit` returns true for everyone. The randomised queue position was assigned and then never gated anything — **the fairness mechanism was wired but switched off**, and only a measured fairness run would ever show it.
+`TATKAL_WAVE_EVERY_MS` previously defaulted to zero, which made `Admit` return true for every queue position. The randomised queue was wired and then silently disabled. The current tree defaults the interval to **200 ms** when `order=randomised`, so the fairness gate is active even when the env is omitted.
 
-Recommendation: default the wave interval, and derive `waveSize` from the shard's berth count rather than a fixed constant (§8.3).
+### 9.3 🟡 Time drift in tests and E2E fixtures — *fixed*
 
-### 9.3 🟡 One failing test — date rot
+The gateway tests and the original Playwright suite hardcoded August 2026 dates and the older demo train IDs. Once the repo moved to the larger `trains-prod` seed set, "real environment" runs started failing before they even touched booking logic. The current tests now derive valid future dates or discover live train/class/date targets from `/api/trains`.
 
-`TestPnrRoundTripAcrossGatewayInstances` fails with `409 Booking for this train and date has closed`. It hardcodes journey date `2026-08-28`, which has now arrived. Time-dependent tests must use relative dates.
+### 9.4 🟡 Frozen-clock window bug in the frontend harness — *fixed*
 
-### 9.4 🟡 Data-quality faults in the public dataset
+When the frontend was opened with `?now=...`, `RaceScreen` still preferred `/api/window`, but the backend window endpoint deliberately ignores the query string and, under hackathon mode, reports the window as open. The page clock could show pre-window while the CTA was already payable. The current tree prefers local window derivation whenever the clock is frozen, so the E2E harness and the UI agree.
+
+### 9.5 🟡 Data-quality faults in the public dataset
 
 Non-monotonic and missing stop times, and routes exceeding the 64-leg representable limit. Handled explicitly in the generator rather than silently — the engine's own validation caught these on first load, which is the validation working.
 
@@ -361,8 +430,8 @@ Non-monotonic and missing stop times, and routes exceeding the 64-leg representa
 ## 10. Honest limits
 
 - **Measured on one laptop, client and server sharing 12 threads.** Absolute latency is pessimistic; the fairness and correctness results are not affected by this.
-- **The 20k run used the in-memory store.** The DynamoDB path is implemented but its load behaviour is unmeasured — and `internal/store` still has no tests, so the distributed CAS claim is designed and reasoned, not yet demonstrated under load.
-- **Max–min progressive filling (layer 2) is implemented but not yet on the booking path**, so per-station fairness is not among the numbers above.
+- **The older 20k run used the in-memory store.** The live DynamoDB path is now measured functionally and at a clean 1k JMeter stampede, but a distributed 50k proof is still unmeasured — and `internal/store` still has no full cross-backend correctness suite, so the distributed CAS claim is only partially demonstrated under load.
+- **Max–min progressive filling (layer 2) is on the booking path**, but per-station Jain-index proof under hosted load is still unmeasured.
 - **Waitlist rates are high** (often >90%) because the generated routes average 56.7 legs, so most random sub-journeys collide. That is realistic for long-distance trains and it is why the waitlist path is well exercised, but it is not representative of every route.
 - **Absolute throughput is not the interesting number.** The allocator does ~11M ops/sec; everything above is bounded by HTTP, the settler pool, and a shared laptop.
 
@@ -384,6 +453,10 @@ TATKAL_WAVE_SIZE=12 TATKAL_WAVE_EVERY_MS=300 \
 
 # 4. Load
 go run ./cmd/loadgen -users 20000 -train-pool 40 -ramp-ms 6000 -out ../reports/loadtest-20k.json
+
+# 5. Functional browser/API verification on the live local stack
+cd ..
+E2E_SKIP_STACK_RESET=1 npm run e2e:test
 ```
 
 Fixed RNG seed (`-seed 42`), so runs are reproducible.

@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 1000,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 5617.688000000007,
+    "medianResTime" : 6356.5,
+    "minResTime" : 1.0,
+    "maxResTime" : 8168.0,
+    "pct1ResTime" : 8038.0,
+    "pct2ResTime" : 8062.0,
+    "pct3ResTime" : 8154.99,
+    "throughput" : 36.024352462264496,
+    "receivedKBytesPerSec" : 14.214878789311575,
+    "sentKBytesPerSec" : 46.062657887982276
+  },
+  "POST /bookings" : {
+    "transaction" : "POST /bookings",
+    "sampleCount" : 1000,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 5617.688000000007,
+    "medianResTime" : 6356.5,
+    "minResTime" : 1.0,
+    "maxResTime" : 8168.0,
+    "pct1ResTime" : 8038.0,
+    "pct2ResTime" : 8062.0,
+    "pct3ResTime" : 8154.99,
+    "throughput" : 36.024352462264496,
+    "receivedKBytesPerSec" : 14.214878789311575,
+    "sentKBytesPerSec" : 46.062657887982276
+  }
+}
