@@ -1,0 +1,184 @@
+{
+ "number": "52451",
+ "name": "Shivalik Deluxe Express",
+ "from_code": "KLK",
+ "to_code": "SML",
+ "zone": "NR",
+ "distance_km": 96,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "KLK",
+   "name": "Kalka",
+   "sequence": 1,
+   "time": "05:30",
+   "day_offset": 1
+  },
+  {
+   "code": "TSL",
+   "name": "Taksal",
+   "sequence": 2,
+   "time": "05:47",
+   "day_offset": 1
+  },
+  {
+   "code": "GMM",
+   "name": "Gumman",
+   "sequence": 3,
+   "time": "06:01",
+   "day_offset": 1
+  },
+  {
+   "code": "KOTI",
+   "name": "Koti",
+   "sequence": 4,
+   "time": "06:18",
+   "day_offset": 1
+  },
+  {
+   "code": "SWO",
+   "name": "Sonwara",
+   "sequence": 5,
+   "time": "06:49",
+   "day_offset": 1
+  },
+  {
+   "code": "DMP",
+   "name": "Dharampur Himachal",
+   "sequence": 6,
+   "time": "07:05",
+   "day_offset": 1
+  },
+  {
+   "code": "KMTI",
+   "name": "Kumarhatti",
+   "sequence": 7,
+   "time": "07:22",
+   "day_offset": 1
+  },
+  {
+   "code": "BOF",
+   "name": "Barog",
+   "sequence": 8,
+   "time": "07:33",
+   "day_offset": 1
+  },
+  {
+   "code": "SOL",
+   "name": "Solan",
+   "sequence": 9,
+   "time": "07:44",
+   "day_offset": 1
+  },
+  {
+   "code": "SBY",
+   "name": "Solan Brewery",
+   "sequence": 10,
+   "time": "07:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SLR",
+   "name": "Salogra",
+   "sequence": 11,
+   "time": "08:04",
+   "day_offset": 1
+  },
+  {
+   "code": "KDZ",
+   "name": "Kandaghat",
+   "sequence": 12,
+   "time": "08:21",
+   "day_offset": 1
+  },
+  {
+   "code": "KANO",
+   "name": "Kanoh",
+   "sequence": 13,
+   "time": "08:41",
+   "day_offset": 1
+  },
+  {
+   "code": "KEJ",
+   "name": "Kathleeghat",
+   "sequence": 14,
+   "time": "09:02",
+   "day_offset": 1
+  },
+  {
+   "code": "SGS",
+   "name": "Shoghi",
+   "sequence": 15,
+   "time": "09:19",
+   "day_offset": 1
+  },
+  {
+   "code": "TVI",
+   "name": "Taradevi",
+   "sequence": 16,
+   "time": "09:39",
+   "day_offset": 1
+  },
+  {
+   "code": "JTO",
+   "name": "Jutogh",
+   "sequence": 17,
+   "time": "09:53",
+   "day_offset": 1
+  },
+  {
+   "code": "SHZ",
+   "name": "Summer Hill",
+   "sequence": 18,
+   "time": "10:03",
+   "day_offset": 1
+  },
+  {
+   "code": "SML",
+   "name": "Shimla",
+   "sequence": 19,
+   "time": "10:15",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

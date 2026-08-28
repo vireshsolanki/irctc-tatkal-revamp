@@ -1,0 +1,315 @@
+{
+ "number": "59390",
+ "name": "Bhopal-Indore Fast Passenger",
+ "from_code": "BPL",
+ "to_code": "INDB",
+ "zone": "WR",
+ "distance_km": 263,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BPL",
+   "name": "BHOPAL JN",
+   "sequence": 1,
+   "time": "22:50",
+   "day_offset": 1
+  },
+  {
+   "code": "BIH",
+   "name": "BAIRAGARH",
+   "sequence": 2,
+   "time": "23:03",
+   "day_offset": 1
+  },
+  {
+   "code": "BQE",
+   "name": "BAKANIAN BHAUNR",
+   "sequence": 3,
+   "time": "23:12",
+   "day_offset": 1
+  },
+  {
+   "code": "PUD",
+   "name": "PHANDA",
+   "sequence": 4,
+   "time": "23:21",
+   "day_offset": 1
+  },
+  {
+   "code": "PNWN",
+   "name": "PACHWAN",
+   "sequence": 5,
+   "time": "23:29",
+   "day_offset": 1
+  },
+  {
+   "code": "SEH",
+   "name": "SEHORE",
+   "sequence": 6,
+   "time": "23:36",
+   "day_offset": 1
+  },
+  {
+   "code": "BKTL",
+   "name": "BAKTAL",
+   "sequence": 7,
+   "time": "23:42",
+   "day_offset": 1
+  },
+  {
+   "code": "PRB",
+   "name": "PARBATI",
+   "sequence": 8,
+   "time": "23:52",
+   "day_offset": 1
+  },
+  {
+   "code": "JBX",
+   "name": "JABRI",
+   "sequence": 9,
+   "time": "23:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KPP",
+   "name": "KALAPIPAL",
+   "sequence": 10,
+   "time": "00:07",
+   "day_offset": 2
+  },
+  {
+   "code": "CKOD",
+   "name": "CHAKROD",
+   "sequence": 11,
+   "time": "00:11",
+   "day_offset": 2
+  },
+  {
+   "code": "SJP",
+   "name": "SHUJALPUR",
+   "sequence": 12,
+   "time": "00:18",
+   "day_offset": 2
+  },
+  {
+   "code": "MQE",
+   "name": "MOHAMMADKHERA",
+   "sequence": 13,
+   "time": "00:24",
+   "day_offset": 2
+  },
+  {
+   "code": "AKD",
+   "name": "AKODIA",
+   "sequence": 14,
+   "time": "00:31",
+   "day_offset": 2
+  },
+  {
+   "code": "BLX",
+   "name": "BOLAI",
+   "sequence": 15,
+   "time": "00:41",
+   "day_offset": 2
+  },
+  {
+   "code": "KSH",
+   "name": "KALI SINDH",
+   "sequence": 16,
+   "time": "00:48",
+   "day_offset": 2
+  },
+  {
+   "code": "KONY",
+   "name": "KISONI",
+   "sequence": 17,
+   "time": "00:55",
+   "day_offset": 2
+  },
+  {
+   "code": "BCH",
+   "name": "BERCHHA",
+   "sequence": 18,
+   "time": "01:06",
+   "day_offset": 2
+  },
+  {
+   "code": "PUO",
+   "name": "PIR UMROD",
+   "sequence": 19,
+   "time": "01:19",
+   "day_offset": 2
+  },
+  {
+   "code": "MKC",
+   "name": "MAKSI",
+   "sequence": 20,
+   "time": "01:30",
+   "day_offset": 2
+  },
+  {
+   "code": "TAN",
+   "name": "TARANA ROAD",
+   "sequence": 21,
+   "time": "01:39",
+   "day_offset": 2
+  },
+  {
+   "code": "SVT",
+   "name": "SHIVPURA",
+   "sequence": 22,
+   "time": "01:55",
+   "day_offset": 2
+  },
+  {
+   "code": "TJP",
+   "name": "TAJPUR",
+   "sequence": 23,
+   "time": "02:10",
+   "day_offset": 2
+  },
+  {
+   "code": "PLW",
+   "name": "PINGLESHWAR",
+   "sequence": 24,
+   "time": "02:16",
+   "day_offset": 2
+  },
+  {
+   "code": "UJN",
+   "name": "UJJAIN JN",
+   "sequence": 25,
+   "time": "02:50",
+   "day_offset": 2
+  },
+  {
+   "code": "VRG",
+   "name": "VIKRAMNAGAR",
+   "sequence": 26,
+   "time": "02:55",
+   "day_offset": 2
+  },
+  {
+   "code": "KDHA",
+   "name": "KARCHHA",
+   "sequence": 27,
+   "time": "03:06",
+   "day_offset": 2
+  },
+  {
+   "code": "UDM",
+   "name": "UNDASA MADHAWPU",
+   "sequence": 28,
+   "time": "03:11",
+   "day_offset": 2
+  },
+  {
+   "code": "NRGR",
+   "name": "NARANJIPUR",
+   "sequence": 29,
+   "time": "03:18",
+   "day_offset": 2
+  },
+  {
+   "code": "DWX",
+   "name": "DEWAS",
+   "sequence": 30,
+   "time": "03:28",
+   "day_offset": 2
+  },
+  {
+   "code": "BLAX",
+   "name": "BARLAI",
+   "sequence": 31,
+   "time": "03:52",
+   "day_offset": 2
+  },
+  {
+   "code": "MGG",
+   "name": "MANGLIYA GAON",
+   "sequence": 32,
+   "time": "04:09",
+   "day_offset": 2
+  },
+  {
+   "code": "LMNR",
+   "name": "LAKSHMIBAI NAGAR",
+   "sequence": 33,
+   "time": "04:29",
+   "day_offset": 2
+  },
+  {
+   "code": "INDB",
+   "name": "INDORE JN BG",
+   "sequence": 34,
+   "time": "04:35",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

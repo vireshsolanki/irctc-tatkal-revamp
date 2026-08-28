@@ -1,0 +1,537 @@
+{
+ "number": "16349",
+ "name": "Trivandrum Nilambur Road Rajya Rani Express",
+ "from_code": "TVC",
+ "to_code": "VDKS",
+ "zone": "SR",
+ "distance_km": 393,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "TVC",
+   "name": "TRIVANDRUM CENTRAL",
+   "sequence": 1,
+   "time": "22:30",
+   "day_offset": 1
+  },
+  {
+   "code": "TVP",
+   "name": "TRIVANDRUM PETTAI",
+   "sequence": 2,
+   "time": "22:32",
+   "day_offset": 1
+  },
+  {
+   "code": "KCVL",
+   "name": "KOCHUVELI",
+   "sequence": 3,
+   "time": "22:35",
+   "day_offset": 1
+  },
+  {
+   "code": "VELI",
+   "name": "VELI",
+   "sequence": 4,
+   "time": "22:37",
+   "day_offset": 1
+  },
+  {
+   "code": "KZK",
+   "name": "KAZHAKUTTAM",
+   "sequence": 5,
+   "time": "22:40",
+   "day_offset": 1
+  },
+  {
+   "code": "KXP",
+   "name": "KANIYAPURAM",
+   "sequence": 6,
+   "time": "22:42",
+   "day_offset": 1
+  },
+  {
+   "code": "MQU",
+   "name": "MURUKKAMPUZHA",
+   "sequence": 7,
+   "time": "22:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PGZ",
+   "name": "PERUNGUZHI",
+   "sequence": 8,
+   "time": "22:48",
+   "day_offset": 1
+  },
+  {
+   "code": "CRY",
+   "name": "CHIRAYINKIL",
+   "sequence": 9,
+   "time": "22:51",
+   "day_offset": 1
+  },
+  {
+   "code": "KVU",
+   "name": "KADAKAVUR",
+   "sequence": 10,
+   "time": "22:53",
+   "day_offset": 1
+  },
+  {
+   "code": "AMY",
+   "name": "AKATHUMURI",
+   "sequence": 11,
+   "time": "22:55",
+   "day_offset": 1
+  },
+  {
+   "code": "VAK",
+   "name": "VARKALA",
+   "sequence": 12,
+   "time": "23:00",
+   "day_offset": 1
+  },
+  {
+   "code": "EVA",
+   "name": "EDAVAI",
+   "sequence": 13,
+   "time": "23:05",
+   "day_offset": 1
+  },
+  {
+   "code": "KFI",
+   "name": "KAPPIL",
+   "sequence": 14,
+   "time": "23:09",
+   "day_offset": 1
+  },
+  {
+   "code": "PVU",
+   "name": "PARAVUR",
+   "sequence": 15,
+   "time": "23:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MYY",
+   "name": "MAYYANAD",
+   "sequence": 16,
+   "time": "23:19",
+   "day_offset": 1
+  },
+  {
+   "code": "IRP",
+   "name": "IRAVIPURAM",
+   "sequence": 17,
+   "time": "23:25",
+   "day_offset": 1
+  },
+  {
+   "code": "QLN",
+   "name": "KOLLAM JN",
+   "sequence": 18,
+   "time": "23:35",
+   "day_offset": 1
+  },
+  {
+   "code": "PRND",
+   "name": "PERINAD",
+   "sequence": 19,
+   "time": "23:43",
+   "day_offset": 1
+  },
+  {
+   "code": "MQO",
+   "name": "MUNROTURUTTU",
+   "sequence": 20,
+   "time": "23:49",
+   "day_offset": 1
+  },
+  {
+   "code": "STKT",
+   "name": "SASTHANKOTTA",
+   "sequence": 21,
+   "time": "23:51",
+   "day_offset": 1
+  },
+  {
+   "code": "KPY",
+   "name": "KARUNAGAPALLI",
+   "sequence": 22,
+   "time": "23:58",
+   "day_offset": 1
+  },
+  {
+   "code": "OCR",
+   "name": "OCHIRA",
+   "sequence": 23,
+   "time": "00:06",
+   "day_offset": 2
+  },
+  {
+   "code": "KYJ",
+   "name": "KAYANKULAM JN",
+   "sequence": 24,
+   "time": "00:15",
+   "day_offset": 2
+  },
+  {
+   "code": "MVLK",
+   "name": "MAVELIKARA",
+   "sequence": 25,
+   "time": "00:25",
+   "day_offset": 2
+  },
+  {
+   "code": "CYN",
+   "name": "CHERIYANAD",
+   "sequence": 26,
+   "time": "00:32",
+   "day_offset": 2
+  },
+  {
+   "code": "CNGR",
+   "name": "CHENGANNUR",
+   "sequence": 27,
+   "time": "00:40",
+   "day_offset": 2
+  },
+  {
+   "code": "TRVL",
+   "name": "TIRUVALLA",
+   "sequence": 28,
+   "time": "00:50",
+   "day_offset": 2
+  },
+  {
+   "code": "CGY",
+   "name": "CHANGANASERI",
+   "sequence": 29,
+   "time": "01:00",
+   "day_offset": 2
+  },
+  {
+   "code": "CGV",
+   "name": "CHINGAVANAM",
+   "sequence": 30,
+   "time": "01:15",
+   "day_offset": 2
+  },
+  {
+   "code": "KTYM",
+   "name": "KOTTAYAM",
+   "sequence": 31,
+   "time": "01:30",
+   "day_offset": 2
+  },
+  {
+   "code": "KFQ",
+   "name": "KUMARANALLUR",
+   "sequence": 32,
+   "time": "01:35",
+   "day_offset": 2
+  },
+  {
+   "code": "ETM",
+   "name": "ETTUMANUR",
+   "sequence": 33,
+   "time": "01:44",
+   "day_offset": 2
+  },
+  {
+   "code": "KRPP",
+   "name": "KURUPPANTHARA",
+   "sequence": 34,
+   "time": "01:54",
+   "day_offset": 2
+  },
+  {
+   "code": "KDTY",
+   "name": "KADUTURUTTI HALT",
+   "sequence": 35,
+   "time": "01:58",
+   "day_offset": 2
+  },
+  {
+   "code": "VARD",
+   "name": "VAIKAM ROAD",
+   "sequence": 36,
+   "time": "02:03",
+   "day_offset": 2
+  },
+  {
+   "code": "PVRD",
+   "name": "PIRAVAM ROAD",
+   "sequence": 37,
+   "time": "02:11",
+   "day_offset": 2
+  },
+  {
+   "code": "KPTM",
+   "name": "KANJIRAMITTAM",
+   "sequence": 38,
+   "time": "02:19",
+   "day_offset": 2
+  },
+  {
+   "code": "MNTT",
+   "name": "MULANTURUTTI",
+   "sequence": 39,
+   "time": "02:26",
+   "day_offset": 2
+  },
+  {
+   "code": "KFE",
+   "name": "KURIKAD",
+   "sequence": 40,
+   "time": "02:30",
+   "day_offset": 2
+  },
+  {
+   "code": "TRTR",
+   "name": "TRIUPUNITTURA",
+   "sequence": 41,
+   "time": "02:35",
+   "day_offset": 2
+  },
+  {
+   "code": "ERS",
+   "name": "ERNAKULAM JN",
+   "sequence": 42,
+   "time": "02:48",
+   "day_offset": 2
+  },
+  {
+   "code": "ERN",
+   "name": "ERNAKULAM TOWN",
+   "sequence": 43,
+   "time": "03:00",
+   "day_offset": 2
+  },
+  {
+   "code": "IPL",
+   "name": "EDAPPALLY",
+   "sequence": 44,
+   "time": "03:10",
+   "day_offset": 2
+  },
+  {
+   "code": "KLMR",
+   "name": "KALAMASSERY",
+   "sequence": 45,
+   "time": "03:17",
+   "day_offset": 2
+  },
+  {
+   "code": "AWY",
+   "name": "ALUVA",
+   "sequence": 46,
+   "time": "03:28",
+   "day_offset": 2
+  },
+  {
+   "code": "CWR",
+   "name": "CHOVVARA",
+   "sequence": 47,
+   "time": "03:31",
+   "day_offset": 2
+  },
+  {
+   "code": "AFK",
+   "name": "ANGAMALI",
+   "sequence": 48,
+   "time": "03:37",
+   "day_offset": 2
+  },
+  {
+   "code": "KUC",
+   "name": "KARUKKUTTY",
+   "sequence": 49,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "KRAN",
+   "name": "KORATTI ANGADI",
+   "sequence": 50,
+   "time": "03:46",
+   "day_offset": 2
+  },
+  {
+   "code": "DINR",
+   "name": "DIVINE NAGAR",
+   "sequence": 51,
+   "time": "03:49",
+   "day_offset": 2
+  },
+  {
+   "code": "CKI",
+   "name": "CHALAKUDI",
+   "sequence": 52,
+   "time": "03:51",
+   "day_offset": 2
+  },
+  {
+   "code": "IJK",
+   "name": "IRINJALAKUDA",
+   "sequence": 53,
+   "time": "03:57",
+   "day_offset": 2
+  },
+  {
+   "code": "NYI",
+   "name": "NELLAYI",
+   "sequence": 54,
+   "time": "04:04",
+   "day_offset": 2
+  },
+  {
+   "code": "PUK",
+   "name": "PUDUKAD",
+   "sequence": 55,
+   "time": "04:07",
+   "day_offset": 2
+  },
+  {
+   "code": "OLR",
+   "name": "THRISSUR OLLUR HALT",
+   "sequence": 56,
+   "time": "04:14",
+   "day_offset": 2
+  },
+  {
+   "code": "TCR",
+   "name": "THRISUR",
+   "sequence": 57,
+   "time": "04:25",
+   "day_offset": 2
+  },
+  {
+   "code": "PNQ",
+   "name": "PUNKUNNAM",
+   "sequence": 58,
+   "time": "04:29",
+   "day_offset": 2
+  },
+  {
+   "code": "MGK",
+   "name": "MULANGUNNATHUKAVU",
+   "sequence": 59,
+   "time": "04:44",
+   "day_offset": 2
+  },
+  {
+   "code": "WKI",
+   "name": "WADAKANCHERI",
+   "sequence": 60,
+   "time": "04:58",
+   "day_offset": 2
+  },
+  {
+   "code": "MUC",
+   "name": "MULLURKARA",
+   "sequence": 61,
+   "time": "05:15",
+   "day_offset": 2
+  },
+  {
+   "code": "VTK",
+   "name": "VALLATHOL NAGAR",
+   "sequence": 62,
+   "time": "05:23",
+   "day_offset": 2
+  },
+  {
+   "code": "SRR",
+   "name": "SHORANUR JN",
+   "sequence": 63,
+   "time": "06:00",
+   "day_offset": 2
+  },
+  {
+   "code": "VDKS",
+   "name": "Vadanam Kurussi Halt",
+   "sequence": 64,
+   "time": "06:04",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 204,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,499 @@
+{
+ "number": "12608",
+ "name": "BANGALORE - CHENNAI CENTRAL Lalbagh Exp",
+ "from_code": "SBC",
+ "to_code": "ANNR",
+ "zone": "SWR",
+ "distance_km": 362,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SBC",
+   "name": "BANGALORE CITY JN",
+   "sequence": 1,
+   "time": "06:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BNC",
+   "name": "BANGALORE CANT",
+   "sequence": 2,
+   "time": "06:42",
+   "day_offset": 1
+  },
+  {
+   "code": "BNCE",
+   "name": "BANGALORE EAST",
+   "sequence": 3,
+   "time": "06:44",
+   "day_offset": 1
+  },
+  {
+   "code": "BYPL",
+   "name": "BAIYYAPPANAHALI",
+   "sequence": 4,
+   "time": "06:48",
+   "day_offset": 1
+  },
+  {
+   "code": "KJM",
+   "name": "KRISHNARAJAPURAM",
+   "sequence": 5,
+   "time": "06:53",
+   "day_offset": 1
+  },
+  {
+   "code": "SGWF",
+   "name": "WHITE FIELD SATELLITE",
+   "sequence": 6,
+   "time": "06:54",
+   "day_offset": 1
+  },
+  {
+   "code": "WFD",
+   "name": "WHITEFIELD",
+   "sequence": 7,
+   "time": "07:00",
+   "day_offset": 1
+  },
+  {
+   "code": "DKN",
+   "name": "DEVANGONTHI",
+   "sequence": 8,
+   "time": "07:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MLO",
+   "name": "MALUR",
+   "sequence": 9,
+   "time": "07:14",
+   "day_offset": 1
+  },
+  {
+   "code": "BFW",
+   "name": "BYATRAYANHALLI",
+   "sequence": 10,
+   "time": "07:18",
+   "day_offset": 1
+  },
+  {
+   "code": "TCL",
+   "name": "TYAKAL",
+   "sequence": 11,
+   "time": "07:25",
+   "day_offset": 1
+  },
+  {
+   "code": "MZV",
+   "name": "MARALAHALLI",
+   "sequence": 12,
+   "time": "07:26",
+   "day_offset": 1
+  },
+  {
+   "code": "BWT",
+   "name": "BANGARAPET",
+   "sequence": 13,
+   "time": "07:35",
+   "day_offset": 1
+  },
+  {
+   "code": "VRDP",
+   "name": "VARADAPUR",
+   "sequence": 14,
+   "time": "07:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KSM",
+   "name": "KAMASAMUDRAM",
+   "sequence": 15,
+   "time": "07:44",
+   "day_offset": 1
+  },
+  {
+   "code": "BSM",
+   "name": "BISANATTAM",
+   "sequence": 16,
+   "time": "07:50",
+   "day_offset": 1
+  },
+  {
+   "code": "GDP",
+   "name": "GUDUPULLI",
+   "sequence": 17,
+   "time": "07:54",
+   "day_offset": 1
+  },
+  {
+   "code": "KPN",
+   "name": "KUPPAM",
+   "sequence": 18,
+   "time": "08:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MAR",
+   "name": "MULANUR",
+   "sequence": 19,
+   "time": "08:15",
+   "day_offset": 1
+  },
+  {
+   "code": "PU",
+   "name": "PATCHUR",
+   "sequence": 20,
+   "time": "08:25",
+   "day_offset": 1
+  },
+  {
+   "code": "SKPT",
+   "name": "SOMANAYAKKANPTI",
+   "sequence": 21,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "JTJ",
+   "name": "JOLARPETTAI",
+   "sequence": 22,
+   "time": "08:45",
+   "day_offset": 1
+  },
+  {
+   "code": "KDY",
+   "name": "KETTANDAPATTI",
+   "sequence": 23,
+   "time": "08:50",
+   "day_offset": 1
+  },
+  {
+   "code": "VN",
+   "name": "VANIYAMBADI",
+   "sequence": 24,
+   "time": "08:57",
+   "day_offset": 1
+  },
+  {
+   "code": "VGM",
+   "name": "VINNAMANGALAM",
+   "sequence": 25,
+   "time": "09:03",
+   "day_offset": 1
+  },
+  {
+   "code": "AB",
+   "name": "AMBUR",
+   "sequence": 26,
+   "time": "09:10",
+   "day_offset": 1
+  },
+  {
+   "code": "PCKM",
+   "name": "PACHACHAKUPAM",
+   "sequence": 27,
+   "time": "09:14",
+   "day_offset": 1
+  },
+  {
+   "code": "MPI",
+   "name": "MELPATTI",
+   "sequence": 28,
+   "time": "09:19",
+   "day_offset": 1
+  },
+  {
+   "code": "VLT",
+   "name": "VALATHOOR",
+   "sequence": 29,
+   "time": "09:23",
+   "day_offset": 1
+  },
+  {
+   "code": "MEH",
+   "name": "MELALATHUR",
+   "sequence": 30,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "GYM",
+   "name": "GUDIYATTAM",
+   "sequence": 31,
+   "time": "09:30",
+   "day_offset": 1
+  },
+  {
+   "code": "KVN",
+   "name": "KAVANUR",
+   "sequence": 32,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "VJ",
+   "name": "VIRINCHIPURAM",
+   "sequence": 33,
+   "time": "09:39",
+   "day_offset": 1
+  },
+  {
+   "code": "LTI",
+   "name": "LATTERI",
+   "sequence": 34,
+   "time": "09:43",
+   "day_offset": 1
+  },
+  {
+   "code": "KPD",
+   "name": "KATPADI JN",
+   "sequence": 35,
+   "time": "09:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SVUR",
+   "name": "SEVUR",
+   "sequence": 36,
+   "time": "09:54",
+   "day_offset": 1
+  },
+  {
+   "code": "THL",
+   "name": "TIRUVALAM",
+   "sequence": 37,
+   "time": "09:59",
+   "day_offset": 1
+  },
+  {
+   "code": "MCN",
+   "name": "MUKUNDARAYAPURM",
+   "sequence": 38,
+   "time": "10:02",
+   "day_offset": 1
+  },
+  {
+   "code": "WJR",
+   "name": "WALAJAH ROAD JN",
+   "sequence": 39,
+   "time": "10:10",
+   "day_offset": 1
+  },
+  {
+   "code": "MRLM",
+   "name": "MARUDALAM",
+   "sequence": 40,
+   "time": "10:13",
+   "day_offset": 1
+  },
+  {
+   "code": "TUG",
+   "name": "THALANGAI",
+   "sequence": 41,
+   "time": "10:14",
+   "day_offset": 1
+  },
+  {
+   "code": "SHU",
+   "name": "SHOLINGHUR",
+   "sequence": 42,
+   "time": "10:20",
+   "day_offset": 1
+  },
+  {
+   "code": "MDVE",
+   "name": "MAHENDRA VADI",
+   "sequence": 43,
+   "time": "10:21",
+   "day_offset": 1
+  },
+  {
+   "code": "AVN",
+   "name": "ANAVARDIKHANPET",
+   "sequence": 44,
+   "time": "10:31",
+   "day_offset": 1
+  },
+  {
+   "code": "CTRE",
+   "name": "CHITTERI",
+   "sequence": 45,
+   "time": "10:34",
+   "day_offset": 1
+  },
+  {
+   "code": "MLPM",
+   "name": "MELPAKKAM",
+   "sequence": 46,
+   "time": "10:35",
+   "day_offset": 1
+  },
+  {
+   "code": "AJJ",
+   "name": "ARAKKONAM",
+   "sequence": 47,
+   "time": "10:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PLMG",
+   "name": "PULIYAMANGALAM",
+   "sequence": 48,
+   "time": "10:50",
+   "day_offset": 1
+  },
+  {
+   "code": "MSU",
+   "name": "MOSUR",
+   "sequence": 49,
+   "time": "10:51",
+   "day_offset": 1
+  },
+  {
+   "code": "TO",
+   "name": "TIRUVALANGADU",
+   "sequence": 50,
+   "time": "10:53",
+   "day_offset": 1
+  },
+  {
+   "code": "MAF",
+   "name": "MANUR",
+   "sequence": 51,
+   "time": "10:57",
+   "day_offset": 1
+  },
+  {
+   "code": "SPAM",
+   "name": "SENJI PANAMBAKKAM",
+   "sequence": 52,
+   "time": "10:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KBT",
+   "name": "KADAMBATTUR",
+   "sequence": 53,
+   "time": "11:01",
+   "day_offset": 1
+  },
+  {
+   "code": "EGT",
+   "name": "EGATTUR HALT",
+   "sequence": 54,
+   "time": "11:03",
+   "day_offset": 1
+  },
+  {
+   "code": "TRL",
+   "name": "TIRUVALLUR",
+   "sequence": 55,
+   "time": "11:06",
+   "day_offset": 1
+  },
+  {
+   "code": "PTLR",
+   "name": "PUTLUR HALT",
+   "sequence": 56,
+   "time": "11:08",
+   "day_offset": 1
+  },
+  {
+   "code": "SVR",
+   "name": "SEVVAPET ROAD",
+   "sequence": 57,
+   "time": "11:10",
+   "day_offset": 1
+  },
+  {
+   "code": "VEU",
+   "name": "VEPPAMPATTU",
+   "sequence": 58,
+   "time": "11:13",
+   "day_offset": 1
+  },
+  {
+   "code": "TI",
+   "name": "TIRUNINRAVUR",
+   "sequence": 59,
+   "time": "11:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NEC",
+   "name": "NEMILICHERRY HALT",
+   "sequence": 60,
+   "time": "11:17",
+   "day_offset": 1
+  },
+  {
+   "code": "PAB",
+   "name": "PATTABIRAM",
+   "sequence": 61,
+   "time": "11:19",
+   "day_offset": 1
+  },
+  {
+   "code": "HC",
+   "name": "HINDU COLLEGE",
+   "sequence": 62,
+   "time": "11:20",
+   "day_offset": 1
+  },
+  {
+   "code": "AVD",
+   "name": "AVADI",
+   "sequence": 63,
+   "time": "11:22",
+   "day_offset": 1
+  },
+  {
+   "code": "ANNR",
+   "name": "ANNANUR",
+   "sequence": 64,
+   "time": "11:24",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

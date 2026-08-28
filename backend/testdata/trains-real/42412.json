@@ -1,0 +1,185 @@
+{
+ "number": "42412",
+ "name": "Spe-Mas Emu Local",
+ "from_code": "SPE",
+ "to_code": "MAS",
+ "zone": "SR",
+ "distance_km": 83,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SPE",
+   "name": "SULLURUPETA",
+   "sequence": 1,
+   "time": "13:30",
+   "day_offset": 1
+  },
+  {
+   "code": "AKAT",
+   "name": "AKKAMPET",
+   "sequence": 2,
+   "time": "13:33",
+   "day_offset": 1
+  },
+  {
+   "code": "TADA",
+   "name": "TADA",
+   "sequence": 3,
+   "time": "13:44",
+   "day_offset": 1
+  },
+  {
+   "code": "AKM",
+   "name": "ARAMBAKKAM",
+   "sequence": 4,
+   "time": "13:51",
+   "day_offset": 1
+  },
+  {
+   "code": "ELR",
+   "name": "ELAVUR",
+   "sequence": 5,
+   "time": "14:00",
+   "day_offset": 1
+  },
+  {
+   "code": "GPD",
+   "name": "GUMMIDIPUNDI",
+   "sequence": 6,
+   "time": "14:10",
+   "day_offset": 1
+  },
+  {
+   "code": "KVP",
+   "name": "KAVARAIPPETTAI",
+   "sequence": 7,
+   "time": "14:17",
+   "day_offset": 1
+  },
+  {
+   "code": "PON",
+   "name": "PONNERI",
+   "sequence": 8,
+   "time": "14:26",
+   "day_offset": 1
+  },
+  {
+   "code": "APB",
+   "name": "ANUPPAMBATTU",
+   "sequence": 9,
+   "time": "14:34",
+   "day_offset": 1
+  },
+  {
+   "code": "MJR",
+   "name": "MINJUR",
+   "sequence": 10,
+   "time": "14:38",
+   "day_offset": 1
+  },
+  {
+   "code": "NPKM",
+   "name": "NANDIYAMPAKKAM",
+   "sequence": 11,
+   "time": "14:41",
+   "day_offset": 1
+  },
+  {
+   "code": "AIP",
+   "name": "ATTIPPATTU",
+   "sequence": 12,
+   "time": "14:43",
+   "day_offset": 1
+  },
+  {
+   "code": "AIPP",
+   "name": "ATTIPPATTU PUDU NAGAR",
+   "sequence": 13,
+   "time": "14:46",
+   "day_offset": 1
+  },
+  {
+   "code": "ENR",
+   "name": "ENNORE",
+   "sequence": 14,
+   "time": "14:50",
+   "day_offset": 1
+  },
+  {
+   "code": "KAVM",
+   "name": "KATHIVAKKAM",
+   "sequence": 15,
+   "time": "14:52",
+   "day_offset": 1
+  },
+  {
+   "code": "WCN",
+   "name": "WIMCO NAGAR",
+   "sequence": 16,
+   "time": "14:55",
+   "day_offset": 1
+  },
+  {
+   "code": "TVT",
+   "name": "TIRUVOTTIYUR",
+   "sequence": 17,
+   "time": "14:59",
+   "day_offset": 1
+  },
+  {
+   "code": "VOC",
+   "name": "V.O.C. NAGAR",
+   "sequence": 18,
+   "time": "15:02",
+   "day_offset": 1
+  },
+  {
+   "code": "TNP",
+   "name": "TONDIARPETTAI",
+   "sequence": 19,
+   "time": "15:04",
+   "day_offset": 1
+  },
+  {
+   "code": "KOK",
+   "name": "KORUKKUPET JN",
+   "sequence": 20,
+   "time": "15:06",
+   "day_offset": 1
+  },
+  {
+   "code": "BBQ",
+   "name": "BASIN BRIDGE JN",
+   "sequence": 21,
+   "time": "15:11",
+   "day_offset": 1
+  },
+  {
+   "code": "MAS",
+   "name": "CHENNAI CENTRAL",
+   "sequence": 22,
+   "time": "15:30",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

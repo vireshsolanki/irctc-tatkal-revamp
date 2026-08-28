@@ -1,0 +1,214 @@
+{
+ "number": "52965",
+ "name": "Ratlam Mhow Fast Passenger",
+ "from_code": "RTM",
+ "to_code": "MHOW",
+ "zone": "WR",
+ "distance_km": 147,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "RTM",
+   "name": "RATLAM JN",
+   "sequence": 1,
+   "time": "17:00",
+   "day_offset": 1
+  },
+  {
+   "code": "NGW",
+   "name": "Nauganwan",
+   "sequence": 2,
+   "time": "17:18",
+   "day_offset": 1
+  },
+  {
+   "code": "PRNG",
+   "name": "Pritam Nagar",
+   "sequence": 3,
+   "time": "17:29",
+   "day_offset": 1
+  },
+  {
+   "code": "RNJ",
+   "name": "Runija",
+   "sequence": 4,
+   "time": "17:40",
+   "day_offset": 1
+  },
+  {
+   "code": "SNBD",
+   "name": "Sunderabad",
+   "sequence": 5,
+   "time": "17:51",
+   "day_offset": 1
+  },
+  {
+   "code": "BNG",
+   "name": "Barnagar",
+   "sequence": 6,
+   "time": "18:12",
+   "day_offset": 1
+  },
+  {
+   "code": "PJH",
+   "name": "Pirjhalar",
+   "sequence": 7,
+   "time": "18:34",
+   "day_offset": 1
+  },
+  {
+   "code": "GPX",
+   "name": "Gautampura Road",
+   "sequence": 8,
+   "time": "18:45",
+   "day_offset": 1
+  },
+  {
+   "code": "OSRA",
+   "name": "Osra",
+   "sequence": 9,
+   "time": "18:57",
+   "day_offset": 1
+  },
+  {
+   "code": "FTD",
+   "name": "Fatehabad Chowk Junction",
+   "sequence": 10,
+   "time": "19:10",
+   "day_offset": 1
+  },
+  {
+   "code": "AJN",
+   "name": "Ajnod",
+   "sequence": 11,
+   "time": "19:23",
+   "day_offset": 1
+  },
+  {
+   "code": "BLDK",
+   "name": "Balauda Takun",
+   "sequence": 12,
+   "time": "19:35",
+   "day_offset": 1
+  },
+  {
+   "code": "PLA",
+   "name": "Palia",
+   "sequence": 13,
+   "time": "19:48",
+   "day_offset": 1
+  },
+  {
+   "code": "LMNR",
+   "name": "LAKSHMIBAI NAGAR",
+   "sequence": 14,
+   "time": "20:09",
+   "day_offset": 1
+  },
+  {
+   "code": "INDM",
+   "name": "Indore Junction MG",
+   "sequence": 15,
+   "time": "20:25",
+   "day_offset": 1
+  },
+  {
+   "code": "SFNR",
+   "name": "Saifinagar Halt",
+   "sequence": 16,
+   "time": "20:30",
+   "day_offset": 1
+  },
+  {
+   "code": "LKMN",
+   "name": "Lokmanya Nagar",
+   "sequence": 17,
+   "time": "20:34",
+   "day_offset": 1
+  },
+  {
+   "code": "RJQ",
+   "name": "Rajendranagar",
+   "sequence": 18,
+   "time": "20:42",
+   "day_offset": 1
+  },
+  {
+   "code": "RAU",
+   "name": "Rau",
+   "sequence": 19,
+   "time": "20:51",
+   "day_offset": 1
+  },
+  {
+   "code": "HKH",
+   "name": "Haranya Kheri",
+   "sequence": 20,
+   "time": "21:02",
+   "day_offset": 1
+  },
+  {
+   "code": "MHOW",
+   "name": "Mhow",
+   "sequence": 21,
+   "time": "21:15",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

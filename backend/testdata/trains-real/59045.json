@@ -1,0 +1,255 @@
+{
+ "number": "59045",
+ "name": "Vapi Passenger",
+ "from_code": "BDTS",
+ "to_code": "VAPI",
+ "zone": "WR",
+ "distance_km": 159,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BDTS",
+   "name": "MUMBAI BANDRA TERMINUS",
+   "sequence": 1,
+   "time": "09:25",
+   "day_offset": 1
+  },
+  {
+   "code": "KHAR",
+   "name": "KHAR",
+   "sequence": 2,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "STC",
+   "name": "SANTA CRUZ",
+   "sequence": 3,
+   "time": "09:31",
+   "day_offset": 1
+  },
+  {
+   "code": "VLP",
+   "name": "VILE PARLE",
+   "sequence": 4,
+   "time": "09:36",
+   "day_offset": 1
+  },
+  {
+   "code": "ADH",
+   "name": "ANDHERI",
+   "sequence": 5,
+   "time": "09:45",
+   "day_offset": 1
+  },
+  {
+   "code": "JOS",
+   "name": "JOGESHWARI",
+   "sequence": 6,
+   "time": "09:48",
+   "day_offset": 1
+  },
+  {
+   "code": "GMN",
+   "name": "GOREGAON",
+   "sequence": 7,
+   "time": "09:52",
+   "day_offset": 1
+  },
+  {
+   "code": "MDD",
+   "name": "MALAD",
+   "sequence": 8,
+   "time": "09:55",
+   "day_offset": 1
+  },
+  {
+   "code": "KILE",
+   "name": "KANDIVLI",
+   "sequence": 9,
+   "time": "09:57",
+   "day_offset": 1
+  },
+  {
+   "code": "BVI",
+   "name": "BORIVALI",
+   "sequence": 10,
+   "time": "10:02",
+   "day_offset": 1
+  },
+  {
+   "code": "DIC",
+   "name": "DAHISAR",
+   "sequence": 11,
+   "time": "10:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MIRA",
+   "name": "MIRA ROAD",
+   "sequence": 12,
+   "time": "10:09",
+   "day_offset": 1
+  },
+  {
+   "code": "BYR",
+   "name": "BHAYANDAR",
+   "sequence": 13,
+   "time": "10:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NIG",
+   "name": "NAIGAON",
+   "sequence": 14,
+   "time": "10:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BSR",
+   "name": "VASAI ROAD",
+   "sequence": 15,
+   "time": "10:28",
+   "day_offset": 1
+  },
+  {
+   "code": "NSP",
+   "name": "NALLA SOPARA",
+   "sequence": 16,
+   "time": "10:33",
+   "day_offset": 1
+  },
+  {
+   "code": "VR",
+   "name": "VIRAR",
+   "sequence": 17,
+   "time": "10:40",
+   "day_offset": 1
+  },
+  {
+   "code": "VTN",
+   "name": "VAITARNA",
+   "sequence": 18,
+   "time": "10:51",
+   "day_offset": 1
+  },
+  {
+   "code": "SAH",
+   "name": "SAPHALE",
+   "sequence": 19,
+   "time": "11:00",
+   "day_offset": 1
+  },
+  {
+   "code": "KLV",
+   "name": "KELVA ROAD",
+   "sequence": 20,
+   "time": "11:09",
+   "day_offset": 1
+  },
+  {
+   "code": "PLG",
+   "name": "PALGHAR",
+   "sequence": 21,
+   "time": "11:20",
+   "day_offset": 1
+  },
+  {
+   "code": "UOI",
+   "name": "UMROLI",
+   "sequence": 22,
+   "time": "11:25",
+   "day_offset": 1
+  },
+  {
+   "code": "BOR",
+   "name": "BOISAR",
+   "sequence": 23,
+   "time": "11:32",
+   "day_offset": 1
+  },
+  {
+   "code": "VGN",
+   "name": "VANGAON",
+   "sequence": 24,
+   "time": "11:44",
+   "day_offset": 1
+  },
+  {
+   "code": "DRD",
+   "name": "DAHANU ROAD",
+   "sequence": 25,
+   "time": "12:01",
+   "day_offset": 1
+  },
+  {
+   "code": "GVD",
+   "name": "GHOLVAD",
+   "sequence": 26,
+   "time": "12:13",
+   "day_offset": 1
+  },
+  {
+   "code": "BRRD",
+   "name": "BORDI ROAD",
+   "sequence": 27,
+   "time": "12:20",
+   "day_offset": 1
+  },
+  {
+   "code": "UBR",
+   "name": "UMBARGAM ROAD",
+   "sequence": 28,
+   "time": "12:27",
+   "day_offset": 1
+  },
+  {
+   "code": "SJN",
+   "name": "SANJAN",
+   "sequence": 29,
+   "time": "12:36",
+   "day_offset": 1
+  },
+  {
+   "code": "BLD",
+   "name": "BHILAD",
+   "sequence": 30,
+   "time": "12:50",
+   "day_offset": 1
+  },
+  {
+   "code": "KEB",
+   "name": "KARAMBELI",
+   "sequence": 31,
+   "time": "12:57",
+   "day_offset": 1
+  },
+  {
+   "code": "VAPI",
+   "name": "VAPI",
+   "sequence": 32,
+   "time": "13:15",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

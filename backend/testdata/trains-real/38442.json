@@ -1,0 +1,206 @@
+{
+ "number": "38442",
+ "name": "Panskura Howrah EMU",
+ "from_code": "PKU",
+ "to_code": "HWH",
+ "zone": "?",
+ "distance_km": 71,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "PKU",
+   "name": "PANSKURA",
+   "sequence": 1,
+   "time": "09:50",
+   "day_offset": 1
+  },
+  {
+   "code": "NPMR",
+   "name": "NARAYAN PAKURIA",
+   "sequence": 2,
+   "time": "09:55",
+   "day_offset": 1
+  },
+  {
+   "code": "BOP",
+   "name": "BHOGPUR",
+   "sequence": 3,
+   "time": "09:59",
+   "day_offset": 1
+  },
+  {
+   "code": "NDGJ",
+   "name": "NANDAHGANJA",
+   "sequence": 4,
+   "time": "10:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MCA",
+   "name": "MECHEDA",
+   "sequence": 5,
+   "time": "10:07",
+   "day_offset": 1
+  },
+  {
+   "code": "KIG",
+   "name": "KOLAGHAT GOODS",
+   "sequence": 6,
+   "time": "10:12",
+   "day_offset": 1
+  },
+  {
+   "code": "DTE",
+   "name": "DEULTI",
+   "sequence": 7,
+   "time": "10:16",
+   "day_offset": 1
+  },
+  {
+   "code": "GGTA",
+   "name": "GHORAGHATA",
+   "sequence": 8,
+   "time": "10:20",
+   "day_offset": 1
+  },
+  {
+   "code": "BZN",
+   "name": "BAGNAN",
+   "sequence": 9,
+   "time": "10:24",
+   "day_offset": 1
+  },
+  {
+   "code": "KGY",
+   "name": "KULGACHIA",
+   "sequence": 10,
+   "time": "10:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BSBP",
+   "name": "BIR SHIBPUR",
+   "sequence": 11,
+   "time": "10:34",
+   "day_offset": 1
+  },
+  {
+   "code": "ULB",
+   "name": "ULUBARIA",
+   "sequence": 12,
+   "time": "10:39",
+   "day_offset": 1
+  },
+  {
+   "code": "FLR",
+   "name": "PHULESWAR",
+   "sequence": 13,
+   "time": "10:43",
+   "day_offset": 1
+  },
+  {
+   "code": "CGA",
+   "name": "CHENGEL",
+   "sequence": 14,
+   "time": "10:47",
+   "day_offset": 1
+  },
+  {
+   "code": "BVA",
+   "name": "BAURIA JN",
+   "sequence": 15,
+   "time": "10:50",
+   "day_offset": 1
+  },
+  {
+   "code": "NALR",
+   "name": "NALPUR",
+   "sequence": 16,
+   "time": "10:55",
+   "day_offset": 1
+  },
+  {
+   "code": "ABB",
+   "name": "ABADA",
+   "sequence": 17,
+   "time": "10:58",
+   "day_offset": 1
+  },
+  {
+   "code": "SEL",
+   "name": "SANKRALL",
+   "sequence": 18,
+   "time": "11:01",
+   "day_offset": 1
+  },
+  {
+   "code": "ADL",
+   "name": "ANDUL",
+   "sequence": 19,
+   "time": "11:06",
+   "day_offset": 1
+  },
+  {
+   "code": "MRGM",
+   "name": "MAURIGRAM",
+   "sequence": 20,
+   "time": "11:09",
+   "day_offset": 1
+  },
+  {
+   "code": "SRC",
+   "name": "SANTRAGACHI JN",
+   "sequence": 21,
+   "time": "11:13",
+   "day_offset": 1
+  },
+  {
+   "code": "RMJ",
+   "name": "RAMRAJATALA",
+   "sequence": 22,
+   "time": "11:16",
+   "day_offset": 1
+  },
+  {
+   "code": "DSNR",
+   "name": "DASHNAGAR",
+   "sequence": 23,
+   "time": "11:19",
+   "day_offset": 1
+  },
+  {
+   "code": "TPKR",
+   "name": "TIKIAPARA",
+   "sequence": 24,
+   "time": "11:23",
+   "day_offset": 1
+  },
+  {
+   "code": "HWH",
+   "name": "HOWRAH JN",
+   "sequence": 25,
+   "time": "11:45",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

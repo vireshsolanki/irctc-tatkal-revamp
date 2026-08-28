@@ -1,0 +1,73 @@
+{
+ "number": "42452",
+ "name": "Sullupetta Gummidipoondi EMU",
+ "from_code": "SPE",
+ "to_code": "GPD",
+ "zone": "SR",
+ "distance_km": 35,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SPE",
+   "name": "SULLURUPETA",
+   "sequence": 1,
+   "time": "22:50",
+   "day_offset": 1
+  },
+  {
+   "code": "AKAT",
+   "name": "AKKAMPET",
+   "sequence": 2,
+   "time": "22:53",
+   "day_offset": 1
+  },
+  {
+   "code": "TADA",
+   "name": "TADA",
+   "sequence": 3,
+   "time": "23:04",
+   "day_offset": 1
+  },
+  {
+   "code": "AKM",
+   "name": "ARAMBAKKAM",
+   "sequence": 4,
+   "time": "23:11",
+   "day_offset": 1
+  },
+  {
+   "code": "ELR",
+   "name": "ELAVUR",
+   "sequence": 5,
+   "time": "23:20",
+   "day_offset": 1
+  },
+  {
+   "code": "GPD",
+   "name": "GUMMIDIPUNDI",
+   "sequence": 6,
+   "time": "23:35",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

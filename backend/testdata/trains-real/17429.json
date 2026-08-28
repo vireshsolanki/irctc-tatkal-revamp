@@ -1,0 +1,551 @@
+{
+ "number": "17429",
+ "name": "Rayalaseema Express",
+ "from_code": "HYB",
+ "to_code": "TU",
+ "zone": "SCR",
+ "distance_km": 732,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "HYB",
+   "name": "HYDERABAD DECCAN",
+   "sequence": 1,
+   "time": "17:25",
+   "day_offset": 1
+  },
+  {
+   "code": "LKPL",
+   "name": "LAKDIKAPUL",
+   "sequence": 2,
+   "time": "17:27",
+   "day_offset": 1
+  },
+  {
+   "code": "KQD",
+   "name": "KHAIRATABAD DCN",
+   "sequence": 3,
+   "time": "17:28",
+   "day_offset": 1
+  },
+  {
+   "code": "NLRD",
+   "name": "NECKLACE ROAD",
+   "sequence": 4,
+   "time": "17:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BMT",
+   "name": "BEGAMPET",
+   "sequence": 5,
+   "time": "17:35",
+   "day_offset": 1
+  },
+  {
+   "code": "NCHS",
+   "name": "NATURE CURE HOSPITAL",
+   "sequence": 6,
+   "time": "17:36",
+   "day_offset": 1
+  },
+  {
+   "code": "FNB",
+   "name": "FATEHNAGAR",
+   "sequence": 7,
+   "time": "17:38",
+   "day_offset": 1
+  },
+  {
+   "code": "SNF",
+   "name": "SANAT NAGAR",
+   "sequence": 8,
+   "time": "17:41",
+   "day_offset": 1
+  },
+  {
+   "code": "BTNR",
+   "name": "BHARTNAGAR",
+   "sequence": 9,
+   "time": "17:43",
+   "day_offset": 1
+  },
+  {
+   "code": "BRBD",
+   "name": "BORABANDA",
+   "sequence": 10,
+   "time": "17:45",
+   "day_offset": 1
+  },
+  {
+   "code": "HTCY",
+   "name": "HITECH CITY",
+   "sequence": 11,
+   "time": "17:49",
+   "day_offset": 1
+  },
+  {
+   "code": "HFZ",
+   "name": "HAFIZPETA",
+   "sequence": 12,
+   "time": "17:52",
+   "day_offset": 1
+  },
+  {
+   "code": "CDNR",
+   "name": "CHANDANAGAR",
+   "sequence": 13,
+   "time": "17:57",
+   "day_offset": 1
+  },
+  {
+   "code": "LPI",
+   "name": "LINGAMPALLI",
+   "sequence": 14,
+   "time": "17:59",
+   "day_offset": 1
+  },
+  {
+   "code": "NPL",
+   "name": "NAGALAPALLE",
+   "sequence": 15,
+   "time": "18:07",
+   "day_offset": 1
+  },
+  {
+   "code": "SKP",
+   "name": "SHANKARPALLI",
+   "sequence": 16,
+   "time": "18:18",
+   "day_offset": 1
+  },
+  {
+   "code": "RPK",
+   "name": "RAVALPALLI KALA",
+   "sequence": 17,
+   "time": "18:22",
+   "day_offset": 1
+  },
+  {
+   "code": "GGD",
+   "name": "GULLAGUDA",
+   "sequence": 18,
+   "time": "18:27",
+   "day_offset": 1
+  },
+  {
+   "code": "CTF",
+   "name": "CHITGIDDA",
+   "sequence": 19,
+   "time": "18:32",
+   "day_offset": 1
+  },
+  {
+   "code": "VKB",
+   "name": "VIKARABAD JN",
+   "sequence": 20,
+   "time": "18:50",
+   "day_offset": 1
+  },
+  {
+   "code": "GDQ",
+   "name": "GODAMGURA",
+   "sequence": 21,
+   "time": "18:58",
+   "day_offset": 1
+  },
+  {
+   "code": "MWY",
+   "name": "MAILARAM",
+   "sequence": 22,
+   "time": "19:04",
+   "day_offset": 1
+  },
+  {
+   "code": "DRR",
+   "name": "DHARUR",
+   "sequence": 23,
+   "time": "19:09",
+   "day_offset": 1
+  },
+  {
+   "code": "RMY",
+   "name": "RUKMAPUR",
+   "sequence": 24,
+   "time": "19:18",
+   "day_offset": 1
+  },
+  {
+   "code": "TDU",
+   "name": "TANDUR",
+   "sequence": 25,
+   "time": "19:27",
+   "day_offset": 1
+  },
+  {
+   "code": "MVH",
+   "name": "MANTATTI",
+   "sequence": 26,
+   "time": "19:34",
+   "day_offset": 1
+  },
+  {
+   "code": "NAW",
+   "name": "NAWANDGI",
+   "sequence": 27,
+   "time": "19:42",
+   "day_offset": 1
+  },
+  {
+   "code": "KQT",
+   "name": "KURGUNTA",
+   "sequence": 28,
+   "time": "19:52",
+   "day_offset": 1
+  },
+  {
+   "code": "SEM",
+   "name": "SERAM",
+   "sequence": 29,
+   "time": "20:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MQR",
+   "name": "MALKHAID ROAD",
+   "sequence": 30,
+   "time": "20:13",
+   "day_offset": 1
+  },
+  {
+   "code": "CT",
+   "name": "CHITTAPUR",
+   "sequence": 31,
+   "time": "20:40",
+   "day_offset": 1
+  },
+  {
+   "code": "NW",
+   "name": "NALWAR",
+   "sequence": 32,
+   "time": "21:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SPHL",
+   "name": "SHAMPURHALLI",
+   "sequence": 33,
+   "time": "21:55",
+   "day_offset": 1
+  },
+  {
+   "code": "TGDE",
+   "name": "THANGUNDI",
+   "sequence": 34,
+   "time": "22:02",
+   "day_offset": 1
+  },
+  {
+   "code": "YG",
+   "name": "YADGIR",
+   "sequence": 35,
+   "time": "22:10",
+   "day_offset": 1
+  },
+  {
+   "code": "LGRE",
+   "name": "LINGIRI",
+   "sequence": 36,
+   "time": "22:19",
+   "day_offset": 1
+  },
+  {
+   "code": "NRPD",
+   "name": "Narayanpet Road",
+   "sequence": 37,
+   "time": "22:30",
+   "day_offset": 1
+  },
+  {
+   "code": "CGTA",
+   "name": "CHEGUNTA",
+   "sequence": 38,
+   "time": "22:56",
+   "day_offset": 1
+  },
+  {
+   "code": "KSN",
+   "name": "KRISHNA",
+   "sequence": 39,
+   "time": "23:20",
+   "day_offset": 1
+  },
+  {
+   "code": "YDLP",
+   "name": "YADALAPUR",
+   "sequence": 40,
+   "time": "23:24",
+   "day_offset": 1
+  },
+  {
+   "code": "CK",
+   "name": "CHIKSUGAR",
+   "sequence": 41,
+   "time": "23:32",
+   "day_offset": 1
+  },
+  {
+   "code": "YS",
+   "name": "YERMARAS",
+   "sequence": 42,
+   "time": "23:42",
+   "day_offset": 1
+  },
+  {
+   "code": "RC",
+   "name": "RAICHUR",
+   "sequence": 43,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "MRC",
+   "name": "MARICHETHAL",
+   "sequence": 44,
+   "time": "00:04",
+   "day_offset": 2
+  },
+  {
+   "code": "MTU",
+   "name": "MATMARI",
+   "sequence": 45,
+   "time": "00:11",
+   "day_offset": 2
+  },
+  {
+   "code": "MALM",
+   "name": "MANTHRALAYAM RD",
+   "sequence": 46,
+   "time": "00:22",
+   "day_offset": 2
+  },
+  {
+   "code": "EGU",
+   "name": "IRANAGALLU",
+   "sequence": 47,
+   "time": "00:29",
+   "day_offset": 2
+  },
+  {
+   "code": "KO",
+   "name": "KOSGI",
+   "sequence": 48,
+   "time": "00:34",
+   "day_offset": 2
+  },
+  {
+   "code": "KGL",
+   "name": "KUPGAL",
+   "sequence": 49,
+   "time": "00:47",
+   "day_offset": 2
+  },
+  {
+   "code": "ESV",
+   "name": "ISIVI",
+   "sequence": 50,
+   "time": "00:54",
+   "day_offset": 2
+  },
+  {
+   "code": "AD",
+   "name": "ADONI",
+   "sequence": 51,
+   "time": "01:00",
+   "day_offset": 2
+  },
+  {
+   "code": "NRR",
+   "name": "NAGARUR",
+   "sequence": 52,
+   "time": "01:12",
+   "day_offset": 2
+  },
+  {
+   "code": "ASP",
+   "name": "ASPARI",
+   "sequence": 53,
+   "time": "01:26",
+   "day_offset": 2
+  },
+  {
+   "code": "MGV",
+   "name": "MOLAGAVALLI",
+   "sequence": 54,
+   "time": "01:40",
+   "day_offset": 2
+  },
+  {
+   "code": "NLA",
+   "name": "NANCHERLA",
+   "sequence": 55,
+   "time": "01:54",
+   "day_offset": 2
+  },
+  {
+   "code": "GTL",
+   "name": "GUNTAKAL JN",
+   "sequence": 56,
+   "time": "02:10",
+   "day_offset": 2
+  },
+  {
+   "code": "TIM",
+   "name": "TIMMANACHERLA",
+   "sequence": 57,
+   "time": "02:13",
+   "day_offset": 2
+  },
+  {
+   "code": "NKDO",
+   "name": "NAKKANADODDI",
+   "sequence": 58,
+   "time": "02:21",
+   "day_offset": 2
+  },
+  {
+   "code": "PLU",
+   "name": "PATAKOTTACHERU",
+   "sequence": 59,
+   "time": "02:25",
+   "day_offset": 2
+  },
+  {
+   "code": "GY",
+   "name": "GOOTY JN",
+   "sequence": 60,
+   "time": "02:35",
+   "day_offset": 2
+  },
+  {
+   "code": "JKO",
+   "name": "JAKKALACHERUVU",
+   "sequence": 61,
+   "time": "02:45",
+   "day_offset": 2
+  },
+  {
+   "code": "RLO",
+   "name": "RAYALCHERUVU",
+   "sequence": 62,
+   "time": "02:54",
+   "day_offset": 2
+  },
+  {
+   "code": "JUR",
+   "name": "JUTTURU",
+   "sequence": 63,
+   "time": "03:04",
+   "day_offset": 2
+  },
+  {
+   "code": "TU",
+   "name": "TADIPATRI",
+   "sequence": 64,
+   "time": "03:15",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 380,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 999,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 1427,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

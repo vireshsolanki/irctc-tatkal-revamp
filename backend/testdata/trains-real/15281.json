@@ -1,0 +1,338 @@
+{
+ "number": "15281",
+ "name": "Kosi Express",
+ "from_code": "SHC",
+ "to_code": "PNBE",
+ "zone": "NER",
+ "distance_km": 224,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SHC",
+   "name": "SAHARSA JN",
+   "sequence": 1,
+   "time": "05:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SBM",
+   "name": "SONBARSA KACHERI",
+   "sequence": 2,
+   "time": "05:22",
+   "day_offset": 1
+  },
+  {
+   "code": "SBV",
+   "name": "SIMRI BHAKHTIYARPUR",
+   "sequence": 3,
+   "time": "05:28",
+   "day_offset": 1
+  },
+  {
+   "code": "KFA",
+   "name": "KOPARIA",
+   "sequence": 4,
+   "time": "05:38",
+   "day_offset": 1
+  },
+  {
+   "code": "DHT",
+   "name": "DHAMARA GHAT",
+   "sequence": 5,
+   "time": "05:49",
+   "day_offset": 1
+  },
+  {
+   "code": "BHB",
+   "name": "BADLA GHAT",
+   "sequence": 6,
+   "time": "06:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MNE",
+   "name": "MANSI JN",
+   "sequence": 7,
+   "time": "06:25",
+   "day_offset": 1
+  },
+  {
+   "code": "KGG",
+   "name": "KHAGARIA JN",
+   "sequence": 8,
+   "time": "06:35",
+   "day_offset": 1
+  },
+  {
+   "code": "UMNR",
+   "name": "UMESHNAGAR",
+   "sequence": 9,
+   "time": "06:44",
+   "day_offset": 1
+  },
+  {
+   "code": "SKJ",
+   "name": "SAHIBPUR KAMAL JN",
+   "sequence": 10,
+   "time": "06:52",
+   "day_offset": 1
+  },
+  {
+   "code": "LKN",
+   "name": "LAKHMINIA",
+   "sequence": 11,
+   "time": "07:03",
+   "day_offset": 1
+  },
+  {
+   "code": "DPL",
+   "name": "DANAULI PHLWRIA",
+   "sequence": 12,
+   "time": "07:12",
+   "day_offset": 1
+  },
+  {
+   "code": "LAK",
+   "name": "LAKHO",
+   "sequence": 13,
+   "time": "07:17",
+   "day_offset": 1
+  },
+  {
+   "code": "BGS",
+   "name": "BEGU SARAI",
+   "sequence": 14,
+   "time": "07:26",
+   "day_offset": 1
+  },
+  {
+   "code": "TIL",
+   "name": "TILRATH",
+   "sequence": 15,
+   "time": "07:37",
+   "day_offset": 1
+  },
+  {
+   "code": "BJU",
+   "name": "BARAUNI JN",
+   "sequence": 16,
+   "time": "07:50",
+   "day_offset": 1
+  },
+  {
+   "code": "GHX",
+   "name": "GARHARA",
+   "sequence": 17,
+   "time": "07:56",
+   "day_offset": 1
+  },
+  {
+   "code": "SAE",
+   "name": "SIMARIA",
+   "sequence": 18,
+   "time": "08:00",
+   "day_offset": 1
+  },
+  {
+   "code": "RJO",
+   "name": "RAJENDRA PUL",
+   "sequence": 19,
+   "time": "08:05",
+   "day_offset": 1
+  },
+  {
+   "code": "HTZ",
+   "name": "HATHIDAH JN",
+   "sequence": 20,
+   "time": "08:20",
+   "day_offset": 1
+  },
+  {
+   "code": "ANAH",
+   "name": "AUNTA HALT",
+   "sequence": 21,
+   "time": "08:29",
+   "day_offset": 1
+  },
+  {
+   "code": "MKA",
+   "name": "MOKAMEH JN",
+   "sequence": 22,
+   "time": "08:38",
+   "day_offset": 1
+  },
+  {
+   "code": "MOR",
+   "name": "MOR",
+   "sequence": 23,
+   "time": "08:43",
+   "day_offset": 1
+  },
+  {
+   "code": "KNHP",
+   "name": "KANHAIPUR",
+   "sequence": 24,
+   "time": "08:45",
+   "day_offset": 1
+  },
+  {
+   "code": "MMKB",
+   "name": "MEMRAKHABAD",
+   "sequence": 25,
+   "time": "08:47",
+   "day_offset": 1
+  },
+  {
+   "code": "PHK",
+   "name": "PUNARAKH",
+   "sequence": 26,
+   "time": "08:50",
+   "day_offset": 1
+  },
+  {
+   "code": "BARH",
+   "name": "BARH",
+   "sequence": 27,
+   "time": "09:00",
+   "day_offset": 1
+  },
+  {
+   "code": "ATL",
+   "name": "ATHMAL GOLA",
+   "sequence": 28,
+   "time": "09:08",
+   "day_offset": 1
+  },
+  {
+   "code": "BKP",
+   "name": "BAKHTIYARPUR JN",
+   "sequence": 29,
+   "time": "09:17",
+   "day_offset": 1
+  },
+  {
+   "code": "TKBG",
+   "name": "TEKA BIGHA HALT",
+   "sequence": 30,
+   "time": "09:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KWO",
+   "name": "KARAUTA",
+   "sequence": 31,
+   "time": "09:22",
+   "day_offset": 1
+  },
+  {
+   "code": "SMBH",
+   "name": "SALIM PUR BIHAR",
+   "sequence": 32,
+   "time": "09:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KOO",
+   "name": "KHUSROPUR",
+   "sequence": 33,
+   "time": "09:29",
+   "day_offset": 1
+  },
+  {
+   "code": "HDE",
+   "name": "HARDAS BIGHA",
+   "sequence": 34,
+   "time": "09:36",
+   "day_offset": 1
+  },
+  {
+   "code": "FUT",
+   "name": "FATWA",
+   "sequence": 35,
+   "time": "09:39",
+   "day_offset": 1
+  },
+  {
+   "code": "BKG",
+   "name": "BANKA GHAT",
+   "sequence": 36,
+   "time": "09:44",
+   "day_offset": 1
+  },
+  {
+   "code": "PTG",
+   "name": "Patna Ghat",
+   "sequence": 37,
+   "time": "09:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PNC",
+   "name": "PATNA SAHEB",
+   "sequence": 38,
+   "time": "09:50",
+   "day_offset": 1
+  },
+  {
+   "code": "GZH",
+   "name": "GULZARBAGH",
+   "sequence": 39,
+   "time": "09:55",
+   "day_offset": 1
+  },
+  {
+   "code": "RJPB",
+   "name": "RAJENDRA NAGAR BIHAR",
+   "sequence": 40,
+   "time": "10:04",
+   "day_offset": 1
+  },
+  {
+   "code": "PNBE",
+   "name": "PATNA JN",
+   "sequence": 41,
+   "time": "10:25",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

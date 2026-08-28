@@ -1,0 +1,376 @@
+{
+ "number": "13329",
+ "name": "Ganga Damodar Express",
+ "from_code": "DHN",
+ "to_code": "PNBE",
+ "zone": "ECR",
+ "distance_km": 291,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "DHN",
+   "name": "DHANBAD JN",
+   "sequence": 1,
+   "time": "23:10",
+   "day_offset": 1
+  },
+  {
+   "code": "BHN",
+   "name": "BHULI",
+   "sequence": 2,
+   "time": "23:16",
+   "day_offset": 1
+  },
+  {
+   "code": "TET",
+   "name": "TETULMARI",
+   "sequence": 3,
+   "time": "23:22",
+   "day_offset": 1
+  },
+  {
+   "code": "NPJE",
+   "name": "NICHITPUR",
+   "sequence": 4,
+   "time": "23:27",
+   "day_offset": 1
+  },
+  {
+   "code": "MRQ",
+   "name": "MATARI",
+   "sequence": 5,
+   "time": "23:32",
+   "day_offset": 1
+  },
+  {
+   "code": "GMO",
+   "name": "GOMOH JN",
+   "sequence": 6,
+   "time": "23:45",
+   "day_offset": 1
+  },
+  {
+   "code": "NMG",
+   "name": "NIMIAGHAT",
+   "sequence": 7,
+   "time": "23:51",
+   "day_offset": 1
+  },
+  {
+   "code": "PNME",
+   "name": "PARASNATH",
+   "sequence": 8,
+   "time": "23:57",
+   "day_offset": 1
+  },
+  {
+   "code": "CDB",
+   "name": "CHAUDHRIBANDH",
+   "sequence": 9,
+   "time": "00:12",
+   "day_offset": 2
+  },
+  {
+   "code": "CCK",
+   "name": "CHICHAKI",
+   "sequence": 10,
+   "time": "00:17",
+   "day_offset": 2
+  },
+  {
+   "code": "CBH",
+   "name": "CHAUBE",
+   "sequence": 11,
+   "time": "00:21",
+   "day_offset": 2
+  },
+  {
+   "code": "HZD",
+   "name": "HAZARIBAGH ROAD",
+   "sequence": 12,
+   "time": "00:22",
+   "day_offset": 2
+  },
+  {
+   "code": "PSB",
+   "name": "PARSABAD",
+   "sequence": 13,
+   "time": "00:40",
+   "day_offset": 2
+  },
+  {
+   "code": "YDD",
+   "name": "YADUDIH",
+   "sequence": 14,
+   "time": "00:44",
+   "day_offset": 2
+  },
+  {
+   "code": "SMND",
+   "name": "SARMATANR",
+   "sequence": 15,
+   "time": "00:48",
+   "day_offset": 2
+  },
+  {
+   "code": "HRE",
+   "name": "HIRODIH",
+   "sequence": 16,
+   "time": "00:54",
+   "day_offset": 2
+  },
+  {
+   "code": "KQR",
+   "name": "KODERMA",
+   "sequence": 17,
+   "time": "01:02",
+   "day_offset": 2
+  },
+  {
+   "code": "GJD",
+   "name": "GUJHANDI",
+   "sequence": 18,
+   "time": "01:14",
+   "day_offset": 2
+  },
+  {
+   "code": "DLW",
+   "name": "DILWA",
+   "sequence": 19,
+   "time": "01:22",
+   "day_offset": 2
+  },
+  {
+   "code": "GAP",
+   "name": "GURPA",
+   "sequence": 20,
+   "time": "01:41",
+   "day_offset": 2
+  },
+  {
+   "code": "PRP",
+   "name": "PAHARPUR",
+   "sequence": 21,
+   "time": "01:56",
+   "day_offset": 2
+  },
+  {
+   "code": "BNSL",
+   "name": "BANSINALA HALT",
+   "sequence": 22,
+   "time": "02:04",
+   "day_offset": 2
+  },
+  {
+   "code": "TKN",
+   "name": "TANKUPPA",
+   "sequence": 23,
+   "time": "02:11",
+   "day_offset": 2
+  },
+  {
+   "code": "BNF",
+   "name": "BANDHUA",
+   "sequence": 24,
+   "time": "02:20",
+   "day_offset": 2
+  },
+  {
+   "code": "MPO",
+   "name": "MANPUR JN",
+   "sequence": 25,
+   "time": "02:29",
+   "day_offset": 2
+  },
+  {
+   "code": "GAYA",
+   "name": "GAYA JN",
+   "sequence": 26,
+   "time": "03:00",
+   "day_offset": 2
+  },
+  {
+   "code": "CKH",
+   "name": "Chakand",
+   "sequence": 27,
+   "time": "03:10",
+   "day_offset": 2
+  },
+  {
+   "code": "BELA",
+   "name": "Bela",
+   "sequence": 28,
+   "time": "03:21",
+   "day_offset": 2
+  },
+  {
+   "code": "MDE",
+   "name": "Makhdumpur Gaya",
+   "sequence": 29,
+   "time": "03:32",
+   "day_offset": 2
+  },
+  {
+   "code": "THA",
+   "name": "Tehta",
+   "sequence": 30,
+   "time": "03:37",
+   "day_offset": 2
+  },
+  {
+   "code": "JHDC",
+   "name": "Jehanabad Court",
+   "sequence": 31,
+   "time": "03:43",
+   "day_offset": 2
+  },
+  {
+   "code": "JHD",
+   "name": "Jehanabad",
+   "sequence": 32,
+   "time": "03:50",
+   "day_offset": 2
+  },
+  {
+   "code": "NDU",
+   "name": "Nadauj",
+   "sequence": 33,
+   "time": "04:02",
+   "day_offset": 2
+  },
+  {
+   "code": "TEA",
+   "name": "Taregna",
+   "sequence": 34,
+   "time": "04:08",
+   "day_offset": 2
+  },
+  {
+   "code": "NDW",
+   "name": "Nadwan",
+   "sequence": 35,
+   "time": "04:20",
+   "day_offset": 2
+  },
+  {
+   "code": "PFT",
+   "name": "Pothahi",
+   "sequence": 36,
+   "time": "04:28",
+   "day_offset": 2
+  },
+  {
+   "code": "PPN",
+   "name": "Punpun",
+   "sequence": 37,
+   "time": "04:33",
+   "day_offset": 2
+  },
+  {
+   "code": "PRBZ",
+   "name": "Parsa Bazar",
+   "sequence": 38,
+   "time": "05:00",
+   "day_offset": 2
+  },
+  {
+   "code": "PNBE",
+   "name": "PATNA JN",
+   "sequence": 39,
+   "time": "05:15",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

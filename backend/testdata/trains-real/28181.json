@@ -1,0 +1,207 @@
+{
+ "number": "28181",
+ "name": "Barauni-Katihar Slip Express",
+ "from_code": "BJU",
+ "to_code": "KIR",
+ "zone": "SER",
+ "distance_km": 180,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BJU",
+   "name": "BARAUNI JN",
+   "sequence": 1,
+   "time": "09:15",
+   "day_offset": 1
+  },
+  {
+   "code": "TIL",
+   "name": "TILRATH",
+   "sequence": 2,
+   "time": "09:32",
+   "day_offset": 1
+  },
+  {
+   "code": "BGS",
+   "name": "BEGU SARAI",
+   "sequence": 3,
+   "time": "09:46",
+   "day_offset": 1
+  },
+  {
+   "code": "LAK",
+   "name": "LAKHO",
+   "sequence": 4,
+   "time": "09:53",
+   "day_offset": 1
+  },
+  {
+   "code": "DPL",
+   "name": "DANAULI PHLWRIA",
+   "sequence": 5,
+   "time": "09:58",
+   "day_offset": 1
+  },
+  {
+   "code": "LKN",
+   "name": "LAKHMINIA",
+   "sequence": 6,
+   "time": "10:04",
+   "day_offset": 1
+  },
+  {
+   "code": "SKJ",
+   "name": "SAHIBPUR KAMAL JN",
+   "sequence": 7,
+   "time": "10:25",
+   "day_offset": 1
+  },
+  {
+   "code": "UMNR",
+   "name": "UMESHNAGAR",
+   "sequence": 8,
+   "time": "10:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KGG",
+   "name": "KHAGARIA JN",
+   "sequence": 9,
+   "time": "10:55",
+   "day_offset": 1
+  },
+  {
+   "code": "MNE",
+   "name": "MANSI JN",
+   "sequence": 10,
+   "time": "11:12",
+   "day_offset": 1
+  },
+  {
+   "code": "MSK",
+   "name": "MAHES KHUNT",
+   "sequence": 11,
+   "time": "11:25",
+   "day_offset": 1
+  },
+  {
+   "code": "PSR",
+   "name": "PASRAHA",
+   "sequence": 12,
+   "time": "11:48",
+   "day_offset": 1
+  },
+  {
+   "code": "NNR",
+   "name": "NARAYANPUR",
+   "sequence": 13,
+   "time": "12:23",
+   "day_offset": 1
+  },
+  {
+   "code": "THB",
+   "name": "THANA BIHPUR JN",
+   "sequence": 14,
+   "time": "12:38",
+   "day_offset": 1
+  },
+  {
+   "code": "NNA",
+   "name": "NAUGACHIA",
+   "sequence": 15,
+   "time": "12:57",
+   "day_offset": 1
+  },
+  {
+   "code": "KTRH",
+   "name": "KATAREAH",
+   "sequence": 16,
+   "time": "13:16",
+   "day_offset": 1
+  },
+  {
+   "code": "KUE",
+   "name": "KURSELA",
+   "sequence": 17,
+   "time": "13:30",
+   "day_offset": 1
+  },
+  {
+   "code": "CRR",
+   "name": "KARAGOLA ROAD",
+   "sequence": 18,
+   "time": "13:51",
+   "day_offset": 1
+  },
+  {
+   "code": "SMO",
+   "name": "SEMAPUR",
+   "sequence": 19,
+   "time": "14:03",
+   "day_offset": 1
+  },
+  {
+   "code": "KIR",
+   "name": "KATIHAR JN",
+   "sequence": 20,
+   "time": "14:20",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

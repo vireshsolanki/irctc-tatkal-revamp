@@ -1,0 +1,254 @@
+{
+ "number": "12575",
+ "name": "Kharagpur Purulia Express",
+ "from_code": "KGP",
+ "to_code": "PRR",
+ "zone": "NFR",
+ "distance_km": 208,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "KGP",
+   "name": "KHARAGPUR JN",
+   "sequence": 1,
+   "time": "07:25",
+   "day_offset": 1
+  },
+  {
+   "code": "GMDN",
+   "name": "GIRIMAIDAN",
+   "sequence": 2,
+   "time": "07:33",
+   "day_offset": 1
+  },
+  {
+   "code": "GKL",
+   "name": "GOKULPUR",
+   "sequence": 3,
+   "time": "07:48",
+   "day_offset": 1
+  },
+  {
+   "code": "MDN",
+   "name": "MIDNAPORE",
+   "sequence": 4,
+   "time": "08:14",
+   "day_offset": 1
+  },
+  {
+   "code": "BUTA",
+   "name": "BHADUTALA",
+   "sequence": 5,
+   "time": "08:19",
+   "day_offset": 1
+  },
+  {
+   "code": "GSL",
+   "name": "GODAPIASAL",
+   "sequence": 6,
+   "time": "08:23",
+   "day_offset": 1
+  },
+  {
+   "code": "SLB",
+   "name": "SALBONI",
+   "sequence": 7,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "CDGR",
+   "name": "CHANDRAKONA RD",
+   "sequence": 8,
+   "time": "08:42",
+   "day_offset": 1
+  },
+  {
+   "code": "GBA",
+   "name": "GARHBETA",
+   "sequence": 9,
+   "time": "08:52",
+   "day_offset": 1
+  },
+  {
+   "code": "BGO",
+   "name": "BOGRI ROAD",
+   "sequence": 10,
+   "time": "08:55",
+   "day_offset": 1
+  },
+  {
+   "code": "PBA",
+   "name": "PIARDOBA",
+   "sequence": 11,
+   "time": "09:01",
+   "day_offset": 1
+  },
+  {
+   "code": "VSU",
+   "name": "BISHNUPUR",
+   "sequence": 12,
+   "time": "09:10",
+   "day_offset": 1
+  },
+  {
+   "code": "RSG",
+   "name": "RAMSAGAR",
+   "sequence": 13,
+   "time": "09:14",
+   "day_offset": 1
+  },
+  {
+   "code": "ODM",
+   "name": "ONDAGRAM",
+   "sequence": 14,
+   "time": "09:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BXL",
+   "name": "BHEDUASOL",
+   "sequence": 15,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "BQA",
+   "name": "BANKURA",
+   "sequence": 16,
+   "time": "09:33",
+   "day_offset": 1
+  },
+  {
+   "code": "ANCR",
+   "name": "ANCHURI",
+   "sequence": 17,
+   "time": "09:41",
+   "day_offset": 1
+  },
+  {
+   "code": "CJN",
+   "name": "CHHATNA",
+   "sequence": 18,
+   "time": "09:43",
+   "day_offset": 1
+  },
+  {
+   "code": "JPH",
+   "name": "JHANTIPAHARI",
+   "sequence": 19,
+   "time": "09:51",
+   "day_offset": 1
+  },
+  {
+   "code": "SRJM",
+   "name": "SIRJAM",
+   "sequence": 20,
+   "time": "10:03",
+   "day_offset": 1
+  },
+  {
+   "code": "IBL",
+   "name": "INDRABIL",
+   "sequence": 21,
+   "time": "10:12",
+   "day_offset": 1
+  },
+  {
+   "code": "MYX",
+   "name": "METYAL SOHAR",
+   "sequence": 22,
+   "time": "10:19",
+   "day_offset": 1
+  },
+  {
+   "code": "ADRA",
+   "name": "ADRA JN",
+   "sequence": 23,
+   "time": "10:35",
+   "day_offset": 1
+  },
+  {
+   "code": "GRB",
+   "name": "GARHDHRUBESWAR",
+   "sequence": 24,
+   "time": "10:43",
+   "day_offset": 1
+  },
+  {
+   "code": "ANR",
+   "name": "ANARA",
+   "sequence": 25,
+   "time": "10:52",
+   "day_offset": 1
+  },
+  {
+   "code": "BGA",
+   "name": "BAGALIA",
+   "sequence": 26,
+   "time": "10:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KSU",
+   "name": "KUSHTAUR",
+   "sequence": 27,
+   "time": "11:03",
+   "day_offset": 1
+  },
+  {
+   "code": "CHRA",
+   "name": "CHHARRA",
+   "sequence": 28,
+   "time": "11:16",
+   "day_offset": 1
+  },
+  {
+   "code": "PRR",
+   "name": "PURULIA JN",
+   "sequence": 29,
+   "time": "11:25",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

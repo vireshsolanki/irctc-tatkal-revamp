@@ -1,0 +1,184 @@
+{
+ "number": "13014",
+ "name": "Rampurhat-Barddhaman Tri-Weekly Express",
+ "from_code": "RPH",
+ "to_code": "BWN",
+ "zone": "ER",
+ "distance_km": 112,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "RPH",
+   "name": "RAMPUR HAT",
+   "sequence": 1,
+   "time": "18:40",
+   "day_offset": 1
+  },
+  {
+   "code": "TPF",
+   "name": "TARAPITH ROAD",
+   "sequence": 2,
+   "time": "18:47",
+   "day_offset": 1
+  },
+  {
+   "code": "MLV",
+   "name": "MALLARPUR",
+   "sequence": 3,
+   "time": "18:52",
+   "day_offset": 1
+  },
+  {
+   "code": "GHLE",
+   "name": "GADADHARPUR",
+   "sequence": 4,
+   "time": "19:04",
+   "day_offset": 1
+  },
+  {
+   "code": "SNT",
+   "name": "SAINTHIA",
+   "sequence": 5,
+   "time": "19:07",
+   "day_offset": 1
+  },
+  {
+   "code": "BSLE",
+   "name": "BATASPUR",
+   "sequence": 6,
+   "time": "19:09",
+   "day_offset": 1
+  },
+  {
+   "code": "AMP",
+   "name": "AHMADPUR JN",
+   "sequence": 7,
+   "time": "19:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KPLE",
+   "name": "KOPAI",
+   "sequence": 8,
+   "time": "19:28",
+   "day_offset": 1
+  },
+  {
+   "code": "PNE",
+   "name": "PRANTIK",
+   "sequence": 9,
+   "time": "19:36",
+   "day_offset": 1
+  },
+  {
+   "code": "BHP",
+   "name": "BOLPUR SHANTINIKETAN",
+   "sequence": 10,
+   "time": "19:46",
+   "day_offset": 1
+  },
+  {
+   "code": "BDH",
+   "name": "BHEDIA",
+   "sequence": 11,
+   "time": "20:01",
+   "day_offset": 1
+  },
+  {
+   "code": "PCQ",
+   "name": "PICHKURIRDHAL",
+   "sequence": 12,
+   "time": "20:10",
+   "day_offset": 1
+  },
+  {
+   "code": "GKH",
+   "name": "GUSKARA",
+   "sequence": 13,
+   "time": "20:21",
+   "day_offset": 1
+  },
+  {
+   "code": "NRX",
+   "name": "NOADAR DHAL",
+   "sequence": 14,
+   "time": "20:33",
+   "day_offset": 1
+  },
+  {
+   "code": "BPS",
+   "name": "BANPAS",
+   "sequence": 15,
+   "time": "20:40",
+   "day_offset": 1
+  },
+  {
+   "code": "JTL",
+   "name": "JHAPATER DHAL",
+   "sequence": 16,
+   "time": "20:47",
+   "day_offset": 1
+  },
+  {
+   "code": "KAN",
+   "name": "KHANA JN",
+   "sequence": 17,
+   "time": "20:58",
+   "day_offset": 1
+  },
+  {
+   "code": "TIT",
+   "name": "TALIT",
+   "sequence": 18,
+   "time": "21:08",
+   "day_offset": 1
+  },
+  {
+   "code": "BWN",
+   "name": "BARDDHAMAN JN",
+   "sequence": 19,
+   "time": "21:20",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,499 @@
+{
+ "number": "12363",
+ "name": "KOLKATA CHITPUR - HALDIBARI SF Intercity Exp",
+ "from_code": "KOAA",
+ "to_code": "PKR",
+ "zone": "ER",
+ "distance_km": 620,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "KOAA",
+   "name": "KOLKATA CHITPUR",
+   "sequence": 1,
+   "time": "09:05",
+   "day_offset": 1
+  },
+  {
+   "code": "ULR",
+   "name": "ULTADANGA ROAD",
+   "sequence": 2,
+   "time": "09:06",
+   "day_offset": 1
+  },
+  {
+   "code": "PTKR",
+   "name": "PATIPUKUR",
+   "sequence": 3,
+   "time": "09:07",
+   "day_offset": 1
+  },
+  {
+   "code": "DDJ",
+   "name": "DUM DUM",
+   "sequence": 4,
+   "time": "09:08",
+   "day_offset": 1
+  },
+  {
+   "code": "BARN",
+   "name": "BARANAGAR ROAD",
+   "sequence": 5,
+   "time": "09:09",
+   "day_offset": 1
+  },
+  {
+   "code": "DAKE",
+   "name": "DAKSHINESWAR",
+   "sequence": 6,
+   "time": "09:10",
+   "day_offset": 1
+  },
+  {
+   "code": "BLYG",
+   "name": "BALLY GHAT",
+   "sequence": 7,
+   "time": "09:11",
+   "day_offset": 1
+  },
+  {
+   "code": "BLYH",
+   "name": "BALIHALT",
+   "sequence": 8,
+   "time": "09:12",
+   "day_offset": 1
+  },
+  {
+   "code": "RCD",
+   "name": "RAJCHANDRAPUR",
+   "sequence": 9,
+   "time": "09:13",
+   "day_offset": 1
+  },
+  {
+   "code": "CCRL",
+   "name": "CC RLY LINK CAB",
+   "sequence": 10,
+   "time": "09:14",
+   "day_offset": 1
+  },
+  {
+   "code": "CCLW",
+   "name": "CCLINK-WEST",
+   "sequence": 11,
+   "time": "09:15",
+   "day_offset": 1
+  },
+  {
+   "code": "DKAE",
+   "name": "DANKUNI",
+   "sequence": 12,
+   "time": "09:16",
+   "day_offset": 1
+  },
+  {
+   "code": "GBRA",
+   "name": "GOBRA",
+   "sequence": 13,
+   "time": "09:17",
+   "day_offset": 1
+  },
+  {
+   "code": "JOX",
+   "name": "JANAI ROAD",
+   "sequence": 14,
+   "time": "09:18",
+   "day_offset": 1
+  },
+  {
+   "code": "BPAE",
+   "name": "BEGUMPUR",
+   "sequence": 15,
+   "time": "09:19",
+   "day_offset": 1
+  },
+  {
+   "code": "BRPA",
+   "name": "BARUIPARA",
+   "sequence": 16,
+   "time": "09:20",
+   "day_offset": 1
+  },
+  {
+   "code": "MBE",
+   "name": "MIRZAPUR BANKIPUR",
+   "sequence": 17,
+   "time": "09:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BLAE",
+   "name": "BALARAMBATI",
+   "sequence": 18,
+   "time": "09:22",
+   "day_offset": 1
+  },
+  {
+   "code": "KQU",
+   "name": "KAMARKUNDU",
+   "sequence": 19,
+   "time": "09:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KQLS",
+   "name": "KAMARKUNDU",
+   "sequence": 20,
+   "time": "09:24",
+   "day_offset": 1
+  },
+  {
+   "code": "MDSE",
+   "name": "MADHU SUDANPUR",
+   "sequence": 21,
+   "time": "09:25",
+   "day_offset": 1
+  },
+  {
+   "code": "CDAE",
+   "name": "CHANDANPUR",
+   "sequence": 22,
+   "time": "09:26",
+   "day_offset": 1
+  },
+  {
+   "code": "PBZ",
+   "name": "PORABAZAR",
+   "sequence": 23,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "BMAE",
+   "name": "BELMURI",
+   "sequence": 24,
+   "time": "09:28",
+   "day_offset": 1
+  },
+  {
+   "code": "DNHL",
+   "name": "DHANIAKHALI",
+   "sequence": 25,
+   "time": "09:29",
+   "day_offset": 1
+  },
+  {
+   "code": "SHBC",
+   "name": "SIBAICHANDI",
+   "sequence": 26,
+   "time": "09:30",
+   "day_offset": 1
+  },
+  {
+   "code": "CRAE",
+   "name": "CHERAGRAM BH.",
+   "sequence": 27,
+   "time": "09:31",
+   "day_offset": 1
+  },
+  {
+   "code": "HIH",
+   "name": "HAJIGARH",
+   "sequence": 28,
+   "time": "09:32",
+   "day_offset": 1
+  },
+  {
+   "code": "GRAE",
+   "name": "GURAP",
+   "sequence": 29,
+   "time": "09:33",
+   "day_offset": 1
+  },
+  {
+   "code": "JPQ",
+   "name": "JHAPANDANGA",
+   "sequence": 30,
+   "time": "09:34",
+   "day_offset": 1
+  },
+  {
+   "code": "JRAE",
+   "name": "JAUGRAM",
+   "sequence": 31,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "NBAE",
+   "name": "NABAGRAM",
+   "sequence": 32,
+   "time": "09:36",
+   "day_offset": 1
+  },
+  {
+   "code": "MSAE",
+   "name": "MASAGRAM",
+   "sequence": 33,
+   "time": "09:37",
+   "day_offset": 1
+  },
+  {
+   "code": "CHC",
+   "name": "CHANCHAI",
+   "sequence": 34,
+   "time": "09:38",
+   "day_offset": 1
+  },
+  {
+   "code": "PRAE",
+   "name": "PALLA ROAD",
+   "sequence": 35,
+   "time": "09:39",
+   "day_offset": 1
+  },
+  {
+   "code": "SKG",
+   "name": "SAKTIGARH",
+   "sequence": 36,
+   "time": "09:40",
+   "day_offset": 1
+  },
+  {
+   "code": "GRP",
+   "name": "GANGPUR",
+   "sequence": 37,
+   "time": "09:41",
+   "day_offset": 1
+  },
+  {
+   "code": "BWN",
+   "name": "BARDDHAMAN JN",
+   "sequence": 38,
+   "time": "10:36",
+   "day_offset": 1
+  },
+  {
+   "code": "TIT",
+   "name": "TALIT",
+   "sequence": 39,
+   "time": "10:43",
+   "day_offset": 1
+  },
+  {
+   "code": "KAN",
+   "name": "KHANA JN",
+   "sequence": 40,
+   "time": "10:49",
+   "day_offset": 1
+  },
+  {
+   "code": "JTL",
+   "name": "JHAPATER DHAL",
+   "sequence": 41,
+   "time": "10:54",
+   "day_offset": 1
+  },
+  {
+   "code": "BPS",
+   "name": "BANPAS",
+   "sequence": 42,
+   "time": "10:58",
+   "day_offset": 1
+  },
+  {
+   "code": "GKH",
+   "name": "GUSKARA",
+   "sequence": 43,
+   "time": "11:08",
+   "day_offset": 1
+  },
+  {
+   "code": "PCQ",
+   "name": "PICHKURIRDHAL",
+   "sequence": 44,
+   "time": "11:14",
+   "day_offset": 1
+  },
+  {
+   "code": "BDH",
+   "name": "BHEDIA",
+   "sequence": 45,
+   "time": "11:18",
+   "day_offset": 1
+  },
+  {
+   "code": "BHP",
+   "name": "BOLPUR SHANTINIKETAN",
+   "sequence": 46,
+   "time": "11:27",
+   "day_offset": 1
+  },
+  {
+   "code": "PNE",
+   "name": "PRANTIK",
+   "sequence": 47,
+   "time": "11:31",
+   "day_offset": 1
+  },
+  {
+   "code": "KPLE",
+   "name": "KOPAI",
+   "sequence": 48,
+   "time": "11:39",
+   "day_offset": 1
+  },
+  {
+   "code": "AMP",
+   "name": "AHMADPUR JN",
+   "sequence": 49,
+   "time": "11:47",
+   "day_offset": 1
+  },
+  {
+   "code": "BSLE",
+   "name": "BATASPUR",
+   "sequence": 50,
+   "time": "11:58",
+   "day_offset": 1
+  },
+  {
+   "code": "SNT",
+   "name": "SAINTHIA",
+   "sequence": 51,
+   "time": "12:01",
+   "day_offset": 1
+  },
+  {
+   "code": "GHLE",
+   "name": "GADADHARPUR",
+   "sequence": 52,
+   "time": "12:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MLV",
+   "name": "MALLARPUR",
+   "sequence": 53,
+   "time": "12:17",
+   "day_offset": 1
+  },
+  {
+   "code": "TPF",
+   "name": "TARAPITH ROAD",
+   "sequence": 54,
+   "time": "12:22",
+   "day_offset": 1
+  },
+  {
+   "code": "RPH",
+   "name": "RAMPUR HAT",
+   "sequence": 55,
+   "time": "12:30",
+   "day_offset": 1
+  },
+  {
+   "code": "RPMY",
+   "name": "RPMY",
+   "sequence": 56,
+   "time": "12:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SDLE",
+   "name": "SWADINPUR",
+   "sequence": 57,
+   "time": "12:37",
+   "day_offset": 1
+  },
+  {
+   "code": "NHT",
+   "name": "NALHATI JN",
+   "sequence": 58,
+   "time": "12:42",
+   "day_offset": 1
+  },
+  {
+   "code": "CTR",
+   "name": "CHATRA",
+   "sequence": 59,
+   "time": "12:49",
+   "day_offset": 1
+  },
+  {
+   "code": "MRR",
+   "name": "MURARAI",
+   "sequence": 60,
+   "time": "12:55",
+   "day_offset": 1
+  },
+  {
+   "code": "BSBR",
+   "name": "BANSHLAI BRIDGE",
+   "sequence": 61,
+   "time": "12:59",
+   "day_offset": 1
+  },
+  {
+   "code": "RJG",
+   "name": "RAJGRAM",
+   "sequence": 62,
+   "time": "13:05",
+   "day_offset": 1
+  },
+  {
+   "code": "NGF",
+   "name": "NAGARNABI",
+   "sequence": 63,
+   "time": "13:09",
+   "day_offset": 1
+  },
+  {
+   "code": "PKR",
+   "name": "PAKUR",
+   "sequence": 64,
+   "time": "13:15",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 725,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

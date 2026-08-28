@@ -1,0 +1,256 @@
+{
+ "number": "52987",
+ "name": "Mhow Akola Fast Passenger",
+ "from_code": "MHOW",
+ "to_code": "AK",
+ "zone": "WR",
+ "distance_km": 292,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "MHOW",
+   "name": "Mhow",
+   "sequence": 1,
+   "time": "11:55",
+   "day_offset": 1
+  },
+  {
+   "code": "PTP",
+   "name": "Patal Pani",
+   "sequence": 2,
+   "time": "12:05",
+   "day_offset": 1
+  },
+  {
+   "code": "KKD",
+   "name": "Kalkund",
+   "sequence": 3,
+   "time": "12:42",
+   "day_offset": 1
+  },
+  {
+   "code": "CRL",
+   "name": "Choral",
+   "sequence": 4,
+   "time": "12:56",
+   "day_offset": 1
+  },
+  {
+   "code": "MKT",
+   "name": "Mukhtiar Balwar",
+   "sequence": 5,
+   "time": "13:25",
+   "day_offset": 1
+  },
+  {
+   "code": "BWW",
+   "name": "Barwaha",
+   "sequence": 6,
+   "time": "13:43",
+   "day_offset": 1
+  },
+  {
+   "code": "OM",
+   "name": "Omkareshwar Road",
+   "sequence": 7,
+   "time": "13:54",
+   "day_offset": 1
+  },
+  {
+   "code": "SWD",
+   "name": "Sanawad",
+   "sequence": 8,
+   "time": "14:06",
+   "day_offset": 1
+  },
+  {
+   "code": "NKR",
+   "name": "Nimar Kheri",
+   "sequence": 9,
+   "time": "14:40",
+   "day_offset": 1
+  },
+  {
+   "code": "KTKH",
+   "name": "Kotlakheri",
+   "sequence": 10,
+   "time": "14:46",
+   "day_offset": 1
+  },
+  {
+   "code": "ATR",
+   "name": "Attar",
+   "sequence": 11,
+   "time": "14:59",
+   "day_offset": 1
+  },
+  {
+   "code": "ANI",
+   "name": "Ajanti",
+   "sequence": 12,
+   "time": "15:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KNW",
+   "name": "KHANDWA",
+   "sequence": 13,
+   "time": "16:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MRDD",
+   "name": "Mordar",
+   "sequence": 14,
+   "time": "16:35",
+   "day_offset": 1
+  },
+  {
+   "code": "GUX",
+   "name": "Gurhi",
+   "sequence": 15,
+   "time": "17:20",
+   "day_offset": 1
+  },
+  {
+   "code": "AMX",
+   "name": "Amlakhurd",
+   "sequence": 16,
+   "time": "18:00",
+   "day_offset": 1
+  },
+  {
+   "code": "TTZ",
+   "name": "Tukaithad",
+   "sequence": 17,
+   "time": "18:35",
+   "day_offset": 1
+  },
+  {
+   "code": "DBKA",
+   "name": "Dabka",
+   "sequence": 18,
+   "time": "19:00",
+   "day_offset": 1
+  },
+  {
+   "code": "DGT",
+   "name": "Dhulghat",
+   "sequence": 19,
+   "time": "19:30",
+   "day_offset": 1
+  },
+  {
+   "code": "WND",
+   "name": "Wan Road",
+   "sequence": 20,
+   "time": "20:05",
+   "day_offset": 1
+  },
+  {
+   "code": "HKR",
+   "name": "Kiwar Khed",
+   "sequence": 21,
+   "time": "20:46",
+   "day_offset": 1
+  },
+  {
+   "code": "ABZ",
+   "name": "Adgaon Buzurg",
+   "sequence": 22,
+   "time": "21:00",
+   "day_offset": 1
+  },
+  {
+   "code": "AKOT",
+   "name": "Akot",
+   "sequence": 23,
+   "time": "21:35",
+   "day_offset": 1
+  },
+  {
+   "code": "PTZ",
+   "name": "Patsul",
+   "sequence": 24,
+   "time": "22:05",
+   "day_offset": 1
+  },
+  {
+   "code": "UGWE",
+   "name": "Ugwe",
+   "sequence": 25,
+   "time": "22:45",
+   "day_offset": 1
+  },
+  {
+   "code": "KQV",
+   "name": "Kinkhed",
+   "sequence": 26,
+   "time": "23:49",
+   "day_offset": 1
+  },
+  {
+   "code": "AK",
+   "name": "AKOLA JN",
+   "sequence": 27,
+   "time": "01:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

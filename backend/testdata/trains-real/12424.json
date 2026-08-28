@@ -1,0 +1,515 @@
+{
+ "number": "12424",
+ "name": "NEW DELHI - DIBRUGARH TOWN Rajdhani Exp",
+ "from_code": "NDLS",
+ "to_code": "CPNL",
+ "zone": "NR",
+ "distance_km": 2443,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "NDLS",
+   "name": "NEW DELHI",
+   "sequence": 1,
+   "time": "14:00",
+   "day_offset": 1
+  },
+  {
+   "code": "CSB",
+   "name": "SHIVAJI BRIDGE",
+   "sequence": 2,
+   "time": "14:01",
+   "day_offset": 1
+  },
+  {
+   "code": "TKJ",
+   "name": "TILAK BRIDGE",
+   "sequence": 3,
+   "time": "14:02",
+   "day_offset": 1
+  },
+  {
+   "code": "MWC",
+   "name": "MANDAWALI CHANDER VIHAR",
+   "sequence": 4,
+   "time": "14:03",
+   "day_offset": 1
+  },
+  {
+   "code": "ANVR",
+   "name": "ANAND VIHAR",
+   "sequence": 5,
+   "time": "14:08",
+   "day_offset": 1
+  },
+  {
+   "code": "CNJ",
+   "name": "CHANDER NAGAR",
+   "sequence": 6,
+   "time": "14:09",
+   "day_offset": 1
+  },
+  {
+   "code": "DSBP",
+   "name": "DELHI SHAHDARA B PANEL",
+   "sequence": 7,
+   "time": "14:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SBB",
+   "name": "SAHIBABAD",
+   "sequence": 8,
+   "time": "14:11",
+   "day_offset": 1
+  },
+  {
+   "code": "GZB",
+   "name": "GHAZIABAD",
+   "sequence": 9,
+   "time": "14:16",
+   "day_offset": 1
+  },
+  {
+   "code": "CYZ",
+   "name": "CHIPYANA BUZURG",
+   "sequence": 10,
+   "time": "14:17",
+   "day_offset": 1
+  },
+  {
+   "code": "MIU",
+   "name": "MARIPAT",
+   "sequence": 11,
+   "time": "14:22",
+   "day_offset": 1
+  },
+  {
+   "code": "DER",
+   "name": "DADRI",
+   "sequence": 12,
+   "time": "14:27",
+   "day_offset": 1
+  },
+  {
+   "code": "BRKY",
+   "name": "BORAKI",
+   "sequence": 13,
+   "time": "14:29",
+   "day_offset": 1
+  },
+  {
+   "code": "AJR",
+   "name": "AJAIBPUR",
+   "sequence": 14,
+   "time": "14:32",
+   "day_offset": 1
+  },
+  {
+   "code": "DKDE",
+   "name": "DANKAUR",
+   "sequence": 15,
+   "time": "14:37",
+   "day_offset": 1
+  },
+  {
+   "code": "WAIR",
+   "name": "WAIR",
+   "sequence": 16,
+   "time": "14:43",
+   "day_offset": 1
+  },
+  {
+   "code": "CHL",
+   "name": "CHOLA",
+   "sequence": 17,
+   "time": "14:46",
+   "day_offset": 1
+  },
+  {
+   "code": "GNRL",
+   "name": "GANGRAUL",
+   "sequence": 18,
+   "time": "14:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SKQ",
+   "name": "SIKANDARPUR",
+   "sequence": 19,
+   "time": "14:52",
+   "day_offset": 1
+  },
+  {
+   "code": "KRJ",
+   "name": "KHURJA JN",
+   "sequence": 20,
+   "time": "14:55",
+   "day_offset": 1
+  },
+  {
+   "code": "KAMP",
+   "name": "KAMALPUR",
+   "sequence": 21,
+   "time": "14:58",
+   "day_offset": 1
+  },
+  {
+   "code": "DAR",
+   "name": "DANWAR",
+   "sequence": 22,
+   "time": "15:02",
+   "day_offset": 1
+  },
+  {
+   "code": "SOM",
+   "name": "SOMNA",
+   "sequence": 23,
+   "time": "15:09",
+   "day_offset": 1
+  },
+  {
+   "code": "KLA",
+   "name": "KULWA",
+   "sequence": 24,
+   "time": "15:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MWUE",
+   "name": "MAHRAWAL",
+   "sequence": 25,
+   "time": "15:19",
+   "day_offset": 1
+  },
+  {
+   "code": "ALJN",
+   "name": "ALIGARH JN",
+   "sequence": 26,
+   "time": "15:23",
+   "day_offset": 1
+  },
+  {
+   "code": "DAQ",
+   "name": "DAUD KHAN",
+   "sequence": 27,
+   "time": "15:27",
+   "day_offset": 1
+  },
+  {
+   "code": "MXK",
+   "name": "MANDRAK",
+   "sequence": 28,
+   "time": "15:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SNS",
+   "name": "SASNI",
+   "sequence": 29,
+   "time": "15:35",
+   "day_offset": 1
+  },
+  {
+   "code": "HRS",
+   "name": "HATHRAS JN",
+   "sequence": 30,
+   "time": "15:42",
+   "day_offset": 1
+  },
+  {
+   "code": "PORA",
+   "name": "PORA",
+   "sequence": 31,
+   "time": "15:48",
+   "day_offset": 1
+  },
+  {
+   "code": "JLS",
+   "name": "JALESAR ROAD",
+   "sequence": 32,
+   "time": "15:54",
+   "day_offset": 1
+  },
+  {
+   "code": "CMR",
+   "name": "CHAMROLA",
+   "sequence": 33,
+   "time": "15:58",
+   "day_offset": 1
+  },
+  {
+   "code": "BRN",
+   "name": "BARHAN",
+   "sequence": 34,
+   "time": "16:03",
+   "day_offset": 1
+  },
+  {
+   "code": "MTI",
+   "name": "MITAWAL",
+   "sequence": 35,
+   "time": "16:04",
+   "day_offset": 1
+  },
+  {
+   "code": "TDL",
+   "name": "TUNDLA JN",
+   "sequence": 36,
+   "time": "16:12",
+   "day_offset": 1
+  },
+  {
+   "code": "HNG",
+   "name": "HIRANGAON",
+   "sequence": 37,
+   "time": "16:19",
+   "day_offset": 1
+  },
+  {
+   "code": "FZD",
+   "name": "FIROZABAD",
+   "sequence": 38,
+   "time": "16:22",
+   "day_offset": 1
+  },
+  {
+   "code": "MNR",
+   "name": "MAKKHANPUR",
+   "sequence": 39,
+   "time": "16:29",
+   "day_offset": 1
+  },
+  {
+   "code": "SKB",
+   "name": "SHIKOHABAD JN",
+   "sequence": 40,
+   "time": "16:35",
+   "day_offset": 1
+  },
+  {
+   "code": "KAA",
+   "name": "KAURARA",
+   "sequence": 41,
+   "time": "16:42",
+   "day_offset": 1
+  },
+  {
+   "code": "BDN",
+   "name": "BHADAN",
+   "sequence": 42,
+   "time": "16:47",
+   "day_offset": 1
+  },
+  {
+   "code": "BBL",
+   "name": "BALRAI",
+   "sequence": 43,
+   "time": "16:52",
+   "day_offset": 1
+  },
+  {
+   "code": "JGR",
+   "name": "JASWANTNAGAR",
+   "sequence": 44,
+   "time": "17:00",
+   "day_offset": 1
+  },
+  {
+   "code": "SB",
+   "name": "SARAI BHOPAT",
+   "sequence": 45,
+   "time": "17:04",
+   "day_offset": 1
+  },
+  {
+   "code": "ETW",
+   "name": "ETAWAH",
+   "sequence": 46,
+   "time": "17:10",
+   "day_offset": 1
+  },
+  {
+   "code": "EKL",
+   "name": "EKDIL",
+   "sequence": 47,
+   "time": "17:16",
+   "day_offset": 1
+  },
+  {
+   "code": "BNT",
+   "name": "BHARTHANA",
+   "sequence": 48,
+   "time": "17:22",
+   "day_offset": 1
+  },
+  {
+   "code": "SHW",
+   "name": "SAMHON",
+   "sequence": 49,
+   "time": "17:29",
+   "day_offset": 1
+  },
+  {
+   "code": "GHSR",
+   "name": "GHASARA HALT",
+   "sequence": 50,
+   "time": "17:32",
+   "day_offset": 1
+  },
+  {
+   "code": "ULD",
+   "name": "ACHALDA",
+   "sequence": 51,
+   "time": "17:34",
+   "day_offset": 1
+  },
+  {
+   "code": "PATA",
+   "name": "PATA",
+   "sequence": 52,
+   "time": "17:37",
+   "day_offset": 1
+  },
+  {
+   "code": "PHD",
+   "name": "PHAPHUND",
+   "sequence": 53,
+   "time": "17:40",
+   "day_offset": 1
+  },
+  {
+   "code": "KNS",
+   "name": "KANCHAUSI",
+   "sequence": 54,
+   "time": "17:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PJY",
+   "name": "PARA JANI HALT",
+   "sequence": 55,
+   "time": "17:54",
+   "day_offset": 1
+  },
+  {
+   "code": "JJK",
+   "name": "JHINJHAK",
+   "sequence": 56,
+   "time": "17:57",
+   "day_offset": 1
+  },
+  {
+   "code": "AAP",
+   "name": "AMBIAPUR",
+   "sequence": 57,
+   "time": "18:04",
+   "day_offset": 1
+  },
+  {
+   "code": "RURA",
+   "name": "RURA",
+   "sequence": 58,
+   "time": "18:09",
+   "day_offset": 1
+  },
+  {
+   "code": "RMW",
+   "name": "ROSHAN MAU",
+   "sequence": 59,
+   "time": "18:14",
+   "day_offset": 1
+  },
+  {
+   "code": "MTO",
+   "name": "MAITHA",
+   "sequence": 60,
+   "time": "18:17",
+   "day_offset": 1
+  },
+  {
+   "code": "BPU",
+   "name": "BHAUPUR",
+   "sequence": 61,
+   "time": "18:23",
+   "day_offset": 1
+  },
+  {
+   "code": "PNK",
+   "name": "PANKI",
+   "sequence": 62,
+   "time": "18:30",
+   "day_offset": 1
+  },
+  {
+   "code": "GOY",
+   "name": "GOVINDPURI",
+   "sequence": 63,
+   "time": "18:34",
+   "day_offset": 1
+  },
+  {
+   "code": "CPNL",
+   "name": "KANPUR C PANEL",
+   "sequence": 64,
+   "time": "18:35",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "3A",
+   "fare": 3334,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 4763,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  },
+  {
+   "code": "1A",
+   "fare": 7940,
+   "coaches": [
+    {
+     "id": "1A1",
+     "berths": 18
+    }
+   ]
+  }
+ ]
+}

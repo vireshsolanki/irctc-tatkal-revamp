@@ -1,0 +1,401 @@
+{
+ "number": "12748",
+ "name": "Palnadu Express",
+ "from_code": "VKB",
+ "to_code": "GNT",
+ "zone": "SCR",
+ "distance_km": 353,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "VKB",
+   "name": "VIKARABAD JN",
+   "sequence": 1,
+   "time": "13:45",
+   "day_offset": 1
+  },
+  {
+   "code": "CTF",
+   "name": "CHITGIDDA",
+   "sequence": 2,
+   "time": "13:50",
+   "day_offset": 1
+  },
+  {
+   "code": "GGD",
+   "name": "GULLAGUDA",
+   "sequence": 3,
+   "time": "13:53",
+   "day_offset": 1
+  },
+  {
+   "code": "RPK",
+   "name": "RAVALPALLI KALA",
+   "sequence": 4,
+   "time": "13:56",
+   "day_offset": 1
+  },
+  {
+   "code": "SKP",
+   "name": "SHANKARPALLI",
+   "sequence": 5,
+   "time": "14:00",
+   "day_offset": 1
+  },
+  {
+   "code": "NPL",
+   "name": "NAGALAPALLE",
+   "sequence": 6,
+   "time": "14:10",
+   "day_offset": 1
+  },
+  {
+   "code": "LPI",
+   "name": "LINGAMPALLI",
+   "sequence": 7,
+   "time": "14:20",
+   "day_offset": 1
+  },
+  {
+   "code": "CDNR",
+   "name": "CHANDANAGAR",
+   "sequence": 8,
+   "time": "14:21",
+   "day_offset": 1
+  },
+  {
+   "code": "HFZ",
+   "name": "HAFIZPETA",
+   "sequence": 9,
+   "time": "14:23",
+   "day_offset": 1
+  },
+  {
+   "code": "HTCY",
+   "name": "HITECH CITY",
+   "sequence": 10,
+   "time": "14:25",
+   "day_offset": 1
+  },
+  {
+   "code": "BRBD",
+   "name": "BORABANDA",
+   "sequence": 11,
+   "time": "14:27",
+   "day_offset": 1
+  },
+  {
+   "code": "BTNR",
+   "name": "BHARTNAGAR",
+   "sequence": 12,
+   "time": "14:29",
+   "day_offset": 1
+  },
+  {
+   "code": "SNF",
+   "name": "SANAT NAGAR",
+   "sequence": 13,
+   "time": "14:30",
+   "day_offset": 1
+  },
+  {
+   "code": "FNB",
+   "name": "FATEHNAGAR",
+   "sequence": 14,
+   "time": "14:33",
+   "day_offset": 1
+  },
+  {
+   "code": "NCHS",
+   "name": "NATURE CURE HOSPITAL",
+   "sequence": 15,
+   "time": "14:36",
+   "day_offset": 1
+  },
+  {
+   "code": "BMT",
+   "name": "BEGAMPET",
+   "sequence": 16,
+   "time": "14:42",
+   "day_offset": 1
+  },
+  {
+   "code": "SJVP",
+   "name": "SANJEEVAIAH PARK",
+   "sequence": 17,
+   "time": "14:53",
+   "day_offset": 1
+  },
+  {
+   "code": "JET",
+   "name": "JAMES STREET",
+   "sequence": 18,
+   "time": "15:00",
+   "day_offset": 1
+  },
+  {
+   "code": "SC",
+   "name": "SECUNDERABAD JN",
+   "sequence": 19,
+   "time": "15:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MLY",
+   "name": "MAULA ALI",
+   "sequence": 20,
+   "time": "15:20",
+   "day_offset": 1
+  },
+  {
+   "code": "CHZ",
+   "name": "CHARLAPALLI",
+   "sequence": 21,
+   "time": "15:27",
+   "day_offset": 1
+  },
+  {
+   "code": "GT",
+   "name": "GHATKESAR",
+   "sequence": 22,
+   "time": "15:34",
+   "day_offset": 1
+  },
+  {
+   "code": "BN",
+   "name": "BIBINAGAR",
+   "sequence": 23,
+   "time": "15:46",
+   "day_offset": 1
+  },
+  {
+   "code": "PGDP",
+   "name": "PAGIDIPALLI",
+   "sequence": 24,
+   "time": "15:49",
+   "day_offset": 1
+  },
+  {
+   "code": "NRDP",
+   "name": "NAGIREDDIPALLI",
+   "sequence": 25,
+   "time": "16:05",
+   "day_offset": 1
+  },
+  {
+   "code": "VLG",
+   "name": "VANIGONDA",
+   "sequence": 26,
+   "time": "16:13",
+   "day_offset": 1
+  },
+  {
+   "code": "RMNP",
+   "name": "RAMANNAPET",
+   "sequence": 27,
+   "time": "16:24",
+   "day_offset": 1
+  },
+  {
+   "code": "CTYL",
+   "name": "CHITYALA",
+   "sequence": 28,
+   "time": "16:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SRMR",
+   "name": "SRIRAMPURAM",
+   "sequence": 29,
+   "time": "16:45",
+   "day_offset": 1
+  },
+  {
+   "code": "NLDA",
+   "name": "NALGONDA",
+   "sequence": 30,
+   "time": "16:55",
+   "day_offset": 1
+  },
+  {
+   "code": "TPPI",
+   "name": "TIPPARTHI",
+   "sequence": 31,
+   "time": "17:06",
+   "day_offset": 1
+  },
+  {
+   "code": "MRGA",
+   "name": "MIRYALAGUDA",
+   "sequence": 32,
+   "time": "17:21",
+   "day_offset": 1
+  },
+  {
+   "code": "KDRL",
+   "name": "KONDRAPOL",
+   "sequence": 33,
+   "time": "17:31",
+   "day_offset": 1
+  },
+  {
+   "code": "DMCA",
+   "name": "DAMARACHERLA",
+   "sequence": 34,
+   "time": "17:38",
+   "day_offset": 1
+  },
+  {
+   "code": "VNUP",
+   "name": "VISHNUPURAM",
+   "sequence": 35,
+   "time": "17:40",
+   "day_offset": 1
+  },
+  {
+   "code": "PDGL",
+   "name": "PONDUGULA",
+   "sequence": 36,
+   "time": "17:45",
+   "day_offset": 1
+  },
+  {
+   "code": "NDKD",
+   "name": "NADIKODE",
+   "sequence": 37,
+   "time": "18:01",
+   "day_offset": 1
+  },
+  {
+   "code": "TMLU",
+   "name": "TUMMALACHERUVU",
+   "sequence": 38,
+   "time": "18:12",
+   "day_offset": 1
+  },
+  {
+   "code": "PGRL",
+   "name": "PIDUGURALLA",
+   "sequence": 39,
+   "time": "18:22",
+   "day_offset": 1
+  },
+  {
+   "code": "BMKD",
+   "name": "BELLAMKONDA",
+   "sequence": 40,
+   "time": "18:36",
+   "day_offset": 1
+  },
+  {
+   "code": "REM",
+   "name": "REDDIGUDEM",
+   "sequence": 41,
+   "time": "18:42",
+   "day_offset": 1
+  },
+  {
+   "code": "SAP",
+   "name": "SATTENAPALLE",
+   "sequence": 42,
+   "time": "18:55",
+   "day_offset": 1
+  },
+  {
+   "code": "GPDE",
+   "name": "GUDIPUDI",
+   "sequence": 43,
+   "time": "19:05",
+   "day_offset": 1
+  },
+  {
+   "code": "PKPU",
+   "name": "PEDDAKURAPADU",
+   "sequence": 44,
+   "time": "19:15",
+   "day_offset": 1
+  },
+  {
+   "code": "LIN",
+   "name": "LINGAMGUNTLA",
+   "sequence": 45,
+   "time": "19:20",
+   "day_offset": 1
+  },
+  {
+   "code": "SRPM",
+   "name": "SIRIPURAM",
+   "sequence": 46,
+   "time": "19:26",
+   "day_offset": 1
+  },
+  {
+   "code": "MDPD",
+   "name": "MANDAPADU",
+   "sequence": 47,
+   "time": "19:32",
+   "day_offset": 1
+  },
+  {
+   "code": "BDPL",
+   "name": "BANDARUPALLE",
+   "sequence": 48,
+   "time": "19:40",
+   "day_offset": 1
+  },
+  {
+   "code": "NLPD",
+   "name": "NALLAPADU",
+   "sequence": 49,
+   "time": "19:53",
+   "day_offset": 1
+  },
+  {
+   "code": "GNT",
+   "name": "GUNTUR JN",
+   "sequence": 50,
+   "time": "20:00",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,455 @@
+{
+ "number": "53172",
+ "name": "Lalgola Sealdah Passenger",
+ "from_code": "LGL",
+ "to_code": "SDAH",
+ "zone": "ER",
+ "distance_km": 227,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "LGL",
+   "name": "Lalgola",
+   "sequence": 1,
+   "time": "21:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KRP",
+   "name": "Krishnapur",
+   "sequence": 2,
+   "time": "21:39",
+   "day_offset": 1
+  },
+  {
+   "code": "PRTL",
+   "name": "Pirtala",
+   "sequence": 3,
+   "time": "21:45",
+   "day_offset": 1
+  },
+  {
+   "code": "BQG",
+   "name": "Bhagwangola",
+   "sequence": 4,
+   "time": "21:52",
+   "day_offset": 1
+  },
+  {
+   "code": "SBNM",
+   "name": "Subarnamrigi",
+   "sequence": 5,
+   "time": "22:06",
+   "day_offset": 1
+  },
+  {
+   "code": "JJG",
+   "name": "JiaGanj",
+   "sequence": 6,
+   "time": "22:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MBB",
+   "name": "Murshidabad",
+   "sequence": 7,
+   "time": "22:33",
+   "day_offset": 1
+  },
+  {
+   "code": "CSZ",
+   "name": "Cossimbazar",
+   "sequence": 8,
+   "time": "22:40",
+   "day_offset": 1
+  },
+  {
+   "code": "BPC",
+   "name": "Berhampore Court",
+   "sequence": 9,
+   "time": "22:52",
+   "day_offset": 1
+  },
+  {
+   "code": "NBPH",
+   "name": "New Balarampur Halt",
+   "sequence": 10,
+   "time": "22:55",
+   "day_offset": 1
+  },
+  {
+   "code": "SGV",
+   "name": "Sargachhi",
+   "sequence": 11,
+   "time": "22:58",
+   "day_offset": 1
+  },
+  {
+   "code": "BFT",
+   "name": "Bhabta",
+   "sequence": 12,
+   "time": "23:05",
+   "day_offset": 1
+  },
+  {
+   "code": "BEB",
+   "name": "Beldanga",
+   "sequence": 13,
+   "time": "23:20",
+   "day_offset": 1
+  },
+  {
+   "code": "REJ",
+   "name": "Rejinagar",
+   "sequence": 14,
+   "time": "23:35",
+   "day_offset": 1
+  },
+  {
+   "code": "SRJN",
+   "name": "Sirajnagar Halt",
+   "sequence": 15,
+   "time": "23:41",
+   "day_offset": 1
+  },
+  {
+   "code": "PLY",
+   "name": "Plassey",
+   "sequence": 16,
+   "time": "23:49",
+   "day_offset": 1
+  },
+  {
+   "code": "PCX",
+   "name": "Pagla Chandi",
+   "sequence": 17,
+   "time": "23:57",
+   "day_offset": 1
+  },
+  {
+   "code": "DEB",
+   "name": "Debagram",
+   "sequence": 18,
+   "time": "00:04",
+   "day_offset": 2
+  },
+  {
+   "code": "SVH",
+   "name": "Sonadanga",
+   "sequence": 19,
+   "time": "00:13",
+   "day_offset": 2
+  },
+  {
+   "code": "BTY",
+   "name": "Bethuadahari",
+   "sequence": 20,
+   "time": "00:19",
+   "day_offset": 2
+  },
+  {
+   "code": "MGM",
+   "name": "Muragacha",
+   "sequence": 21,
+   "time": "00:30",
+   "day_offset": 2
+  },
+  {
+   "code": "DHU",
+   "name": "Dhubulia",
+   "sequence": 22,
+   "time": "00:37",
+   "day_offset": 2
+  },
+  {
+   "code": "BPD",
+   "name": "Bahadurpur",
+   "sequence": 23,
+   "time": "00:50",
+   "day_offset": 2
+  },
+  {
+   "code": "KNJ",
+   "name": "Krishnanagar City Junction",
+   "sequence": 24,
+   "time": "01:12",
+   "day_offset": 2
+  },
+  {
+   "code": "JKL",
+   "name": "Jalal Khali",
+   "sequence": 25,
+   "time": "01:17",
+   "day_offset": 2
+  },
+  {
+   "code": "BDZ",
+   "name": "Badkulla",
+   "sequence": 26,
+   "time": "01:23",
+   "day_offset": 2
+  },
+  {
+   "code": "THP",
+   "name": "Taherpur",
+   "sequence": 27,
+   "time": "01:30",
+   "day_offset": 2
+  },
+  {
+   "code": "BIJ",
+   "name": "Birnagar",
+   "sequence": 28,
+   "time": "01:36",
+   "day_offset": 2
+  },
+  {
+   "code": "KLNP",
+   "name": "Kalinarayanpur",
+   "sequence": 29,
+   "time": "01:53",
+   "day_offset": 2
+  },
+  {
+   "code": "RHA",
+   "name": "Ranaghat Junction",
+   "sequence": 30,
+   "time": "02:18",
+   "day_offset": 2
+  },
+  {
+   "code": "PDX",
+   "name": "Payradanga",
+   "sequence": 31,
+   "time": "02:23",
+   "day_offset": 2
+  },
+  {
+   "code": "CDH",
+   "name": "Chakdaha",
+   "sequence": 32,
+   "time": "02:30",
+   "day_offset": 2
+  },
+  {
+   "code": "PXR",
+   "name": "Palpara",
+   "sequence": 33,
+   "time": "02:33",
+   "day_offset": 2
+  },
+  {
+   "code": "SMX",
+   "name": "Simurali",
+   "sequence": 34,
+   "time": "02:36",
+   "day_offset": 2
+  },
+  {
+   "code": "MPJ",
+   "name": "Madanpur",
+   "sequence": 35,
+   "time": "02:42",
+   "day_offset": 2
+  },
+  {
+   "code": "KYI",
+   "name": "Kalyani",
+   "sequence": 36,
+   "time": "02:49",
+   "day_offset": 2
+  },
+  {
+   "code": "KPA",
+   "name": "Kanchrapara",
+   "sequence": 37,
+   "time": "02:58",
+   "day_offset": 2
+  },
+  {
+   "code": "HLR",
+   "name": "Halisahar",
+   "sequence": 38,
+   "time": "03:04",
+   "day_offset": 2
+  },
+  {
+   "code": "NH",
+   "name": "NAIHATI JN",
+   "sequence": 39,
+   "time": "03:20",
+   "day_offset": 2
+  },
+  {
+   "code": "KNR",
+   "name": "KANKINARA",
+   "sequence": 40,
+   "time": "03:23",
+   "day_offset": 2
+  },
+  {
+   "code": "JGDL",
+   "name": "JAGADAL",
+   "sequence": 41,
+   "time": "03:25",
+   "day_offset": 2
+  },
+  {
+   "code": "SNR",
+   "name": "SHYAMNAGAR",
+   "sequence": 42,
+   "time": "03:29",
+   "day_offset": 2
+  },
+  {
+   "code": "IP",
+   "name": "ICHHAPUR",
+   "sequence": 43,
+   "time": "03:32",
+   "day_offset": 2
+  },
+  {
+   "code": "PTF",
+   "name": "PALTA",
+   "sequence": 44,
+   "time": "03:35",
+   "day_offset": 2
+  },
+  {
+   "code": "BP",
+   "name": "BARRACKPORE",
+   "sequence": 45,
+   "time": "03:38",
+   "day_offset": 2
+  },
+  {
+   "code": "TGH",
+   "name": "TITAGARH",
+   "sequence": 46,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "KDH",
+   "name": "KHARDAHA",
+   "sequence": 47,
+   "time": "03:44",
+   "day_offset": 2
+  },
+  {
+   "code": "SEP",
+   "name": "SODPUR",
+   "sequence": 48,
+   "time": "03:50",
+   "day_offset": 2
+  },
+  {
+   "code": "AGP",
+   "name": "AGARPARA",
+   "sequence": 49,
+   "time": "03:53",
+   "day_offset": 2
+  },
+  {
+   "code": "BLH",
+   "name": "BELGHARIA",
+   "sequence": 50,
+   "time": "03:57",
+   "day_offset": 2
+  },
+  {
+   "code": "DDJ",
+   "name": "DUM DUM",
+   "sequence": 51,
+   "time": "04:10",
+   "day_offset": 2
+  },
+  {
+   "code": "BNXR",
+   "name": "BIDHAN NAGAR",
+   "sequence": 52,
+   "time": "04:21",
+   "day_offset": 2
+  },
+  {
+   "code": "SGBA",
+   "name": "Sir Gurudas Banerjee Halt",
+   "sequence": 53,
+   "time": "04:28",
+   "day_offset": 2
+  },
+  {
+   "code": "SDAH",
+   "name": "KOLKATA SEALDAH",
+   "sequence": 54,
+   "time": "04:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

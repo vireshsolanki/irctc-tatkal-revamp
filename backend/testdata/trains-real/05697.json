@@ -1,0 +1,135 @@
+{
+ "number": "05697",
+ "name": "Hill Queen Express",
+ "from_code": "LMG",
+ "to_code": "LFG",
+ "zone": "NFR",
+ "distance_km": 104,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "LMG",
+   "name": "LUMDING JN",
+   "sequence": 1,
+   "time": "09:45",
+   "day_offset": 1
+  },
+  {
+   "code": "MYD",
+   "name": "MANDERDISA",
+   "sequence": 2,
+   "time": "10:14",
+   "day_offset": 1
+  },
+  {
+   "code": "HTL",
+   "name": "HATIKHALI",
+   "sequence": 3,
+   "time": "10:21",
+   "day_offset": 1
+  },
+  {
+   "code": "LGT",
+   "name": "LANGTING",
+   "sequence": 4,
+   "time": "10:43",
+   "day_offset": 1
+  },
+  {
+   "code": "DKE",
+   "name": "DIHAKHO",
+   "sequence": 5,
+   "time": "10:54",
+   "day_offset": 1
+  },
+  {
+   "code": "MUPA",
+   "name": "MUPA",
+   "sequence": 6,
+   "time": "11:08",
+   "day_offset": 1
+  },
+  {
+   "code": "KQI",
+   "name": "KALACHAND",
+   "sequence": 7,
+   "time": "11:26",
+   "day_offset": 1
+  },
+  {
+   "code": "MBG",
+   "name": "MAIBANG",
+   "sequence": 8,
+   "time": "11:43",
+   "day_offset": 1
+  },
+  {
+   "code": "WDA",
+   "name": "WADRENGDISA",
+   "sequence": 9,
+   "time": "11:58",
+   "day_offset": 1
+  },
+  {
+   "code": "DJA",
+   "name": "DAOTUHAJA",
+   "sequence": 10,
+   "time": "12:10",
+   "day_offset": 1
+  },
+  {
+   "code": "MXR",
+   "name": "MAHUR",
+   "sequence": 11,
+   "time": "12:42",
+   "day_offset": 1
+  },
+  {
+   "code": "LFG",
+   "name": "Lower Haflong",
+   "sequence": 12,
+   "time": "13:30",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,351 @@
+{
+ "number": "12412",
+ "name": "AMRITSAR - CHANDIGARH Intercity SF Exp",
+ "from_code": "ASR",
+ "to_code": "CDG",
+ "zone": "NR",
+ "distance_km": 909,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "ASR",
+   "name": "AMRITSAR JN",
+   "sequence": 1,
+   "time": "00:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MOW",
+   "name": "MANANWALA",
+   "sequence": 2,
+   "time": "00:01",
+   "day_offset": 1
+  },
+  {
+   "code": "JNL",
+   "name": "JANDIALA",
+   "sequence": 3,
+   "time": "00:02",
+   "day_offset": 1
+  },
+  {
+   "code": "TRA",
+   "name": "TANGRA",
+   "sequence": 4,
+   "time": "00:03",
+   "day_offset": 1
+  },
+  {
+   "code": "BTR",
+   "name": "BUTARI",
+   "sequence": 5,
+   "time": "00:04",
+   "day_offset": 1
+  },
+  {
+   "code": "BBKR",
+   "name": "BABA BAKALARAYA",
+   "sequence": 6,
+   "time": "00:05",
+   "day_offset": 1
+  },
+  {
+   "code": "BEAS",
+   "name": "BEAS",
+   "sequence": 7,
+   "time": "00:06",
+   "day_offset": 1
+  },
+  {
+   "code": "DIW",
+   "name": "DHILWAN",
+   "sequence": 8,
+   "time": "00:07",
+   "day_offset": 1
+  },
+  {
+   "code": "RYM",
+   "name": "RAMIDI HALT",
+   "sequence": 9,
+   "time": "00:08",
+   "day_offset": 1
+  },
+  {
+   "code": "HMR",
+   "name": "HAMIRA",
+   "sequence": 10,
+   "time": "00:09",
+   "day_offset": 1
+  },
+  {
+   "code": "KRE",
+   "name": "KARTARPUR",
+   "sequence": 11,
+   "time": "00:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SRX",
+   "name": "SURA NUSSI",
+   "sequence": 12,
+   "time": "00:11",
+   "day_offset": 1
+  },
+  {
+   "code": "BBSL",
+   "name": "BABA SODHAL NAGAR",
+   "sequence": 13,
+   "time": "00:12",
+   "day_offset": 1
+  },
+  {
+   "code": "JUC",
+   "name": "JALANDHAR CITY",
+   "sequence": 14,
+   "time": "00:13",
+   "day_offset": 1
+  },
+  {
+   "code": "JRC",
+   "name": "JALANDHAR CANT",
+   "sequence": 15,
+   "time": "00:14",
+   "day_offset": 1
+  },
+  {
+   "code": "CEU",
+   "name": "CHIHERU",
+   "sequence": 16,
+   "time": "00:15",
+   "day_offset": 1
+  },
+  {
+   "code": "PGW",
+   "name": "PHAGWARA JN",
+   "sequence": 17,
+   "time": "00:16",
+   "day_offset": 1
+  },
+  {
+   "code": "MLIH",
+   "name": "MAULI HALT",
+   "sequence": 18,
+   "time": "00:17",
+   "day_offset": 1
+  },
+  {
+   "code": "MAUL",
+   "name": "MAULA ALI",
+   "sequence": 19,
+   "time": "00:18",
+   "day_offset": 1
+  },
+  {
+   "code": "GRY",
+   "name": "GORAYA",
+   "sequence": 20,
+   "time": "00:19",
+   "day_offset": 1
+  },
+  {
+   "code": "BTTN",
+   "name": "BHATIAN",
+   "sequence": 21,
+   "time": "00:20",
+   "day_offset": 1
+  },
+  {
+   "code": "PHR",
+   "name": "PHILLAUR JN",
+   "sequence": 22,
+   "time": "00:21",
+   "day_offset": 1
+  },
+  {
+   "code": "LDW",
+   "name": "LADHOWAL",
+   "sequence": 23,
+   "time": "00:22",
+   "day_offset": 1
+  },
+  {
+   "code": "LDH",
+   "name": "LUDHIANA JN",
+   "sequence": 24,
+   "time": "00:23",
+   "day_offset": 1
+  },
+  {
+   "code": "BHOI",
+   "name": "DHANDARIKALAN BLOCK HUT",
+   "sequence": 25,
+   "time": "00:24",
+   "day_offset": 1
+  },
+  {
+   "code": "DDL",
+   "name": "DHANDARI KALAN",
+   "sequence": 26,
+   "time": "00:25",
+   "day_offset": 1
+  },
+  {
+   "code": "SNL",
+   "name": "SANAHWAL",
+   "sequence": 27,
+   "time": "00:26",
+   "day_offset": 1
+  },
+  {
+   "code": "LLKN",
+   "name": "LAL KALAN",
+   "sequence": 28,
+   "time": "00:27",
+   "day_offset": 1
+  },
+  {
+   "code": "SMRL",
+   "name": "SAMRALA",
+   "sequence": 29,
+   "time": "00:28",
+   "day_offset": 1
+  },
+  {
+   "code": "KMNN",
+   "name": "KHAMANON",
+   "sequence": 30,
+   "time": "00:29",
+   "day_offset": 1
+  },
+  {
+   "code": "NMDA",
+   "name": "NEW MORINDA",
+   "sequence": 31,
+   "time": "00:30",
+   "day_offset": 1
+  },
+  {
+   "code": "KARR",
+   "name": "KHARAR",
+   "sequence": 32,
+   "time": "00:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SASN",
+   "name": "SAS NAGAR MOHALI",
+   "sequence": 33,
+   "time": "00:32",
+   "day_offset": 1
+  },
+  {
+   "code": "CDG",
+   "name": "CHANDIGARH",
+   "sequence": 34,
+   "time": "00:33",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 473,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 1240,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 1773,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  },
+  {
+   "code": "1A",
+   "fare": 2953,
+   "coaches": [
+    {
+     "id": "1A1",
+     "berths": 18
+    }
+   ]
+  }
+ ]
+}

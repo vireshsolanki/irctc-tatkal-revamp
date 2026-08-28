@@ -1,0 +1,397 @@
+{
+ "number": "18418",
+ "name": "Bhubaneswar-Jharsuguda Rajya Rani Express",
+ "from_code": "BBS",
+ "to_code": "JSG",
+ "zone": "ECoR",
+ "distance_km": 341,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BBS",
+   "name": "BHUBANESWAR",
+   "sequence": 1,
+   "time": "23:05",
+   "day_offset": 1
+  },
+  {
+   "code": "BNBH",
+   "name": "BANI BIHAR",
+   "sequence": 2,
+   "time": "23:09",
+   "day_offset": 1
+  },
+  {
+   "code": "MCS",
+   "name": "MANCHESWAR",
+   "sequence": 3,
+   "time": "23:12",
+   "day_offset": 1
+  },
+  {
+   "code": "PTAB",
+   "name": "PATIA HALT",
+   "sequence": 4,
+   "time": "23:16",
+   "day_offset": 1
+  },
+  {
+   "code": "BRAG",
+   "name": "BARANG",
+   "sequence": 5,
+   "time": "23:22",
+   "day_offset": 1
+  },
+  {
+   "code": "GBK",
+   "name": "GOPALPUR BALKDA",
+   "sequence": 6,
+   "time": "23:30",
+   "day_offset": 1
+  },
+  {
+   "code": "KTJI",
+   "name": "KATHA JORI",
+   "sequence": 7,
+   "time": "23:33",
+   "day_offset": 1
+  },
+  {
+   "code": "CTC",
+   "name": "CUTTACK",
+   "sequence": 8,
+   "time": "23:40",
+   "day_offset": 1
+  },
+  {
+   "code": "NQR",
+   "name": "NARAJ MARTHAPUR",
+   "sequence": 9,
+   "time": "00:00",
+   "day_offset": 2
+  },
+  {
+   "code": "SPSR",
+   "name": "SARPESWAR PH",
+   "sequence": 10,
+   "time": "00:04",
+   "day_offset": 2
+  },
+  {
+   "code": "GHNH",
+   "name": "GHANTIKHAL NIDHIPUR",
+   "sequence": 11,
+   "time": "00:08",
+   "day_offset": 2
+  },
+  {
+   "code": "RQP",
+   "name": "RADHAKISHOREPUR",
+   "sequence": 12,
+   "time": "00:13",
+   "day_offset": 2
+  },
+  {
+   "code": "RJGR",
+   "name": "RAJTHAGARH",
+   "sequence": 13,
+   "time": "00:16",
+   "day_offset": 2
+  },
+  {
+   "code": "JRZ",
+   "name": "JORANDA ROAD",
+   "sequence": 14,
+   "time": "00:28",
+   "day_offset": 2
+  },
+  {
+   "code": "SCPR",
+   "name": "SHYAMA CHARANPUR HALT",
+   "sequence": 15,
+   "time": "00:31",
+   "day_offset": 2
+  },
+  {
+   "code": "DNKL",
+   "name": "DHENKANAL",
+   "sequence": 16,
+   "time": "00:37",
+   "day_offset": 2
+  },
+  {
+   "code": "DNDL",
+   "name": "DANDI MAL",
+   "sequence": 17,
+   "time": "00:47",
+   "day_offset": 2
+  },
+  {
+   "code": "SSPR",
+   "name": "SADASHIBAPUR",
+   "sequence": 18,
+   "time": "00:52",
+   "day_offset": 2
+  },
+  {
+   "code": "MHDB",
+   "name": "MAHADIA PH",
+   "sequence": 19,
+   "time": "00:58",
+   "day_offset": 2
+  },
+  {
+   "code": "HND",
+   "name": "HINDOL ROAD",
+   "sequence": 20,
+   "time": "01:05",
+   "day_offset": 2
+  },
+  {
+   "code": "NBT",
+   "name": "NAYABAGIRTHIPUR",
+   "sequence": 21,
+   "time": "01:11",
+   "day_offset": 2
+  },
+  {
+   "code": "MRDL",
+   "name": "MERAMANDOLIL",
+   "sequence": 22,
+   "time": "01:23",
+   "day_offset": 2
+  },
+  {
+   "code": "BDPK",
+   "name": "BURHAPANKA",
+   "sequence": 23,
+   "time": "01:33",
+   "day_offset": 2
+  },
+  {
+   "code": "TLHD",
+   "name": "TALCHER ROAD",
+   "sequence": 24,
+   "time": "01:44",
+   "day_offset": 2
+  },
+  {
+   "code": "ANGL",
+   "name": "ANGUL",
+   "sequence": 25,
+   "time": "02:02",
+   "day_offset": 2
+  },
+  {
+   "code": "KPJG",
+   "name": "KEREJANGA",
+   "sequence": 26,
+   "time": "02:14",
+   "day_offset": 2
+  },
+  {
+   "code": "JRPD",
+   "name": "JARAPADA",
+   "sequence": 27,
+   "time": "02:24",
+   "day_offset": 2
+  },
+  {
+   "code": "BONA",
+   "name": "BOINDA",
+   "sequence": 28,
+   "time": "02:38",
+   "day_offset": 2
+  },
+  {
+   "code": "HNPA",
+   "name": "HANDAPA",
+   "sequence": 29,
+   "time": "02:44",
+   "day_offset": 2
+  },
+  {
+   "code": "SRGP",
+   "name": "SARAGIPALLI",
+   "sequence": 30,
+   "time": "02:57",
+   "day_offset": 2
+  },
+  {
+   "code": "BAMR",
+   "name": "BAMUR",
+   "sequence": 31,
+   "time": "03:06",
+   "day_offset": 2
+  },
+  {
+   "code": "RAIR",
+   "name": "RAIRAKHOL",
+   "sequence": 32,
+   "time": "03:21",
+   "day_offset": 2
+  },
+  {
+   "code": "CHAR",
+   "name": "CHARMAL",
+   "sequence": 33,
+   "time": "03:34",
+   "day_offset": 2
+  },
+  {
+   "code": "JUJA",
+   "name": "JUJUMURA",
+   "sequence": 34,
+   "time": "03:50",
+   "day_offset": 2
+  },
+  {
+   "code": "HATB",
+   "name": "HATIBARI",
+   "sequence": 35,
+   "time": "04:01",
+   "day_offset": 2
+  },
+  {
+   "code": "MANE",
+   "name": "MANESWAR",
+   "sequence": 36,
+   "time": "04:12",
+   "day_offset": 2
+  },
+  {
+   "code": "SBPY",
+   "name": "SAMBALPUR CITY",
+   "sequence": 37,
+   "time": "04:25",
+   "day_offset": 2
+  },
+  {
+   "code": "SSN",
+   "name": "SASON",
+   "sequence": 38,
+   "time": "04:37",
+   "day_offset": 2
+  },
+  {
+   "code": "RGL",
+   "name": "RENGALI",
+   "sequence": 39,
+   "time": "04:52",
+   "day_offset": 2
+  },
+  {
+   "code": "LPG",
+   "name": "LAPANGA",
+   "sequence": 40,
+   "time": "05:33",
+   "day_offset": 2
+  },
+  {
+   "code": "BXQ",
+   "name": "BRUNDAMAL",
+   "sequence": 41,
+   "time": "06:06",
+   "day_offset": 2
+  },
+  {
+   "code": "JSG",
+   "name": "JHARSUGUDA JN",
+   "sequence": 42,
+   "time": "06:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 176,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

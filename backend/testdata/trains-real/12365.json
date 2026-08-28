@@ -1,0 +1,422 @@
+{
+ "number": "12365",
+ "name": "Patna-Ranchi Jan Shatabdi Express",
+ "from_code": "PNBE",
+ "to_code": "RNC",
+ "zone": "ER",
+ "distance_km": 411,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "PNBE",
+   "name": "PATNA JN",
+   "sequence": 1,
+   "time": "06:15",
+   "day_offset": 1
+  },
+  {
+   "code": "PRBZ",
+   "name": "Parsa Bazar",
+   "sequence": 2,
+   "time": "06:20",
+   "day_offset": 1
+  },
+  {
+   "code": "PPN",
+   "name": "Punpun",
+   "sequence": 3,
+   "time": "06:31",
+   "day_offset": 1
+  },
+  {
+   "code": "PFT",
+   "name": "Pothahi",
+   "sequence": 4,
+   "time": "06:33",
+   "day_offset": 1
+  },
+  {
+   "code": "NDW",
+   "name": "Nadwan",
+   "sequence": 5,
+   "time": "06:36",
+   "day_offset": 1
+  },
+  {
+   "code": "TEA",
+   "name": "Taregna",
+   "sequence": 6,
+   "time": "06:41",
+   "day_offset": 1
+  },
+  {
+   "code": "NDU",
+   "name": "Nadauj",
+   "sequence": 7,
+   "time": "06:45",
+   "day_offset": 1
+  },
+  {
+   "code": "JHD",
+   "name": "Jehanabad",
+   "sequence": 8,
+   "time": "06:56",
+   "day_offset": 1
+  },
+  {
+   "code": "JHDC",
+   "name": "Jehanabad Court",
+   "sequence": 9,
+   "time": "07:06",
+   "day_offset": 1
+  },
+  {
+   "code": "THA",
+   "name": "Tehta",
+   "sequence": 10,
+   "time": "07:16",
+   "day_offset": 1
+  },
+  {
+   "code": "MDE",
+   "name": "Makhdumpur Gaya",
+   "sequence": 11,
+   "time": "07:24",
+   "day_offset": 1
+  },
+  {
+   "code": "BELA",
+   "name": "Bela",
+   "sequence": 12,
+   "time": "07:43",
+   "day_offset": 1
+  },
+  {
+   "code": "CKH",
+   "name": "Chakand",
+   "sequence": 13,
+   "time": "08:00",
+   "day_offset": 1
+  },
+  {
+   "code": "GAYA",
+   "name": "GAYA JN",
+   "sequence": 14,
+   "time": "08:35",
+   "day_offset": 1
+  },
+  {
+   "code": "MPO",
+   "name": "MANPUR JN",
+   "sequence": 15,
+   "time": "08:39",
+   "day_offset": 1
+  },
+  {
+   "code": "BNF",
+   "name": "BANDHUA",
+   "sequence": 16,
+   "time": "08:45",
+   "day_offset": 1
+  },
+  {
+   "code": "TKN",
+   "name": "TANKUPPA",
+   "sequence": 17,
+   "time": "08:51",
+   "day_offset": 1
+  },
+  {
+   "code": "BNSL",
+   "name": "BANSINALA HALT",
+   "sequence": 18,
+   "time": "08:55",
+   "day_offset": 1
+  },
+  {
+   "code": "PRP",
+   "name": "PAHARPUR",
+   "sequence": 19,
+   "time": "09:00",
+   "day_offset": 1
+  },
+  {
+   "code": "GAP",
+   "name": "GURPA",
+   "sequence": 20,
+   "time": "09:10",
+   "day_offset": 1
+  },
+  {
+   "code": "DLW",
+   "name": "DILWA",
+   "sequence": 21,
+   "time": "09:22",
+   "day_offset": 1
+  },
+  {
+   "code": "GJD",
+   "name": "GUJHANDI",
+   "sequence": 22,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "KQR",
+   "name": "KODERMA",
+   "sequence": 23,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "HRE",
+   "name": "HIRODIH",
+   "sequence": 24,
+   "time": "09:41",
+   "day_offset": 1
+  },
+  {
+   "code": "SMND",
+   "name": "SARMATANR",
+   "sequence": 25,
+   "time": "09:47",
+   "day_offset": 1
+  },
+  {
+   "code": "YDD",
+   "name": "YADUDIH",
+   "sequence": 26,
+   "time": "09:50",
+   "day_offset": 1
+  },
+  {
+   "code": "PSB",
+   "name": "PARSABAD",
+   "sequence": 27,
+   "time": "09:53",
+   "day_offset": 1
+  },
+  {
+   "code": "HZD",
+   "name": "HAZARIBAGH ROAD",
+   "sequence": 28,
+   "time": "09:58",
+   "day_offset": 1
+  },
+  {
+   "code": "CBH",
+   "name": "CHAUBE",
+   "sequence": 29,
+   "time": "10:01",
+   "day_offset": 1
+  },
+  {
+   "code": "CCK",
+   "name": "CHICHAKI",
+   "sequence": 30,
+   "time": "10:12",
+   "day_offset": 1
+  },
+  {
+   "code": "CDB",
+   "name": "CHAUDHRIBANDH",
+   "sequence": 31,
+   "time": "10:16",
+   "day_offset": 1
+  },
+  {
+   "code": "PNME",
+   "name": "PARASNATH",
+   "sequence": 32,
+   "time": "10:28",
+   "day_offset": 1
+  },
+  {
+   "code": "NMG",
+   "name": "NIMIAGHAT",
+   "sequence": 33,
+   "time": "10:33",
+   "day_offset": 1
+  },
+  {
+   "code": "GMO",
+   "name": "GOMOH JN",
+   "sequence": 34,
+   "time": "10:45",
+   "day_offset": 1
+  },
+  {
+   "code": "TELO",
+   "name": "TELO",
+   "sequence": 35,
+   "time": "11:00",
+   "day_offset": 1
+  },
+  {
+   "code": "CRP",
+   "name": "CHANDRAPURA",
+   "sequence": 36,
+   "time": "11:12",
+   "day_offset": 1
+  },
+  {
+   "code": "RJB",
+   "name": "RAJABERA",
+   "sequence": 37,
+   "time": "11:19",
+   "day_offset": 1
+  },
+  {
+   "code": "TKB",
+   "name": "TUPKADIH",
+   "sequence": 38,
+   "time": "11:28",
+   "day_offset": 1
+  },
+  {
+   "code": "BKSC",
+   "name": "BOKARO STEEL CITY",
+   "sequence": 39,
+   "time": "11:40",
+   "day_offset": 1
+  },
+  {
+   "code": "RDF",
+   "name": "RADHAGAON",
+   "sequence": 40,
+   "time": "11:47",
+   "day_offset": 1
+  },
+  {
+   "code": "PNW",
+   "name": "PUNDHAG",
+   "sequence": 41,
+   "time": "11:57",
+   "day_offset": 1
+  },
+  {
+   "code": "DRGU",
+   "name": "DAMRU GHUTU",
+   "sequence": 42,
+   "time": "12:04",
+   "day_offset": 1
+  },
+  {
+   "code": "KSX",
+   "name": "KOTSHILA",
+   "sequence": 43,
+   "time": "12:09",
+   "day_offset": 1
+  },
+  {
+   "code": "JAA",
+   "name": "JHALIDA",
+   "sequence": 44,
+   "time": "12:21",
+   "day_offset": 1
+  },
+  {
+   "code": "THO",
+   "name": "TULIN",
+   "sequence": 45,
+   "time": "12:29",
+   "day_offset": 1
+  },
+  {
+   "code": "MURI",
+   "name": "MURI",
+   "sequence": 46,
+   "time": "12:35",
+   "day_offset": 1
+  },
+  {
+   "code": "SLF",
+   "name": "SILLI",
+   "sequence": 47,
+   "time": "12:43",
+   "day_offset": 1
+  },
+  {
+   "code": "KITA",
+   "name": "KITA",
+   "sequence": 48,
+   "time": "12:55",
+   "day_offset": 1
+  },
+  {
+   "code": "JONA",
+   "name": "Jonha",
+   "sequence": 49,
+   "time": "13:14",
+   "day_offset": 1
+  },
+  {
+   "code": "GAG",
+   "name": "GANGAGHAT",
+   "sequence": 50,
+   "time": "13:27",
+   "day_offset": 1
+  },
+  {
+   "code": "TIS",
+   "name": "TATISILWAI",
+   "sequence": 51,
+   "time": "13:36",
+   "day_offset": 1
+  },
+  {
+   "code": "NKM",
+   "name": "NAMKON",
+   "sequence": 52,
+   "time": "13:44",
+   "day_offset": 1
+  },
+  {
+   "code": "RNC",
+   "name": "RANCHI",
+   "sequence": 53,
+   "time": "13:55",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 481,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

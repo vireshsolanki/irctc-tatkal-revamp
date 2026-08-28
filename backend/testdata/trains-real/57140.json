@@ -1,0 +1,355 @@
+{
+ "number": "57140",
+ "name": "Link Secunderabad Express",
+ "from_code": "MUGR",
+ "to_code": "SC",
+ "zone": "SCR",
+ "distance_km": 331,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "MUGR",
+   "name": "Manuguru",
+   "sequence": 1,
+   "time": "20:30",
+   "day_offset": 1
+  },
+  {
+   "code": "AWM",
+   "name": "Aswapuram",
+   "sequence": 2,
+   "time": "20:50",
+   "day_offset": 1
+  },
+  {
+   "code": "BDCR",
+   "name": "Bhadrachalam Road",
+   "sequence": 3,
+   "time": "22:15",
+   "day_offset": 1
+  },
+  {
+   "code": "BTPD",
+   "name": "Bethampurdi",
+   "sequence": 4,
+   "time": "22:22",
+   "day_offset": 1
+  },
+  {
+   "code": "TPY",
+   "name": "Tadakalpudi",
+   "sequence": 5,
+   "time": "22:31",
+   "day_offset": 1
+  },
+  {
+   "code": "CMW",
+   "name": "Chima Pahad",
+   "sequence": 6,
+   "time": "22:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GHPU",
+   "name": "Gandhipuram Halt",
+   "sequence": 7,
+   "time": "23:00",
+   "day_offset": 1
+  },
+  {
+   "code": "KRA",
+   "name": "Karepalli",
+   "sequence": 8,
+   "time": "23:09",
+   "day_offset": 1
+  },
+  {
+   "code": "PCZ",
+   "name": "Pocharam",
+   "sequence": 9,
+   "time": "23:25",
+   "day_offset": 1
+  },
+  {
+   "code": "DKJ",
+   "name": "DORNAKAL JN",
+   "sequence": 10,
+   "time": "23:26",
+   "day_offset": 1
+  },
+  {
+   "code": "GLA",
+   "name": "GARLA",
+   "sequence": 11,
+   "time": "00:13",
+   "day_offset": 2
+  },
+  {
+   "code": "GUU",
+   "name": "GUNDRATIMADUGU",
+   "sequence": 12,
+   "time": "00:18",
+   "day_offset": 2
+  },
+  {
+   "code": "MABD",
+   "name": "MAHBUBABAD",
+   "sequence": 13,
+   "time": "00:26",
+   "day_offset": 2
+  },
+  {
+   "code": "TAA",
+   "name": "TADLA PUSAPALLI",
+   "sequence": 14,
+   "time": "00:32",
+   "day_offset": 2
+  },
+  {
+   "code": "KDM",
+   "name": "KESAMUDRAM",
+   "sequence": 15,
+   "time": "00:38",
+   "day_offset": 2
+  },
+  {
+   "code": "INK",
+   "name": "INTAKANNE",
+   "sequence": 16,
+   "time": "00:46",
+   "day_offset": 2
+  },
+  {
+   "code": "NKD",
+   "name": "NEKONDA",
+   "sequence": 17,
+   "time": "00:59",
+   "day_offset": 2
+  },
+  {
+   "code": "YGL",
+   "name": "YELGUR",
+   "sequence": 18,
+   "time": "01:13",
+   "day_offset": 2
+  },
+  {
+   "code": "CLE",
+   "name": "CHINTALPALLI",
+   "sequence": 19,
+   "time": "01:23",
+   "day_offset": 2
+  },
+  {
+   "code": "WL",
+   "name": "WARANGAL",
+   "sequence": 20,
+   "time": "01:42",
+   "day_offset": 2
+  },
+  {
+   "code": "KZJ",
+   "name": "KAZIPET JN",
+   "sequence": 21,
+   "time": "02:10",
+   "day_offset": 2
+  },
+  {
+   "code": "PQL",
+   "name": "PINDLAI",
+   "sequence": 22,
+   "time": "02:16",
+   "day_offset": 2
+  },
+  {
+   "code": "GNP",
+   "name": "GHANPUR",
+   "sequence": 23,
+   "time": "02:26",
+   "day_offset": 2
+  },
+  {
+   "code": "RGP",
+   "name": "RAGHUNATHPALLI",
+   "sequence": 24,
+   "time": "02:40",
+   "day_offset": 2
+  },
+  {
+   "code": "ZN",
+   "name": "JANGAON",
+   "sequence": 25,
+   "time": "02:50",
+   "day_offset": 2
+  },
+  {
+   "code": "PBP",
+   "name": "PEMBARTI",
+   "sequence": 26,
+   "time": "02:58",
+   "day_offset": 2
+  },
+  {
+   "code": "ALER",
+   "name": "ALER",
+   "sequence": 27,
+   "time": "03:11",
+   "day_offset": 2
+  },
+  {
+   "code": "WP",
+   "name": "WANGAPALLI",
+   "sequence": 28,
+   "time": "03:24",
+   "day_offset": 2
+  },
+  {
+   "code": "RAG",
+   "name": "RAIGIR",
+   "sequence": 29,
+   "time": "03:32",
+   "day_offset": 2
+  },
+  {
+   "code": "BG",
+   "name": "BHONGIR",
+   "sequence": 30,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "PGDP",
+   "name": "PAGIDIPALLI",
+   "sequence": 31,
+   "time": "03:55",
+   "day_offset": 2
+  },
+  {
+   "code": "BN",
+   "name": "BIBINAGAR",
+   "sequence": 32,
+   "time": "03:59",
+   "day_offset": 2
+  },
+  {
+   "code": "GT",
+   "name": "GHATKESAR",
+   "sequence": 33,
+   "time": "04:17",
+   "day_offset": 2
+  },
+  {
+   "code": "CHZ",
+   "name": "CHARLAPALLI",
+   "sequence": 34,
+   "time": "04:28",
+   "day_offset": 2
+  },
+  {
+   "code": "MLY",
+   "name": "MAULA ALI",
+   "sequence": 35,
+   "time": "04:37",
+   "day_offset": 2
+  },
+  {
+   "code": "SC",
+   "name": "SECUNDERABAD JN",
+   "sequence": 36,
+   "time": "04:45",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 171,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

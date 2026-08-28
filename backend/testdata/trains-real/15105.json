@@ -1,0 +1,225 @@
+{
+ "number": "15105",
+ "name": "Chhapra Gorakhpur InterCity Express",
+ "from_code": "CPR",
+ "to_code": "GKP",
+ "zone": "NER",
+ "distance_km": 180,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "CPR",
+   "name": "CHHAPRA",
+   "sequence": 1,
+   "time": "06:30",
+   "day_offset": 1
+  },
+  {
+   "code": "KPS",
+   "name": "KOPA SAMHOTA",
+   "sequence": 2,
+   "time": "06:39",
+   "day_offset": 1
+  },
+  {
+   "code": "DDP",
+   "name": "DAUDPUR",
+   "sequence": 3,
+   "time": "06:47",
+   "day_offset": 1
+  },
+  {
+   "code": "EKMA",
+   "name": "EKMA",
+   "sequence": 4,
+   "time": "06:55",
+   "day_offset": 1
+  },
+  {
+   "code": "MHRN",
+   "name": "MAHENDRANATH",
+   "sequence": 5,
+   "time": "06:58",
+   "day_offset": 1
+  },
+  {
+   "code": "CW",
+   "name": "CHAINWA",
+   "sequence": 6,
+   "time": "07:01",
+   "day_offset": 1
+  },
+  {
+   "code": "DDA",
+   "name": "DURAUNDHA JN",
+   "sequence": 7,
+   "time": "07:08",
+   "day_offset": 1
+  },
+  {
+   "code": "PCK",
+   "name": "PACHRUKHI",
+   "sequence": 8,
+   "time": "07:16",
+   "day_offset": 1
+  },
+  {
+   "code": "SV",
+   "name": "SIWAN JN",
+   "sequence": 9,
+   "time": "07:28",
+   "day_offset": 1
+  },
+  {
+   "code": "ZRDE",
+   "name": "JIRADEI",
+   "sequence": 10,
+   "time": "07:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KYW",
+   "name": "KARCHHUE",
+   "sequence": 11,
+   "time": "07:40",
+   "day_offset": 1
+  },
+  {
+   "code": "MW",
+   "name": "MAIRWA",
+   "sequence": 12,
+   "time": "07:46",
+   "day_offset": 1
+  },
+  {
+   "code": "BTK",
+   "name": "BANKATA",
+   "sequence": 13,
+   "time": "07:52",
+   "day_offset": 1
+  },
+  {
+   "code": "BHTR",
+   "name": "BHATPAR RANI",
+   "sequence": 14,
+   "time": "08:01",
+   "day_offset": 1
+  },
+  {
+   "code": "NNPR",
+   "name": "NONAPAR",
+   "sequence": 15,
+   "time": "08:10",
+   "day_offset": 1
+  },
+  {
+   "code": "BTT",
+   "name": "BHATNI JN",
+   "sequence": 16,
+   "time": "08:20",
+   "day_offset": 1
+  },
+  {
+   "code": "NRA",
+   "name": "NUNKHAR",
+   "sequence": 17,
+   "time": "08:31",
+   "day_offset": 1
+  },
+  {
+   "code": "AHLR",
+   "name": "AHALYAPUR",
+   "sequence": 18,
+   "time": "08:40",
+   "day_offset": 1
+  },
+  {
+   "code": "DEOS",
+   "name": "DEORIA SADAR",
+   "sequence": 19,
+   "time": "08:51",
+   "day_offset": 1
+  },
+  {
+   "code": "BALR",
+   "name": "BAITALPUR",
+   "sequence": 20,
+   "time": "09:04",
+   "day_offset": 1
+  },
+  {
+   "code": "GB",
+   "name": "GAURI BAZAR",
+   "sequence": 21,
+   "time": "09:21",
+   "day_offset": 1
+  },
+  {
+   "code": "CC",
+   "name": "CHAURI CHAURA",
+   "sequence": 22,
+   "time": "09:52",
+   "day_offset": 1
+  },
+  {
+   "code": "SANR",
+   "name": "SARDARNAGAR",
+   "sequence": 23,
+   "time": "10:04",
+   "day_offset": 1
+  },
+  {
+   "code": "KHM",
+   "name": "KUSMHI",
+   "sequence": 24,
+   "time": "10:11",
+   "day_offset": 1
+  },
+  {
+   "code": "GKC",
+   "name": "GORAKHPUR CANT",
+   "sequence": 25,
+   "time": "10:23",
+   "day_offset": 1
+  },
+  {
+   "code": "GKP",
+   "name": "GORAKHPUR JN",
+   "sequence": 26,
+   "time": "10:30",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  }
+ ]
+}

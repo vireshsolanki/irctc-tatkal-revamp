@@ -1,0 +1,19 @@
+Test Date,Suite,Test ID,Area,Status,Observed,Expected,Notes
+2026-08-25,Automated,AUTO-001,Backend unit suite,PASS,go test ./... passed,All backend packages green,"cmd/tatkal, alloc, api, booking, fairness, inventory, ledger, metrics, payment, queue, store, token, verify, wal passed"
+2026-08-25,Automated,AUTO-002,Backend race suite,PASS,go test -race ./... passed,All backend packages green under race detector,"accounts and otp have no direct tests; no race failures in tested packages"
+2026-08-25,Live API,LIVE-001,GET /healthz,PASS,200/True,200/True,Health endpoint returned ready=true
+2026-08-25,Live API,LIVE-002,POST /tokens/issue unauth,PASS,401,401,Admin auth enforced
+2026-08-25,Live API,LIVE-003,GET /availability bad date,PASS,400,400,Invalid date rejected
+2026-08-25,Live API,LIVE-004,GET /wallet unauth,PASS,401,401,Wallet admin auth enforced
+2026-08-25,Live API,LIVE-005,POST /wallet/topups,PASS,201,201,Wallet top-up succeeded
+2026-08-25,Live API,LIVE-006,POST /wallet/authorizations insufficient,PASS,409,409,Insufficient wallet balance rejected
+2026-08-25,Live API,LIVE-007,POST /wallet/authorizations success,PASS,201,201,Wallet authorization succeeded
+2026-08-25,Live API,LIVE-008,POST /tokens/issue auth,PASS,201,201,Booking token issued with admin auth
+2026-08-25,Live API,LIVE-009,POST /bookings invalid spend token,PASS,401,401,Bad payment token rejected with valid beacon proof
+2026-08-25,Live API,LIVE-010,POST /bookings success,PASS,202/PNR0000000001,202/PNR0000000001,Pending booking created successfully
+2026-08-25,Live API,LIVE-011,POST /bookings idempotent replay,PASS,201/PNR0000000001,Same PNR on replay,"Replay returned same PNR; status code was 201 because settlement completed before replay response"
+2026-08-25,Live API,LIVE-012,GET /bookings/status confirmed,PASS,confirmed,confirmed,Booking settled to confirmed
+2026-08-25,Live API,LIVE-013,GET /bookings/status missing,PASS,404,404,Unknown booking returned not found
+2026-08-25,Live API,LIVE-014,GET /wallet post-booking,PASS,254000/0,254000/0,Wallet captured funds and cleared hold
+2026-08-25,Gap,GAP-001,Account plane direct suite,OPEN,No dedicated internal/accounts suite yet,Dedicated tests for wallet/account persistence,Functional wallet path passed but package-level persistence suite is still missing
+2026-08-25,Gap,GAP-002,OTP plane direct suite,OPEN,No dedicated internal/otp suite yet,Dedicated tests for OTP/session revocation,Booking boundary remains isolated but OTP package has no direct test coverage

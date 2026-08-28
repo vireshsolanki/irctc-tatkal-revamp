@@ -1,0 +1,499 @@
+{
+ "number": "18617",
+ "name": "Howrah-Ranchi Intercity",
+ "from_code": "HWH",
+ "to_code": "KTD",
+ "zone": "SER",
+ "distance_km": 462,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "HWH",
+   "name": "HOWRAH JN",
+   "sequence": 1,
+   "time": "15:05",
+   "day_offset": 1
+  },
+  {
+   "code": "TPKR",
+   "name": "TIKIAPARA",
+   "sequence": 2,
+   "time": "15:07",
+   "day_offset": 1
+  },
+  {
+   "code": "DSNR",
+   "name": "DASHNAGAR",
+   "sequence": 3,
+   "time": "15:09",
+   "day_offset": 1
+  },
+  {
+   "code": "RMJ",
+   "name": "RAMRAJATALA",
+   "sequence": 4,
+   "time": "15:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SRC",
+   "name": "SANTRAGACHI JN",
+   "sequence": 5,
+   "time": "15:11",
+   "day_offset": 1
+  },
+  {
+   "code": "MRGM",
+   "name": "MAURIGRAM",
+   "sequence": 6,
+   "time": "15:14",
+   "day_offset": 1
+  },
+  {
+   "code": "ADL",
+   "name": "ANDUL",
+   "sequence": 7,
+   "time": "15:16",
+   "day_offset": 1
+  },
+  {
+   "code": "SEL",
+   "name": "SANKRALL",
+   "sequence": 8,
+   "time": "15:19",
+   "day_offset": 1
+  },
+  {
+   "code": "ABB",
+   "name": "ABADA",
+   "sequence": 9,
+   "time": "15:20",
+   "day_offset": 1
+  },
+  {
+   "code": "NALR",
+   "name": "NALPUR",
+   "sequence": 10,
+   "time": "15:23",
+   "day_offset": 1
+  },
+  {
+   "code": "BVA",
+   "name": "BAURIA JN",
+   "sequence": 11,
+   "time": "15:26",
+   "day_offset": 1
+  },
+  {
+   "code": "CGA",
+   "name": "CHENGEL",
+   "sequence": 12,
+   "time": "15:29",
+   "day_offset": 1
+  },
+  {
+   "code": "FLR",
+   "name": "PHULESWAR",
+   "sequence": 13,
+   "time": "15:31",
+   "day_offset": 1
+  },
+  {
+   "code": "ULB",
+   "name": "ULUBARIA",
+   "sequence": 14,
+   "time": "15:33",
+   "day_offset": 1
+  },
+  {
+   "code": "BSBP",
+   "name": "BIR SHIBPUR",
+   "sequence": 15,
+   "time": "15:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KGY",
+   "name": "KULGACHIA",
+   "sequence": 16,
+   "time": "15:38",
+   "day_offset": 1
+  },
+  {
+   "code": "BZN",
+   "name": "BAGNAN",
+   "sequence": 17,
+   "time": "15:44",
+   "day_offset": 1
+  },
+  {
+   "code": "GGTA",
+   "name": "GHORAGHATA",
+   "sequence": 18,
+   "time": "15:47",
+   "day_offset": 1
+  },
+  {
+   "code": "DTE",
+   "name": "DEULTI",
+   "sequence": 19,
+   "time": "15:49",
+   "day_offset": 1
+  },
+  {
+   "code": "KIG",
+   "name": "KOLAGHAT GOODS",
+   "sequence": 20,
+   "time": "15:53",
+   "day_offset": 1
+  },
+  {
+   "code": "MCA",
+   "name": "MECHEDA",
+   "sequence": 21,
+   "time": "15:56",
+   "day_offset": 1
+  },
+  {
+   "code": "NDGJ",
+   "name": "NANDAHGANJA",
+   "sequence": 22,
+   "time": "15:58",
+   "day_offset": 1
+  },
+  {
+   "code": "BOP",
+   "name": "BHOGPUR",
+   "sequence": 23,
+   "time": "16:00",
+   "day_offset": 1
+  },
+  {
+   "code": "NPMR",
+   "name": "NARAYAN PAKURIA",
+   "sequence": 24,
+   "time": "16:04",
+   "day_offset": 1
+  },
+  {
+   "code": "PKU",
+   "name": "PANSKURA",
+   "sequence": 25,
+   "time": "16:07",
+   "day_offset": 1
+  },
+  {
+   "code": "HAUR",
+   "name": "HAUR",
+   "sequence": 26,
+   "time": "16:15",
+   "day_offset": 1
+  },
+  {
+   "code": "RDU",
+   "name": "RADHAMOHANPUR",
+   "sequence": 27,
+   "time": "16:19",
+   "day_offset": 1
+  },
+  {
+   "code": "DUAN",
+   "name": "DUAN",
+   "sequence": 28,
+   "time": "16:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BCK",
+   "name": "BALICHAK",
+   "sequence": 29,
+   "time": "16:24",
+   "day_offset": 1
+  },
+  {
+   "code": "SMCK",
+   "name": "SHYAM CHAK",
+   "sequence": 30,
+   "time": "16:29",
+   "day_offset": 1
+  },
+  {
+   "code": "MPD",
+   "name": "MADPUR",
+   "sequence": 31,
+   "time": "16:34",
+   "day_offset": 1
+  },
+  {
+   "code": "JPR",
+   "name": "JAKPUR",
+   "sequence": 32,
+   "time": "16:39",
+   "day_offset": 1
+  },
+  {
+   "code": "KGP",
+   "name": "KHARAGPUR JN",
+   "sequence": 33,
+   "time": "16:47",
+   "day_offset": 1
+  },
+  {
+   "code": "NMP",
+   "name": "NIMPURA",
+   "sequence": 34,
+   "time": "16:52",
+   "day_offset": 1
+  },
+  {
+   "code": "KKQ",
+   "name": "KALAIKUNDA",
+   "sequence": 35,
+   "time": "16:54",
+   "day_offset": 1
+  },
+  {
+   "code": "KSO",
+   "name": "KHEMASULI",
+   "sequence": 36,
+   "time": "17:01",
+   "day_offset": 1
+  },
+  {
+   "code": "SUA",
+   "name": "SARDIHA",
+   "sequence": 37,
+   "time": "17:07",
+   "day_offset": 1
+  },
+  {
+   "code": "BNB",
+   "name": "BANSTOLA",
+   "sequence": 38,
+   "time": "17:13",
+   "day_offset": 1
+  },
+  {
+   "code": "JGM",
+   "name": "JHARGRAM",
+   "sequence": 39,
+   "time": "17:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KATB",
+   "name": "KHATKURA",
+   "sequence": 40,
+   "time": "17:26",
+   "day_offset": 1
+  },
+  {
+   "code": "GII",
+   "name": "GIDNI",
+   "sequence": 41,
+   "time": "17:31",
+   "day_offset": 1
+  },
+  {
+   "code": "KNM",
+   "name": "KANIMAHULI",
+   "sequence": 42,
+   "time": "17:37",
+   "day_offset": 1
+  },
+  {
+   "code": "CKU",
+   "name": "CHAKULIA",
+   "sequence": 43,
+   "time": "17:42",
+   "day_offset": 1
+  },
+  {
+   "code": "KKPR",
+   "name": "KOKPARA",
+   "sequence": 44,
+   "time": "17:48",
+   "day_offset": 1
+  },
+  {
+   "code": "DVM",
+   "name": "DALBHUMGARH",
+   "sequence": 45,
+   "time": "17:55",
+   "day_offset": 1
+  },
+  {
+   "code": "GTS",
+   "name": "GHATSILA",
+   "sequence": 46,
+   "time": "18:05",
+   "day_offset": 1
+  },
+  {
+   "code": "GUD",
+   "name": "GALUDIH",
+   "sequence": 47,
+   "time": "18:16",
+   "day_offset": 1
+  },
+  {
+   "code": "RHE",
+   "name": "RAKHA MINES",
+   "sequence": 48,
+   "time": "18:24",
+   "day_offset": 1
+  },
+  {
+   "code": "ASB",
+   "name": "ASANBONI",
+   "sequence": 49,
+   "time": "18:32",
+   "day_offset": 1
+  },
+  {
+   "code": "SLJR",
+   "name": "SALGA JHARI",
+   "sequence": 50,
+   "time": "18:43",
+   "day_offset": 1
+  },
+  {
+   "code": "TATA",
+   "name": "TATANAGAR JN",
+   "sequence": 51,
+   "time": "18:55",
+   "day_offset": 1
+  },
+  {
+   "code": "ADTP",
+   "name": "ADITYAPUR",
+   "sequence": 52,
+   "time": "19:02",
+   "day_offset": 1
+  },
+  {
+   "code": "GMH",
+   "name": "GAMHARIA",
+   "sequence": 53,
+   "time": "19:11",
+   "day_offset": 1
+  },
+  {
+   "code": "BRBS",
+   "name": "BIRBANS",
+   "sequence": 54,
+   "time": "19:24",
+   "day_offset": 1
+  },
+  {
+   "code": "SINI",
+   "name": "SINI JN",
+   "sequence": 55,
+   "time": "19:35",
+   "day_offset": 1
+  },
+  {
+   "code": "KND",
+   "name": "KANDRA",
+   "sequence": 56,
+   "time": "19:48",
+   "day_offset": 1
+  },
+  {
+   "code": "KZU",
+   "name": "KUNKI",
+   "sequence": 57,
+   "time": "19:49",
+   "day_offset": 1
+  },
+  {
+   "code": "MIK",
+   "name": "MANIKUL",
+   "sequence": 58,
+   "time": "19:50",
+   "day_offset": 1
+  },
+  {
+   "code": "CNI",
+   "name": "CHANDIL JN",
+   "sequence": 59,
+   "time": "19:51",
+   "day_offset": 1
+  },
+  {
+   "code": "NIM",
+   "name": "NIMDIH",
+   "sequence": 60,
+   "time": "19:57",
+   "day_offset": 1
+  },
+  {
+   "code": "BRMD",
+   "name": "BIRAMDIH",
+   "sequence": 61,
+   "time": "20:03",
+   "day_offset": 1
+  },
+  {
+   "code": "BBM",
+   "name": "BARABHUM",
+   "sequence": 62,
+   "time": "20:08",
+   "day_offset": 1
+  },
+  {
+   "code": "URMA",
+   "name": "URMA",
+   "sequence": 63,
+   "time": "20:15",
+   "day_offset": 1
+  },
+  {
+   "code": "KTD",
+   "name": "KANTADIH",
+   "sequence": 64,
+   "time": "20:21",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 540,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

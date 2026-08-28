@@ -1,0 +1,87 @@
+{
+ "number": "56137",
+ "name": "Ooty-Mettupalayam Passenger",
+ "from_code": "UAM",
+ "to_code": "MTP",
+ "zone": "SR",
+ "distance_km": 46,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "UAM",
+   "name": "Udagamandalam",
+   "sequence": 1,
+   "time": "14:00",
+   "day_offset": 1
+  },
+  {
+   "code": "LOV",
+   "name": "Lovedale",
+   "sequence": 2,
+   "time": "14:11",
+   "day_offset": 1
+  },
+  {
+   "code": "KXT",
+   "name": "Ketti",
+   "sequence": 3,
+   "time": "14:25",
+   "day_offset": 1
+  },
+  {
+   "code": "AVK",
+   "name": "Aravankadu",
+   "sequence": 4,
+   "time": "14:42",
+   "day_offset": 1
+  },
+  {
+   "code": "WEL",
+   "name": "Wellington",
+   "sequence": 5,
+   "time": "14:52",
+   "day_offset": 1
+  },
+  {
+   "code": "ONR",
+   "name": "Coonoor",
+   "sequence": 6,
+   "time": "15:15",
+   "day_offset": 1
+  },
+  {
+   "code": "HLG",
+   "name": "Hillgrove",
+   "sequence": 7,
+   "time": "16:07",
+   "day_offset": 1
+  },
+  {
+   "code": "MTP",
+   "name": "Mettupalayam",
+   "sequence": 8,
+   "time": "17:35",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

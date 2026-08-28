@@ -1,0 +1,142 @@
+{
+ "number": "52580",
+ "name": "Dharmanagar Agartala Passenger",
+ "from_code": "DMR",
+ "to_code": "AGTL",
+ "zone": "NFR",
+ "distance_km": 141,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "DMR",
+   "name": "Dharmanagar",
+   "sequence": 1,
+   "time": "11:10",
+   "day_offset": 1
+  },
+  {
+   "code": "PASG",
+   "name": "Panisagar",
+   "sequence": 2,
+   "time": "11:24",
+   "day_offset": 1
+  },
+  {
+   "code": "PEC",
+   "name": "Pencharthal",
+   "sequence": 3,
+   "time": "11:41",
+   "day_offset": 1
+  },
+  {
+   "code": "KUGT",
+   "name": "Kumarghat",
+   "sequence": 4,
+   "time": "11:58",
+   "day_offset": 1
+  },
+  {
+   "code": "MANU",
+   "name": "Manu",
+   "sequence": 5,
+   "time": "12:26",
+   "day_offset": 1
+  },
+  {
+   "code": "SKAP",
+   "name": "SK Para",
+   "sequence": 6,
+   "time": "12:43",
+   "day_offset": 1
+  },
+  {
+   "code": "JWNR",
+   "name": "Jawaharnagar",
+   "sequence": 7,
+   "time": "13:00",
+   "day_offset": 1
+  },
+  {
+   "code": "ABSA",
+   "name": "Ambassa",
+   "sequence": 8,
+   "time": "13:18",
+   "day_offset": 1
+  },
+  {
+   "code": "MGKM",
+   "name": "Mungiakami",
+   "sequence": 9,
+   "time": "13:45",
+   "day_offset": 1
+  },
+  {
+   "code": "TLMR",
+   "name": "Teliamura",
+   "sequence": 10,
+   "time": "14:02",
+   "day_offset": 1
+  },
+  {
+   "code": "JRNA",
+   "name": "Jirania",
+   "sequence": 11,
+   "time": "14:33",
+   "day_offset": 1
+  },
+  {
+   "code": "JGNR",
+   "name": "Jogendranagar",
+   "sequence": 12,
+   "time": "15:05",
+   "day_offset": 1
+  },
+  {
+   "code": "AGTL",
+   "name": "Agartala",
+   "sequence": 13,
+   "time": "15:30",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

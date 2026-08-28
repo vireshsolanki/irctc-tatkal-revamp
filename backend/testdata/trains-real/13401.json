@@ -1,0 +1,359 @@
+{
+ "number": "13401",
+ "name": "InterCity Express",
+ "from_code": "BGP",
+ "to_code": "DNR",
+ "zone": "ER",
+ "distance_km": 231,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BGP",
+   "name": "BHAGALPUR",
+   "sequence": 1,
+   "time": "05:25",
+   "day_offset": 1
+  },
+  {
+   "code": "NAT",
+   "name": "NATHNAGAR",
+   "sequence": 2,
+   "time": "05:32",
+   "day_offset": 1
+  },
+  {
+   "code": "AKN",
+   "name": "AKBARNAGAR",
+   "sequence": 3,
+   "time": "05:44",
+   "day_offset": 1
+  },
+  {
+   "code": "SGG",
+   "name": "SULTANGANJ",
+   "sequence": 4,
+   "time": "05:56",
+   "day_offset": 1
+  },
+  {
+   "code": "KPRD",
+   "name": "KALYANPUR ROAD",
+   "sequence": 5,
+   "time": "06:12",
+   "day_offset": 1
+  },
+  {
+   "code": "BUP",
+   "name": "BARIARPUR",
+   "sequence": 6,
+   "time": "06:21",
+   "day_offset": 1
+  },
+  {
+   "code": "RPUR",
+   "name": "RATANPUR",
+   "sequence": 7,
+   "time": "06:29",
+   "day_offset": 1
+  },
+  {
+   "code": "JMP",
+   "name": "JAMALPUR JN",
+   "sequence": 8,
+   "time": "06:55",
+   "day_offset": 1
+  },
+  {
+   "code": "DRTP",
+   "name": "DASHARATHPUR",
+   "sequence": 9,
+   "time": "07:01",
+   "day_offset": 1
+  },
+  {
+   "code": "DRH",
+   "name": "DHARHARA",
+   "sequence": 10,
+   "time": "07:07",
+   "day_offset": 1
+  },
+  {
+   "code": "MSDN",
+   "name": "MASUDAN",
+   "sequence": 11,
+   "time": "07:16",
+   "day_offset": 1
+  },
+  {
+   "code": "AHA",
+   "name": "ABHAIPUR",
+   "sequence": 12,
+   "time": "07:24",
+   "day_offset": 1
+  },
+  {
+   "code": "KJH",
+   "name": "KAJRA",
+   "sequence": 13,
+   "time": "07:34",
+   "day_offset": 1
+  },
+  {
+   "code": "UREN",
+   "name": "UREN",
+   "sequence": 14,
+   "time": "07:43",
+   "day_offset": 1
+  },
+  {
+   "code": "DNRE",
+   "name": "DHANAURI",
+   "sequence": 15,
+   "time": "07:52",
+   "day_offset": 1
+  },
+  {
+   "code": "KIUL",
+   "name": "KIUL JN",
+   "sequence": 16,
+   "time": "08:25",
+   "day_offset": 1
+  },
+  {
+   "code": "LKR",
+   "name": "LUCKEESARAI JN",
+   "sequence": 17,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "MKB",
+   "name": "MANKATHA",
+   "sequence": 18,
+   "time": "08:38",
+   "day_offset": 1
+  },
+  {
+   "code": "BRYA",
+   "name": "BARHIYA",
+   "sequence": 19,
+   "time": "08:48",
+   "day_offset": 1
+  },
+  {
+   "code": "RDUM",
+   "name": "RAMPUR DUMRA",
+   "sequence": 20,
+   "time": "08:54",
+   "day_offset": 1
+  },
+  {
+   "code": "HTZ",
+   "name": "HATHIDAH JN",
+   "sequence": 21,
+   "time": "08:59",
+   "day_offset": 1
+  },
+  {
+   "code": "ANAH",
+   "name": "AUNTA HALT",
+   "sequence": 22,
+   "time": "09:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MKA",
+   "name": "MOKAMEH JN",
+   "sequence": 23,
+   "time": "09:12",
+   "day_offset": 1
+  },
+  {
+   "code": "MOR",
+   "name": "MOR",
+   "sequence": 24,
+   "time": "09:16",
+   "day_offset": 1
+  },
+  {
+   "code": "KNHP",
+   "name": "KANHAIPUR",
+   "sequence": 25,
+   "time": "09:18",
+   "day_offset": 1
+  },
+  {
+   "code": "MMKB",
+   "name": "MEMRAKHABAD",
+   "sequence": 26,
+   "time": "09:20",
+   "day_offset": 1
+  },
+  {
+   "code": "PHK",
+   "name": "PUNARAKH",
+   "sequence": 27,
+   "time": "09:22",
+   "day_offset": 1
+  },
+  {
+   "code": "BARH",
+   "name": "BARH",
+   "sequence": 28,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "ATL",
+   "name": "ATHMAL GOLA",
+   "sequence": 29,
+   "time": "09:43",
+   "day_offset": 1
+  },
+  {
+   "code": "BKP",
+   "name": "BAKHTIYARPUR JN",
+   "sequence": 30,
+   "time": "09:53",
+   "day_offset": 1
+  },
+  {
+   "code": "TKBG",
+   "name": "TEKA BIGHA HALT",
+   "sequence": 31,
+   "time": "09:56",
+   "day_offset": 1
+  },
+  {
+   "code": "KWO",
+   "name": "KARAUTA",
+   "sequence": 32,
+   "time": "09:57",
+   "day_offset": 1
+  },
+  {
+   "code": "SMBH",
+   "name": "SALIM PUR BIHAR",
+   "sequence": 33,
+   "time": "09:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KOO",
+   "name": "KHUSROPUR",
+   "sequence": 34,
+   "time": "10:03",
+   "day_offset": 1
+  },
+  {
+   "code": "HDE",
+   "name": "HARDAS BIGHA",
+   "sequence": 35,
+   "time": "10:07",
+   "day_offset": 1
+  },
+  {
+   "code": "FUT",
+   "name": "FATWA",
+   "sequence": 36,
+   "time": "10:10",
+   "day_offset": 1
+  },
+  {
+   "code": "BKG",
+   "name": "BANKA GHAT",
+   "sequence": 37,
+   "time": "10:15",
+   "day_offset": 1
+  },
+  {
+   "code": "PTG",
+   "name": "Patna Ghat",
+   "sequence": 38,
+   "time": "10:16",
+   "day_offset": 1
+  },
+  {
+   "code": "PNC",
+   "name": "PATNA SAHEB",
+   "sequence": 39,
+   "time": "10:21",
+   "day_offset": 1
+  },
+  {
+   "code": "GZH",
+   "name": "GULZARBAGH",
+   "sequence": 40,
+   "time": "10:28",
+   "day_offset": 1
+  },
+  {
+   "code": "RJPB",
+   "name": "RAJENDRA NAGAR BIHAR",
+   "sequence": 41,
+   "time": "10:38",
+   "day_offset": 1
+  },
+  {
+   "code": "PNBE",
+   "name": "PATNA JN",
+   "sequence": 42,
+   "time": "11:20",
+   "day_offset": 1
+  },
+  {
+   "code": "PWS",
+   "name": "PHULWARI SHARIF",
+   "sequence": 43,
+   "time": "11:57",
+   "day_offset": 1
+  },
+  {
+   "code": "DNR",
+   "name": "DANAPUR",
+   "sequence": 44,
+   "time": "12:15",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

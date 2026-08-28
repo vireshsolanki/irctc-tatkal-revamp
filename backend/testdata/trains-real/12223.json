@@ -1,0 +1,515 @@
+{
+ "number": "12223",
+ "name": "MUM LTT - ERNAKULAM AC Duronto",
+ "from_code": "LTT",
+ "to_code": "SRVX",
+ "zone": "CR",
+ "distance_km": 1599,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "LTT",
+   "name": "LOKMANYA TILAK TERM",
+   "sequence": 1,
+   "time": "20:50",
+   "day_offset": 1
+  },
+  {
+   "code": "VVH",
+   "name": "VIDYAVIHAR",
+   "sequence": 2,
+   "time": "20:51",
+   "day_offset": 1
+  },
+  {
+   "code": "GC",
+   "name": "GHATKOPAR",
+   "sequence": 3,
+   "time": "20:52",
+   "day_offset": 1
+  },
+  {
+   "code": "VK",
+   "name": "VIKHROLI",
+   "sequence": 4,
+   "time": "20:55",
+   "day_offset": 1
+  },
+  {
+   "code": "KJMG",
+   "name": "KANJUR MARG",
+   "sequence": 5,
+   "time": "20:56",
+   "day_offset": 1
+  },
+  {
+   "code": "BND",
+   "name": "BHANDUP",
+   "sequence": 6,
+   "time": "20:58",
+   "day_offset": 1
+  },
+  {
+   "code": "NHU",
+   "name": "NAHUR",
+   "sequence": 7,
+   "time": "20:59",
+   "day_offset": 1
+  },
+  {
+   "code": "MLND",
+   "name": "MULUND",
+   "sequence": 8,
+   "time": "21:01",
+   "day_offset": 1
+  },
+  {
+   "code": "TNA",
+   "name": "THANE",
+   "sequence": 9,
+   "time": "21:03",
+   "day_offset": 1
+  },
+  {
+   "code": "XX-TNAB",
+   "name": "XX-TNAB",
+   "sequence": 10,
+   "time": "21:04",
+   "day_offset": 1
+  },
+  {
+   "code": "DIVA",
+   "name": "DIVA",
+   "sequence": 11,
+   "time": "21:09",
+   "day_offset": 1
+  },
+  {
+   "code": "DTVL",
+   "name": "DATIVLI",
+   "sequence": 12,
+   "time": "21:10",
+   "day_offset": 1
+  },
+  {
+   "code": "NIIJ",
+   "name": "NILAJE",
+   "sequence": 13,
+   "time": "21:14",
+   "day_offset": 1
+  },
+  {
+   "code": "TPND",
+   "name": "TALOJA PANCHAND",
+   "sequence": 14,
+   "time": "21:20",
+   "day_offset": 1
+  },
+  {
+   "code": "NVRD",
+   "name": "NAVADE ROAD",
+   "sequence": 15,
+   "time": "21:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KLMC",
+   "name": "KALAMBOLI",
+   "sequence": 16,
+   "time": "21:25",
+   "day_offset": 1
+  },
+  {
+   "code": "PNVL",
+   "name": "PANVEL",
+   "sequence": 17,
+   "time": "21:29",
+   "day_offset": 1
+  },
+  {
+   "code": "SMNE",
+   "name": "SOMTANE",
+   "sequence": 18,
+   "time": "21:33",
+   "day_offset": 1
+  },
+  {
+   "code": "RSYI",
+   "name": "RASAYANI",
+   "sequence": 19,
+   "time": "21:38",
+   "day_offset": 1
+  },
+  {
+   "code": "APTA",
+   "name": "APTA",
+   "sequence": 20,
+   "time": "21:41",
+   "day_offset": 1
+  },
+  {
+   "code": "JITE",
+   "name": "JITE",
+   "sequence": 21,
+   "time": "21:42",
+   "day_offset": 1
+  },
+  {
+   "code": "HMRR",
+   "name": "HAMARAPUR",
+   "sequence": 22,
+   "time": "21:43",
+   "day_offset": 1
+  },
+  {
+   "code": "PEN",
+   "name": "PEN",
+   "sequence": 23,
+   "time": "21:57",
+   "day_offset": 1
+  },
+  {
+   "code": "KASU",
+   "name": "KASU",
+   "sequence": 24,
+   "time": "22:08",
+   "day_offset": 1
+  },
+  {
+   "code": "NGTN",
+   "name": "NAGOTHANE",
+   "sequence": 25,
+   "time": "22:18",
+   "day_offset": 1
+  },
+  {
+   "code": "NIDI",
+   "name": "NIDI",
+   "sequence": 26,
+   "time": "22:25",
+   "day_offset": 1
+  },
+  {
+   "code": "ROHA",
+   "name": "ROHA",
+   "sequence": 27,
+   "time": "22:28",
+   "day_offset": 1
+  },
+  {
+   "code": "KOL",
+   "name": "KOLAD",
+   "sequence": 28,
+   "time": "22:38",
+   "day_offset": 1
+  },
+  {
+   "code": "INP",
+   "name": "INDAPUR",
+   "sequence": 29,
+   "time": "22:47",
+   "day_offset": 1
+  },
+  {
+   "code": "MNI",
+   "name": "MANGAON",
+   "sequence": 30,
+   "time": "22:52",
+   "day_offset": 1
+  },
+  {
+   "code": "GNO",
+   "name": "GOREGAON ROAD",
+   "sequence": 31,
+   "time": "23:00",
+   "day_offset": 1
+  },
+  {
+   "code": "VEER",
+   "name": "VEER",
+   "sequence": 32,
+   "time": "23:05",
+   "day_offset": 1
+  },
+  {
+   "code": "SAPE",
+   "name": "SAPE WAMNE",
+   "sequence": 33,
+   "time": "23:11",
+   "day_offset": 1
+  },
+  {
+   "code": "KFD",
+   "name": "KARANJADI",
+   "sequence": 34,
+   "time": "23:17",
+   "day_offset": 1
+  },
+  {
+   "code": "VINH",
+   "name": "VINHERE",
+   "sequence": 35,
+   "time": "23:24",
+   "day_offset": 1
+  },
+  {
+   "code": "DWV",
+   "name": "DIWANKHAVATI",
+   "sequence": 36,
+   "time": "23:31",
+   "day_offset": 1
+  },
+  {
+   "code": "KHED",
+   "name": "KHED",
+   "sequence": 37,
+   "time": "23:45",
+   "day_offset": 1
+  },
+  {
+   "code": "ANO",
+   "name": "ANJANI",
+   "sequence": 38,
+   "time": "23:56",
+   "day_offset": 1
+  },
+  {
+   "code": "CHI",
+   "name": "CHIPLUN",
+   "sequence": 39,
+   "time": "00:08",
+   "day_offset": 2
+  },
+  {
+   "code": "KMAH",
+   "name": "KAMATHE",
+   "sequence": 40,
+   "time": "00:16",
+   "day_offset": 2
+  },
+  {
+   "code": "SVX",
+   "name": "SAVARDA",
+   "sequence": 41,
+   "time": "00:23",
+   "day_offset": 2
+  },
+  {
+   "code": "AVRD",
+   "name": "ARAVALI ROAD",
+   "sequence": 42,
+   "time": "00:26",
+   "day_offset": 2
+  },
+  {
+   "code": "SGR",
+   "name": "SANGMESHWAR",
+   "sequence": 43,
+   "time": "00:42",
+   "day_offset": 2
+  },
+  {
+   "code": "UKC",
+   "name": "UKSHI",
+   "sequence": 44,
+   "time": "00:53",
+   "day_offset": 2
+  },
+  {
+   "code": "BOKE",
+   "name": "BHOKE",
+   "sequence": 45,
+   "time": "01:02",
+   "day_offset": 2
+  },
+  {
+   "code": "RN",
+   "name": "RATNAGIRI",
+   "sequence": 46,
+   "time": "01:08",
+   "day_offset": 2
+  },
+  {
+   "code": "NIV",
+   "name": "NIVASAR",
+   "sequence": 47,
+   "time": "01:20",
+   "day_offset": 2
+  },
+  {
+   "code": "ADVI",
+   "name": "ADAVALI",
+   "sequence": 48,
+   "time": "01:32",
+   "day_offset": 2
+  },
+  {
+   "code": "VID",
+   "name": "VILAVADE",
+   "sequence": 49,
+   "time": "01:45",
+   "day_offset": 2
+  },
+  {
+   "code": "RAJP",
+   "name": "RAJAPUR ROAD",
+   "sequence": 50,
+   "time": "01:58",
+   "day_offset": 2
+  },
+  {
+   "code": "VBW",
+   "name": "VAIBHAVWADI RD",
+   "sequence": 51,
+   "time": "02:11",
+   "day_offset": 2
+  },
+  {
+   "code": "NAN",
+   "name": "NANDGAON ROAD",
+   "sequence": 52,
+   "time": "02:23",
+   "day_offset": 2
+  },
+  {
+   "code": "KKW",
+   "name": "KANKAVALI",
+   "sequence": 53,
+   "time": "02:35",
+   "day_offset": 2
+  },
+  {
+   "code": "SNDD",
+   "name": "SINDHUDURG",
+   "sequence": 54,
+   "time": "02:49",
+   "day_offset": 2
+  },
+  {
+   "code": "KUDL",
+   "name": "KUDAL",
+   "sequence": 55,
+   "time": "02:57",
+   "day_offset": 2
+  },
+  {
+   "code": "ZARP",
+   "name": "ZARAP",
+   "sequence": 56,
+   "time": "03:05",
+   "day_offset": 2
+  },
+  {
+   "code": "SWV",
+   "name": "SAWANTWADI ROAD",
+   "sequence": 57,
+   "time": "03:14",
+   "day_offset": 2
+  },
+  {
+   "code": "MADR",
+   "name": "MADURE",
+   "sequence": 58,
+   "time": "03:20",
+   "day_offset": 2
+  },
+  {
+   "code": "PERN",
+   "name": "PERNEM",
+   "sequence": 59,
+   "time": "03:28",
+   "day_offset": 2
+  },
+  {
+   "code": "THVM",
+   "name": "THIVIM",
+   "sequence": 60,
+   "time": "03:37",
+   "day_offset": 2
+  },
+  {
+   "code": "KRMI",
+   "name": "KARMALI",
+   "sequence": 61,
+   "time": "03:50",
+   "day_offset": 2
+  },
+  {
+   "code": "VEN",
+   "name": "VERNA",
+   "sequence": 62,
+   "time": "04:03",
+   "day_offset": 2
+  },
+  {
+   "code": "MJO",
+   "name": "MAJORDA",
+   "sequence": 63,
+   "time": "04:07",
+   "day_offset": 2
+  },
+  {
+   "code": "SRVX",
+   "name": "SURAVALI",
+   "sequence": 64,
+   "time": "04:09",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "3A",
+   "fare": 2182,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 3117,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  },
+  {
+   "code": "1A",
+   "fare": 5197,
+   "coaches": [
+    {
+     "id": "1A1",
+     "berths": 18
+    }
+   ]
+  }
+ ]
+}

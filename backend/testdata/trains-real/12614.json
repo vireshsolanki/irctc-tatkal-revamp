@@ -1,0 +1,212 @@
+{
+ "number": "12614",
+ "name": "Tippu Express",
+ "from_code": "SBC",
+ "to_code": "MYS",
+ "zone": "SWR",
+ "distance_km": 139,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SBC",
+   "name": "BANGALORE CITY JN",
+   "sequence": 1,
+   "time": "15:00",
+   "day_offset": 1
+  },
+  {
+   "code": "NYH",
+   "name": "NAYANDAHALLI",
+   "sequence": 2,
+   "time": "15:07",
+   "day_offset": 1
+  },
+  {
+   "code": "GNB",
+   "name": "JNANA BHARTI HALT",
+   "sequence": 3,
+   "time": "15:08",
+   "day_offset": 1
+  },
+  {
+   "code": "KGI",
+   "name": "KENGERI",
+   "sequence": 4,
+   "time": "15:11",
+   "day_offset": 1
+  },
+  {
+   "code": "HJL",
+   "name": "HEJJALA",
+   "sequence": 5,
+   "time": "15:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BID",
+   "name": "BIDADI",
+   "sequence": 6,
+   "time": "15:27",
+   "day_offset": 1
+  },
+  {
+   "code": "KHLL",
+   "name": "KETOHALLI",
+   "sequence": 7,
+   "time": "15:33",
+   "day_offset": 1
+  },
+  {
+   "code": "RMGM",
+   "name": "RAMANAGARAM",
+   "sequence": 8,
+   "time": "15:40",
+   "day_offset": 1
+  },
+  {
+   "code": "CPT",
+   "name": "CHANNAPATNA",
+   "sequence": 9,
+   "time": "15:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SET",
+   "name": "SETTIHALLY",
+   "sequence": 10,
+   "time": "15:56",
+   "day_offset": 1
+  },
+  {
+   "code": "NZH",
+   "name": "Nidaghatta",
+   "sequence": 11,
+   "time": "16:02",
+   "day_offset": 1
+  },
+  {
+   "code": "MAD",
+   "name": "MADDUR",
+   "sequence": 12,
+   "time": "16:07",
+   "day_offset": 1
+  },
+  {
+   "code": "HNK",
+   "name": "HANAKERE",
+   "sequence": 13,
+   "time": "16:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MYA",
+   "name": "MANDYA",
+   "sequence": 14,
+   "time": "16:25",
+   "day_offset": 1
+  },
+  {
+   "code": "Y",
+   "name": "YELIYUR",
+   "sequence": 15,
+   "time": "16:39",
+   "day_offset": 1
+  },
+  {
+   "code": "BDRL",
+   "name": "BYADARAHALLI",
+   "sequence": 16,
+   "time": "16:49",
+   "day_offset": 1
+  },
+  {
+   "code": "CGKR",
+   "name": "CHANDAGIRIKOPAL",
+   "sequence": 17,
+   "time": "16:54",
+   "day_offset": 1
+  },
+  {
+   "code": "CGKP",
+   "name": "CHANDAGIRIKOPAL",
+   "sequence": 18,
+   "time": "16:55",
+   "day_offset": 1
+  },
+  {
+   "code": "PANP",
+   "name": "PANDAVAPURA",
+   "sequence": 19,
+   "time": "17:03",
+   "day_offset": 1
+  },
+  {
+   "code": "S",
+   "name": "SHRIRANGAPATNA",
+   "sequence": 20,
+   "time": "17:09",
+   "day_offset": 1
+  },
+  {
+   "code": "NHY",
+   "name": "NAGANAHALLI",
+   "sequence": 21,
+   "time": "17:19",
+   "day_offset": 1
+  },
+  {
+   "code": "MNGT",
+   "name": "MYSORE NEW GOOD",
+   "sequence": 22,
+   "time": "17:26",
+   "day_offset": 1
+  },
+  {
+   "code": "MYS",
+   "name": "MYSORE JN",
+   "sequence": 23,
+   "time": "17:30",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

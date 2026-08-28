@@ -1,0 +1,248 @@
+{
+ "number": "31581",
+ "name": "Sealdah-Shantipur-Krishnanagar City Local",
+ "from_code": "SDAH",
+ "to_code": "KNJ",
+ "zone": "?",
+ "distance_km": 108,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SDAH",
+   "name": "KOLKATA SEALDAH",
+   "sequence": 1,
+   "time": "20:00",
+   "day_offset": 1
+  },
+  {
+   "code": "SGBA",
+   "name": "Sir Gurudas Banerjee Halt",
+   "sequence": 2,
+   "time": "20:02",
+   "day_offset": 1
+  },
+  {
+   "code": "BNXR",
+   "name": "BIDHAN NAGAR",
+   "sequence": 3,
+   "time": "20:06",
+   "day_offset": 1
+  },
+  {
+   "code": "DDJ",
+   "name": "DUM DUM",
+   "sequence": 4,
+   "time": "20:13",
+   "day_offset": 1
+  },
+  {
+   "code": "BLH",
+   "name": "BELGHARIA",
+   "sequence": 5,
+   "time": "20:17",
+   "day_offset": 1
+  },
+  {
+   "code": "AGP",
+   "name": "AGARPARA",
+   "sequence": 6,
+   "time": "20:19",
+   "day_offset": 1
+  },
+  {
+   "code": "SEP",
+   "name": "SODPUR",
+   "sequence": 7,
+   "time": "20:21",
+   "day_offset": 1
+  },
+  {
+   "code": "KDH",
+   "name": "KHARDAHA",
+   "sequence": 8,
+   "time": "20:27",
+   "day_offset": 1
+  },
+  {
+   "code": "TGH",
+   "name": "TITAGARH",
+   "sequence": 9,
+   "time": "20:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BP",
+   "name": "BARRACKPORE",
+   "sequence": 10,
+   "time": "20:35",
+   "day_offset": 1
+  },
+  {
+   "code": "PTF",
+   "name": "PALTA",
+   "sequence": 11,
+   "time": "20:38",
+   "day_offset": 1
+  },
+  {
+   "code": "IP",
+   "name": "ICHHAPUR",
+   "sequence": 12,
+   "time": "20:39",
+   "day_offset": 1
+  },
+  {
+   "code": "SNR",
+   "name": "SHYAMNAGAR",
+   "sequence": 13,
+   "time": "20:44",
+   "day_offset": 1
+  },
+  {
+   "code": "JGDL",
+   "name": "JAGADAL",
+   "sequence": 14,
+   "time": "20:51",
+   "day_offset": 1
+  },
+  {
+   "code": "KNR",
+   "name": "KANKINARA",
+   "sequence": 15,
+   "time": "20:55",
+   "day_offset": 1
+  },
+  {
+   "code": "NH",
+   "name": "NAIHATI JN",
+   "sequence": 16,
+   "time": "21:04",
+   "day_offset": 1
+  },
+  {
+   "code": "HLR",
+   "name": "Halisahar",
+   "sequence": 17,
+   "time": "21:07",
+   "day_offset": 1
+  },
+  {
+   "code": "KPA",
+   "name": "Kanchrapara",
+   "sequence": 18,
+   "time": "21:11",
+   "day_offset": 1
+  },
+  {
+   "code": "KYI",
+   "name": "Kalyani",
+   "sequence": 19,
+   "time": "21:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MPJ",
+   "name": "Madanpur",
+   "sequence": 20,
+   "time": "21:20",
+   "day_offset": 1
+  },
+  {
+   "code": "SMX",
+   "name": "Simurali",
+   "sequence": 21,
+   "time": "21:24",
+   "day_offset": 1
+  },
+  {
+   "code": "PXR",
+   "name": "Palpara",
+   "sequence": 22,
+   "time": "21:27",
+   "day_offset": 1
+  },
+  {
+   "code": "CDH",
+   "name": "Chakdaha",
+   "sequence": 23,
+   "time": "21:30",
+   "day_offset": 1
+  },
+  {
+   "code": "PDX",
+   "name": "Payradanga",
+   "sequence": 24,
+   "time": "21:42",
+   "day_offset": 1
+  },
+  {
+   "code": "RHA",
+   "name": "Ranaghat Junction",
+   "sequence": 25,
+   "time": "21:50",
+   "day_offset": 1
+  },
+  {
+   "code": "KLNP",
+   "name": "Kalinarayanpur",
+   "sequence": 26,
+   "time": "21:59",
+   "day_offset": 1
+  },
+  {
+   "code": "HBE",
+   "name": "Habibpur",
+   "sequence": 27,
+   "time": "22:03",
+   "day_offset": 1
+  },
+  {
+   "code": "FLU",
+   "name": "Phulia",
+   "sequence": 28,
+   "time": "22:11",
+   "day_offset": 1
+  },
+  {
+   "code": "BTKB",
+   "name": "Bathna Krittibas Halt",
+   "sequence": 29,
+   "time": "22:13",
+   "day_offset": 1
+  },
+  {
+   "code": "STB",
+   "name": "Shantipur",
+   "sequence": 30,
+   "time": "22:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KNJ",
+   "name": "Krishnanagar City Junction",
+   "sequence": 31,
+   "time": "22:50",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+{
+ "number": "01493",
+ "name": "Hubli Bijapur Special",
+ "from_code": "UBL",
+ "to_code": "BJP",
+ "zone": "CR",
+ "distance_km": 249,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "UBL",
+   "name": "HUBLI JN",
+   "sequence": 1,
+   "time": "17:15",
+   "day_offset": 1
+  },
+  {
+   "code": "KUG",
+   "name": "KUSUGALI",
+   "sequence": 2,
+   "time": "17:23",
+   "day_offset": 1
+  },
+  {
+   "code": "HBS",
+   "name": "HEBSUR",
+   "sequence": 3,
+   "time": "17:37",
+   "day_offset": 1
+  },
+  {
+   "code": "SVHE",
+   "name": "SISVINHALLI",
+   "sequence": 4,
+   "time": "17:42",
+   "day_offset": 1
+  },
+  {
+   "code": "NGR",
+   "name": "ANNIGERI",
+   "sequence": 5,
+   "time": "17:55",
+   "day_offset": 1
+  },
+  {
+   "code": "LKT",
+   "name": "HULKOTI",
+   "sequence": 6,
+   "time": "18:09",
+   "day_offset": 1
+  },
+  {
+   "code": "GDG",
+   "name": "GADAG JN",
+   "sequence": 7,
+   "time": "18:35",
+   "day_offset": 1
+  },
+  {
+   "code": "HBL",
+   "name": "HOMBAL",
+   "sequence": 8,
+   "time": "18:53",
+   "day_offset": 1
+  },
+  {
+   "code": "BLR",
+   "name": "BALGANUR",
+   "sequence": 9,
+   "time": "19:06",
+   "day_offset": 1
+  },
+  {
+   "code": "MLP",
+   "name": "MALLAPUR",
+   "sequence": 10,
+   "time": "19:20",
+   "day_offset": 1
+  },
+  {
+   "code": "SMKT",
+   "name": "Somankatti",
+   "sequence": 11,
+   "time": "19:31",
+   "day_offset": 1
+  },
+  {
+   "code": "HLAR",
+   "name": "HOLE ALUR",
+   "sequence": 12,
+   "time": "19:40",
+   "day_offset": 1
+  },
+  {
+   "code": "JAK",
+   "name": "Jakanur",
+   "sequence": 13,
+   "time": "19:45",
+   "day_offset": 1
+  },
+  {
+   "code": "LKY",
+   "name": "LAKHMAPUR",
+   "sequence": 14,
+   "time": "19:54",
+   "day_offset": 1
+  },
+  {
+   "code": "YGA",
+   "name": "Yerra Goppa Halt",
+   "sequence": 15,
+   "time": "20:02",
+   "day_offset": 1
+  },
+  {
+   "code": "BDM",
+   "name": "BADAMI",
+   "sequence": 16,
+   "time": "20:15",
+   "day_offset": 1
+  },
+  {
+   "code": "GED",
+   "name": "GULEDAGUDDA RD",
+   "sequence": 17,
+   "time": "20:28",
+   "day_offset": 1
+  },
+  {
+   "code": "BGK",
+   "name": "BAGALKOT",
+   "sequence": 18,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "MGL",
+   "name": "MANGELA",
+   "sequence": 19,
+   "time": "20:56",
+   "day_offset": 1
+  },
+  {
+   "code": "KLM",
+   "name": "KADLIMATTI",
+   "sequence": 20,
+   "time": "21:01",
+   "day_offset": 1
+  },
+  {
+   "code": "JRKT",
+   "name": "JADARAMA KUNTE",
+   "sequence": 21,
+   "time": "21:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SII",
+   "name": "SITIMANI",
+   "sequence": 22,
+   "time": "21:16",
+   "day_offset": 1
+  },
+  {
+   "code": "KSAR",
+   "name": "KUDALA SANGAM",
+   "sequence": 23,
+   "time": "21:23",
+   "day_offset": 1
+  },
+  {
+   "code": "LMT",
+   "name": "ALMATTI",
+   "sequence": 24,
+   "time": "21:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BENL",
+   "name": "BENL",
+   "sequence": 25,
+   "time": "21:36",
+   "day_offset": 1
+  },
+  {
+   "code": "WDL",
+   "name": "WANDAL",
+   "sequence": 26,
+   "time": "21:42",
+   "day_offset": 1
+  },
+  {
+   "code": "ANGR",
+   "name": "ANGADGERI HALT",
+   "sequence": 27,
+   "time": "21:48",
+   "day_offset": 1
+  },
+  {
+   "code": "BSRX",
+   "name": "BAGEVADI RD",
+   "sequence": 28,
+   "time": "21:55",
+   "day_offset": 1
+  },
+  {
+   "code": "KDGI",
+   "name": "KUDGI",
+   "sequence": 29,
+   "time": "22:02",
+   "day_offset": 1
+  },
+  {
+   "code": "MVD",
+   "name": "MULVAD",
+   "sequence": 30,
+   "time": "22:18",
+   "day_offset": 1
+  },
+  {
+   "code": "HOH",
+   "name": "HONAGANAHALLI",
+   "sequence": 31,
+   "time": "22:26",
+   "day_offset": 1
+  },
+  {
+   "code": "IMR",
+   "name": "IBRAHIMPUR",
+   "sequence": 32,
+   "time": "22:45",
+   "day_offset": 1
+  },
+  {
+   "code": "BJP",
+   "name": "BIJAPUR",
+   "sequence": 33,
+   "time": "23:10",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

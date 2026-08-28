@@ -1,6 +1,6 @@
 # Runtime data — WAL, snapshots, cluster node dirs
 backend/data/
-data/
+/data/   # runtime WAL/snapshots at repo root only — NOT deploy/data (tooling)
 
 # Build output
 backend/tatkal
@@ -28,3 +28,12 @@ frontend/tsconfig.tsbuildinfo
 # Local scratch
 .zcode/
 AGENTS.local.tmp
+
+# Full per-user load-test records (3-6MB each, reproducible via `make load`).
+# The slim summary the showcase app reads IS committed.
+reports/loadtest-10k.json
+reports/loadtest-20k.json
+reports/loadtest-arrival.json
+reports/loadtest-randomised.json
+reports/loadtest-randomised-tuned.json
+backend/loadgen

@@ -1,0 +1,285 @@
+{
+ "number": "59801",
+ "name": "Kota Jaipur Passenger",
+ "from_code": "KOTA",
+ "to_code": "JP",
+ "zone": "WR",
+ "distance_km": 240,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "KOTA",
+   "name": "KOTA JN",
+   "sequence": 1,
+   "time": "23:45",
+   "day_offset": 1
+  },
+  {
+   "code": "GQL",
+   "name": "GURLA",
+   "sequence": 2,
+   "time": "23:51",
+   "day_offset": 1
+  },
+  {
+   "code": "KPTN",
+   "name": "KESHORAI PATAN",
+   "sequence": 3,
+   "time": "23:52",
+   "day_offset": 1
+  },
+  {
+   "code": "ARE",
+   "name": "ARNETHA",
+   "sequence": 4,
+   "time": "00:07",
+   "day_offset": 2
+  },
+  {
+   "code": "KPZ",
+   "name": "KAPREN",
+   "sequence": 5,
+   "time": "00:15",
+   "day_offset": 2
+  },
+  {
+   "code": "GKB",
+   "name": "GHATAKA VARANA",
+   "sequence": 6,
+   "time": "00:21",
+   "day_offset": 2
+  },
+  {
+   "code": "LBN",
+   "name": "LABAN",
+   "sequence": 7,
+   "time": "00:27",
+   "day_offset": 2
+  },
+  {
+   "code": "LKE",
+   "name": "LAKHERI",
+   "sequence": 8,
+   "time": "00:34",
+   "day_offset": 2
+  },
+  {
+   "code": "IDG",
+   "name": "INDARGARH",
+   "sequence": 9,
+   "time": "00:48",
+   "day_offset": 2
+  },
+  {
+   "code": "AMLI",
+   "name": "AMLI",
+   "sequence": 10,
+   "time": "01:09",
+   "day_offset": 2
+  },
+  {
+   "code": "RWJ",
+   "name": "RAWANIA DUNGAR",
+   "sequence": 11,
+   "time": "01:21",
+   "day_offset": 2
+  },
+  {
+   "code": "KTA",
+   "name": "KUSHTALA",
+   "sequence": 12,
+   "time": "01:35",
+   "day_offset": 2
+  },
+  {
+   "code": "SWM",
+   "name": "SAWAI MADHOPUR",
+   "sequence": 13,
+   "time": "02:05",
+   "day_offset": 2
+  },
+  {
+   "code": "DPZ",
+   "name": "DEVPURA",
+   "sequence": 14,
+   "time": "02:13",
+   "day_offset": 2
+  },
+  {
+   "code": "CKB",
+   "name": "CHAUTH KA BARWARA",
+   "sequence": 15,
+   "time": "02:24",
+   "day_offset": 2
+  },
+  {
+   "code": "SURL",
+   "name": "SURELI",
+   "sequence": 16,
+   "time": "02:29",
+   "day_offset": 2
+  },
+  {
+   "code": "ISA",
+   "name": "ISARDA",
+   "sequence": 17,
+   "time": "02:41",
+   "day_offset": 2
+  },
+  {
+   "code": "SRAS",
+   "name": "SIRAS",
+   "sequence": 18,
+   "time": "02:50",
+   "day_offset": 2
+  },
+  {
+   "code": "BNLW",
+   "name": "BANSTHALI NIWAI",
+   "sequence": 19,
+   "time": "03:04",
+   "day_offset": 2
+  },
+  {
+   "code": "CHNN",
+   "name": "CHANNANI",
+   "sequence": 20,
+   "time": "03:15",
+   "day_offset": 2
+  },
+  {
+   "code": "CKS",
+   "name": "CHAKSU",
+   "sequence": 21,
+   "time": "03:28",
+   "day_offset": 2
+  },
+  {
+   "code": "SAS",
+   "name": "SHIVDASPURA PADAMPURA",
+   "sequence": 22,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "SNGN",
+   "name": "SANGANER",
+   "sequence": 23,
+   "time": "03:54",
+   "day_offset": 2
+  },
+  {
+   "code": "DPA",
+   "name": "DURGAPURA",
+   "sequence": 24,
+   "time": "04:02",
+   "day_offset": 2
+  },
+  {
+   "code": "BSGD",
+   "name": "BAIS GODAM",
+   "sequence": 25,
+   "time": "04:20",
+   "day_offset": 2
+  },
+  {
+   "code": "JP",
+   "name": "JAIPUR",
+   "sequence": 26,
+   "time": "04:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

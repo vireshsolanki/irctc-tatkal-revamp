@@ -1,0 +1,366 @@
+{
+ "number": "17687",
+ "name": "Manmad-Dharmabad Composite Express",
+ "from_code": "MMR",
+ "to_code": "DAB",
+ "zone": "SCR",
+ "distance_km": 422,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "MMR",
+   "name": "MANMAD JN",
+   "sequence": 1,
+   "time": "15:00",
+   "day_offset": 1
+  },
+  {
+   "code": "ANK",
+   "name": "ANKAI",
+   "sequence": 2,
+   "time": "15:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NSL",
+   "name": "NAGARSOL",
+   "sequence": 3,
+   "time": "15:25",
+   "day_offset": 1
+  },
+  {
+   "code": "TR",
+   "name": "TARU",
+   "sequence": 4,
+   "time": "15:35",
+   "day_offset": 1
+  },
+  {
+   "code": "RGO",
+   "name": "ROTEGAON",
+   "sequence": 5,
+   "time": "15:50",
+   "day_offset": 1
+  },
+  {
+   "code": "PSD",
+   "name": "PARSODA",
+   "sequence": 6,
+   "time": "16:00",
+   "day_offset": 1
+  },
+  {
+   "code": "LSR",
+   "name": "LASUR",
+   "sequence": 7,
+   "time": "16:20",
+   "day_offset": 1
+  },
+  {
+   "code": "POZ",
+   "name": "POTUL",
+   "sequence": 8,
+   "time": "16:30",
+   "day_offset": 1
+  },
+  {
+   "code": "DLB",
+   "name": "DAULATABAD",
+   "sequence": 9,
+   "time": "16:50",
+   "day_offset": 1
+  },
+  {
+   "code": "AWB",
+   "name": "AURANGABAD",
+   "sequence": 10,
+   "time": "18:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MKDD",
+   "name": "MUKUNDWADI HALT",
+   "sequence": 11,
+   "time": "18:08",
+   "day_offset": 1
+  },
+  {
+   "code": "CTH",
+   "name": "CHIKALTHANA",
+   "sequence": 12,
+   "time": "18:20",
+   "day_offset": 1
+  },
+  {
+   "code": "KMV",
+   "name": "KARMAD",
+   "sequence": 13,
+   "time": "18:23",
+   "day_offset": 1
+  },
+  {
+   "code": "BDU",
+   "name": "BADNAPUR",
+   "sequence": 14,
+   "time": "18:37",
+   "day_offset": 1
+  },
+  {
+   "code": "J",
+   "name": "JALNA",
+   "sequence": 15,
+   "time": "18:52",
+   "day_offset": 1
+  },
+  {
+   "code": "SVD",
+   "name": "SARWARI",
+   "sequence": 16,
+   "time": "19:00",
+   "day_offset": 1
+  },
+  {
+   "code": "KODI",
+   "name": "KODI",
+   "sequence": 17,
+   "time": "19:08",
+   "day_offset": 1
+  },
+  {
+   "code": "RNE",
+   "name": "RANJANI",
+   "sequence": 18,
+   "time": "19:17",
+   "day_offset": 1
+  },
+  {
+   "code": "PDG",
+   "name": "PARADGAON",
+   "sequence": 19,
+   "time": "19:22",
+   "day_offset": 1
+  },
+  {
+   "code": "PTU",
+   "name": "PARTUR",
+   "sequence": 20,
+   "time": "19:30",
+   "day_offset": 1
+  },
+  {
+   "code": "UPR",
+   "name": "USMANPUR",
+   "sequence": 21,
+   "time": "19:37",
+   "day_offset": 1
+  },
+  {
+   "code": "SCO",
+   "name": "SATUNA",
+   "sequence": 22,
+   "time": "19:43",
+   "day_offset": 1
+  },
+  {
+   "code": "SELU",
+   "name": "SELU",
+   "sequence": 23,
+   "time": "19:52",
+   "day_offset": 1
+  },
+  {
+   "code": "DGPP",
+   "name": "DHENGLI PP GOAN",
+   "sequence": 24,
+   "time": "20:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MVO",
+   "name": "MANWATH ROAD",
+   "sequence": 25,
+   "time": "20:05",
+   "day_offset": 1
+  },
+  {
+   "code": "DAV",
+   "name": "DEVALGAON AVCHAR",
+   "sequence": 26,
+   "time": "20:18",
+   "day_offset": 1
+  },
+  {
+   "code": "PG",
+   "name": "PERGAON",
+   "sequence": 27,
+   "time": "20:26",
+   "day_offset": 1
+  },
+  {
+   "code": "PBN",
+   "name": "PARBHANI JN",
+   "sequence": 28,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PIZ",
+   "name": "PINGLI",
+   "sequence": 29,
+   "time": "20:56",
+   "day_offset": 1
+  },
+  {
+   "code": "MQL",
+   "name": "MIRKHAL",
+   "sequence": 30,
+   "time": "21:01",
+   "day_offset": 1
+  },
+  {
+   "code": "PAU",
+   "name": "PURNA JN",
+   "sequence": 31,
+   "time": "21:15",
+   "day_offset": 1
+  },
+  {
+   "code": "CRU",
+   "name": "CHUDAWA",
+   "sequence": 32,
+   "time": "21:32",
+   "day_offset": 1
+  },
+  {
+   "code": "LBG",
+   "name": "LIMBGAON",
+   "sequence": 33,
+   "time": "21:49",
+   "day_offset": 1
+  },
+  {
+   "code": "WNG",
+   "name": "WANEGAON",
+   "sequence": 34,
+   "time": "21:57",
+   "day_offset": 1
+  },
+  {
+   "code": "NED",
+   "name": "HUZUR SAHIB NANDED",
+   "sequence": 35,
+   "time": "22:10",
+   "day_offset": 1
+  },
+  {
+   "code": "PARD",
+   "name": "PATHRAD",
+   "sequence": 36,
+   "time": "22:23",
+   "day_offset": 1
+  },
+  {
+   "code": "MGC",
+   "name": "MUGAT",
+   "sequence": 37,
+   "time": "22:27",
+   "day_offset": 1
+  },
+  {
+   "code": "MUE",
+   "name": "MUDKHED",
+   "sequence": 38,
+   "time": "22:40",
+   "day_offset": 1
+  },
+  {
+   "code": "SVN",
+   "name": "SIVUNGAON",
+   "sequence": 39,
+   "time": "22:47",
+   "day_offset": 1
+  },
+  {
+   "code": "SLGH",
+   "name": "SHELGOAN H",
+   "sequence": 40,
+   "time": "22:52",
+   "day_offset": 1
+  },
+  {
+   "code": "UMRI",
+   "name": "UMRI",
+   "sequence": 41,
+   "time": "23:02",
+   "day_offset": 1
+  },
+  {
+   "code": "BLSA",
+   "name": "BOLSA",
+   "sequence": 42,
+   "time": "23:11",
+   "day_offset": 1
+  },
+  {
+   "code": "KEK",
+   "name": "KARKHELI",
+   "sequence": 43,
+   "time": "23:20",
+   "day_offset": 1
+  },
+  {
+   "code": "SQE",
+   "name": "SAMRLA",
+   "sequence": 44,
+   "time": "23:35",
+   "day_offset": 1
+  },
+  {
+   "code": "DAB",
+   "name": "DHARMABAD",
+   "sequence": 45,
+   "time": "23:50",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 494,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

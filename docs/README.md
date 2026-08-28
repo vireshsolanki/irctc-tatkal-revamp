@@ -15,6 +15,8 @@ Read in order.
 
 | [08-bot-defence.md](08-bot-defence.md) | Application-level bot defence beyond the WAF. Why blocking loses and removing the incentive wins. |
 
+| **[09-engineering.md](09-engineering.md)** | **Engineering report — algorithms, concurrency model, failure handling, and measured load-test results.** Start here for a technical review. |
+
 **Sources:** [sources/](sources/) holds offline extracts of the primary documents — the CAG 2007 audit of the PRS, IRCTC official Tatkal FAQ, and the USENIX Security 2024 paper on ticket-grabbing apps.
 
 ## Confidence tags used throughout

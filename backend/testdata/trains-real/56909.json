@@ -1,0 +1,508 @@
+{
+ "number": "56909",
+ "name": "Bangalore Hospet Passenger",
+ "from_code": "SBC",
+ "to_code": "UBL",
+ "zone": "SWR",
+ "distance_km": 469,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SBC",
+   "name": "BANGALORE CITY JN",
+   "sequence": 1,
+   "time": "22:15",
+   "day_offset": 1
+  },
+  {
+   "code": "MWM",
+   "name": "MALLESWARAM",
+   "sequence": 2,
+   "time": "22:20",
+   "day_offset": 1
+  },
+  {
+   "code": "YPR",
+   "name": "YESVANTPUR JN",
+   "sequence": 3,
+   "time": "22:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BAW",
+   "name": "CHIK BANAVAR",
+   "sequence": 4,
+   "time": "22:36",
+   "day_offset": 1
+  },
+  {
+   "code": "SDVL",
+   "name": "SOLDEVANAHALLI",
+   "sequence": 5,
+   "time": "22:39",
+   "day_offset": 1
+  },
+  {
+   "code": "GHL",
+   "name": "GOLHALLI",
+   "sequence": 6,
+   "time": "22:50",
+   "day_offset": 1
+  },
+  {
+   "code": "BNKH",
+   "name": "BHAIRANAYAKANAH",
+   "sequence": 7,
+   "time": "22:57",
+   "day_offset": 1
+  },
+  {
+   "code": "DBL",
+   "name": "DODBELE",
+   "sequence": 8,
+   "time": "23:02",
+   "day_offset": 1
+  },
+  {
+   "code": "MDLL",
+   "name": "MUDDALINGAHALLI",
+   "sequence": 9,
+   "time": "23:07",
+   "day_offset": 1
+  },
+  {
+   "code": "NDV",
+   "name": "NIDVANDA",
+   "sequence": 10,
+   "time": "23:10",
+   "day_offset": 1
+  },
+  {
+   "code": "DBS",
+   "name": "DOBBSPET",
+   "sequence": 11,
+   "time": "23:12",
+   "day_offset": 1
+  },
+  {
+   "code": "HHL",
+   "name": "HIREHALI",
+   "sequence": 12,
+   "time": "23:19",
+   "day_offset": 1
+  },
+  {
+   "code": "KIAT",
+   "name": "KYATSANDRA",
+   "sequence": 13,
+   "time": "23:25",
+   "day_offset": 1
+  },
+  {
+   "code": "TK",
+   "name": "TUMKUR",
+   "sequence": 14,
+   "time": "23:52",
+   "day_offset": 1
+  },
+  {
+   "code": "HEI",
+   "name": "HEGGERE HALT",
+   "sequence": 15,
+   "time": "23:58",
+   "day_offset": 1
+  },
+  {
+   "code": "MLSA",
+   "name": "MALLASANDRA",
+   "sequence": 16,
+   "time": "00:02",
+   "day_offset": 2
+  },
+  {
+   "code": "GBB",
+   "name": "GUBBI",
+   "sequence": 17,
+   "time": "00:10",
+   "day_offset": 2
+  },
+  {
+   "code": "NTR",
+   "name": "NITTUR",
+   "sequence": 18,
+   "time": "00:19",
+   "day_offset": 2
+  },
+  {
+   "code": "SPGR",
+   "name": "SAMPIGE ROAD",
+   "sequence": 19,
+   "time": "00:31",
+   "day_offset": 2
+  },
+  {
+   "code": "AMSA",
+   "name": "AMMASANDRA",
+   "sequence": 20,
+   "time": "00:38",
+   "day_offset": 2
+  },
+  {
+   "code": "BSN",
+   "name": "BANASANDRA",
+   "sequence": 21,
+   "time": "00:44",
+   "day_offset": 2
+  },
+  {
+   "code": "ARGP",
+   "name": "ARALAGUPPE",
+   "sequence": 22,
+   "time": "00:50",
+   "day_offset": 2
+  },
+  {
+   "code": "RDI",
+   "name": "KARDI",
+   "sequence": 23,
+   "time": "00:55",
+   "day_offset": 2
+  },
+  {
+   "code": "BNK",
+   "name": "BANASANKARAI HA",
+   "sequence": 24,
+   "time": "01:01",
+   "day_offset": 2
+  },
+  {
+   "code": "TTR",
+   "name": "TIPTUR",
+   "sequence": 25,
+   "time": "01:07",
+   "day_offset": 2
+  },
+  {
+   "code": "SSNH",
+   "name": "SREE SARADANAGAR HALT",
+   "sequence": 26,
+   "time": "01:10",
+   "day_offset": 2
+  },
+  {
+   "code": "HVL",
+   "name": "HONNAVALLI ROAD",
+   "sequence": 27,
+   "time": "01:19",
+   "day_offset": 2
+  },
+  {
+   "code": "ADHL",
+   "name": "ADIHALLI",
+   "sequence": 28,
+   "time": "01:25",
+   "day_offset": 2
+  },
+  {
+   "code": "ASK",
+   "name": "ARSIKERE JN",
+   "sequence": 29,
+   "time": "01:45",
+   "day_offset": 2
+  },
+  {
+   "code": "BVR",
+   "name": "BANAVAR",
+   "sequence": 30,
+   "time": "02:13",
+   "day_offset": 2
+  },
+  {
+   "code": "VNR",
+   "name": "DEVANUR",
+   "sequence": 31,
+   "time": "02:24",
+   "day_offset": 2
+  },
+  {
+   "code": "BLKR",
+   "name": "BALLEKERE HALT",
+   "sequence": 32,
+   "time": "02:43",
+   "day_offset": 2
+  },
+  {
+   "code": "DRU",
+   "name": "KADUR",
+   "sequence": 33,
+   "time": "02:55",
+   "day_offset": 2
+  },
+  {
+   "code": "RRB",
+   "name": "BIRUR JN",
+   "sequence": 34,
+   "time": "03:07",
+   "day_offset": 2
+  },
+  {
+   "code": "NVF",
+   "name": "NAGAVANGALA",
+   "sequence": 35,
+   "time": "03:19",
+   "day_offset": 2
+  },
+  {
+   "code": "AJP",
+   "name": "AJJAMPUR",
+   "sequence": 36,
+   "time": "03:30",
+   "day_offset": 2
+  },
+  {
+   "code": "SHV",
+   "name": "SHIVANI",
+   "sequence": 37,
+   "time": "03:43",
+   "day_offset": 2
+  },
+  {
+   "code": "HSD",
+   "name": "HOSDURGA ROAD",
+   "sequence": 38,
+   "time": "04:00",
+   "day_offset": 2
+  },
+  {
+   "code": "ABGT",
+   "name": "ARBAGATTA HALT",
+   "sequence": 39,
+   "time": "04:07",
+   "day_offset": 2
+  },
+  {
+   "code": "RGI",
+   "name": "RAMGIRI",
+   "sequence": 40,
+   "time": "04:20",
+   "day_offset": 2
+  },
+  {
+   "code": "HLK",
+   "name": "HOLALKERE",
+   "sequence": 41,
+   "time": "04:35",
+   "day_offset": 2
+  },
+  {
+   "code": "JRU",
+   "name": "CHIKJAJUR JN",
+   "sequence": 42,
+   "time": "05:30",
+   "day_offset": 2
+  },
+  {
+   "code": "SLU",
+   "name": "SASALU",
+   "sequence": 43,
+   "time": "05:40",
+   "day_offset": 2
+  },
+  {
+   "code": "MYK",
+   "name": "MAYAKONDA",
+   "sequence": 44,
+   "time": "05:50",
+   "day_offset": 2
+  },
+  {
+   "code": "KAG",
+   "name": "KODAGANUR",
+   "sequence": 45,
+   "time": "06:00",
+   "day_offset": 2
+  },
+  {
+   "code": "HNH",
+   "name": "HANUMANAHALLI",
+   "sequence": 46,
+   "time": "06:05",
+   "day_offset": 2
+  },
+  {
+   "code": "THN",
+   "name": "TOLAHUNSE",
+   "sequence": 47,
+   "time": "06:12",
+   "day_offset": 2
+  },
+  {
+   "code": "DVG",
+   "name": "DAVANGERE",
+   "sequence": 48,
+   "time": "06:25",
+   "day_offset": 2
+  },
+  {
+   "code": "HRR",
+   "name": "HARIHAR",
+   "sequence": 49,
+   "time": "06:45",
+   "day_offset": 2
+  },
+  {
+   "code": "CLI",
+   "name": "CHALGERI",
+   "sequence": 50,
+   "time": "07:05",
+   "day_offset": 2
+  },
+  {
+   "code": "RNR",
+   "name": "RANIBENNUR",
+   "sequence": 51,
+   "time": "07:20",
+   "day_offset": 2
+  },
+  {
+   "code": "DAD",
+   "name": "DEVARGUDDA",
+   "sequence": 52,
+   "time": "07:32",
+   "day_offset": 2
+  },
+  {
+   "code": "BYD",
+   "name": "BYADGI",
+   "sequence": 53,
+   "time": "07:44",
+   "day_offset": 2
+  },
+  {
+   "code": "HVR",
+   "name": "HAVERI",
+   "sequence": 54,
+   "time": "08:00",
+   "day_offset": 2
+  },
+  {
+   "code": "KJG",
+   "name": "KARAJGI",
+   "sequence": 55,
+   "time": "08:10",
+   "day_offset": 2
+  },
+  {
+   "code": "KVS",
+   "name": "KALSUR",
+   "sequence": 56,
+   "time": "08:15",
+   "day_offset": 2
+  },
+  {
+   "code": "SVNR",
+   "name": "SAVANUR",
+   "sequence": 57,
+   "time": "08:20",
+   "day_offset": 2
+  },
+  {
+   "code": "YLG",
+   "name": "YALVIGI",
+   "sequence": 58,
+   "time": "08:32",
+   "day_offset": 2
+  },
+  {
+   "code": "KALS",
+   "name": "KALAS HALT",
+   "sequence": 59,
+   "time": "08:44",
+   "day_offset": 2
+  },
+  {
+   "code": "GDI",
+   "name": "GUDGERI",
+   "sequence": 60,
+   "time": "08:55",
+   "day_offset": 2
+  },
+  {
+   "code": "SNH",
+   "name": "SAUNSHI",
+   "sequence": 61,
+   "time": "09:10",
+   "day_offset": 2
+  },
+  {
+   "code": "KNO",
+   "name": "KUNDGOL",
+   "sequence": 62,
+   "time": "09:30",
+   "day_offset": 2
+  },
+  {
+   "code": "UBL",
+   "name": "HUBLI JN",
+   "sequence": 63,
+   "time": "10:45",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 244,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

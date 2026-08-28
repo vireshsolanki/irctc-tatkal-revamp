@@ -1,0 +1,317 @@
+{
+ "number": "14044",
+ "name": "OLD DELHI - KOTDWAR Garhwal Exp",
+ "from_code": "DLI",
+ "to_code": "KTW",
+ "zone": "NR",
+ "distance_km": 238,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "DLI",
+   "name": "OLD DELHI",
+   "sequence": 1,
+   "time": "07:20",
+   "day_offset": 1
+  },
+  {
+   "code": "DSA",
+   "name": "DELHI SHAHDARA",
+   "sequence": 2,
+   "time": "07:38",
+   "day_offset": 1
+  },
+  {
+   "code": "VVB",
+   "name": "VIVEKA VIHAR",
+   "sequence": 3,
+   "time": "07:42",
+   "day_offset": 1
+  },
+  {
+   "code": "DSAP",
+   "name": "DELHI SHAHDARA A PANEL",
+   "sequence": 4,
+   "time": "07:43",
+   "day_offset": 1
+  },
+  {
+   "code": "SBB",
+   "name": "SAHIBABAD",
+   "sequence": 5,
+   "time": "07:51",
+   "day_offset": 1
+  },
+  {
+   "code": "GZB",
+   "name": "GHAZIABAD",
+   "sequence": 6,
+   "time": "08:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MFH",
+   "name": "MAHRAULI",
+   "sequence": 7,
+   "time": "08:12",
+   "day_offset": 1
+  },
+  {
+   "code": "AKNR",
+   "name": "ADHYATMIK NAGAR",
+   "sequence": 8,
+   "time": "08:16",
+   "day_offset": 1
+  },
+  {
+   "code": "DS",
+   "name": "DASNA",
+   "sequence": 9,
+   "time": "08:18",
+   "day_offset": 1
+  },
+  {
+   "code": "PKW",
+   "name": "PILKHUA",
+   "sequence": 10,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "KKMB",
+   "name": "KASTLA KASAMBAD",
+   "sequence": 11,
+   "time": "08:40",
+   "day_offset": 1
+  },
+  {
+   "code": "HPU",
+   "name": "HAPUR",
+   "sequence": 12,
+   "time": "08:53",
+   "day_offset": 1
+  },
+  {
+   "code": "BBO",
+   "name": "BABUGARH",
+   "sequence": 13,
+   "time": "09:00",
+   "day_offset": 1
+  },
+  {
+   "code": "QXR",
+   "name": "KUCHESAR ROAD",
+   "sequence": 14,
+   "time": "09:03",
+   "day_offset": 1
+  },
+  {
+   "code": "SKHR",
+   "name": "SIKHERA MB HALT",
+   "sequence": 15,
+   "time": "09:04",
+   "day_offset": 1
+  },
+  {
+   "code": "SMBL",
+   "name": "SIMBHOOLI",
+   "sequence": 16,
+   "time": "09:12",
+   "day_offset": 1
+  },
+  {
+   "code": "GMS",
+   "name": "GARHMUKTESAR",
+   "sequence": 17,
+   "time": "09:13",
+   "day_offset": 1
+  },
+  {
+   "code": "GGB",
+   "name": "GARHMUKTESAR BR",
+   "sequence": 18,
+   "time": "09:27",
+   "day_offset": 1
+  },
+  {
+   "code": "KHE",
+   "name": "KANKATHER",
+   "sequence": 19,
+   "time": "09:33",
+   "day_offset": 1
+  },
+  {
+   "code": "GJL",
+   "name": "GAJRAULA JN",
+   "sequence": 20,
+   "time": "10:05",
+   "day_offset": 1
+  },
+  {
+   "code": "SEPR",
+   "name": "SHERPUR",
+   "sequence": 21,
+   "time": "10:19",
+   "day_offset": 1
+  },
+  {
+   "code": "MNDR",
+   "name": "MANDI DHANAURA",
+   "sequence": 22,
+   "time": "10:27",
+   "day_offset": 1
+  },
+  {
+   "code": "CLKN",
+   "name": "CHUCHELA KALAN",
+   "sequence": 23,
+   "time": "10:28",
+   "day_offset": 1
+  },
+  {
+   "code": "BKNA",
+   "name": "BAKAINA HALT",
+   "sequence": 24,
+   "time": "10:29",
+   "day_offset": 1
+  },
+  {
+   "code": "BGRR",
+   "name": "BAGARPUR HALT",
+   "sequence": 25,
+   "time": "10:30",
+   "day_offset": 1
+  },
+  {
+   "code": "CPS",
+   "name": "CHANDPUR SIAU HALT",
+   "sequence": 26,
+   "time": "10:58",
+   "day_offset": 1
+  },
+  {
+   "code": "SISN",
+   "name": "SISAUNA",
+   "sequence": 27,
+   "time": "10:59",
+   "day_offset": 1
+  },
+  {
+   "code": "ARH",
+   "name": "AMHERA",
+   "sequence": 28,
+   "time": "11:22",
+   "day_offset": 1
+  },
+  {
+   "code": "HLDR",
+   "name": "HALDAUR",
+   "sequence": 29,
+   "time": "11:30",
+   "day_offset": 1
+  },
+  {
+   "code": "KJLU",
+   "name": "KHARI JHALU",
+   "sequence": 30,
+   "time": "11:42",
+   "day_offset": 1
+  },
+  {
+   "code": "BJO",
+   "name": "BIJNOR",
+   "sequence": 31,
+   "time": "12:00",
+   "day_offset": 1
+  },
+  {
+   "code": "BSKR",
+   "name": "BASI KIRATPUR",
+   "sequence": 32,
+   "time": "12:40",
+   "day_offset": 1
+  },
+  {
+   "code": "MZM",
+   "name": "MUZZAMPUR NARAIN",
+   "sequence": 33,
+   "time": "13:10",
+   "day_offset": 1
+  },
+  {
+   "code": "FZL",
+   "name": "FAZALPUR",
+   "sequence": 34,
+   "time": "13:17",
+   "day_offset": 1
+  },
+  {
+   "code": "NBD",
+   "name": "NAJIBABAD JN",
+   "sequence": 35,
+   "time": "13:35",
+   "day_offset": 1
+  },
+  {
+   "code": "MRPM",
+   "name": "MATHURAPUR MOR HALT",
+   "sequence": 36,
+   "time": "13:36",
+   "day_offset": 1
+  },
+  {
+   "code": "SNX",
+   "name": "SANEH ROAD",
+   "sequence": 37,
+   "time": "13:37",
+   "day_offset": 1
+  },
+  {
+   "code": "KTW",
+   "name": "KOTDWARA",
+   "sequence": 38,
+   "time": "14:20",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

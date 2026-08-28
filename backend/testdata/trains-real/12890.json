@@ -1,0 +1,551 @@
+{
+ "number": "12890",
+ "name": "YESVANTPUR - TATANAGAR SF Exp",
+ "from_code": "YPR",
+ "to_code": "GDR",
+ "zone": "",
+ "distance_km": 0,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "YPR",
+   "name": "YESVANTPUR JN",
+   "sequence": 1,
+   "time": "08:30",
+   "day_offset": 1
+  },
+  {
+   "code": "LOGH",
+   "name": "LOTTEGOLLAHALLI",
+   "sequence": 2,
+   "time": "08:31",
+   "day_offset": 1
+  },
+  {
+   "code": "HEB",
+   "name": "HEBBAL",
+   "sequence": 3,
+   "time": "08:32",
+   "day_offset": 1
+  },
+  {
+   "code": "BAND",
+   "name": "BANASWADI",
+   "sequence": 4,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "BYPY",
+   "name": "BAIYYAPPANAHALLI YARD CABIN",
+   "sequence": 5,
+   "time": "08:34",
+   "day_offset": 1
+  },
+  {
+   "code": "BYPL",
+   "name": "BAIYYAPPANAHALI",
+   "sequence": 6,
+   "time": "08:35",
+   "day_offset": 1
+  },
+  {
+   "code": "KJM",
+   "name": "KRISHNARAJAPURAM",
+   "sequence": 7,
+   "time": "08:36",
+   "day_offset": 1
+  },
+  {
+   "code": "SGWF",
+   "name": "WHITE FIELD SATELLITE",
+   "sequence": 8,
+   "time": "08:37",
+   "day_offset": 1
+  },
+  {
+   "code": "WFD",
+   "name": "WHITEFIELD",
+   "sequence": 9,
+   "time": "08:38",
+   "day_offset": 1
+  },
+  {
+   "code": "DKN",
+   "name": "DEVANGONTHI",
+   "sequence": 10,
+   "time": "08:39",
+   "day_offset": 1
+  },
+  {
+   "code": "MLO",
+   "name": "MALUR",
+   "sequence": 11,
+   "time": "08:40",
+   "day_offset": 1
+  },
+  {
+   "code": "BFW",
+   "name": "BYATRAYANHALLI",
+   "sequence": 12,
+   "time": "08:41",
+   "day_offset": 1
+  },
+  {
+   "code": "TCL",
+   "name": "TYAKAL",
+   "sequence": 13,
+   "time": "08:42",
+   "day_offset": 1
+  },
+  {
+   "code": "MZV",
+   "name": "MARALAHALLI",
+   "sequence": 14,
+   "time": "08:43",
+   "day_offset": 1
+  },
+  {
+   "code": "BWT",
+   "name": "BANGARAPET",
+   "sequence": 15,
+   "time": "08:44",
+   "day_offset": 1
+  },
+  {
+   "code": "VRDP",
+   "name": "VARADAPUR",
+   "sequence": 16,
+   "time": "08:45",
+   "day_offset": 1
+  },
+  {
+   "code": "KSM",
+   "name": "KAMASAMUDRAM",
+   "sequence": 17,
+   "time": "08:46",
+   "day_offset": 1
+  },
+  {
+   "code": "BSM",
+   "name": "BISANATTAM",
+   "sequence": 18,
+   "time": "08:47",
+   "day_offset": 1
+  },
+  {
+   "code": "GDP",
+   "name": "GUDUPULLI",
+   "sequence": 19,
+   "time": "08:48",
+   "day_offset": 1
+  },
+  {
+   "code": "KPN",
+   "name": "KUPPAM",
+   "sequence": 20,
+   "time": "08:49",
+   "day_offset": 1
+  },
+  {
+   "code": "MAR",
+   "name": "MULANUR",
+   "sequence": 21,
+   "time": "08:50",
+   "day_offset": 1
+  },
+  {
+   "code": "PU",
+   "name": "PATCHUR",
+   "sequence": 22,
+   "time": "08:51",
+   "day_offset": 1
+  },
+  {
+   "code": "SKPT",
+   "name": "SOMANAYAKKANPTI",
+   "sequence": 23,
+   "time": "08:52",
+   "day_offset": 1
+  },
+  {
+   "code": "JTJ",
+   "name": "JOLARPETTAI",
+   "sequence": 24,
+   "time": "08:53",
+   "day_offset": 1
+  },
+  {
+   "code": "KDY",
+   "name": "KETTANDAPATTI",
+   "sequence": 25,
+   "time": "08:54",
+   "day_offset": 1
+  },
+  {
+   "code": "VN",
+   "name": "VANIYAMBADI",
+   "sequence": 26,
+   "time": "08:55",
+   "day_offset": 1
+  },
+  {
+   "code": "VGM",
+   "name": "VINNAMANGALAM",
+   "sequence": 27,
+   "time": "08:56",
+   "day_offset": 1
+  },
+  {
+   "code": "AB",
+   "name": "AMBUR",
+   "sequence": 28,
+   "time": "08:57",
+   "day_offset": 1
+  },
+  {
+   "code": "PCKM",
+   "name": "PACHACHAKUPAM",
+   "sequence": 29,
+   "time": "08:58",
+   "day_offset": 1
+  },
+  {
+   "code": "MPI",
+   "name": "MELPATTI",
+   "sequence": 30,
+   "time": "08:59",
+   "day_offset": 1
+  },
+  {
+   "code": "VLT",
+   "name": "VALATHOOR",
+   "sequence": 31,
+   "time": "09:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MEH",
+   "name": "MELALATHUR",
+   "sequence": 32,
+   "time": "09:01",
+   "day_offset": 1
+  },
+  {
+   "code": "GYM",
+   "name": "GUDIYATTAM",
+   "sequence": 33,
+   "time": "09:02",
+   "day_offset": 1
+  },
+  {
+   "code": "KVN",
+   "name": "KAVANUR",
+   "sequence": 34,
+   "time": "09:03",
+   "day_offset": 1
+  },
+  {
+   "code": "VJ",
+   "name": "VIRINCHIPURAM",
+   "sequence": 35,
+   "time": "09:04",
+   "day_offset": 1
+  },
+  {
+   "code": "LTI",
+   "name": "LATTERI",
+   "sequence": 36,
+   "time": "09:05",
+   "day_offset": 1
+  },
+  {
+   "code": "KPD",
+   "name": "KATPADI JN",
+   "sequence": 37,
+   "time": "12:40",
+   "day_offset": 1
+  },
+  {
+   "code": "BUM",
+   "name": "BOMMASAMUDRAM",
+   "sequence": 38,
+   "time": "12:51",
+   "day_offset": 1
+  },
+  {
+   "code": "RAM",
+   "name": "RAMAPURAM",
+   "sequence": 39,
+   "time": "12:58",
+   "day_offset": 1
+  },
+  {
+   "code": "PYX",
+   "name": "PEYANAPALLI",
+   "sequence": 40,
+   "time": "13:05",
+   "day_offset": 1
+  },
+  {
+   "code": "SIE",
+   "name": "SIDDAMPALLI",
+   "sequence": 41,
+   "time": "13:08",
+   "day_offset": 1
+  },
+  {
+   "code": "CTO",
+   "name": "CHITTOOR",
+   "sequence": 42,
+   "time": "13:17",
+   "day_offset": 1
+  },
+  {
+   "code": "RVSN",
+   "name": "RVS NAGAR",
+   "sequence": 43,
+   "time": "13:18",
+   "day_offset": 1
+  },
+  {
+   "code": "PTT",
+   "name": "PUTALAPATTU",
+   "sequence": 44,
+   "time": "13:38",
+   "day_offset": 1
+  },
+  {
+   "code": "PAK",
+   "name": "PAKALA JN",
+   "sequence": 45,
+   "time": "13:50",
+   "day_offset": 1
+  },
+  {
+   "code": "PAM",
+   "name": "PANAPAKAM",
+   "sequence": 46,
+   "time": "14:06",
+   "day_offset": 1
+  },
+  {
+   "code": "MNPT",
+   "name": "MUNGILIPATTU",
+   "sequence": 47,
+   "time": "14:07",
+   "day_offset": 1
+  },
+  {
+   "code": "KEN",
+   "name": "KOTALA",
+   "sequence": 48,
+   "time": "14:22",
+   "day_offset": 1
+  },
+  {
+   "code": "CGI",
+   "name": "CHANDRAGIRI",
+   "sequence": 49,
+   "time": "14:24",
+   "day_offset": 1
+  },
+  {
+   "code": "TPW",
+   "name": "TIRUPATI WEST HALT",
+   "sequence": 50,
+   "time": "14:35",
+   "day_offset": 1
+  },
+  {
+   "code": "TPTY",
+   "name": "TIRUPATI MAIN",
+   "sequence": 51,
+   "time": "14:40",
+   "day_offset": 1
+  },
+  {
+   "code": "TCNR",
+   "name": "TIRUCHANUR",
+   "sequence": 52,
+   "time": "14:41",
+   "day_offset": 1
+  },
+  {
+   "code": "RU",
+   "name": "RENIGUNTA JN",
+   "sequence": 53,
+   "time": "15:10",
+   "day_offset": 1
+  },
+  {
+   "code": "YPD",
+   "name": "YERPEDU",
+   "sequence": 54,
+   "time": "15:23",
+   "day_offset": 1
+  },
+  {
+   "code": "RCG",
+   "name": "RACHAGUNNARI",
+   "sequence": 55,
+   "time": "15:32",
+   "day_offset": 1
+  },
+  {
+   "code": "KHT",
+   "name": "SRI KALAHASTI",
+   "sequence": 56,
+   "time": "15:41",
+   "day_offset": 1
+  },
+  {
+   "code": "AKY",
+   "name": "AKKURTI",
+   "sequence": 57,
+   "time": "15:47",
+   "day_offset": 1
+  },
+  {
+   "code": "YLK",
+   "name": "YELLAKARU",
+   "sequence": 58,
+   "time": "15:57",
+   "day_offset": 1
+  },
+  {
+   "code": "YAL",
+   "name": "YATALURU",
+   "sequence": 59,
+   "time": "16:05",
+   "day_offset": 1
+  },
+  {
+   "code": "VKI",
+   "name": "VENKATAGIRI",
+   "sequence": 60,
+   "time": "16:14",
+   "day_offset": 1
+  },
+  {
+   "code": "NDZ",
+   "name": "NIDIGALLU",
+   "sequence": 61,
+   "time": "16:24",
+   "day_offset": 1
+  },
+  {
+   "code": "VDD",
+   "name": "VENDODU",
+   "sequence": 62,
+   "time": "16:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KQA",
+   "name": "KONDAGUNTA",
+   "sequence": 63,
+   "time": "16:49",
+   "day_offset": 1
+  },
+  {
+   "code": "GDR",
+   "name": "GUDUR JN",
+   "sequence": 64,
+   "time": "17:02",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 1497,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 3931,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 64
+    },
+    {
+     "id": "3A2",
+     "berths": 64
+    },
+    {
+     "id": "3A3",
+     "berths": 64
+    },
+    {
+     "id": "3A4",
+     "berths": 64
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 5616,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 46
+    },
+    {
+     "id": "2A2",
+     "berths": 46
+    }
+   ]
+  }
+ ]
+}

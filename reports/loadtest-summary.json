@@ -1,0 +1,3250 @@
+{
+ "generatedAt": "2026-08-28T10:43:21+05:30",
+ "scenarios": {
+  "10k-burst": {
+   "meta": {
+    "generatedAt": "2026-08-28T10:43:21+05:30",
+    "users": 10000,
+    "trains": 40,
+    "journeyDate": "2026-08-29",
+    "rampMs": 1000,
+    "durationMs": 9007,
+    "requestsPerSecond": 1110.1933438788822,
+    "dataSource": "datameet/railways open data (5,208 real trains)",
+    "scenario": "10k-burst",
+    "description": "10,000 users \u00b7 40 trains \u00b7 1s ramp"
+   },
+   "summary": {
+    "total": 10000,
+    "confirmed": 487,
+    "waitlisted": 9329,
+    "failed": 184,
+    "successRate": 4.87,
+    "overlapViolations": 0,
+    "duplicatePnrs": 0
+   },
+   "latency": {
+    "arm": {
+     "p50": 1042,
+     "p90": 5068,
+     "p95": 5267,
+     "p99": 7315,
+     "max": 7754,
+     "min": 2,
+     "avg": 2024
+    },
+    "book": {
+     "p50": 3652,
+     "p90": 6282,
+     "p95": 6618,
+     "p99": 7635,
+     "max": 7747,
+     "min": 4,
+     "avg": 3626
+    },
+    "total": {
+     "p50": 6127,
+     "p90": 7248,
+     "p95": 7604,
+     "p99": 8399,
+     "max": 8686,
+     "min": 11,
+     "avg": 5649
+    }
+   },
+   "timeline": [
+    {
+     "tMs": 0,
+     "requests": 1618,
+     "confirmed": 403,
+     "failed": 80,
+     "p95Ms": 6867
+    },
+    {
+     "tMs": 226,
+     "requests": 2439,
+     "confirmed": 65,
+     "failed": 80,
+     "p95Ms": 7455
+    },
+    {
+     "tMs": 452,
+     "requests": 2226,
+     "confirmed": 4,
+     "failed": 12,
+     "p95Ms": 7919
+    },
+    {
+     "tMs": 678,
+     "requests": 2076,
+     "confirmed": 10,
+     "failed": 6,
+     "p95Ms": 7626
+    },
+    {
+     "tMs": 904,
+     "requests": 1641,
+     "confirmed": 5,
+     "failed": 6,
+     "p95Ms": 7339
+    },
+    {
+     "tMs": 1130,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 1356,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 1582,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 1808,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 2034,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 2260,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 2486,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 2712,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 2938,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 3164,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 3390,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 3616,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 3842,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4068,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4294,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4520,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4746,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4972,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5198,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5424,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5650,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5876,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6102,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6328,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6554,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6780,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7006,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7232,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7458,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7684,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7910,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8136,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8362,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8588,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8814,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    }
+   ],
+   "failures": [
+    {
+     "class": "backpressure",
+     "count": 184,
+     "pct": 1.8399999999999999
+    }
+   ],
+   "byOffice": [
+    {
+     "key": "CR-CSMT",
+     "requests": 641,
+     "confirmed": 35,
+     "winRate": 5.46021840873635,
+     "p95Ms": 7500
+    },
+    {
+     "key": "CR-PUNE",
+     "requests": 620,
+     "confirmed": 39,
+     "winRate": 6.290322580645161,
+     "p95Ms": 7491
+    },
+    {
+     "key": "ECR-PNBE",
+     "requests": 637,
+     "confirmed": 26,
+     "winRate": 4.081632653061225,
+     "p95Ms": 7751
+    },
+    {
+     "key": "ER-HWH",
+     "requests": 617,
+     "confirmed": 29,
+     "winRate": 4.700162074554295,
+     "p95Ms": 7623
+    },
+    {
+     "key": "ER-SDAH",
+     "requests": 618,
+     "confirmed": 28,
+     "winRate": 4.53074433656958,
+     "p95Ms": 7315
+    },
+    {
+     "key": "NCR-CNB",
+     "requests": 640,
+     "confirmed": 31,
+     "winRate": 4.84375,
+     "p95Ms": 7605
+    },
+    {
+     "key": "NER-GKP",
+     "requests": 591,
+     "confirmed": 17,
+     "winRate": 2.8764805414551606,
+     "p95Ms": 7688
+    },
+    {
+     "key": "NR-LKO",
+     "requests": 642,
+     "confirmed": 31,
+     "winRate": 4.8286604361370715,
+     "p95Ms": 7551
+    },
+    {
+     "key": "NR-NDLS",
+     "requests": 628,
+     "confirmed": 33,
+     "winRate": 5.254777070063694,
+     "p95Ms": 7472
+    },
+    {
+     "key": "NWR-JP",
+     "requests": 609,
+     "confirmed": 24,
+     "winRate": 3.9408866995073892,
+     "p95Ms": 7594
+    },
+    {
+     "key": "SCR-SC",
+     "requests": 637,
+     "confirmed": 35,
+     "winRate": 5.4945054945054945,
+     "p95Ms": 7661
+    },
+    {
+     "key": "SER-TATA",
+     "requests": 636,
+     "confirmed": 33,
+     "winRate": 5.188679245283019,
+     "p95Ms": 7401
+    },
+    {
+     "key": "SR-MAS",
+     "requests": 626,
+     "confirmed": 34,
+     "winRate": 5.431309904153355,
+     "p95Ms": 7630
+    },
+    {
+     "key": "SR-SBC",
+     "requests": 621,
+     "confirmed": 32,
+     "winRate": 5.152979066022544,
+     "p95Ms": 7643
+    },
+    {
+     "key": "WR-ADI",
+     "requests": 624,
+     "confirmed": 27,
+     "winRate": 4.326923076923077,
+     "p95Ms": 7620
+    },
+    {
+     "key": "WR-BCT",
+     "requests": 613,
+     "confirmed": 33,
+     "winRate": 5.383360522022838,
+     "p95Ms": 7629
+    }
+   ],
+   "byTrain": [
+    {
+     "key": "01493",
+     "requests": 271,
+     "confirmed": 15,
+     "winRate": 5.535055350553505,
+     "p95Ms": 7604
+    },
+    {
+     "key": "06536",
+     "requests": 270,
+     "confirmed": 11,
+     "winRate": 4.074074074074074,
+     "p95Ms": 7292
+    },
+    {
+     "key": "12565",
+     "requests": 268,
+     "confirmed": 16,
+     "winRate": 5.970149253731343,
+     "p95Ms": 7492
+    },
+    {
+     "key": "17607",
+     "requests": 267,
+     "confirmed": 12,
+     "winRate": 4.49438202247191,
+     "p95Ms": 7524
+    },
+    {
+     "key": "16107",
+     "requests": 266,
+     "confirmed": 13,
+     "winRate": 4.887218045112782,
+     "p95Ms": 7497
+    },
+    {
+     "key": "12130",
+     "requests": 265,
+     "confirmed": 16,
+     "winRate": 6.037735849056604,
+     "p95Ms": 7427
+    },
+    {
+     "key": "17208",
+     "requests": 264,
+     "confirmed": 13,
+     "winRate": 4.924242424242424,
+     "p95Ms": 7489
+    },
+    {
+     "key": "12456",
+     "requests": 261,
+     "confirmed": 8,
+     "winRate": 3.065134099616858,
+     "p95Ms": 7728
+    },
+    {
+     "key": "15665",
+     "requests": 260,
+     "confirmed": 21,
+     "winRate": 8.076923076923077,
+     "p95Ms": 7570
+    },
+    {
+     "key": "38455",
+     "requests": 260,
+     "confirmed": 2,
+     "winRate": 0.7692307692307693,
+     "p95Ms": 7984
+    },
+    {
+     "key": "18237",
+     "requests": 259,
+     "confirmed": 11,
+     "winRate": 4.247104247104247,
+     "p95Ms": 7399
+    },
+    {
+     "key": "12781",
+     "requests": 256,
+     "confirmed": 17,
+     "winRate": 6.640625,
+     "p95Ms": 7626
+    },
+    {
+     "key": "12014",
+     "requests": 256,
+     "confirmed": 9,
+     "winRate": 3.515625,
+     "p95Ms": 7658
+    },
+    {
+     "key": "12858",
+     "requests": 255,
+     "confirmed": 13,
+     "winRate": 5.098039215686274,
+     "p95Ms": 7370
+    },
+    {
+     "key": "23154",
+     "requests": 255,
+     "confirmed": 13,
+     "winRate": 5.098039215686274,
+     "p95Ms": 7656
+    },
+    {
+     "key": "12608",
+     "requests": 254,
+     "confirmed": 8,
+     "winRate": 3.149606299212598,
+     "p95Ms": 7370
+    },
+    {
+     "key": "12703",
+     "requests": 253,
+     "confirmed": 12,
+     "winRate": 4.743083003952568,
+     "p95Ms": 7912
+    },
+    {
+     "key": "09721",
+     "requests": 252,
+     "confirmed": 11,
+     "winRate": 4.365079365079365,
+     "p95Ms": 7695
+    },
+    {
+     "key": "14265-Slip",
+     "requests": 251,
+     "confirmed": 6,
+     "winRate": 2.3904382470119523,
+     "p95Ms": 7383
+    },
+    {
+     "key": "12196",
+     "requests": 250,
+     "confirmed": 8,
+     "winRate": 3.2,
+     "p95Ms": 7592
+    }
+   ],
+   "byLegSpan": [
+    {
+     "key": "1-2 legs (short hop)",
+     "requests": 1481,
+     "confirmed": 68,
+     "winRate": 4.591492234976367,
+     "p95Ms": 7446
+    },
+    {
+     "key": "21-40 legs",
+     "requests": 2174,
+     "confirmed": 119,
+     "winRate": 5.47378104875805,
+     "p95Ms": 7707
+    },
+    {
+     "key": "3-8 legs",
+     "requests": 2742,
+     "confirmed": 132,
+     "winRate": 4.814004376367615,
+     "p95Ms": 7592
+    },
+    {
+     "key": "41+ legs (end-to-end)",
+     "requests": 687,
+     "confirmed": 38,
+     "winRate": 5.531295487627365,
+     "p95Ms": 7506
+    },
+    {
+     "key": "9-20 legs",
+     "requests": 2916,
+     "confirmed": 130,
+     "winRate": 4.458161865569274,
+     "p95Ms": 7598
+    }
+   ],
+   "latencyHistogram": [
+    {
+     "upToMs": 1,
+     "count": 0
+    },
+    {
+     "upToMs": 2,
+     "count": 0
+    },
+    {
+     "upToMs": 5,
+     "count": 0
+    },
+    {
+     "upToMs": 10,
+     "count": 0
+    },
+    {
+     "upToMs": 25,
+     "count": 10
+    },
+    {
+     "upToMs": 50,
+     "count": 15
+    },
+    {
+     "upToMs": 100,
+     "count": 41
+    },
+    {
+     "upToMs": 250,
+     "count": 6
+    },
+    {
+     "upToMs": 500,
+     "count": 148
+    },
+    {
+     "upToMs": 1000,
+     "count": 108
+    },
+    {
+     "upToMs": 2500,
+     "count": 423
+    },
+    {
+     "upToMs": 5000,
+     "count": 1117
+    },
+    {
+     "upToMs": 10000,
+     "count": 8132
+    },
+    {
+     "upToMs": 30000,
+     "count": 0
+    }
+   ],
+   "fairness": {
+    "winnersByArrivalDecile": [
+     288,
+     115,
+     40,
+     25,
+     2,
+     1,
+     1,
+     3,
+     7,
+     5
+    ],
+    "meanArrivalPercentileOfWinners": 13.5,
+    "shareFromEarliestTenth": 59.1,
+    "idealShareFromEarliestTenth": 10.0
+   }
+  },
+  "20k-burst": {
+   "meta": {
+    "generatedAt": "2026-08-28T10:45:01+05:30",
+    "users": 20000,
+    "trains": 40,
+    "journeyDate": "2026-08-29",
+    "rampMs": 6000,
+    "durationMs": 9332,
+    "requestsPerSecond": 2143.0347839087462,
+    "dataSource": "datameet/railways open data (5,208 real trains)",
+    "scenario": "20k-burst",
+    "description": "20,000 users \u00b7 40 trains \u00b7 6s ramp"
+   },
+   "summary": {
+    "total": 20000,
+    "confirmed": 606,
+    "waitlisted": 19329,
+    "failed": 65,
+    "successRate": 3.0300000000000002,
+    "overlapViolations": 0,
+    "duplicatePnrs": 0
+   },
+   "latency": {
+    "arm": {
+     "p50": 560,
+     "p90": 2146,
+     "p95": 2546,
+     "p99": 3684,
+     "max": 5843,
+     "min": 1,
+     "avg": 800
+    },
+    "book": {
+     "p50": 1230,
+     "p90": 3492,
+     "p95": 3715,
+     "p99": 4866,
+     "max": 6904,
+     "min": 1,
+     "avg": 1523
+    },
+    "total": {
+     "p50": 2258,
+     "p90": 4373,
+     "p95": 4814,
+     "p99": 5873,
+     "max": 8144,
+     "min": 1,
+     "avg": 2311
+    }
+   },
+   "timeline": [
+    {
+     "tMs": 0,
+     "requests": 523,
+     "confirmed": 314,
+     "failed": 15,
+     "p95Ms": 4984
+    },
+    {
+     "tMs": 234,
+     "requests": 806,
+     "confirmed": 178,
+     "failed": 31,
+     "p95Ms": 4931
+    },
+    {
+     "tMs": 468,
+     "requests": 733,
+     "confirmed": 74,
+     "failed": 15,
+     "p95Ms": 4659
+    },
+    {
+     "tMs": 702,
+     "requests": 760,
+     "confirmed": 14,
+     "failed": 1,
+     "p95Ms": 4197
+    },
+    {
+     "tMs": 936,
+     "requests": 746,
+     "confirmed": 24,
+     "failed": 3,
+     "p95Ms": 4106
+    },
+    {
+     "tMs": 1170,
+     "requests": 808,
+     "confirmed": 2,
+     "failed": 0,
+     "p95Ms": 3536
+    },
+    {
+     "tMs": 1404,
+     "requests": 781,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 5772
+    },
+    {
+     "tMs": 1638,
+     "requests": 768,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 5767
+    },
+    {
+     "tMs": 1872,
+     "requests": 777,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3032
+    },
+    {
+     "tMs": 2106,
+     "requests": 754,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2941
+    },
+    {
+     "tMs": 2340,
+     "requests": 791,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4986
+    },
+    {
+     "tMs": 2574,
+     "requests": 817,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4959
+    },
+    {
+     "tMs": 2808,
+     "requests": 793,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 5805
+    },
+    {
+     "tMs": 3042,
+     "requests": 748,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 5812
+    },
+    {
+     "tMs": 3276,
+     "requests": 794,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4481
+    },
+    {
+     "tMs": 3510,
+     "requests": 817,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4767
+    },
+    {
+     "tMs": 3744,
+     "requests": 792,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4309
+    },
+    {
+     "tMs": 3978,
+     "requests": 769,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 5183
+    },
+    {
+     "tMs": 4212,
+     "requests": 770,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4955
+    },
+    {
+     "tMs": 4446,
+     "requests": 785,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4770
+    },
+    {
+     "tMs": 4680,
+     "requests": 817,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4507
+    },
+    {
+     "tMs": 4914,
+     "requests": 761,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4247
+    },
+    {
+     "tMs": 5148,
+     "requests": 790,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4001
+    },
+    {
+     "tMs": 5382,
+     "requests": 715,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3729
+    },
+    {
+     "tMs": 5616,
+     "requests": 783,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3528
+    },
+    {
+     "tMs": 5850,
+     "requests": 708,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3278
+    },
+    {
+     "tMs": 6084,
+     "requests": 94,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2970
+    },
+    {
+     "tMs": 6318,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6552,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6786,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7020,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7254,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7488,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7722,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 7956,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8190,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8424,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8658,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 8892,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 9126,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    }
+   ],
+   "failures": [
+    {
+     "class": "backpressure",
+     "count": 65,
+     "pct": 0.325
+    }
+   ],
+   "byOffice": [
+    {
+     "key": "CR-CSMT",
+     "requests": 1247,
+     "confirmed": 44,
+     "winRate": 3.5284683239775463,
+     "p95Ms": 4941
+    },
+    {
+     "key": "CR-PUNE",
+     "requests": 1247,
+     "confirmed": 26,
+     "winRate": 2.0850040096230953,
+     "p95Ms": 4874
+    },
+    {
+     "key": "ECR-PNBE",
+     "requests": 1255,
+     "confirmed": 46,
+     "winRate": 3.6653386454183265,
+     "p95Ms": 4782
+    },
+    {
+     "key": "ER-HWH",
+     "requests": 1236,
+     "confirmed": 28,
+     "winRate": 2.26537216828479,
+     "p95Ms": 4812
+    },
+    {
+     "key": "ER-SDAH",
+     "requests": 1247,
+     "confirmed": 35,
+     "winRate": 2.8067361668003206,
+     "p95Ms": 4734
+    },
+    {
+     "key": "NCR-CNB",
+     "requests": 1262,
+     "confirmed": 47,
+     "winRate": 3.724247226624406,
+     "p95Ms": 4762
+    },
+    {
+     "key": "NER-GKP",
+     "requests": 1222,
+     "confirmed": 28,
+     "winRate": 2.2913256955810146,
+     "p95Ms": 4830
+    },
+    {
+     "key": "NR-LKO",
+     "requests": 1245,
+     "confirmed": 40,
+     "winRate": 3.2128514056224895,
+     "p95Ms": 4795
+    },
+    {
+     "key": "NR-NDLS",
+     "requests": 1263,
+     "confirmed": 33,
+     "winRate": 2.6128266033254155,
+     "p95Ms": 4817
+    },
+    {
+     "key": "NWR-JP",
+     "requests": 1233,
+     "confirmed": 35,
+     "winRate": 2.83860502838605,
+     "p95Ms": 4821
+    },
+    {
+     "key": "SCR-SC",
+     "requests": 1246,
+     "confirmed": 52,
+     "winRate": 4.173354735152488,
+     "p95Ms": 4853
+    },
+    {
+     "key": "SER-TATA",
+     "requests": 1270,
+     "confirmed": 34,
+     "winRate": 2.677165354330709,
+     "p95Ms": 4691
+    },
+    {
+     "key": "SR-MAS",
+     "requests": 1260,
+     "confirmed": 42,
+     "winRate": 3.3333333333333335,
+     "p95Ms": 4882
+    },
+    {
+     "key": "SR-SBC",
+     "requests": 1253,
+     "confirmed": 47,
+     "winRate": 3.750997605746209,
+     "p95Ms": 4786
+    },
+    {
+     "key": "WR-ADI",
+     "requests": 1253,
+     "confirmed": 38,
+     "winRate": 3.0327214684756583,
+     "p95Ms": 4936
+    },
+    {
+     "key": "WR-BCT",
+     "requests": 1261,
+     "confirmed": 31,
+     "winRate": 2.4583663758921492,
+     "p95Ms": 4683
+    }
+   ],
+   "byTrain": [
+    {
+     "key": "12515",
+     "requests": 526,
+     "confirmed": 16,
+     "winRate": 3.041825095057034,
+     "p95Ms": 4980
+    },
+    {
+     "key": "16107",
+     "requests": 523,
+     "confirmed": 13,
+     "winRate": 2.48565965583174,
+     "p95Ms": 4721
+    },
+    {
+     "key": "15665",
+     "requests": 523,
+     "confirmed": 28,
+     "winRate": 5.353728489483748,
+     "p95Ms": 4750
+    },
+    {
+     "key": "17607",
+     "requests": 521,
+     "confirmed": 12,
+     "winRate": 2.3032629558541267,
+     "p95Ms": 4604
+    },
+    {
+     "key": "12858",
+     "requests": 520,
+     "confirmed": 13,
+     "winRate": 2.5,
+     "p95Ms": 4848
+    },
+    {
+     "key": "12196",
+     "requests": 518,
+     "confirmed": 9,
+     "winRate": 1.7374517374517375,
+     "p95Ms": 4899
+    },
+    {
+     "key": "16328",
+     "requests": 518,
+     "confirmed": 18,
+     "winRate": 3.474903474903475,
+     "p95Ms": 4693
+    },
+    {
+     "key": "12781",
+     "requests": 516,
+     "confirmed": 16,
+     "winRate": 3.10077519379845,
+     "p95Ms": 4551
+    },
+    {
+     "key": "12130",
+     "requests": 515,
+     "confirmed": 19,
+     "winRate": 3.6893203883495143,
+     "p95Ms": 4974
+    },
+    {
+     "key": "12456",
+     "requests": 515,
+     "confirmed": 8,
+     "winRate": 1.5533980582524272,
+     "p95Ms": 4685
+    },
+    {
+     "key": "01493",
+     "requests": 515,
+     "confirmed": 23,
+     "winRate": 4.466019417475728,
+     "p95Ms": 4865
+    },
+    {
+     "key": "12252",
+     "requests": 514,
+     "confirmed": 17,
+     "winRate": 3.3073929961089497,
+     "p95Ms": 4815
+    },
+    {
+     "key": "23154",
+     "requests": 514,
+     "confirmed": 17,
+     "winRate": 3.3073929961089497,
+     "p95Ms": 4763
+    },
+    {
+     "key": "17208",
+     "requests": 513,
+     "confirmed": 17,
+     "winRate": 3.313840155945419,
+     "p95Ms": 4659
+    },
+    {
+     "key": "12565",
+     "requests": 512,
+     "confirmed": 17,
+     "winRate": 3.3203125,
+     "p95Ms": 4790
+    },
+    {
+     "key": "18237",
+     "requests": 510,
+     "confirmed": 13,
+     "winRate": 2.549019607843137,
+     "p95Ms": 4765
+    },
+    {
+     "key": "12382",
+     "requests": 508,
+     "confirmed": 19,
+     "winRate": 3.740157480314961,
+     "p95Ms": 4803
+    },
+    {
+     "key": "38455",
+     "requests": 504,
+     "confirmed": 2,
+     "winRate": 0.3968253968253968,
+     "p95Ms": 4776
+    },
+    {
+     "key": "12608",
+     "requests": 503,
+     "confirmed": 8,
+     "winRate": 1.5904572564612325,
+     "p95Ms": 4616
+    },
+    {
+     "key": "09721",
+     "requests": 503,
+     "confirmed": 18,
+     "winRate": 3.5785288270377733,
+     "p95Ms": 4568
+    }
+   ],
+   "byLegSpan": [
+    {
+     "key": "1-2 legs (short hop)",
+     "requests": 2970,
+     "confirmed": 95,
+     "winRate": 3.1986531986531985,
+     "p95Ms": 4829
+    },
+    {
+     "key": "21-40 legs",
+     "requests": 4332,
+     "confirmed": 128,
+     "winRate": 2.954755309325946,
+     "p95Ms": 4830
+    },
+    {
+     "key": "3-8 legs",
+     "requests": 5448,
+     "confirmed": 160,
+     "winRate": 2.936857562408223,
+     "p95Ms": 4817
+    },
+    {
+     "key": "41+ legs (end-to-end)",
+     "requests": 1339,
+     "confirmed": 49,
+     "winRate": 3.6594473487677375,
+     "p95Ms": 4813
+    },
+    {
+     "key": "9-20 legs",
+     "requests": 5911,
+     "confirmed": 174,
+     "winRate": 2.943664354593132,
+     "p95Ms": 4797
+    }
+   ],
+   "latencyHistogram": [
+    {
+     "upToMs": 1,
+     "count": 1
+    },
+    {
+     "upToMs": 2,
+     "count": 1
+    },
+    {
+     "upToMs": 5,
+     "count": 33
+    },
+    {
+     "upToMs": 10,
+     "count": 17
+    },
+    {
+     "upToMs": 25,
+     "count": 18
+    },
+    {
+     "upToMs": 50,
+     "count": 50
+    },
+    {
+     "upToMs": 100,
+     "count": 187
+    },
+    {
+     "upToMs": 250,
+     "count": 724
+    },
+    {
+     "upToMs": 500,
+     "count": 817
+    },
+    {
+     "upToMs": 1000,
+     "count": 2540
+    },
+    {
+     "upToMs": 2500,
+     "count": 6968
+    },
+    {
+     "upToMs": 5000,
+     "count": 8015
+    },
+    {
+     "upToMs": 10000,
+     "count": 629
+    },
+    {
+     "upToMs": 30000,
+     "count": 0
+    }
+   ],
+   "fairness": {
+    "winnersByArrivalDecile": [
+     549,
+     57,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "meanArrivalPercentileOfWinners": 4.7,
+    "shareFromEarliestTenth": 90.6,
+    "idealShareFromEarliestTenth": 10.0
+   }
+  },
+  "fcfs": {
+   "meta": {
+    "generatedAt": "2026-08-28T10:46:59+05:30",
+    "users": 10000,
+    "trains": 6,
+    "journeyDate": "2026-08-29",
+    "rampMs": 4000,
+    "durationMs": 6857,
+    "requestsPerSecond": 1458.2923418900841,
+    "dataSource": "datameet/railways open data (5,208 real trains)",
+    "scenario": "fcfs",
+    "description": "10,000 users \u00b7 6 trains \u00b7 order=arrival (models FCFS)"
+   },
+   "summary": {
+    "total": 10000,
+    "confirmed": 120,
+    "waitlisted": 9880,
+    "failed": 0,
+    "successRate": 1.2,
+    "overlapViolations": 0,
+    "duplicatePnrs": 0
+   },
+   "latency": {
+    "arm": {
+     "p50": 56,
+     "p90": 2360,
+     "p95": 2595,
+     "p99": 2807,
+     "max": 3395,
+     "min": 1,
+     "avg": 694
+    },
+    "book": {
+     "p50": 213,
+     "p90": 2532,
+     "p95": 3061,
+     "p99": 3638,
+     "max": 4259,
+     "min": 2,
+     "avg": 700
+    },
+    "total": {
+     "p50": 698,
+     "p90": 3154,
+     "p95": 3526,
+     "p99": 4447,
+     "max": 6108,
+     "min": 2,
+     "avg": 1368
+    }
+   },
+   "timeline": [
+    {
+     "tMs": 0,
+     "requests": 368,
+     "confirmed": 117,
+     "failed": 0,
+     "p95Ms": 1196
+    },
+    {
+     "tMs": 172,
+     "requests": 450,
+     "confirmed": 3,
+     "failed": 0,
+     "p95Ms": 3723
+    },
+    {
+     "tMs": 344,
+     "requests": 451,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3875
+    },
+    {
+     "tMs": 516,
+     "requests": 410,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3781
+    },
+    {
+     "tMs": 688,
+     "requests": 427,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3592
+    },
+    {
+     "tMs": 860,
+     "requests": 407,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4429
+    },
+    {
+     "tMs": 1032,
+     "requests": 415,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3789
+    },
+    {
+     "tMs": 1204,
+     "requests": 412,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3135
+    },
+    {
+     "tMs": 1376,
+     "requests": 439,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3387
+    },
+    {
+     "tMs": 1548,
+     "requests": 414,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4891
+    },
+    {
+     "tMs": 1720,
+     "requests": 397,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2730
+    },
+    {
+     "tMs": 1892,
+     "requests": 442,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 4256
+    },
+    {
+     "tMs": 2064,
+     "requests": 427,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3410
+    },
+    {
+     "tMs": 2236,
+     "requests": 425,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2838
+    },
+    {
+     "tMs": 2408,
+     "requests": 421,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3375
+    },
+    {
+     "tMs": 2580,
+     "requests": 436,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2248
+    },
+    {
+     "tMs": 2752,
+     "requests": 450,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3356
+    },
+    {
+     "tMs": 2924,
+     "requests": 439,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3500
+    },
+    {
+     "tMs": 3096,
+     "requests": 460,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3346
+    },
+    {
+     "tMs": 3268,
+     "requests": 440,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3170
+    },
+    {
+     "tMs": 3440,
+     "requests": 384,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3103
+    },
+    {
+     "tMs": 3612,
+     "requests": 469,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 3037
+    },
+    {
+     "tMs": 3784,
+     "requests": 441,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2983
+    },
+    {
+     "tMs": 3956,
+     "requests": 176,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 2873
+    },
+    {
+     "tMs": 4128,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4300,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4472,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4644,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4816,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4988,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5160,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5332,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5504,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5676,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5848,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6020,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6192,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6364,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6536,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6708,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    }
+   ],
+   "failures": null,
+   "byOffice": [
+    {
+     "key": "CR-CSMT",
+     "requests": 641,
+     "confirmed": 9,
+     "winRate": 1.40405616224649,
+     "p95Ms": 3470
+    },
+    {
+     "key": "CR-PUNE",
+     "requests": 620,
+     "confirmed": 11,
+     "winRate": 1.7741935483870968,
+     "p95Ms": 3471
+    },
+    {
+     "key": "ECR-PNBE",
+     "requests": 637,
+     "confirmed": 6,
+     "winRate": 0.9419152276295133,
+     "p95Ms": 3578
+    },
+    {
+     "key": "ER-HWH",
+     "requests": 617,
+     "confirmed": 7,
+     "winRate": 1.1345218800648298,
+     "p95Ms": 3470
+    },
+    {
+     "key": "ER-SDAH",
+     "requests": 618,
+     "confirmed": 9,
+     "winRate": 1.4563106796116505,
+     "p95Ms": 3614
+    },
+    {
+     "key": "NCR-CNB",
+     "requests": 640,
+     "confirmed": 3,
+     "winRate": 0.46875,
+     "p95Ms": 3561
+    },
+    {
+     "key": "NER-GKP",
+     "requests": 591,
+     "confirmed": 5,
+     "winRate": 0.8460236886632826,
+     "p95Ms": 3483
+    },
+    {
+     "key": "NR-LKO",
+     "requests": 642,
+     "confirmed": 11,
+     "winRate": 1.7133956386292832,
+     "p95Ms": 3382
+    },
+    {
+     "key": "NR-NDLS",
+     "requests": 628,
+     "confirmed": 9,
+     "winRate": 1.4331210191082804,
+     "p95Ms": 3487
+    },
+    {
+     "key": "NWR-JP",
+     "requests": 609,
+     "confirmed": 5,
+     "winRate": 0.8210180623973727,
+     "p95Ms": 3608
+    },
+    {
+     "key": "SCR-SC",
+     "requests": 637,
+     "confirmed": 8,
+     "winRate": 1.2558869701726845,
+     "p95Ms": 3594
+    },
+    {
+     "key": "SER-TATA",
+     "requests": 636,
+     "confirmed": 8,
+     "winRate": 1.257861635220126,
+     "p95Ms": 3531
+    },
+    {
+     "key": "SR-MAS",
+     "requests": 626,
+     "confirmed": 10,
+     "winRate": 1.5974440894568689,
+     "p95Ms": 3507
+    },
+    {
+     "key": "SR-SBC",
+     "requests": 621,
+     "confirmed": 7,
+     "winRate": 1.1272141706924315,
+     "p95Ms": 3449
+    },
+    {
+     "key": "WR-ADI",
+     "requests": 624,
+     "confirmed": 2,
+     "winRate": 0.3205128205128205,
+     "p95Ms": 3540
+    },
+    {
+     "key": "WR-BCT",
+     "requests": 613,
+     "confirmed": 10,
+     "winRate": 1.631321370309951,
+     "p95Ms": 3646
+    }
+   ],
+   "byTrain": [
+    {
+     "key": "16505",
+     "requests": 1691,
+     "confirmed": 19,
+     "winRate": 1.1235955056179776,
+     "p95Ms": 3308
+    },
+    {
+     "key": "12666",
+     "requests": 1690,
+     "confirmed": 19,
+     "winRate": 1.1242603550295858,
+     "p95Ms": 3486
+    },
+    {
+     "key": "13329",
+     "requests": 1675,
+     "confirmed": 29,
+     "winRate": 1.7313432835820894,
+     "p95Ms": 3612
+    },
+    {
+     "key": "12267",
+     "requests": 1667,
+     "confirmed": 8,
+     "winRate": 0.4799040191961607,
+     "p95Ms": 3307
+    },
+    {
+     "key": "21108",
+     "requests": 1655,
+     "confirmed": 22,
+     "winRate": 1.3293051359516617,
+     "p95Ms": 3325
+    },
+    {
+     "key": "01493",
+     "requests": 1622,
+     "confirmed": 23,
+     "winRate": 1.4180024660912454,
+     "p95Ms": 3790
+    }
+   ],
+   "byLegSpan": [
+    {
+     "key": "1-2 legs (short hop)",
+     "requests": 1656,
+     "confirmed": 27,
+     "winRate": 1.6304347826086956,
+     "p95Ms": 3589
+    },
+    {
+     "key": "21-40 legs",
+     "requests": 1923,
+     "confirmed": 30,
+     "winRate": 1.5600624024960998,
+     "p95Ms": 3510
+    },
+    {
+     "key": "3-8 legs",
+     "requests": 2865,
+     "confirmed": 27,
+     "winRate": 0.9424083769633508,
+     "p95Ms": 3487
+    },
+    {
+     "key": "41+ legs (end-to-end)",
+     "requests": 433,
+     "confirmed": 4,
+     "winRate": 0.9237875288683602,
+     "p95Ms": 3215
+    },
+    {
+     "key": "9-20 legs",
+     "requests": 3123,
+     "confirmed": 32,
+     "winRate": 1.0246557796990072,
+     "p95Ms": 3552
+    }
+   ],
+   "latencyHistogram": [
+    {
+     "upToMs": 1,
+     "count": 0
+    },
+    {
+     "upToMs": 2,
+     "count": 1
+    },
+    {
+     "upToMs": 5,
+     "count": 69
+    },
+    {
+     "upToMs": 10,
+     "count": 108
+    },
+    {
+     "upToMs": 25,
+     "count": 452
+    },
+    {
+     "upToMs": 50,
+     "count": 836
+    },
+    {
+     "upToMs": 100,
+     "count": 1099
+    },
+    {
+     "upToMs": 250,
+     "count": 1207
+    },
+    {
+     "upToMs": 500,
+     "count": 813
+    },
+    {
+     "upToMs": 1000,
+     "count": 771
+    },
+    {
+     "upToMs": 2500,
+     "count": 1615
+    },
+    {
+     "upToMs": 5000,
+     "count": 2976
+    },
+    {
+     "upToMs": 10000,
+     "count": 53
+    },
+    {
+     "upToMs": 30000,
+     "count": 0
+    }
+   ],
+   "fairness": {
+    "winnersByArrivalDecile": [
+     120,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "meanArrivalPercentileOfWinners": 1.6,
+    "shareFromEarliestTenth": 100.0,
+    "idealShareFromEarliestTenth": 10.0
+   }
+  },
+  "randomised-tuned": {
+   "meta": {
+    "generatedAt": "2026-08-28T10:48:04+05:30",
+    "users": 10000,
+    "trains": 6,
+    "journeyDate": "2026-08-29",
+    "rampMs": 4000,
+    "durationMs": 6908,
+    "requestsPerSecond": 1447.5701268073892,
+    "dataSource": "datameet/railways open data (5,208 real trains)",
+    "scenario": "randomised-tuned",
+    "description": "10,000 users \u00b7 6 trains \u00b7 randomised \u00b7 wave 12/300ms"
+   },
+   "summary": {
+    "total": 10000,
+    "confirmed": 114,
+    "waitlisted": 124,
+    "failed": 9762,
+    "successRate": 1.1400000000000001,
+    "overlapViolations": 0,
+    "duplicatePnrs": 0
+   },
+   "latency": {
+    "arm": {
+     "p50": 207,
+     "p90": 2361,
+     "p95": 2564,
+     "p99": 2781,
+     "max": 3184,
+     "min": 1,
+     "avg": 601
+    },
+    "book": {
+     "p50": 201,
+     "p90": 1379,
+     "p95": 2305,
+     "p99": 2940,
+     "max": 4119,
+     "min": 3,
+     "avg": 497
+    },
+    "total": {
+     "p50": 573,
+     "p90": 2788,
+     "p95": 3036,
+     "p99": 3479,
+     "max": 4661,
+     "min": 3,
+     "avg": 1079
+    }
+   },
+   "timeline": [
+    {
+     "tMs": 0,
+     "requests": 356,
+     "confirmed": 6,
+     "failed": 350,
+     "p95Ms": 127
+    },
+    {
+     "tMs": 173,
+     "requests": 455,
+     "confirmed": 4,
+     "failed": 451,
+     "p95Ms": 211
+    },
+    {
+     "tMs": 346,
+     "requests": 447,
+     "confirmed": 4,
+     "failed": 441,
+     "p95Ms": 1811
+    },
+    {
+     "tMs": 519,
+     "requests": 420,
+     "confirmed": 7,
+     "failed": 411,
+     "p95Ms": 2032
+    },
+    {
+     "tMs": 692,
+     "requests": 436,
+     "confirmed": 8,
+     "failed": 428,
+     "p95Ms": 204
+    },
+    {
+     "tMs": 865,
+     "requests": 409,
+     "confirmed": 5,
+     "failed": 403,
+     "p95Ms": 442
+    },
+    {
+     "tMs": 1038,
+     "requests": 414,
+     "confirmed": 11,
+     "failed": 400,
+     "p95Ms": 342
+    },
+    {
+     "tMs": 1211,
+     "requests": 414,
+     "confirmed": 9,
+     "failed": 403,
+     "p95Ms": 437
+    },
+    {
+     "tMs": 1384,
+     "requests": 438,
+     "confirmed": 7,
+     "failed": 430,
+     "p95Ms": 647
+    },
+    {
+     "tMs": 1557,
+     "requests": 421,
+     "confirmed": 6,
+     "failed": 414,
+     "p95Ms": 606
+    },
+    {
+     "tMs": 1730,
+     "requests": 400,
+     "confirmed": 7,
+     "failed": 390,
+     "p95Ms": 874
+    },
+    {
+     "tMs": 1903,
+     "requests": 445,
+     "confirmed": 4,
+     "failed": 437,
+     "p95Ms": 2423
+    },
+    {
+     "tMs": 2076,
+     "requests": 427,
+     "confirmed": 2,
+     "failed": 423,
+     "p95Ms": 2975
+    },
+    {
+     "tMs": 2249,
+     "requests": 427,
+     "confirmed": 9,
+     "failed": 414,
+     "p95Ms": 3086
+    },
+    {
+     "tMs": 2422,
+     "requests": 418,
+     "confirmed": 3,
+     "failed": 408,
+     "p95Ms": 3634
+    },
+    {
+     "tMs": 2595,
+     "requests": 446,
+     "confirmed": 3,
+     "failed": 431,
+     "p95Ms": 3377
+    },
+    {
+     "tMs": 2768,
+     "requests": 449,
+     "confirmed": 3,
+     "failed": 438,
+     "p95Ms": 3340
+    },
+    {
+     "tMs": 2941,
+     "requests": 422,
+     "confirmed": 3,
+     "failed": 406,
+     "p95Ms": 3243
+    },
+    {
+     "tMs": 3114,
+     "requests": 492,
+     "confirmed": 4,
+     "failed": 471,
+     "p95Ms": 3390
+    },
+    {
+     "tMs": 3287,
+     "requests": 431,
+     "confirmed": 4,
+     "failed": 419,
+     "p95Ms": 3395
+    },
+    {
+     "tMs": 3460,
+     "requests": 449,
+     "confirmed": 1,
+     "failed": 435,
+     "p95Ms": 3278
+    },
+    {
+     "tMs": 3633,
+     "requests": 419,
+     "confirmed": 3,
+     "failed": 406,
+     "p95Ms": 2951
+    },
+    {
+     "tMs": 3806,
+     "requests": 431,
+     "confirmed": 1,
+     "failed": 422,
+     "p95Ms": 2843
+    },
+    {
+     "tMs": 3979,
+     "requests": 134,
+     "confirmed": 0,
+     "failed": 131,
+     "p95Ms": 2834
+    },
+    {
+     "tMs": 4152,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4325,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4498,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4671,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4844,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5017,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5190,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5363,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5536,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5709,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5882,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6055,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6228,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6401,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6574,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6747,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    }
+   ],
+   "failures": [
+    {
+     "class": "backpressure",
+     "count": 9762,
+     "pct": 97.61999999999999
+    }
+   ],
+   "byOffice": [
+    {
+     "key": "CR-CSMT",
+     "requests": 641,
+     "confirmed": 9,
+     "winRate": 1.40405616224649,
+     "p95Ms": 3036
+    },
+    {
+     "key": "CR-PUNE",
+     "requests": 620,
+     "confirmed": 7,
+     "winRate": 1.129032258064516,
+     "p95Ms": 3095
+    },
+    {
+     "key": "ECR-PNBE",
+     "requests": 637,
+     "confirmed": 7,
+     "winRate": 1.098901098901099,
+     "p95Ms": 2945
+    },
+    {
+     "key": "ER-HWH",
+     "requests": 617,
+     "confirmed": 10,
+     "winRate": 1.6207455429497568,
+     "p95Ms": 3048
+    },
+    {
+     "key": "ER-SDAH",
+     "requests": 618,
+     "confirmed": 13,
+     "winRate": 2.103559870550162,
+     "p95Ms": 3171
+    },
+    {
+     "key": "NCR-CNB",
+     "requests": 640,
+     "confirmed": 7,
+     "winRate": 1.09375,
+     "p95Ms": 3016
+    },
+    {
+     "key": "NER-GKP",
+     "requests": 591,
+     "confirmed": 6,
+     "winRate": 1.015228426395939,
+     "p95Ms": 3055
+    },
+    {
+     "key": "NR-LKO",
+     "requests": 642,
+     "confirmed": 12,
+     "winRate": 1.8691588785046727,
+     "p95Ms": 2894
+    },
+    {
+     "key": "NR-NDLS",
+     "requests": 628,
+     "confirmed": 8,
+     "winRate": 1.2738853503184715,
+     "p95Ms": 2881
+    },
+    {
+     "key": "NWR-JP",
+     "requests": 609,
+     "confirmed": 3,
+     "winRate": 0.49261083743842365,
+     "p95Ms": 2971
+    },
+    {
+     "key": "SCR-SC",
+     "requests": 637,
+     "confirmed": 8,
+     "winRate": 1.2558869701726845,
+     "p95Ms": 3114
+    },
+    {
+     "key": "SER-TATA",
+     "requests": 636,
+     "confirmed": 0,
+     "winRate": 0,
+     "p95Ms": 3064
+    },
+    {
+     "key": "SR-MAS",
+     "requests": 626,
+     "confirmed": 4,
+     "winRate": 0.6389776357827476,
+     "p95Ms": 2970
+    },
+    {
+     "key": "SR-SBC",
+     "requests": 621,
+     "confirmed": 6,
+     "winRate": 0.966183574879227,
+     "p95Ms": 2971
+    },
+    {
+     "key": "WR-ADI",
+     "requests": 624,
+     "confirmed": 7,
+     "winRate": 1.1217948717948718,
+     "p95Ms": 2982
+    },
+    {
+     "key": "WR-BCT",
+     "requests": 613,
+     "confirmed": 7,
+     "winRate": 1.1419249592169658,
+     "p95Ms": 3088
+    }
+   ],
+   "byTrain": [
+    {
+     "key": "16505",
+     "requests": 1691,
+     "confirmed": 19,
+     "winRate": 1.1235955056179776,
+     "p95Ms": 3015
+    },
+    {
+     "key": "12666",
+     "requests": 1690,
+     "confirmed": 19,
+     "winRate": 1.1242603550295858,
+     "p95Ms": 3120
+    },
+    {
+     "key": "13329",
+     "requests": 1675,
+     "confirmed": 26,
+     "winRate": 1.5522388059701493,
+     "p95Ms": 3035
+    },
+    {
+     "key": "12267",
+     "requests": 1667,
+     "confirmed": 8,
+     "winRate": 0.4799040191961607,
+     "p95Ms": 3064
+    },
+    {
+     "key": "21108",
+     "requests": 1655,
+     "confirmed": 19,
+     "winRate": 1.148036253776435,
+     "p95Ms": 2955
+    },
+    {
+     "key": "01493",
+     "requests": 1622,
+     "confirmed": 23,
+     "winRate": 1.4180024660912454,
+     "p95Ms": 3005
+    }
+   ],
+   "byLegSpan": [
+    {
+     "key": "1-2 legs (short hop)",
+     "requests": 1656,
+     "confirmed": 21,
+     "winRate": 1.2681159420289856,
+     "p95Ms": 2958
+    },
+    {
+     "key": "21-40 legs",
+     "requests": 1923,
+     "confirmed": 24,
+     "winRate": 1.24804992199688,
+     "p95Ms": 3064
+    },
+    {
+     "key": "3-8 legs",
+     "requests": 2865,
+     "confirmed": 26,
+     "winRate": 0.9075043630017453,
+     "p95Ms": 3055
+    },
+    {
+     "key": "41+ legs (end-to-end)",
+     "requests": 433,
+     "confirmed": 5,
+     "winRate": 1.1547344110854503,
+     "p95Ms": 3117
+    },
+    {
+     "key": "9-20 legs",
+     "requests": 3123,
+     "confirmed": 38,
+     "winRate": 1.2167787383925712,
+     "p95Ms": 2980
+    }
+   ],
+   "latencyHistogram": [
+    {
+     "upToMs": 1,
+     "count": 0
+    },
+    {
+     "upToMs": 2,
+     "count": 0
+    },
+    {
+     "upToMs": 5,
+     "count": 111
+    },
+    {
+     "upToMs": 10,
+     "count": 71
+    },
+    {
+     "upToMs": 25,
+     "count": 115
+    },
+    {
+     "upToMs": 50,
+     "count": 323
+    },
+    {
+     "upToMs": 100,
+     "count": 863
+    },
+    {
+     "upToMs": 250,
+     "count": 1661
+    },
+    {
+     "upToMs": 500,
+     "count": 1589
+    },
+    {
+     "upToMs": 1000,
+     "count": 1306
+    },
+    {
+     "upToMs": 2500,
+     "count": 2136
+    },
+    {
+     "upToMs": 5000,
+     "count": 1825
+    },
+    {
+     "upToMs": 10000,
+     "count": 0
+    },
+    {
+     "upToMs": 30000,
+     "count": 0
+    }
+   ],
+   "fairness": {
+    "winnersByArrivalDecile": [
+     13,
+     14,
+     18,
+     17,
+     16,
+     12,
+     5,
+     10,
+     6,
+     3
+    ],
+    "meanArrivalPercentileOfWinners": 40.4,
+    "shareFromEarliestTenth": 11.4,
+    "idealShareFromEarliestTenth": 10.0
+   }
+  },
+  "randomised-wide": {
+   "meta": {
+    "generatedAt": "2026-08-28T10:47:15+05:30",
+    "users": 10000,
+    "trains": 6,
+    "journeyDate": "2026-08-29",
+    "rampMs": 4000,
+    "durationMs": 6754,
+    "requestsPerSecond": 1480.4498079905306,
+    "dataSource": "datameet/railways open data (5,208 real trains)",
+    "scenario": "randomised-wide",
+    "description": "10,000 users \u00b7 6 trains \u00b7 randomised \u00b7 wave 128/250ms"
+   },
+   "summary": {
+    "total": 10000,
+    "confirmed": 120,
+    "waitlisted": 3428,
+    "failed": 6452,
+    "successRate": 1.2,
+    "overlapViolations": 0,
+    "duplicatePnrs": 0
+   },
+   "latency": {
+    "arm": {
+     "p50": 566,
+     "p90": 2635,
+     "p95": 3058,
+     "p99": 3594,
+     "max": 4351,
+     "min": 1,
+     "avg": 1106
+    },
+    "book": {
+     "p50": 533,
+     "p90": 2674,
+     "p95": 3289,
+     "p99": 4081,
+     "max": 5868,
+     "min": 2,
+     "avg": 1040
+    },
+    "total": {
+     "p50": 2200,
+     "p90": 3787,
+     "p95": 4090,
+     "p99": 5274,
+     "max": 6145,
+     "min": 3,
+     "avg": 2127
+    }
+   },
+   "timeline": [
+    {
+     "tMs": 0,
+     "requests": 290,
+     "confirmed": 47,
+     "failed": 225,
+     "p95Ms": 3458
+    },
+    {
+     "tMs": 169,
+     "requests": 426,
+     "confirmed": 51,
+     "failed": 296,
+     "p95Ms": 4200
+    },
+    {
+     "tMs": 338,
+     "requests": 448,
+     "confirmed": 10,
+     "failed": 300,
+     "p95Ms": 4508
+    },
+    {
+     "tMs": 507,
+     "requests": 416,
+     "confirmed": 6,
+     "failed": 281,
+     "p95Ms": 5539
+    },
+    {
+     "tMs": 676,
+     "requests": 418,
+     "confirmed": 1,
+     "failed": 279,
+     "p95Ms": 5368
+    },
+    {
+     "tMs": 845,
+     "requests": 417,
+     "confirmed": 2,
+     "failed": 298,
+     "p95Ms": 3634
+    },
+    {
+     "tMs": 1014,
+     "requests": 397,
+     "confirmed": 1,
+     "failed": 267,
+     "p95Ms": 3498
+    },
+    {
+     "tMs": 1183,
+     "requests": 393,
+     "confirmed": 1,
+     "failed": 271,
+     "p95Ms": 3908
+    },
+    {
+     "tMs": 1352,
+     "requests": 429,
+     "confirmed": 1,
+     "failed": 276,
+     "p95Ms": 4739
+    },
+    {
+     "tMs": 1521,
+     "requests": 421,
+     "confirmed": 0,
+     "failed": 264,
+     "p95Ms": 4575
+    },
+    {
+     "tMs": 1690,
+     "requests": 381,
+     "confirmed": 0,
+     "failed": 242,
+     "p95Ms": 4435
+    },
+    {
+     "tMs": 1859,
+     "requests": 340,
+     "confirmed": 0,
+     "failed": 220,
+     "p95Ms": 4286
+    },
+    {
+     "tMs": 2028,
+     "requests": 512,
+     "confirmed": 0,
+     "failed": 334,
+     "p95Ms": 4033
+    },
+    {
+     "tMs": 2197,
+     "requests": 402,
+     "confirmed": 0,
+     "failed": 261,
+     "p95Ms": 3827
+    },
+    {
+     "tMs": 2366,
+     "requests": 424,
+     "confirmed": 0,
+     "failed": 276,
+     "p95Ms": 3709
+    },
+    {
+     "tMs": 2535,
+     "requests": 428,
+     "confirmed": 0,
+     "failed": 278,
+     "p95Ms": 4074
+    },
+    {
+     "tMs": 2704,
+     "requests": 420,
+     "confirmed": 0,
+     "failed": 262,
+     "p95Ms": 3856
+    },
+    {
+     "tMs": 2873,
+     "requests": 465,
+     "confirmed": 0,
+     "failed": 282,
+     "p95Ms": 3784
+    },
+    {
+     "tMs": 3042,
+     "requests": 419,
+     "confirmed": 0,
+     "failed": 273,
+     "p95Ms": 3665
+    },
+    {
+     "tMs": 3211,
+     "requests": 464,
+     "confirmed": 0,
+     "failed": 270,
+     "p95Ms": 3302
+    },
+    {
+     "tMs": 3380,
+     "requests": 446,
+     "confirmed": 0,
+     "failed": 267,
+     "p95Ms": 3099
+    },
+    {
+     "tMs": 3549,
+     "requests": 405,
+     "confirmed": 0,
+     "failed": 216,
+     "p95Ms": 3046
+    },
+    {
+     "tMs": 3718,
+     "requests": 412,
+     "confirmed": 0,
+     "failed": 245,
+     "p95Ms": 2758
+    },
+    {
+     "tMs": 3887,
+     "requests": 379,
+     "confirmed": 0,
+     "failed": 237,
+     "p95Ms": 2614
+    },
+    {
+     "tMs": 4056,
+     "requests": 48,
+     "confirmed": 0,
+     "failed": 32,
+     "p95Ms": 2457
+    },
+    {
+     "tMs": 4225,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4394,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4563,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4732,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 4901,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5070,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5239,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5408,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5577,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5746,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 5915,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6084,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6253,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6422,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    },
+    {
+     "tMs": 6591,
+     "requests": 0,
+     "confirmed": 0,
+     "failed": 0,
+     "p95Ms": 0
+    }
+   ],
+   "failures": [
+    {
+     "class": "backpressure",
+     "count": 6452,
+     "pct": 64.52
+    }
+   ],
+   "byOffice": [
+    {
+     "key": "CR-CSMT",
+     "requests": 641,
+     "confirmed": 7,
+     "winRate": 1.0920436817472698,
+     "p95Ms": 4134
+    },
+    {
+     "key": "CR-PUNE",
+     "requests": 620,
+     "confirmed": 9,
+     "winRate": 1.4516129032258065,
+     "p95Ms": 4130
+    },
+    {
+     "key": "ECR-PNBE",
+     "requests": 637,
+     "confirmed": 6,
+     "winRate": 0.9419152276295133,
+     "p95Ms": 4200
+    },
+    {
+     "key": "ER-HWH",
+     "requests": 617,
+     "confirmed": 9,
+     "winRate": 1.4586709886547813,
+     "p95Ms": 3967
+    },
+    {
+     "key": "ER-SDAH",
+     "requests": 618,
+     "confirmed": 8,
+     "winRate": 1.2944983818770228,
+     "p95Ms": 4131
+    },
+    {
+     "key": "NCR-CNB",
+     "requests": 640,
+     "confirmed": 11,
+     "winRate": 1.7187500000000002,
+     "p95Ms": 4051
+    },
+    {
+     "key": "NER-GKP",
+     "requests": 591,
+     "confirmed": 8,
+     "winRate": 1.353637901861252,
+     "p95Ms": 4136
+    },
+    {
+     "key": "NR-LKO",
+     "requests": 642,
+     "confirmed": 10,
+     "winRate": 1.557632398753894,
+     "p95Ms": 4070
+    },
+    {
+     "key": "NR-NDLS",
+     "requests": 628,
+     "confirmed": 7,
+     "winRate": 1.1146496815286624,
+     "p95Ms": 3873
+    },
+    {
+     "key": "NWR-JP",
+     "requests": 609,
+     "confirmed": 2,
+     "winRate": 0.3284072249589491,
+     "p95Ms": 4019
+    },
+    {
+     "key": "SCR-SC",
+     "requests": 637,
+     "confirmed": 6,
+     "winRate": 0.9419152276295133,
+     "p95Ms": 4064
+    },
+    {
+     "key": "SER-TATA",
+     "requests": 636,
+     "confirmed": 9,
+     "winRate": 1.4150943396226416,
+     "p95Ms": 4019
+    },
+    {
+     "key": "SR-MAS",
+     "requests": 626,
+     "confirmed": 7,
+     "winRate": 1.1182108626198082,
+     "p95Ms": 4202
+    },
+    {
+     "key": "SR-SBC",
+     "requests": 621,
+     "confirmed": 6,
+     "winRate": 0.966183574879227,
+     "p95Ms": 4144
+    },
+    {
+     "key": "WR-ADI",
+     "requests": 624,
+     "confirmed": 5,
+     "winRate": 0.8012820512820512,
+     "p95Ms": 4007
+    },
+    {
+     "key": "WR-BCT",
+     "requests": 613,
+     "confirmed": 10,
+     "winRate": 1.631321370309951,
+     "p95Ms": 4108
+    }
+   ],
+   "byTrain": [
+    {
+     "key": "16505",
+     "requests": 1691,
+     "confirmed": 19,
+     "winRate": 1.1235955056179776,
+     "p95Ms": 4022
+    },
+    {
+     "key": "12666",
+     "requests": 1690,
+     "confirmed": 19,
+     "winRate": 1.1242603550295858,
+     "p95Ms": 3996
+    },
+    {
+     "key": "13329",
+     "requests": 1675,
+     "confirmed": 29,
+     "winRate": 1.7313432835820894,
+     "p95Ms": 3967
+    },
+    {
+     "key": "12267",
+     "requests": 1667,
+     "confirmed": 8,
+     "winRate": 0.4799040191961607,
+     "p95Ms": 3954
+    },
+    {
+     "key": "21108",
+     "requests": 1655,
+     "confirmed": 22,
+     "winRate": 1.3293051359516617,
+     "p95Ms": 4838
+    },
+    {
+     "key": "01493",
+     "requests": 1622,
+     "confirmed": 23,
+     "winRate": 1.4180024660912454,
+     "p95Ms": 4064
+    }
+   ],
+   "byLegSpan": [
+    {
+     "key": "1-2 legs (short hop)",
+     "requests": 1656,
+     "confirmed": 22,
+     "winRate": 1.328502415458937,
+     "p95Ms": 4085
+    },
+    {
+     "key": "21-40 legs",
+     "requests": 1923,
+     "confirmed": 31,
+     "winRate": 1.6120644825793031,
+     "p95Ms": 4081
+    },
+    {
+     "key": "3-8 legs",
+     "requests": 2865,
+     "confirmed": 29,
+     "winRate": 1.0122164048865618,
+     "p95Ms": 4068
+    },
+    {
+     "key": "41+ legs (end-to-end)",
+     "requests": 433,
+     "confirmed": 4,
+     "winRate": 0.9237875288683602,
+     "p95Ms": 4006
+    },
+    {
+     "key": "9-20 legs",
+     "requests": 3123,
+     "confirmed": 34,
+     "winRate": 1.0886967659301952,
+     "p95Ms": 4108
+    }
+   ],
+   "latencyHistogram": [
+    {
+     "upToMs": 1,
+     "count": 0
+    },
+    {
+     "upToMs": 2,
+     "count": 0
+    },
+    {
+     "upToMs": 5,
+     "count": 25
+    },
+    {
+     "upToMs": 10,
+     "count": 39
+    },
+    {
+     "upToMs": 25,
+     "count": 25
+    },
+    {
+     "upToMs": 50,
+     "count": 46
+    },
+    {
+     "upToMs": 100,
+     "count": 159
+    },
+    {
+     "upToMs": 250,
+     "count": 371
+    },
+    {
+     "upToMs": 500,
+     "count": 603
+    },
+    {
+     "upToMs": 1000,
+     "count": 1142
+    },
+    {
+     "upToMs": 2500,
+     "count": 3368
+    },
+    {
+     "upToMs": 5000,
+     "count": 4088
+    },
+    {
+     "upToMs": 10000,
+     "count": 134
+    },
+    {
+     "upToMs": 30000,
+     "count": 0
+    }
+   ],
+   "fairness": {
+    "winnersByArrivalDecile": [
+     103,
+     12,
+     3,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "meanArrivalPercentileOfWinners": 6.3,
+    "shareFromEarliestTenth": 85.8,
+    "idealShareFromEarliestTenth": 10.0
+   }
+  }
+ }
+}

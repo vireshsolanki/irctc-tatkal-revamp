@@ -1,0 +1,509 @@
+{
+ "number": "12014",
+ "name": "Amritsar-NewDelhi Shatabdi",
+ "from_code": "ASR",
+ "to_code": "ANDI",
+ "zone": "NR",
+ "distance_km": 448,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "ASR",
+   "name": "AMRITSAR JN",
+   "sequence": 1,
+   "time": "05:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MOW",
+   "name": "MANANWALA",
+   "sequence": 2,
+   "time": "05:09",
+   "day_offset": 1
+  },
+  {
+   "code": "JNL",
+   "name": "JANDIALA",
+   "sequence": 3,
+   "time": "05:13",
+   "day_offset": 1
+  },
+  {
+   "code": "TRA",
+   "name": "TANGRA",
+   "sequence": 4,
+   "time": "05:17",
+   "day_offset": 1
+  },
+  {
+   "code": "BTR",
+   "name": "BUTARI",
+   "sequence": 5,
+   "time": "05:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BBKR",
+   "name": "BABA BAKALARAYA",
+   "sequence": 6,
+   "time": "05:25",
+   "day_offset": 1
+  },
+  {
+   "code": "BEAS",
+   "name": "BEAS",
+   "sequence": 7,
+   "time": "05:30",
+   "day_offset": 1
+  },
+  {
+   "code": "DIW",
+   "name": "DHILWAN",
+   "sequence": 8,
+   "time": "05:35",
+   "day_offset": 1
+  },
+  {
+   "code": "HMR",
+   "name": "HAMIRA",
+   "sequence": 9,
+   "time": "05:44",
+   "day_offset": 1
+  },
+  {
+   "code": "KRE",
+   "name": "KARTARPUR",
+   "sequence": 10,
+   "time": "05:50",
+   "day_offset": 1
+  },
+  {
+   "code": "SRX",
+   "name": "SURA NUSSI",
+   "sequence": 11,
+   "time": "05:57",
+   "day_offset": 1
+  },
+  {
+   "code": "JUC",
+   "name": "JALANDHAR CITY",
+   "sequence": 12,
+   "time": "06:06",
+   "day_offset": 1
+  },
+  {
+   "code": "JRC",
+   "name": "JALANDHAR CANT",
+   "sequence": 13,
+   "time": "06:09",
+   "day_offset": 1
+  },
+  {
+   "code": "CEU",
+   "name": "CHIHERU",
+   "sequence": 14,
+   "time": "06:16",
+   "day_offset": 1
+  },
+  {
+   "code": "PGW",
+   "name": "PHAGWARA JN",
+   "sequence": 15,
+   "time": "06:23",
+   "day_offset": 1
+  },
+  {
+   "code": "MLIH",
+   "name": "MAULI HALT",
+   "sequence": 16,
+   "time": "06:27",
+   "day_offset": 1
+  },
+  {
+   "code": "BTTN",
+   "name": "BHATIAN",
+   "sequence": 17,
+   "time": "06:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GRY",
+   "name": "GORAYA",
+   "sequence": 18,
+   "time": "06:44",
+   "day_offset": 1
+  },
+  {
+   "code": "PHR",
+   "name": "PHILLAUR JN",
+   "sequence": 19,
+   "time": "06:57",
+   "day_offset": 1
+  },
+  {
+   "code": "LDW",
+   "name": "LADHOWAL",
+   "sequence": 20,
+   "time": "06:58",
+   "day_offset": 1
+  },
+  {
+   "code": "LDH",
+   "name": "LUDHIANA JN",
+   "sequence": 21,
+   "time": "07:03",
+   "day_offset": 1
+  },
+  {
+   "code": "DDL",
+   "name": "DHANDARI KALAN",
+   "sequence": 22,
+   "time": "07:09",
+   "day_offset": 1
+  },
+  {
+   "code": "SNL",
+   "name": "SANAHWAL",
+   "sequence": 23,
+   "time": "07:14",
+   "day_offset": 1
+  },
+  {
+   "code": "DOA",
+   "name": "DORAHA",
+   "sequence": 24,
+   "time": "07:20",
+   "day_offset": 1
+  },
+  {
+   "code": "CHA",
+   "name": "CHAWAPALL",
+   "sequence": 25,
+   "time": "07:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KNN",
+   "name": "KHANNA",
+   "sequence": 26,
+   "time": "07:35",
+   "day_offset": 1
+  },
+  {
+   "code": "GVG",
+   "name": "GOVINDGARH",
+   "sequence": 27,
+   "time": "07:41",
+   "day_offset": 1
+  },
+  {
+   "code": "SIR",
+   "name": "SIRHIND JN",
+   "sequence": 28,
+   "time": "07:49",
+   "day_offset": 1
+  },
+  {
+   "code": "SDY",
+   "name": "SADHOO GARH",
+   "sequence": 29,
+   "time": "07:57",
+   "day_offset": 1
+  },
+  {
+   "code": "SBJ",
+   "name": "SARAI BANJARA",
+   "sequence": 30,
+   "time": "08:02",
+   "day_offset": 1
+  },
+  {
+   "code": "RPJ",
+   "name": "RAJPURA JN",
+   "sequence": 31,
+   "time": "08:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SMU",
+   "name": "SAMBHU",
+   "sequence": 32,
+   "time": "08:19",
+   "day_offset": 1
+  },
+  {
+   "code": "UBC",
+   "name": "AMBALA CITY",
+   "sequence": 33,
+   "time": "08:26",
+   "day_offset": 1
+  },
+  {
+   "code": "UMB",
+   "name": "AMBALA CANT JN",
+   "sequence": 34,
+   "time": "08:33",
+   "day_offset": 1
+  },
+  {
+   "code": "MOY",
+   "name": "MOHRI",
+   "sequence": 35,
+   "time": "08:41",
+   "day_offset": 1
+  },
+  {
+   "code": "SHDM",
+   "name": "SHAHBAD MARKNDA",
+   "sequence": 36,
+   "time": "08:49",
+   "day_offset": 1
+  },
+  {
+   "code": "DHMZ",
+   "name": "DHOLA MAZRA",
+   "sequence": 37,
+   "time": "08:54",
+   "day_offset": 1
+  },
+  {
+   "code": "DPP",
+   "name": "DHIRPUR",
+   "sequence": 38,
+   "time": "08:58",
+   "day_offset": 1
+  },
+  {
+   "code": "DHKR",
+   "name": "DHODA KHEDI",
+   "sequence": 39,
+   "time": "09:03",
+   "day_offset": 1
+  },
+  {
+   "code": "KKDE",
+   "name": "KURUKSHETRA JN",
+   "sequence": 40,
+   "time": "09:07",
+   "day_offset": 1
+  },
+  {
+   "code": "AMIN",
+   "name": "AMIN",
+   "sequence": 41,
+   "time": "09:14",
+   "day_offset": 1
+  },
+  {
+   "code": "NLKR",
+   "name": "NILOKHERI",
+   "sequence": 42,
+   "time": "09:21",
+   "day_offset": 1
+  },
+  {
+   "code": "TRR",
+   "name": "TARAORI",
+   "sequence": 43,
+   "time": "09:25",
+   "day_offset": 1
+  },
+  {
+   "code": "BZK",
+   "name": "BHAINI KHURD",
+   "sequence": 44,
+   "time": "09:29",
+   "day_offset": 1
+  },
+  {
+   "code": "KUN",
+   "name": "KARNAL",
+   "sequence": 45,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "BZJT",
+   "name": "BAZIDA JATAN",
+   "sequence": 46,
+   "time": "09:43",
+   "day_offset": 1
+  },
+  {
+   "code": "GRA",
+   "name": "GHARAUNDA",
+   "sequence": 47,
+   "time": "09:49",
+   "day_offset": 1
+  },
+  {
+   "code": "KFU",
+   "name": "KOHAND",
+   "sequence": 48,
+   "time": "09:53",
+   "day_offset": 1
+  },
+  {
+   "code": "BBDE",
+   "name": "BABARPUR",
+   "sequence": 49,
+   "time": "09:58",
+   "day_offset": 1
+  },
+  {
+   "code": "PNP",
+   "name": "PANIPAT JN",
+   "sequence": 50,
+   "time": "10:03",
+   "day_offset": 1
+  },
+  {
+   "code": "DWNA",
+   "name": "DIWANA",
+   "sequence": 51,
+   "time": "10:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SMK",
+   "name": "SAMALKHA",
+   "sequence": 52,
+   "time": "10:17",
+   "day_offset": 1
+  },
+  {
+   "code": "BDMJ",
+   "name": "BHODWAL MAJRI",
+   "sequence": 53,
+   "time": "10:22",
+   "day_offset": 1
+  },
+  {
+   "code": "GNU",
+   "name": "GANAUR",
+   "sequence": 54,
+   "time": "10:27",
+   "day_offset": 1
+  },
+  {
+   "code": "RUG",
+   "name": "RAJLU GARHI",
+   "sequence": 55,
+   "time": "10:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SLKN",
+   "name": "SANDAL KALAN",
+   "sequence": 56,
+   "time": "10:34",
+   "day_offset": 1
+  },
+  {
+   "code": "SNP",
+   "name": "SONIPAT",
+   "sequence": 57,
+   "time": "10:40",
+   "day_offset": 1
+  },
+  {
+   "code": "HNN",
+   "name": "HARANA KALAN",
+   "sequence": 58,
+   "time": "10:45",
+   "day_offset": 1
+  },
+  {
+   "code": "RDDE",
+   "name": "RATHDHANA",
+   "sequence": 59,
+   "time": "10:49",
+   "day_offset": 1
+  },
+  {
+   "code": "NUR",
+   "name": "NARELA",
+   "sequence": 60,
+   "time": "10:55",
+   "day_offset": 1
+  },
+  {
+   "code": "HUK",
+   "name": "HOLAMBI KALAN",
+   "sequence": 61,
+   "time": "10:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KHKN",
+   "name": "KHERA KALAN",
+   "sequence": 62,
+   "time": "11:02",
+   "day_offset": 1
+  },
+  {
+   "code": "BHD",
+   "name": "BADLI",
+   "sequence": 63,
+   "time": "11:05",
+   "day_offset": 1
+  },
+  {
+   "code": "ANDI",
+   "name": "ADARSH NAGAR DELHI",
+   "sequence": 64,
+   "time": "11:08",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "1A",
+   "fare": 1456,
+   "coaches": [
+    {
+     "id": "1A1",
+     "berths": 18
+    }
+   ]
+  },
+  {
+   "code": "CC",
+   "fare": 523,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

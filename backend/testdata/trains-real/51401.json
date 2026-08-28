@@ -1,0 +1,312 @@
+{
+ "number": "51401",
+ "name": "Pune Manmad Passenger(Via Daund)",
+ "from_code": "PUNE",
+ "to_code": "MMR",
+ "zone": "CR",
+ "distance_km": 313,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "PUNE",
+   "name": "PUNE JN",
+   "sequence": 1,
+   "time": "00:30",
+   "day_offset": 1
+  },
+  {
+   "code": "GPRW",
+   "name": "GHORPURI WEST",
+   "sequence": 2,
+   "time": "00:34",
+   "day_offset": 1
+  },
+  {
+   "code": "HDP",
+   "name": "HADAPSAR",
+   "sequence": 3,
+   "time": "00:42",
+   "day_offset": 1
+  },
+  {
+   "code": "MJBK",
+   "name": "MANJARI BUDRUK",
+   "sequence": 4,
+   "time": "00:48",
+   "day_offset": 1
+  },
+  {
+   "code": "LONI",
+   "name": "LONI",
+   "sequence": 5,
+   "time": "00:57",
+   "day_offset": 1
+  },
+  {
+   "code": "URI",
+   "name": "URULI",
+   "sequence": 6,
+   "time": "01:10",
+   "day_offset": 1
+  },
+  {
+   "code": "YT",
+   "name": "YEVAT",
+   "sequence": 7,
+   "time": "01:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KTT",
+   "name": "KHUTBAV",
+   "sequence": 8,
+   "time": "01:33",
+   "day_offset": 1
+  },
+  {
+   "code": "KDG",
+   "name": "KEDGAON",
+   "sequence": 9,
+   "time": "01:45",
+   "day_offset": 1
+  },
+  {
+   "code": "KDTN",
+   "name": "KADETHAN",
+   "sequence": 10,
+   "time": "01:54",
+   "day_offset": 1
+  },
+  {
+   "code": "PAA",
+   "name": "PATAS",
+   "sequence": 11,
+   "time": "02:00",
+   "day_offset": 1
+  },
+  {
+   "code": "DD",
+   "name": "DAUND JN",
+   "sequence": 12,
+   "time": "02:50",
+   "day_offset": 1
+  },
+  {
+   "code": "KSTH",
+   "name": "KASHTI",
+   "sequence": 13,
+   "time": "03:07",
+   "day_offset": 1
+  },
+  {
+   "code": "SGND",
+   "name": "SHRIGONDA ROAD",
+   "sequence": 14,
+   "time": "03:20",
+   "day_offset": 1
+  },
+  {
+   "code": "BWD",
+   "name": "BELVANDI",
+   "sequence": 15,
+   "time": "03:45",
+   "day_offset": 1
+  },
+  {
+   "code": "VPR",
+   "name": "VISAPUR",
+   "sequence": 16,
+   "time": "04:00",
+   "day_offset": 1
+  },
+  {
+   "code": "RNJD",
+   "name": "RANJANGAON RD",
+   "sequence": 17,
+   "time": "04:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SRL",
+   "name": "SAROLA",
+   "sequence": 18,
+   "time": "04:25",
+   "day_offset": 1
+  },
+  {
+   "code": "AKR",
+   "name": "AKOLNER",
+   "sequence": 19,
+   "time": "04:40",
+   "day_offset": 1
+  },
+  {
+   "code": "ANG",
+   "name": "AHMADNAGAR",
+   "sequence": 20,
+   "time": "05:10",
+   "day_offset": 1
+  },
+  {
+   "code": "VL",
+   "name": "VILAD",
+   "sequence": 21,
+   "time": "05:30",
+   "day_offset": 1
+  },
+  {
+   "code": "VBR",
+   "name": "VAMBORI",
+   "sequence": 22,
+   "time": "05:45",
+   "day_offset": 1
+  },
+  {
+   "code": "RRI",
+   "name": "RAHURI",
+   "sequence": 23,
+   "time": "06:00",
+   "day_offset": 1
+  },
+  {
+   "code": "TKMY",
+   "name": "TAKLIMIYA",
+   "sequence": 24,
+   "time": "06:06",
+   "day_offset": 1
+  },
+  {
+   "code": "PDGN",
+   "name": "PADHEGAON",
+   "sequence": 25,
+   "time": "06:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NPW",
+   "name": "NIPANI VADGAON",
+   "sequence": 26,
+   "time": "06:22",
+   "day_offset": 1
+  },
+  {
+   "code": "BAP",
+   "name": "BELAPUR",
+   "sequence": 27,
+   "time": "07:10",
+   "day_offset": 1
+  },
+  {
+   "code": "CIT",
+   "name": "CHITALI",
+   "sequence": 28,
+   "time": "07:25",
+   "day_offset": 1
+  },
+  {
+   "code": "PB",
+   "name": "PUNTAMBA",
+   "sequence": 29,
+   "time": "07:35",
+   "day_offset": 1
+  },
+  {
+   "code": "KNGN",
+   "name": "KANHEGAON",
+   "sequence": 30,
+   "time": "07:45",
+   "day_offset": 1
+  },
+  {
+   "code": "SNVR",
+   "name": "SANVATSAR",
+   "sequence": 31,
+   "time": "07:54",
+   "day_offset": 1
+  },
+  {
+   "code": "KPG",
+   "name": "KOPARGAON",
+   "sequence": 32,
+   "time": "08:25",
+   "day_offset": 1
+  },
+  {
+   "code": "YL",
+   "name": "YEOLA",
+   "sequence": 33,
+   "time": "08:40",
+   "day_offset": 1
+  },
+  {
+   "code": "ANK",
+   "name": "ANKAI",
+   "sequence": 34,
+   "time": "09:00",
+   "day_offset": 1
+  },
+  {
+   "code": "MMR",
+   "name": "MANMAD JN",
+   "sequence": 35,
+   "time": "09:50",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 162,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  }
+ ]
+}

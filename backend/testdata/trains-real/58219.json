@@ -1,0 +1,280 @@
+{
+ "number": "58219",
+ "name": "Bilaspur Chirmiri Passenger",
+ "from_code": "BSP",
+ "to_code": "CHRM",
+ "zone": "SECR",
+ "distance_km": 238,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BSP",
+   "name": "BILASPUR JN",
+   "sequence": 1,
+   "time": "23:10",
+   "day_offset": 1
+  },
+  {
+   "code": "USL",
+   "name": "USALAPUR",
+   "sequence": 2,
+   "time": "23:33",
+   "day_offset": 1
+  },
+  {
+   "code": "GTK",
+   "name": "GHUTKU",
+   "sequence": 3,
+   "time": "23:40",
+   "day_offset": 1
+  },
+  {
+   "code": "KLTR",
+   "name": "KALMITAR",
+   "sequence": 4,
+   "time": "23:49",
+   "day_offset": 1
+  },
+  {
+   "code": "KGB",
+   "name": "KARGI ROAD",
+   "sequence": 5,
+   "time": "00:05",
+   "day_offset": 2
+  },
+  {
+   "code": "SLKR",
+   "name": "SALKAROAD",
+   "sequence": 6,
+   "time": "00:12",
+   "day_offset": 2
+  },
+  {
+   "code": "BIG",
+   "name": "BELGAHNA",
+   "sequence": 7,
+   "time": "00:25",
+   "day_offset": 2
+  },
+  {
+   "code": "TGQ",
+   "name": "TENGANMADA",
+   "sequence": 8,
+   "time": "00:35",
+   "day_offset": 2
+  },
+  {
+   "code": "KGS",
+   "name": "KHONGSARA",
+   "sequence": 9,
+   "time": "00:45",
+   "day_offset": 2
+  },
+  {
+   "code": "BHTK",
+   "name": "BHANWAR TONK",
+   "sequence": 10,
+   "time": "01:05",
+   "day_offset": 2
+  },
+  {
+   "code": "KOI",
+   "name": "KHODRI",
+   "sequence": 11,
+   "time": "01:27",
+   "day_offset": 2
+  },
+  {
+   "code": "SBRA",
+   "name": "SARBAHARA",
+   "sequence": 12,
+   "time": "01:37",
+   "day_offset": 2
+  },
+  {
+   "code": "PND",
+   "name": "PENDRA ROAD",
+   "sequence": 13,
+   "time": "01:55",
+   "day_offset": 2
+  },
+  {
+   "code": "HRB",
+   "name": "HARRI",
+   "sequence": 14,
+   "time": "02:02",
+   "day_offset": 2
+  },
+  {
+   "code": "VKR",
+   "name": "VENKATNAGRA",
+   "sequence": 15,
+   "time": "02:15",
+   "day_offset": 2
+  },
+  {
+   "code": "NIQ",
+   "name": "NIGAURA",
+   "sequence": 16,
+   "time": "02:25",
+   "day_offset": 2
+  },
+  {
+   "code": "JTI",
+   "name": "JAITHARI",
+   "sequence": 17,
+   "time": "02:40",
+   "day_offset": 2
+  },
+  {
+   "code": "CLF",
+   "name": "CHHULHA",
+   "sequence": 18,
+   "time": "03:00",
+   "day_offset": 2
+  },
+  {
+   "code": "APR",
+   "name": "ANUPPUR JN",
+   "sequence": 19,
+   "time": "04:00",
+   "day_offset": 2
+  },
+  {
+   "code": "MZH",
+   "name": "MAUHARI",
+   "sequence": 20,
+   "time": "04:12",
+   "day_offset": 2
+  },
+  {
+   "code": "DRSN",
+   "name": "DHURWASIN",
+   "sequence": 21,
+   "time": "04:21",
+   "day_offset": 2
+  },
+  {
+   "code": "HRV",
+   "name": "HARRAD",
+   "sequence": 22,
+   "time": "04:30",
+   "day_offset": 2
+  },
+  {
+   "code": "KTMA",
+   "name": "KOTMA",
+   "sequence": 23,
+   "time": "04:40",
+   "day_offset": 2
+  },
+  {
+   "code": "BATL",
+   "name": "BAIHATOLA",
+   "sequence": 24,
+   "time": "04:55",
+   "day_offset": 2
+  },
+  {
+   "code": "BJRI",
+   "name": "BIJURI",
+   "sequence": 25,
+   "time": "05:45",
+   "day_offset": 2
+  },
+  {
+   "code": "BRND",
+   "name": "BORIDAND",
+   "sequence": 26,
+   "time": "06:00",
+   "day_offset": 2
+  },
+  {
+   "code": "MDGR",
+   "name": "Manendragarh",
+   "sequence": 27,
+   "time": "06:30",
+   "day_offset": 2
+  },
+  {
+   "code": "PRDL",
+   "name": "Paradol",
+   "sequence": 28,
+   "time": "06:55",
+   "day_offset": 2
+  },
+  {
+   "code": "CHRM",
+   "name": "Chirmiri",
+   "sequence": 29,
+   "time": "08:05",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 72
+    },
+    {
+     "id": "SL2",
+     "berths": 72
+    },
+    {
+     "id": "SL3",
+     "berths": 72
+    },
+    {
+     "id": "SL4",
+     "berths": 72
+    },
+    {
+     "id": "SL5",
+     "berths": 72
+    },
+    {
+     "id": "SL6",
+     "berths": 72
+    },
+    {
+     "id": "SL7",
+     "berths": 72
+    },
+    {
+     "id": "SL8",
+     "berths": 72
+    },
+    {
+     "id": "SL9",
+     "berths": 72
+    },
+    {
+     "id": "SL10",
+     "berths": 72
+    }
+   ]
+  },
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 26
+    }
+   ]
+  }
+ ]
+}

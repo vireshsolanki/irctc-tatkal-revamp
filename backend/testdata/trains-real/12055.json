@@ -1,0 +1,387 @@
+{
+ "number": "12055",
+ "name": "Dehradun Jan Shatabdi Express",
+ "from_code": "NDLS",
+ "to_code": "DDN",
+ "zone": "NR",
+ "distance_km": 303,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "NDLS",
+   "name": "NEW DELHI",
+   "sequence": 1,
+   "time": "15:15",
+   "day_offset": 1
+  },
+  {
+   "code": "CSB",
+   "name": "SHIVAJI BRIDGE",
+   "sequence": 2,
+   "time": "15:16",
+   "day_offset": 1
+  },
+  {
+   "code": "TKJ",
+   "name": "TILAK BRIDGE",
+   "sequence": 3,
+   "time": "15:18",
+   "day_offset": 1
+  },
+  {
+   "code": "ANVR",
+   "name": "ANAND VIHAR",
+   "sequence": 4,
+   "time": "15:31",
+   "day_offset": 1
+  },
+  {
+   "code": "ANVT",
+   "name": "ANAND VIHAR TRM",
+   "sequence": 5,
+   "time": "15:32",
+   "day_offset": 1
+  },
+  {
+   "code": "CNJ",
+   "name": "CHANDER NAGAR",
+   "sequence": 6,
+   "time": "15:34",
+   "day_offset": 1
+  },
+  {
+   "code": "SBB",
+   "name": "SAHIBABAD",
+   "sequence": 7,
+   "time": "15:39",
+   "day_offset": 1
+  },
+  {
+   "code": "GZB",
+   "name": "GHAZIABAD",
+   "sequence": 8,
+   "time": "15:48",
+   "day_offset": 1
+  },
+  {
+   "code": "GZN",
+   "name": "NEW GHAZIABAD",
+   "sequence": 9,
+   "time": "15:53",
+   "day_offset": 1
+  },
+  {
+   "code": "GUH",
+   "name": "GULDHAR",
+   "sequence": 10,
+   "time": "15:56",
+   "day_offset": 1
+  },
+  {
+   "code": "MDNR",
+   "name": "MODINAGAR",
+   "sequence": 11,
+   "time": "16:11",
+   "day_offset": 1
+  },
+  {
+   "code": "MUZ",
+   "name": "MOHIUDDINPUR",
+   "sequence": 12,
+   "time": "16:17",
+   "day_offset": 1
+  },
+  {
+   "code": "PRTP",
+   "name": "PARTAPUR",
+   "sequence": 13,
+   "time": "16:21",
+   "day_offset": 1
+  },
+  {
+   "code": "MTC",
+   "name": "MEERUT CITY",
+   "sequence": 14,
+   "time": "16:28",
+   "day_offset": 1
+  },
+  {
+   "code": "MUT",
+   "name": "MEERUT CANT",
+   "sequence": 15,
+   "time": "16:31",
+   "day_offset": 1
+  },
+  {
+   "code": "PQY",
+   "name": "PABLI KHAS",
+   "sequence": 16,
+   "time": "16:35",
+   "day_offset": 1
+  },
+  {
+   "code": "DRLA",
+   "name": "DAURALA",
+   "sequence": 17,
+   "time": "16:39",
+   "day_offset": 1
+  },
+  {
+   "code": "SKF",
+   "name": "SAKHOTI TANDA",
+   "sequence": 18,
+   "time": "16:46",
+   "day_offset": 1
+  },
+  {
+   "code": "KAT",
+   "name": "KHATAULI",
+   "sequence": 19,
+   "time": "16:53",
+   "day_offset": 1
+  },
+  {
+   "code": "MSP",
+   "name": "MANSURPUR",
+   "sequence": 20,
+   "time": "16:59",
+   "day_offset": 1
+  },
+  {
+   "code": "JDW",
+   "name": "JARAUDA NARA",
+   "sequence": 21,
+   "time": "17:05",
+   "day_offset": 1
+  },
+  {
+   "code": "MOZ",
+   "name": "MUZAFFARNAGAR",
+   "sequence": 22,
+   "time": "17:10",
+   "day_offset": 1
+  },
+  {
+   "code": "BMHR",
+   "name": "BAMANHERI",
+   "sequence": 23,
+   "time": "17:15",
+   "day_offset": 1
+  },
+  {
+   "code": "RNA",
+   "name": "ROHANA KALAN",
+   "sequence": 24,
+   "time": "17:21",
+   "day_offset": 1
+  },
+  {
+   "code": "DBD",
+   "name": "DEOBAND",
+   "sequence": 25,
+   "time": "17:34",
+   "day_offset": 1
+  },
+  {
+   "code": "THJ",
+   "name": "TALHERI BUZURG",
+   "sequence": 26,
+   "time": "17:47",
+   "day_offset": 1
+  },
+  {
+   "code": "NGL",
+   "name": "NANGAL",
+   "sequence": 27,
+   "time": "17:57",
+   "day_offset": 1
+  },
+  {
+   "code": "TPZ",
+   "name": "TAPRI JN",
+   "sequence": 28,
+   "time": "18:13",
+   "day_offset": 1
+  },
+  {
+   "code": "BAE",
+   "name": "BALIAKHERI",
+   "sequence": 29,
+   "time": "18:20",
+   "day_offset": 1
+  },
+  {
+   "code": "SNKE",
+   "name": "SUNEHTI KHARKHARI",
+   "sequence": 30,
+   "time": "18:24",
+   "day_offset": 1
+  },
+  {
+   "code": "CDL",
+   "name": "CHODIALA",
+   "sequence": 31,
+   "time": "18:29",
+   "day_offset": 1
+  },
+  {
+   "code": "IQB",
+   "name": "IQBALPUR",
+   "sequence": 32,
+   "time": "18:35",
+   "day_offset": 1
+  },
+  {
+   "code": "RK",
+   "name": "ROORKEE",
+   "sequence": 33,
+   "time": "18:43",
+   "day_offset": 1
+  },
+  {
+   "code": "DNRA",
+   "name": "DHANDHERA",
+   "sequence": 34,
+   "time": "18:46",
+   "day_offset": 1
+  },
+  {
+   "code": "LDR",
+   "name": "LANDAURA",
+   "sequence": 35,
+   "time": "18:52",
+   "day_offset": 1
+  },
+  {
+   "code": "DSNI",
+   "name": "DAUSNI",
+   "sequence": 36,
+   "time": "18:58",
+   "day_offset": 1
+  },
+  {
+   "code": "LRJ",
+   "name": "LAKSAR JN",
+   "sequence": 37,
+   "time": "19:04",
+   "day_offset": 1
+  },
+  {
+   "code": "ATMO",
+   "name": "AITHAL",
+   "sequence": 38,
+   "time": "19:13",
+   "day_offset": 1
+  },
+  {
+   "code": "PRI",
+   "name": "PATHRI",
+   "sequence": 39,
+   "time": "19:20",
+   "day_offset": 1
+  },
+  {
+   "code": "IKK",
+   "name": "IKKAR",
+   "sequence": 40,
+   "time": "19:25",
+   "day_offset": 1
+  },
+  {
+   "code": "JWP",
+   "name": "JWALAPUR",
+   "sequence": 41,
+   "time": "19:30",
+   "day_offset": 1
+  },
+  {
+   "code": "HW",
+   "name": "HARIDWAR JN",
+   "sequence": 42,
+   "time": "19:35",
+   "day_offset": 1
+  },
+  {
+   "code": "MOTC",
+   "name": "MOTICHUR",
+   "sequence": 43,
+   "time": "19:43",
+   "day_offset": 1
+  },
+  {
+   "code": "RWL",
+   "name": "RAIWALA",
+   "sequence": 44,
+   "time": "19:56",
+   "day_offset": 1
+  },
+  {
+   "code": "QSR",
+   "name": "KANSRAO",
+   "sequence": 45,
+   "time": "20:16",
+   "day_offset": 1
+  },
+  {
+   "code": "DWO",
+   "name": "DOIWALA",
+   "sequence": 46,
+   "time": "20:34",
+   "day_offset": 1
+  },
+  {
+   "code": "HRW",
+   "name": "HARRAWALA",
+   "sequence": 47,
+   "time": "20:54",
+   "day_offset": 1
+  },
+  {
+   "code": "DDN",
+   "name": "DEHRADUN",
+   "sequence": 48,
+   "time": "21:10",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

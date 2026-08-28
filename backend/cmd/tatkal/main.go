@@ -120,19 +120,26 @@ func main() {
 	if err != nil {
 		log.Fatalf("create revamp service: %v", err)
 	}
-	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, api.AppOptions{
+	apiOptions := api.AppOptions{
 		AdminKey:      getenv("TATKAL_ADMIN_KEY", ""),
-		Wallet:        wallet,
 		Auth:          authService,
 		AllowedOrigin: getenv("CORS_ALLOWED_ORIGIN", ""),
-	})
+	}
+	// Assign only when non-nil. Wallet is an interface field, so writing a nil
+	// *WalletService into it yields a non-nil interface holding a nil pointer —
+	// every `if wallet != nil` guard downstream then passes and the first method
+	// call panics. This crashed every booking when DATABASE_URL was unset.
+	if wallet != nil {
+		apiOptions.Wallet = wallet
+	}
+	app, err := api.NewApp(revamp, registry, metricsRegistry, tokenService, apiOptions)
 	if err != nil {
 		log.Fatalf("create API app: %v", err)
 	}
 
 	// Frontend-facing /api/* gateway (contract.ts surface). The auth agent's
 	// SessionProvider slots in via gatewaypkg.Config when the auth plane lands.
-	frontendGateway, err := gatewaypkg.New(gatewaypkg.Config{
+	gatewayConfig := gatewaypkg.Config{
 		Registry:       registry,
 		Revamp:         revamp,
 		Metrics:        metricsRegistry,
@@ -140,10 +147,13 @@ func main() {
 		Trains:         trains,
 		AppOrigin:      getenv("P10_APP_ORIGIN", ""),
 		Auth:           authService,
-		Wallet:         wallet,
 		WindowFeedPath: getenv("TATKAL_WINDOW_FEED_FILE", filepath.Join(filepath.Dir(*seedDir), "windows", "tatkal-window-feed.json")),
 		DemoMode:       strings.EqualFold(getenv("TATKAL_HACKATHON_MODE", "false"), "true"),
-	})
+	}
+	if wallet != nil { // see the typed-nil note above
+		gatewayConfig.Wallet = wallet
+	}
+	frontendGateway, err := gatewaypkg.New(gatewayConfig)
 	if err != nil {
 		log.Fatalf("create frontend gateway: %v", err)
 	}

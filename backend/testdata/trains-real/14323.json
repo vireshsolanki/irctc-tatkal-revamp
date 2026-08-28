@@ -1,0 +1,177 @@
+{
+ "number": "14323",
+ "name": "New Delhi-Rohtak Express",
+ "from_code": "NDLS",
+ "to_code": "ROK",
+ "zone": "NR",
+ "distance_km": 72,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "NDLS",
+   "name": "NEW DELHI",
+   "sequence": 1,
+   "time": "10:35",
+   "day_offset": 1
+  },
+  {
+   "code": "DSB",
+   "name": "DELHI SADAR BAZAR",
+   "sequence": 2,
+   "time": "10:41",
+   "day_offset": 1
+  },
+  {
+   "code": "DKZ",
+   "name": "DELHI KISHANGANJ",
+   "sequence": 3,
+   "time": "10:55",
+   "day_offset": 1
+  },
+  {
+   "code": "DEE",
+   "name": "DELHI SARAI ROHILLA",
+   "sequence": 4,
+   "time": "10:59",
+   "day_offset": 1
+  },
+  {
+   "code": "DBSI",
+   "name": "DAYA BASTI",
+   "sequence": 5,
+   "time": "11:03",
+   "day_offset": 1
+  },
+  {
+   "code": "SSB",
+   "name": "SHAKURBASTI",
+   "sequence": 6,
+   "time": "11:17",
+   "day_offset": 1
+  },
+  {
+   "code": "MGLP",
+   "name": "MANGOLPURI",
+   "sequence": 7,
+   "time": "11:27",
+   "day_offset": 1
+  },
+  {
+   "code": "NNO",
+   "name": "NANGLOI",
+   "sequence": 8,
+   "time": "11:36",
+   "day_offset": 1
+  },
+  {
+   "code": "MQC",
+   "name": "MUNDKA",
+   "sequence": 9,
+   "time": "11:39",
+   "day_offset": 1
+  },
+  {
+   "code": "GHE",
+   "name": "GHEVRA",
+   "sequence": 10,
+   "time": "11:42",
+   "day_offset": 1
+  },
+  {
+   "code": "BGZ",
+   "name": "BAHADURGARH",
+   "sequence": 11,
+   "time": "11:50",
+   "day_offset": 1
+  },
+  {
+   "code": "ASE",
+   "name": "ASAUDAH",
+   "sequence": 12,
+   "time": "12:01",
+   "day_offset": 1
+  },
+  {
+   "code": "ROHN",
+   "name": "ROHEDNAGAR HALT",
+   "sequence": 13,
+   "time": "12:08",
+   "day_offset": 1
+  },
+  {
+   "code": "SPZ",
+   "name": "SAMPLA",
+   "sequence": 14,
+   "time": "12:14",
+   "day_offset": 1
+  },
+  {
+   "code": "ISM",
+   "name": "ISMAILA HARYANA",
+   "sequence": 15,
+   "time": "12:19",
+   "day_offset": 1
+  },
+  {
+   "code": "KRZ",
+   "name": "KHARAWAR",
+   "sequence": 16,
+   "time": "12:28",
+   "day_offset": 1
+  },
+  {
+   "code": "ABO",
+   "name": "ASTHAL BOHAR",
+   "sequence": 17,
+   "time": "12:36",
+   "day_offset": 1
+  },
+  {
+   "code": "ROK",
+   "name": "ROHTAK JN",
+   "sequence": 18,
+   "time": "12:45",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}

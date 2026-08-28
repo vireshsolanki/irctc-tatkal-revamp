@@ -1,0 +1,296 @@
+{
+ "number": "12529",
+ "name": "Bhopal-Jabalpur Intercity Express",
+ "from_code": "HBJ",
+ "to_code": "JBP",
+ "zone": "WCR",
+ "distance_km": 331,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "HBJ",
+   "name": "HABIBGANJ",
+   "sequence": 1,
+   "time": "05:30",
+   "day_offset": 1
+  },
+  {
+   "code": "MSO",
+   "name": "MISROD",
+   "sequence": 2,
+   "time": "05:35",
+   "day_offset": 1
+  },
+  {
+   "code": "MDDP",
+   "name": "MANDI DIP",
+   "sequence": 3,
+   "time": "05:44",
+   "day_offset": 1
+  },
+  {
+   "code": "ODG",
+   "name": "OBAIDULLA GANJ",
+   "sequence": 4,
+   "time": "05:56",
+   "day_offset": 1
+  },
+  {
+   "code": "BKA",
+   "name": "BARKHERA",
+   "sequence": 5,
+   "time": "06:05",
+   "day_offset": 1
+  },
+  {
+   "code": "BNI",
+   "name": "BUDNI",
+   "sequence": 6,
+   "time": "06:22",
+   "day_offset": 1
+  },
+  {
+   "code": "HBD",
+   "name": "HOSHANGABAD",
+   "sequence": 7,
+   "time": "06:30",
+   "day_offset": 1
+  },
+  {
+   "code": "PRKD",
+   "name": "POWERKHEDA",
+   "sequence": 8,
+   "time": "06:49",
+   "day_offset": 1
+  },
+  {
+   "code": "ET",
+   "name": "ITARSI JN",
+   "sequence": 9,
+   "time": "07:15",
+   "day_offset": 1
+  },
+  {
+   "code": "GRO",
+   "name": "GURRA",
+   "sequence": 10,
+   "time": "07:24",
+   "day_offset": 1
+  },
+  {
+   "code": "SQL",
+   "name": "SONTALAI",
+   "sequence": 11,
+   "time": "07:32",
+   "day_offset": 1
+  },
+  {
+   "code": "BGTA",
+   "name": "BAGRA TAWA",
+   "sequence": 12,
+   "time": "07:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GMD",
+   "name": "GURAMKHEDI",
+   "sequence": 13,
+   "time": "07:46",
+   "day_offset": 1
+  },
+  {
+   "code": "SGP",
+   "name": "SOHAGPUR",
+   "sequence": 14,
+   "time": "07:58",
+   "day_offset": 1
+  },
+  {
+   "code": "SXF",
+   "name": "SOBHAPUR",
+   "sequence": 15,
+   "time": "08:07",
+   "day_offset": 1
+  },
+  {
+   "code": "PPI",
+   "name": "PIPARIYA",
+   "sequence": 16,
+   "time": "08:14",
+   "day_offset": 1
+  },
+  {
+   "code": "BKH",
+   "name": "BANKHEDI",
+   "sequence": 17,
+   "time": "08:27",
+   "day_offset": 1
+  },
+  {
+   "code": "JHT",
+   "name": "JUNEHTA",
+   "sequence": 18,
+   "time": "08:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SCKR",
+   "name": "SALICHAUKA ROAD",
+   "sequence": 19,
+   "time": "08:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GAR",
+   "name": "GADARWARA",
+   "sequence": 20,
+   "time": "08:48",
+   "day_offset": 1
+  },
+  {
+   "code": "BNE",
+   "name": "BOHANI",
+   "sequence": 21,
+   "time": "08:57",
+   "day_offset": 1
+  },
+  {
+   "code": "KFY",
+   "name": "KARAPGAON",
+   "sequence": 22,
+   "time": "09:02",
+   "day_offset": 1
+  },
+  {
+   "code": "KY",
+   "name": "KARELI",
+   "sequence": 23,
+   "time": "09:07",
+   "day_offset": 1
+  },
+  {
+   "code": "NU",
+   "name": "NARSINGHPUR",
+   "sequence": 24,
+   "time": "09:20",
+   "day_offset": 1
+  },
+  {
+   "code": "GPC",
+   "name": "GHATPINDRAI",
+   "sequence": 25,
+   "time": "09:26",
+   "day_offset": 1
+  },
+  {
+   "code": "BELD",
+   "name": "BELKHERA",
+   "sequence": 26,
+   "time": "09:31",
+   "day_offset": 1
+  },
+  {
+   "code": "KKB",
+   "name": "KARAK BEL",
+   "sequence": 27,
+   "time": "09:35",
+   "day_offset": 1
+  },
+  {
+   "code": "SRID",
+   "name": "SHRIDHAM",
+   "sequence": 28,
+   "time": "09:52",
+   "day_offset": 1
+  },
+  {
+   "code": "BMR",
+   "name": "BIKRAMPUR",
+   "sequence": 29,
+   "time": "10:05",
+   "day_offset": 1
+  },
+  {
+   "code": "BHTN",
+   "name": "BHITONI",
+   "sequence": 30,
+   "time": "10:18",
+   "day_offset": 1
+  },
+  {
+   "code": "BRGT",
+   "name": "BHERAGHAT",
+   "sequence": 31,
+   "time": "10:32",
+   "day_offset": 1
+  },
+  {
+   "code": "KEQ",
+   "name": "KACHHPURA",
+   "sequence": 32,
+   "time": "10:45",
+   "day_offset": 1
+  },
+  {
+   "code": "MML",
+   "name": "MADAN MAHAL",
+   "sequence": 33,
+   "time": "10:47",
+   "day_offset": 1
+  },
+  {
+   "code": "HBG",
+   "name": "HOWBAGH JABALPUR",
+   "sequence": 34,
+   "time": "10:48",
+   "day_offset": 1
+  },
+  {
+   "code": "JBP",
+   "name": "JABALPUR",
+   "sequence": 35,
+   "time": "10:50",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 78
+    },
+    {
+     "id": "CC2",
+     "berths": 78
+    },
+    {
+     "id": "CC3",
+     "berths": 78
+    },
+    {
+     "id": "CC4",
+     "berths": 78
+    },
+    {
+     "id": "CC5",
+     "berths": 78
+    },
+    {
+     "id": "CC6",
+     "berths": 78
+    }
+   ]
+  }
+ ]
+}
