@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Clock } from "@/components/Clock";
@@ -11,6 +11,13 @@ import { PromptBox } from "@/components/PromptBox";
 import { useLanguageStore } from "@/lib/language";
 import { useServerClock } from "@/lib/session";
 import { useT } from "@/i18n/use-t";
+import { FactsStrip } from "./FactsStrip";
+import { HowItWorks } from "./HowItWorks";
+import { DemandLine } from "./DemandLine";
+import { LanguageStrip } from "./LanguageStrip";
+import { PlanGallery } from "./PlanGallery";
+import { HonestyBlock } from "./HonestyBlock";
+import { LandingFooter } from "./LandingFooter";
 
 function generateFallbackSessionId(): string {
   const bytes = new Uint8Array(6);
@@ -25,9 +32,11 @@ function generateFallbackSessionId(): string {
 export function LandingHero({
   initialEpoch,
   tomorrowDate,
+  lang,
 }: {
   initialEpoch: number;
   tomorrowDate: string;
+  lang?: "en" | "hi" | "gu";
 }) {
   const router = useRouter();
   const t = useT();
@@ -35,6 +44,12 @@ export function LandingHero({
   const nowEpoch = useServerClock(initialEpoch);
   const [prompt, setPrompt] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (lang && (lang === "en" || lang === "hi" || lang === "gu")) {
+      useLanguageStore.setState({ language: lang });
+    }
+  }, [lang]);
 
   const handleSubmit = async () => {
     const text = prompt.trim();
@@ -149,12 +164,15 @@ export function LandingHero({
           </p>
         </div>
 
-        {/* sections: F2b */}
+        <FactsStrip />
+        <HowItWorks />
+        <DemandLine />
+        <LanguageStrip />
+        <PlanGallery />
+        <HonestyBlock />
       </main>
 
-      <footer className="border-t border-hairline py-8 text-center text-xs text-muted">
-        <p>Platform 10 · Tatkal automated for tomorrow</p>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

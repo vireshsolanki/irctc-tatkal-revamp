@@ -1,5 +1,5 @@
 [
-  { "name": "plans-home-default", "path": "/?now=2026-08-28T09:40:00%2B05:30", "mobile": true },
+  { "name": "plans-home-default", "path": "/plans?now=2026-08-28T09:40:00%2B05:30", "mobile": true },
   { "name": "plans-home-empty", "path": "/?state=empty&now=2026-08-28T09:40:00%2B05:30" },
   { "name": "plan-new-search", "path": "/plan/new?now=2026-08-28T10:00:00%2B05:30", "mobile": true },
   { "name": "plan-new-results", "path": "/plan/new?from=YPR&to=ST&now=2026-08-28T10:00:00%2B05:30", "mobile": true },
@@ -19,5 +19,9 @@
   { "name": "ops-error", "path": "/ops?fail=1" },
   { "name": "waitlist-default", "path": "/waitlist?train=22998&class=2A&date=2026-08-29&now=2026-08-28T09:40:00%2B05:30", "mobile": true },
   { "name": "waitlist-empty", "path": "/waitlist?state=empty&now=2026-08-28T09:40:00%2B05:30" },
-  { "name": "waitlist-error", "path": "/waitlist?fail=1" }
+  { "name": "waitlist-error", "path": "/waitlist?fail=1" },
+  { "name": "landing-default", "path": "/?now=2026-09-04T21:00:00%2B05:30", "mobile": true },
+  { "name": "landing-hi", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=hi" },
+  { "name": "landing-gu", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=gu" },
+  { "name": "landing-listening", "path": "/?now=2026-09-04T21:00:00%2B05:30" }
 ]

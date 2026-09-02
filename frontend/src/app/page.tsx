@@ -22,7 +22,7 @@ export default async function HomePage({ searchParams }: { searchParams: HomeSea
 
   return (
     <Suspense fallback={<main data-ready="true" className="min-h-[100dvh] bg-canvas" />}>
-      <LandingHero initialEpoch={initialEpoch} tomorrowDate={tomorrowDate} />
+      <LandingHero initialEpoch={initialEpoch} tomorrowDate={tomorrowDate} lang={typeof sp.lang === "string" && (sp.lang === "en" || sp.lang === "hi" || sp.lang === "gu") ? sp.lang : undefined} />
     </Suspense>
   );
 }
