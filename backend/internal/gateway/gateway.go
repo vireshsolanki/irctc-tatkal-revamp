@@ -25,6 +25,8 @@ import (
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
+	"tatkal/internal/plans"
+	"tatkal/internal/reliability"
 	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
@@ -48,6 +50,8 @@ type Config struct {
 	WindowFeedPath string
 	StationsPath   string
 	ReliabilityDir string
+	PlansPath      string
+	PlansStore     plans.Store
 	// DemoMode is intentionally opt-in for local hackathon demos. It leaves
 	// production Tatkal timing untouched while allowing the complete booking
 	// flow to be shown outside the live window.
@@ -56,13 +60,13 @@ type Config struct {
 
 // Gateway serves the frontend-facing /api/* surface.
 type Gateway struct {
-	registry    *booking.InventoryRegistry
-	revamp      *booking.RevampService
-	metrics     *metrics.Registry
-	tokens      *token.Service
-	trains      []inventory.TrainProfile
-	byNumber    map[string]inventory.TrainProfile
-	appOrigins  []string
+	registry           *booking.InventoryRegistry
+	revamp             *booking.RevampService
+	metrics            *metrics.Registry
+	tokens             *token.Service
+	trains             []inventory.TrainProfile
+	byNumber           map[string]inventory.TrainProfile
+	appOrigins         []string
 	clock       func() time.Time
 	location    *time.Location
 	sessions    SessionProvider
@@ -70,9 +74,11 @@ type Gateway struct {
 	wallet      payment.WalletManager
 	store       store.Store
 	windows     *windowPlanner
-	stations    *stationCatalog
-	reliability map[string]reliabilitySummary
-	demoMode    bool
+	stations           *stationCatalog
+	reliability        map[string]reliabilitySummary
+	reliabilityRecords map[string]reliability.Record
+	plans              plans.Store
+	demoMode           bool
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -142,28 +148,47 @@ func New(cfg Config) (*Gateway, error) {
 	if err != nil {
 		return nil, err
 	}
-	reliability, err := loadReliability(cfg.ReliabilityDir)
+	relSummary, err := loadReliability(cfg.ReliabilityDir)
 	if err != nil {
 		return nil, err
 	}
+	reliabilityRecords, _ := reliability.LoadDir(cfg.ReliabilityDir)
+	if reliabilityRecords == nil {
+		reliabilityRecords = make(map[string]reliability.Record)
+	}
+
+	plansStore := cfg.PlansStore
+	if plansStore == nil {
+		if strings.TrimSpace(cfg.PlansPath) != "" {
+			var err error
+			plansStore, err = plans.NewFileStore(cfg.PlansPath)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			plansStore = plans.NewMemoryStore()
+		}
+	}
 
 	gw := &Gateway{
-		registry:    cfg.Registry,
-		revamp:      cfg.Revamp,
-		metrics:     cfg.Metrics,
-		tokens:      cfg.Tokens,
-		trains:      enriched,
-		byNumber:    byNumber,
-		appOrigins:  origins,
-		clock:       clock,
-		location:    location,
-		auth:        cfg.Auth,
-		wallet:      cfg.Wallet,
-		store:       cfg.Registry.Store(),
-		windows:     windows,
-		stations:    stations,
-		reliability: reliability,
-		demoMode:    cfg.DemoMode,
+		registry:           cfg.Registry,
+		revamp:             cfg.Revamp,
+		metrics:            cfg.Metrics,
+		tokens:             cfg.Tokens,
+		trains:             enriched,
+		byNumber:           byNumber,
+		appOrigins:         origins,
+		clock:              clock,
+		location:           location,
+		auth:               cfg.Auth,
+		wallet:             cfg.Wallet,
+		store:              cfg.Registry.Store(),
+		windows:            windows,
+		stations:           stations,
+		reliability:        relSummary,
+		reliabilityRecords: reliabilityRecords,
+		plans:              plansStore,
+		demoMode:           cfg.DemoMode,
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 
@@ -199,6 +224,11 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("GET /api/wallet", g.handleWallet)
 	mux.HandleFunc("POST /api/book", g.handleBook)
 	mux.HandleFunc("GET /api/pnr/{pnr}", g.handlePNR)
+	mux.HandleFunc("GET /api/trains/{number}/reliability", g.handleTrainReliability)
+	mux.HandleFunc("GET /api/trains/{number}/confirmation", g.handleTrainConfirmation)
+	mux.HandleFunc("GET /api/trains/{number}/demand", g.handleTrainDemand)
+	mux.HandleFunc("POST /api/plans", g.handlePlansCreate)
+	mux.HandleFunc("GET /api/plans/{id}", g.handlePlansGet)
 	mux.HandleFunc("GET /api/session", g.handleSessionGet)
 	mux.HandleFunc("POST /api/session", g.handleSessionPost)
 	mux.HandleFunc("POST /api/arm", g.handleArm)

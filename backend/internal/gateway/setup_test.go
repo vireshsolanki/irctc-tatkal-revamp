@@ -17,6 +17,7 @@ import (
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/payment"
+	"tatkal/internal/plans"
 	"tatkal/internal/store"
 	"tatkal/internal/token"
 )
@@ -55,6 +56,7 @@ type harnessOptions struct {
 	clock          func() time.Time
 	seedDir        string
 	reliabilityDir string
+	plansStore     plans.Store
 }
 
 func loadEnrichedTrains(t *testing.T, seedDir string) []inventory.TrainProfile {
@@ -122,6 +124,7 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 		WindowFeedPath: defaultGatewayWindowFeed(t, trains),
 		StationsPath:   filepath.Join("..", "..", "testdata", "stations", "aliases.json"),
 		ReliabilityDir: opts.reliabilityDir,
+		PlansStore:     opts.plansStore,
 	})
 	if err != nil {
 		t.Fatalf("gateway.New() error = %v", err)

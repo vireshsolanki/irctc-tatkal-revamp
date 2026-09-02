@@ -172,6 +172,15 @@ func (g *Gateway) handleTrains(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		planned := 0
+		if g.plans != nil {
+			dateStr := search.date.Format("2006-01-02")
+			for _, class := range classes {
+				if count, err := g.plans.Count(r.Context(), profile.Number, class.Code, dateStr); err == nil {
+					planned += count
+				}
+			}
+		}
 		results = append(results, trainJSON{
 			ID:               profile.Number,
 			Number:           profile.Number,
@@ -193,7 +202,7 @@ func (g *Gateway) handleTrains(w http.ResponseWriter, r *http.Request) {
 			IsSpecial:        isSpecial,
 			SpecialReason:    specialReason,
 			Reliability:      reliability,
-			Demand:           demandJSON{Planned: 0, Seats: seats},
+			Demand:           demandJSON{Planned: planned, Seats: seats},
 			Illustrative:     true,
 			Classes:          classes,
 			Schedule:         schedule,
