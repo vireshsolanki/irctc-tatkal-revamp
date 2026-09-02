@@ -1,0 +1,1185 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Platform 10 Tatkal API",
+    "version": "2.0.0",
+    "description": "Platform 10 Tatkal booking and search API. Features camelCase JSON, epoch-millisecond timestamps, dates YYYY-MM-DD in IST, times HH:mm, error envelope {message, recovery, retryAfter?}, demo params ?latency= (ms, ≤5000) and ?fail=1 on most GETs, ?now= ISO clock override."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8090"
+    }
+  ],
+  "tags": [
+    { "name": "trains" },
+    { "name": "stations" },
+    { "name": "planner" },
+    { "name": "plans" },
+    { "name": "booking" },
+    { "name": "session" },
+    { "name": "ops" },
+    { "name": "meta" }
+  ],
+  "paths": {
+    "/api/trains": {
+      "get": {
+        "tags": ["trains"],
+        "summary": "Search trains",
+        "parameters": [
+          { "name": "from", "in": "query", "description": "Origin station code, name prefix, alias or city", "schema": { "type": "string" } },
+          { "name": "to", "in": "query", "description": "Destination station code, name prefix, alias or city", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Journey date (YYYY-MM-DD)", "schema": { "type": "string" } },
+          { "name": "days", "in": "query", "description": "Number of days (1 or 7, default 7)", "schema": { "type": "integer", "enum": [1, 7], "default": 7 } },
+          { "name": "classCode", "in": "query", "description": "Travel class code", "schema": { "type": "string" } },
+          { "name": "quota", "in": "query", "description": "Quota code", "schema": { "type": "string", "enum": ["TQ", "PT", "GN", "Tatkal"] } },
+          { "name": "departAfter", "in": "query", "description": "Filter departure after HH:mm", "schema": { "type": "string" } },
+          { "name": "departBefore", "in": "query", "description": "Filter departure before HH:mm", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "description": "Max results to return (1-50, default 8)", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 8 } },
+          { "name": "sort", "in": "query", "description": "Sort order", "schema": { "type": "string", "enum": ["best", "earliest", "cheapest"] } },
+          { "name": "now", "in": "query", "description": "ISO clock override", "schema": { "type": "string" } },
+          { "name": "latency", "in": "query", "description": "Simulated latency in ms (<= 5000)", "schema": { "type": "integer", "maximum": 5000 } },
+          { "name": "fail", "in": "query", "description": "Simulate failure", "schema": { "type": "string", "enum": ["1"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching trains",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TrainsResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable or simulated failure",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stations": {
+      "get": {
+        "tags": ["stations"],
+        "summary": "Search stations",
+        "parameters": [
+          { "name": "q", "in": "query", "description": "Station query string", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "description": "Max stations to return (1-50, default 5)", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 5 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching stations",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StationsResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trains/{number}/reliability": {
+      "get": {
+        "tags": ["trains"],
+        "summary": "Get train reliability metrics",
+        "parameters": [
+          { "name": "number", "in": "path", "required": true, "description": "Train number", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reliability metrics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReliabilityRecord" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trains/{number}/confirmation": {
+      "get": {
+        "tags": ["trains"],
+        "summary": "Get train confirmation probability",
+        "parameters": [
+          { "name": "number", "in": "path", "required": true, "description": "Train number", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Date YYYY-MM-DD", "schema": { "type": "string" } },
+          { "name": "classCode", "in": "query", "description": "Class code", "schema": { "type": "string" } },
+          { "name": "quota", "in": "query", "description": "Quota code", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmation estimation",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Confirmation" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trains/{number}/demand": {
+      "get": {
+        "tags": ["trains"],
+        "summary": "Get train demand metrics",
+        "parameters": [
+          { "name": "number", "in": "path", "required": true, "description": "Train number", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Date YYYY-MM-DD", "schema": { "type": "string" } },
+          { "name": "classCode", "in": "query", "description": "Class code", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demand metrics",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Demand" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": {
+            "description": "Train not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans": {
+      "post": {
+        "tags": ["plans"],
+        "summary": "Create booking plan",
+        "security": [
+          { "bearerAuth": [] }
+        ],
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": true, "description": "Idempotency key", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlanCreateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Plan created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Plan" }
+              }
+            }
+          },
+          "200": {
+            "description": "Idempotent replay",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Plan" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{id}": {
+      "get": {
+        "tags": ["plans"],
+        "summary": "Get booking plan by ID",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Plan ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Plan details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Plan" }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/time": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Get current server epoch time",
+        "responses": {
+          "200": {
+            "description": "Server epoch millisecond timestamp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["epoch"],
+                  "properties": {
+                    "epoch": { "type": "integer", "format": "int64" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/window": {
+      "get": {
+        "tags": ["booking"],
+        "summary": "Get Tatkal booking window timings",
+        "parameters": [
+          { "name": "trainId", "in": "query", "description": "Train ID", "schema": { "type": "string" } },
+          { "name": "classCode", "in": "query", "description": "Class code", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Journey date (YYYY-MM-DD)", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tatkal window schedule",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TatkalWindow" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wallet": {
+      "get": {
+        "tags": ["booking"],
+        "summary": "Get user wallet balance",
+        "security": [
+          { "bearerAuth": [] }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet balance",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/WalletBalance" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/book": {
+      "post": {
+        "tags": ["booking"],
+        "summary": "Book tatkal ticket",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BookingRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Confirmed booking",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BookingResult" }
+              }
+            }
+          },
+          "202": {
+            "description": "Waitlisted booking",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BookingResult" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict or capacity exhausted",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pnr/{pnr}": {
+      "get": {
+        "tags": ["booking"],
+        "summary": "Get booking details by PNR",
+        "parameters": [
+          { "name": "pnr", "in": "path", "required": true, "description": "PNR number", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNR status and itinerary details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pnr" }
+              }
+            }
+          },
+          "404": {
+            "description": "PNR not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "tags": ["session"],
+        "summary": "Get current session status",
+        "responses": {
+          "200": {
+            "description": "Session status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Session" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["session"],
+        "summary": "Create or refresh session",
+        "responses": {
+          "200": {
+            "description": "Session created or refreshed",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Session" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/arm": {
+      "post": {
+        "tags": ["booking"],
+        "summary": "Arm booking token for upcoming Tatkal window",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ArmRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking token armed successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ArmResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/dashboard": {
+      "get": {
+        "tags": ["ops"],
+        "summary": "Get operational dashboard metrics",
+        "responses": {
+          "200": {
+            "description": "Operational metrics and health indicators for tatkal booking system.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/fragmentation": {
+      "get": {
+        "tags": ["ops"],
+        "summary": "Get berth fragmentation metrics",
+        "parameters": [
+          { "name": "train", "in": "query", "description": "Train number", "schema": { "type": "string" } },
+          { "name": "class", "in": "query", "description": "Class code", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Journey date (YYYY-MM-DD)", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inventory fragmentation metrics for the specified train, class, and date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/waitlist": {
+      "get": {
+        "tags": ["ops"],
+        "summary": "Get waitlist queue metrics",
+        "parameters": [
+          { "name": "train", "in": "query", "description": "Train number", "schema": { "type": "string" } },
+          { "name": "class", "in": "query", "description": "Class code", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "description": "Journey date (YYYY-MM-DD)", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Waitlist queue state and clearance projections for the specified train, class, and date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Get OpenAPI 3.1.0 specification",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.0 specification document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/docs": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Get API documentation page",
+        "responses": {
+          "200": {
+            "description": "Interactive Scalar API reference documentation page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["message", "recovery"],
+        "properties": {
+          "message": { "type": "string" },
+          "recovery": { "type": "string" },
+          "retryAfter": { "type": "integer" }
+        }
+      },
+      "Station": {
+        "type": "object",
+        "required": ["code", "name", "aliases"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "nameHi": { "type": "string" },
+          "nameGu": { "type": "string" },
+          "city": { "type": "string" },
+          "aliases": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "StationsResponse": {
+        "type": "object",
+        "required": ["stations"],
+        "properties": {
+          "stations": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Station" }
+          }
+        }
+      },
+      "AvailabilityDay": {
+        "type": "object",
+        "required": ["date", "state", "value"],
+        "properties": {
+          "date": { "type": "string" },
+          "state": { "type": "string", "enum": ["AVL", "RAC", "WL", "CLOSED"] },
+          "value": { "type": "integer" },
+          "confirmChance": { "type": ["integer", "null"] }
+        }
+      },
+      "TrainClass": {
+        "type": "object",
+        "required": ["code", "label", "fare", "availability"],
+        "properties": {
+          "code": { "type": "string" },
+          "label": { "type": "string" },
+          "fare": { "type": "integer", "description": "Fare in rupees" },
+          "tatkalCharge": { "type": "integer" },
+          "availability": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AvailabilityDay" }
+          }
+        }
+      },
+      "ScheduleStation": {
+        "type": "object",
+        "required": ["code", "name", "time", "dayOffset"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "time": { "type": "string" },
+          "dayOffset": { "type": "integer" }
+        }
+      },
+      "ReliabilitySummary": {
+        "type": "object",
+        "required": ["avgDelayMin", "onTimePct"],
+        "properties": {
+          "avgDelayMin": { "type": "number" },
+          "onTimePct": { "type": "number" }
+        }
+      },
+      "Demand": {
+        "type": "object",
+        "required": ["planned", "seats"],
+        "properties": {
+          "planned": { "type": "integer" },
+          "seats": { "type": "integer" },
+          "ratio": { "type": "number" }
+        }
+      },
+      "TrainResult": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "name",
+          "from",
+          "to",
+          "departure",
+          "arrival",
+          "duration",
+          "runsOn",
+          "fromCode",
+          "toCode",
+          "boardingStation",
+          "alightingStation",
+          "durationMin",
+          "isSpecial",
+          "demand",
+          "illustrative",
+          "classes",
+          "schedule"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "number": { "type": "string" },
+          "name": { "type": "string" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "departure": { "type": "string" },
+          "arrival": { "type": "string" },
+          "duration": { "type": "string" },
+          "runsOn": {
+            "type": "array",
+            "items": { "type": "integer" },
+            "description": "Days of run where 0=Sunday"
+          },
+          "zone": { "type": "string" },
+          "distanceKm": { "type": "number" },
+          "category": { "type": "string" },
+          "fromCode": { "type": "string" },
+          "toCode": { "type": "string" },
+          "boardingStation": { "type": "string" },
+          "alightingStation": { "type": "string" },
+          "durationMin": { "type": "integer" },
+          "isSpecial": { "type": "boolean" },
+          "specialReason": { "type": "string" },
+          "reliability": { "$ref": "#/components/schemas/ReliabilitySummary" },
+          "demand": {
+            "type": "object",
+            "required": ["planned", "seats"],
+            "properties": {
+              "planned": { "type": "integer" },
+              "seats": { "type": "integer" }
+            }
+          },
+          "illustrative": { "type": "boolean", "const": true },
+          "classes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TrainClass" }
+          },
+          "schedule": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ScheduleStation" }
+          }
+        },
+        "example": {
+          "id": "12902",
+          "number": "12902",
+          "name": "Gujarat Mail",
+          "from": "Ahmedabad Junction",
+          "to": "Mumbai Central",
+          "fromCode": "ADI",
+          "toCode": "BCT",
+          "boardingStation": "ADI",
+          "alightingStation": "BCT",
+          "departure": "22:50",
+          "arrival": "06:15",
+          "duration": "7:25",
+          "durationMin": 445,
+          "runsOn": [0, 1, 2, 3, 4, 5, 6],
+          "zone": "WR",
+          "distanceKm": 491,
+          "category": "Superfast",
+          "isSpecial": false,
+          "reliability": {
+            "avgDelayMin": 14.2,
+            "onTimePct": 88.5
+          },
+          "demand": {
+            "planned": 150,
+            "seats": 120
+          },
+          "illustrative": true,
+          "classes": [
+            {
+              "code": "SL",
+              "label": "Sleeper",
+              "fare": 254,
+              "tatkalCharge": 100,
+              "availability": [
+                {
+                  "date": "2026-09-05",
+                  "state": "AVL",
+                  "value": 12,
+                  "confirmChance": 97
+                }
+              ]
+            }
+          ],
+          "schedule": [
+            {
+              "code": "ADI",
+              "name": "Ahmedabad Junction",
+              "time": "22:50",
+              "dayOffset": 0
+            },
+            {
+              "code": "BCT",
+              "name": "Mumbai Central",
+              "time": "06:15",
+              "dayOffset": 1
+            }
+          ]
+        }
+      },
+      "TrainsResponse": {
+        "type": "object",
+        "required": ["trains", "generatedAt"],
+        "properties": {
+          "trains": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TrainResult" }
+          },
+          "generatedAt": { "type": "integer", "format": "int64" }
+        }
+      },
+      "ReliabilityRecord": {
+        "type": "object",
+        "required": [
+          "trainNumber",
+          "category",
+          "isSpecial",
+          "avgDelayMin",
+          "p90DelayMin",
+          "onTimePct30d",
+          "seasonalRisk",
+          "sampleDays",
+          "asOf",
+          "source",
+          "illustrative"
+        ],
+        "properties": {
+          "trainNumber": { "type": "string" },
+          "category": { "type": "string" },
+          "isSpecial": { "type": "boolean" },
+          "specialReason": { "type": "string" },
+          "avgDelayMin": { "type": "number" },
+          "p90DelayMin": { "type": "number" },
+          "onTimePct30d": { "type": "number" },
+          "seasonalRisk": {
+            "type": "object",
+            "required": ["fogDecJan", "monsoonJunSep", "festivalOctNov"],
+            "properties": {
+              "fogDecJan": { "type": "number" },
+              "monsoonJunSep": { "type": "number" },
+              "festivalOctNov": { "type": "number" }
+            }
+          },
+          "worstSegment": { "type": "string" },
+          "sampleDays": { "type": "integer" },
+          "asOf": { "type": "string" },
+          "source": { "type": "string", "const": "synthetic-v1" },
+          "illustrative": { "type": "boolean", "const": true }
+        }
+      },
+      "Confirmation": {
+        "type": "object",
+        "required": ["state", "probability", "confidence", "basis"],
+        "properties": {
+          "state": { "type": "string" },
+          "waitlistPosition": { "type": "integer" },
+          "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+          "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+          "basis": { "type": "object" }
+        }
+      },
+      "PlanCreateRequest": {
+        "type": "object",
+        "required": [
+          "trainId",
+          "classCode",
+          "date",
+          "fromCode",
+          "toCode",
+          "passengerIds",
+          "paymentMethodId",
+          "farePerPassenger",
+          "fallbackOrder",
+          "origin"
+        ],
+        "properties": {
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" },
+          "fromCode": { "type": "string" },
+          "toCode": { "type": "string" },
+          "passengerIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "paymentMethodId": { "type": "string" },
+          "farePerPassenger": { "type": "integer" },
+          "fallbackOrder": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "origin": {
+            "type": "object",
+            "required": ["sessionId", "language"],
+            "properties": {
+              "sessionId": { "type": "string" },
+              "language": { "type": "string" }
+            }
+          }
+        }
+      },
+      "Plan": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "trainId",
+          "classCode",
+          "date",
+          "fromCode",
+          "toCode",
+          "passengerIds",
+          "paymentMethodId",
+          "farePerPassenger",
+          "fallbackOrder",
+          "origin"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "type": "string" },
+          "createdAt": { "type": "integer", "format": "int64" },
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" },
+          "fromCode": { "type": "string" },
+          "toCode": { "type": "string" },
+          "passengerIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "paymentMethodId": { "type": "string" },
+          "farePerPassenger": { "type": "integer" },
+          "fallbackOrder": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "origin": {
+            "type": "object",
+            "required": ["sessionId", "language"],
+            "properties": {
+              "sessionId": { "type": "string" },
+              "language": { "type": "string" }
+            }
+          }
+        },
+        "example": {
+          "id": "plan_12902_adi_bct",
+          "status": "ready",
+          "createdAt": 1756944000000,
+          "trainId": "12902",
+          "classCode": "SL",
+          "date": "2026-09-05",
+          "fromCode": "ADI",
+          "toCode": "BCT",
+          "passengerIds": ["p1", "p2"],
+          "paymentMethodId": "pm_wallet",
+          "farePerPassenger": 354,
+          "fallbackOrder": ["3A", "2A"],
+          "origin": {
+            "sessionId": "sess_abc123",
+            "language": "en"
+          }
+        }
+      },
+      "TatkalWindow": {
+        "type": "object",
+        "required": [
+          "trainId",
+          "classCode",
+          "date",
+          "bookingDate",
+          "opensAt",
+          "closesAt",
+          "state",
+          "source",
+          "rule"
+        ],
+        "properties": {
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" },
+          "bookingDate": { "type": "string" },
+          "opensAt": { "type": "string" },
+          "closesAt": { "type": "string" },
+          "state": { "type": "string", "enum": ["upcoming", "open", "closed"] },
+          "source": { "type": "string" },
+          "rule": { "type": "string" }
+        }
+      },
+      "WalletBalance": {
+        "type": "object",
+        "required": ["userId", "availablePaise", "heldPaise", "currency"],
+        "properties": {
+          "userId": { "type": "string" },
+          "availablePaise": { "type": "integer" },
+          "heldPaise": { "type": "integer" },
+          "currency": { "type": "string" }
+        }
+      },
+      "BookingRequest": {
+        "type": "object",
+        "required": [
+          "trainId",
+          "classCode",
+          "date",
+          "passengers",
+          "paymentMethodId",
+          "farePerPassenger",
+          "token",
+          "proof",
+          "idempotencyKey"
+        ],
+        "properties": {
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "age", "type"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "age": { "type": "integer" },
+                "type": { "type": "string" }
+              }
+            }
+          },
+          "paymentMethodId": { "type": "string" },
+          "farePerPassenger": { "type": "integer" },
+          "token": { "type": "string" },
+          "proof": { "type": "string" },
+          "idempotencyKey": { "type": "string" },
+          "autoWaitlist": { "type": "boolean" }
+        }
+      },
+      "BookingResult": {
+        "type": "object",
+        "required": [
+          "pnr",
+          "trainId",
+          "classCode",
+          "date",
+          "quota",
+          "passengerCount",
+          "fare",
+          "status",
+          "coach",
+          "berth",
+          "bookedAt"
+        ],
+        "properties": {
+          "pnr": { "type": "string" },
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" },
+          "quota": { "type": "string" },
+          "passengerCount": { "type": "integer" },
+          "fare": { "type": "integer" },
+          "status": { "type": "string", "enum": ["confirmed", "waitlisted"] },
+          "coach": { "type": "string" },
+          "berth": { "type": "string" },
+          "waitlistPosition": { "type": "integer" },
+          "bookedAt": { "type": "integer", "format": "int64" }
+        }
+      },
+      "Pnr": {
+        "type": "object",
+        "required": [
+          "pnr",
+          "trainId",
+          "trainName",
+          "trainNumber",
+          "classCode",
+          "quota",
+          "date",
+          "from",
+          "to",
+          "departure",
+          "arrival",
+          "status",
+          "coach",
+          "berth",
+          "passengers",
+          "fare",
+          "bookedAt"
+        ],
+        "properties": {
+          "pnr": { "type": "string" },
+          "trainId": { "type": "string" },
+          "trainName": { "type": "string" },
+          "trainNumber": { "type": "string" },
+          "classCode": { "type": "string" },
+          "quota": { "type": "string" },
+          "date": { "type": "string" },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "departure": { "type": "string" },
+          "arrival": { "type": "string" },
+          "status": { "type": "string" },
+          "coach": { "type": "string" },
+          "berth": { "type": "string" },
+          "waitlistPosition": { "type": "integer" },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "fare"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "fare": { "type": "integer" }
+              }
+            }
+          },
+          "fare": { "type": "integer" },
+          "bookedAt": { "type": "integer", "format": "int64" }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "required": ["state", "expiresAt"],
+        "properties": {
+          "state": { "type": "string", "enum": ["warm", "refreshing", "expired"] },
+          "expiresAt": { "type": "integer", "format": "int64" },
+          "token": { "type": "string" }
+        }
+      },
+      "ArmRequest": {
+        "type": "object",
+        "required": ["trainId", "classCode", "date"],
+        "properties": {
+          "trainId": { "type": "string" },
+          "classCode": { "type": "string" },
+          "date": { "type": "string" }
+        }
+      },
+      "ArmResponse": {
+        "type": "object",
+        "required": ["token", "beacon", "expiresAt", "entitlement"],
+        "properties": {
+          "token": { "type": "string" },
+          "beacon": { "type": "string" },
+          "expiresAt": { "type": "integer", "format": "int64" },
+          "entitlement": { "type": "string" },
+          "queuePosition": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

@@ -235,6 +235,8 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("GET /api/ops/dashboard", g.handleOpsDashboard)
 	mux.HandleFunc("GET /api/ops/fragmentation", g.handleOpsFragmentation)
 	mux.HandleFunc("GET /api/ops/waitlist", g.handleOpsWaitlist)
+	mux.HandleFunc("GET /api/openapi.json", g.handleOpenAPI)
+	mux.HandleFunc("GET /api/docs", g.handleDocs)
 	return g.withCORS(mux)
 }
 

@@ -163,6 +163,8 @@ func main() {
 	root := http.NewServeMux()
 	root.Handle("/", app.Handler())
 	root.Handle("/api/", frontendGateway.Handler())
+	root.Handle("/openapi.json", frontendGateway.OpenAPIHandler())
+	root.Handle("/docs", frontendGateway.DocsHandler())
 
 	server := &http.Server{
 		Addr:              *addr,
