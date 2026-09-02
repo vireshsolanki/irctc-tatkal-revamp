@@ -412,3 +412,162 @@ export async function fetchWaitlist(trainId: string, classCode: string, date: st
   }
   return response.json() as Promise<WaitlistResponse>;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2 (planner) additions — additive only; existing types above never change.
+// Backend shapes: PRD.md §6.1. Planner service shapes: src/agent/schemas.ts.
+// ---------------------------------------------------------------------------
+
+export interface Station {
+  code: string;
+  name: string;
+  nameHi?: string;
+  nameGu?: string;
+  city?: string;
+  aliases: string[];
+}
+export interface StationsResponse { stations: Station[]; }
+
+export interface ReliabilitySummary { avgDelayMin: number; onTimePct: number; }
+export interface DemandSummary { planned: number; seats: number; }
+
+export interface TrainClassResult extends TrainClass { tatkalCharge?: number; }
+
+/** `GET /api/trains` result: the existing `Train` plus the planner fields. */
+export interface TrainResult extends Omit<Train, "classes"> {
+  classes: TrainClassResult[];
+  zone?: string;
+  distanceKm?: number;
+  category?: string;
+  fromCode?: string;
+  toCode?: string;
+  boardingStation?: string;
+  alightingStation?: string;
+  durationMin?: number;
+  isSpecial?: boolean;
+  specialReason?: string;
+  reliability?: ReliabilitySummary;
+  demand?: DemandSummary;
+}
+export interface TrainResultsResponse { trains: TrainResult[]; generatedAt: number; }
+
+export interface ReliabilityRecordResponse {
+  trainNumber: string;
+  category: string;
+  isSpecial: boolean;
+  specialReason?: string;
+  avgDelayMin: number;
+  p90DelayMin: number;
+  onTimePct30d: number;
+  seasonalRisk: { fogDecJan: number; monsoonJunSep: number; festivalOctNov: number };
+  worstSegment?: string;
+  sampleDays: number;
+  asOf: string;
+  source: "synthetic-v1";
+  illustrative: true;
+}
+
+export interface ConfirmationResponse {
+  state: AvailabilityState;
+  waitlistPosition?: number;
+  probability: number;
+  confidence: "low" | "medium" | "high";
+  basis: Record<string, string | number | boolean>;
+}
+
+export interface DemandResponse { planned: number; seats: number; ratio: number; }
+
+export interface PlanCreateRequest {
+  trainId: string;
+  classCode: string;
+  date: string;
+  fromCode: string;
+  toCode: string;
+  passengerIds: string[];
+  paymentMethodId: string;
+  farePerPassenger: number;
+  fallbackOrder: string[];
+  origin: { sessionId: string; language: string };
+}
+
+export interface SavedPlan extends PlanCreateRequest {
+  id: string;
+  status: string;
+  createdAt: number;
+}
+
+/** `GET /api/ops/agent` (served by the Next.js planner service, not the Go gateway). */
+export interface AgentOpsSummary {
+  sessions24h: number;
+  turns24h: number;
+  toolCalls24h: number;
+  p50TurnMs: number;
+  groundingRejections: number;
+  fallbacks: number;
+  sttSeconds: number;
+  generatedAt: number;
+}
+
+async function readError(response: Response, fallback: string): Promise<Error> {
+  const error = await response.json().catch(() => null) as ApiError | null;
+  const err = new Error(error?.message ?? fallback) as Error & { retryAfter?: number; status?: number };
+  err.retryAfter = error?.retryAfter;
+  err.status = response.status;
+  return err;
+}
+
+export async function fetchStations(q: string, limit = 5): Promise<StationsResponse> {
+  const params = new URLSearchParams({ q, limit: String(limit) });
+  const response = await fetch(apiUrl("/api/stations", params));
+  if (!response.ok) throw await readError(response, "Stations could not be loaded.");
+  return response.json() as Promise<StationsResponse>;
+}
+
+/** Same endpoint as `fetchTrains`, typed with the planner fields. */
+export async function fetchTrainResults(params?: URLSearchParams | string): Promise<TrainResultsResponse> {
+  const response = await fetch(apiUrl("/api/trains", params));
+  if (!response.ok) throw await readError(response, "Availability could not be loaded.");
+  return response.json() as Promise<TrainResultsResponse>;
+}
+
+export async function fetchReliability(trainNumber: string): Promise<ReliabilityRecordResponse> {
+  const response = await fetch(apiUrl(`/api/trains/${encodeURIComponent(trainNumber)}/reliability`));
+  if (!response.ok) throw await readError(response, "Reliability could not be loaded.");
+  return response.json() as Promise<ReliabilityRecordResponse>;
+}
+
+export async function fetchConfirmation(trainNumber: string, query: { date: string; classCode: string; quota?: string }): Promise<ConfirmationResponse> {
+  const params = new URLSearchParams({ date: query.date, classCode: query.classCode, quota: query.quota ?? "TQ" });
+  const response = await fetch(apiUrl(`/api/trains/${encodeURIComponent(trainNumber)}/confirmation`, params));
+  if (!response.ok) throw await readError(response, "Confirmation odds could not be loaded.");
+  return response.json() as Promise<ConfirmationResponse>;
+}
+
+export async function fetchDemand(trainNumber: string, query: { date: string; classCode: string }): Promise<DemandResponse> {
+  const params = new URLSearchParams({ date: query.date, classCode: query.classCode });
+  const response = await fetch(apiUrl(`/api/trains/${encodeURIComponent(trainNumber)}/demand`, params));
+  if (!response.ok) throw await readError(response, "Demand could not be loaded.");
+  return response.json() as Promise<DemandResponse>;
+}
+
+export async function createSavedPlan(request: PlanCreateRequest, idempotencyKey: string): Promise<SavedPlan> {
+  const response = await authenticatedFetch(apiUrl("/api/plans"), {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw await readError(response, "This plan could not be saved.");
+  return response.json() as Promise<SavedPlan>;
+}
+
+export async function fetchSavedPlan(id: string): Promise<SavedPlan> {
+  const response = await authenticatedFetch(apiUrl(`/api/plans/${encodeURIComponent(id)}`));
+  if (!response.ok) throw await readError(response, "This plan could not be loaded.");
+  return response.json() as Promise<SavedPlan>;
+}
+
+export async function fetchAgentOps(): Promise<AgentOpsSummary> {
+  const response = await fetch("/api/ops/agent", { cache: "no-store" });
+  if (!response.ok) throw await readError(response, "The planner summary could not be loaded.");
+  return response.json() as Promise<AgentOpsSummary>;
+}
