@@ -18,6 +18,11 @@ export interface TurnRecord {
     inputTokens?: number;
     outputTokens?: number;
   };
+  ms?: number;
+  counters?: {
+    groundingRejections?: number;
+    fallbacks?: number;
+  };
 }
 
 export interface SessionRecord {
@@ -33,6 +38,7 @@ export interface SessionStore {
   get(id: string): Promise<SessionRecord | null>;
   appendTurn(id: string, turn: TurnRecord): Promise<void>;
   updateSlots(id: string, slots: Slots): Promise<void>;
+  list(): Promise<SessionRecord[]>;
 }
 
 function generateSessionId(): string {
@@ -70,6 +76,13 @@ export class MemorySessionStore implements SessionStore {
     const s = this.sessions.get(id);
     if (!s) throw new Error(`Session ${id} not found`);
     s.slots = slots;
+  }
+
+  async list(): Promise<SessionRecord[]> {
+    return Array.from(this.sessions.values()).map((s) => ({
+      ...s,
+      turns: [...s.turns],
+    }));
   }
 }
 
@@ -158,5 +171,22 @@ export class JsonlSessionStore implements SessionStore {
     }
     const line = JSON.stringify({ type: "slots", slots }) + "\n";
     await fs.promises.appendFile(filePath, line, "utf-8");
+  }
+
+  async list(): Promise<SessionRecord[]> {
+    if (!fs.existsSync(this.dir)) {
+      return [];
+    }
+    const files = await fs.promises.readdir(this.dir);
+    const sessions: SessionRecord[] = [];
+    for (const file of files) {
+      if (!file.endsWith(".jsonl")) continue;
+      const id = file.slice(0, -".jsonl".length);
+      const session = await this.get(id);
+      if (session) {
+        sessions.push(session);
+      }
+    }
+    return sessions;
   }
 }
