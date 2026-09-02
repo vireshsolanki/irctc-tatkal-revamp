@@ -23,3 +23,4 @@
 - Package F2b: completed landing-page sections (FactsStrip, HowItWorks, DemandLine, LanguageStrip, PlanGallery, HonestyBlock, LandingFooter).
 Day-0 Sarvam spike: verdict=PARTIAL (tool_call: PASS, round_trip: FAIL, streaming: PASS, structured_output: PASS [json_schema], gujarati: PASS [reasoning_effort: accepted])
 Day-0 Sarvam spike: verdict=PARTIAL (tool_call: FAIL, round_trip: FAIL, streaming: PASS, structured_output: FAIL [json_schema], gujarati: PASS [reasoning_effort: accepted])
+Day-0 Sarvam spike: verdict=GO (tool_call: PASS, round_trip: PASS, streaming: PASS, structured_output: PASS [json_schema], gujarati: PASS [reasoning_effort: accepted])

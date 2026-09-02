@@ -1,0 +1,122 @@
+{
+  "ranAt": "2026-09-02T20:45:53.383Z",
+  "model": "sarvam-105b",
+  "checks": {
+    "tool_call": {
+      "pass": true,
+      "latencyMs": 1832,
+      "status": 200,
+      "detail": {
+        "functionName": "search_trains",
+        "rawArguments": "{\"from\": \"Delhi\", \"to\": \"Patna\", \"classCode\": \"SL\", \"passengers\": 3}",
+        "parsedArguments": {
+          "from": "Delhi",
+          "to": "Patna",
+          "classCode": "SL",
+          "passengers": 3
+        },
+        "finish_reason": "tool_calls"
+      },
+      "usage": {
+        "completion_tokens": 186,
+        "prompt_tokens": 175,
+        "total_tokens": 361,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "replyPreview": "{\"id\":\"call_cc12f30bfc1740cfb4984a84\",\"type\":\"function\",\"function\":{\"name\":\"search_trains\",\"arguments\":\"{\\\"from\\\": \\\"Delhi\\\", \\\"to\\\": \\\"Patna\\\", \\\"classCode\\\": \\\"SL\\\", \\\"passengers\\\": 3}\"}}"
+    },
+    "tool_result_round_trip": {
+      "pass": true,
+      "latencyMs": 4896,
+      "status": 200,
+      "detail": {
+        "mentionsTrain": true,
+        "hasDevanagari": false,
+        "hasLatinHindi": true,
+        "finish_reason": "stop"
+      },
+      "usage": {
+        "completion_tokens": 749,
+        "prompt_tokens": 332,
+        "total_tokens": 1081,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "replyPreview": "Kal Delhi se Patna ke liye aapko sleeper class mein sirf ek hi train milti hai, Sampoorna Kranti Express (12394). Yeh train shaam 17:30 baje Delhi se chalkar agle din subah 07:35 baje Patna pahunchti hai, aur isme aapke 3 logon ke liye 12 seats confirm chance 97% ke saath available hain."
+    },
+    "streaming": {
+      "pass": true,
+      "latencyMs": 7566,
+      "status": 200,
+      "timeToFirstDeltaMs": 7231,
+      "totalChunks": 67,
+      "totalMs": 7566,
+      "hasDone": true,
+      "detail": {
+        "timeToFirstDeltaMs": 7231,
+        "totalChunks": 67,
+        "totalMs": 7566,
+        "hasDone": true
+      },
+      "usage": {
+        "completion_tokens": 1447,
+        "prompt_tokens": 21,
+        "total_tokens": 1468,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "replyPreview": "\nनई दिल्ली से पटना जाने वाली पटना राजधानी एक्सप्रेस को सबसे बेहतरीन ट्रेन माना जाता है, जो अपनी तेज़ गति और आरामदायक सुविधाओं के लिए जानी जाती है। यदि आप किसी अन्य शहर से आ रहे हैं, तो वहाँ से चलने वाली शताब्दी या वंदे भारत जैसी तेज़ रेलगाड़ियाँ भी एक सुखद और सुविधाजनक विकल्प साबित होती हैं।"
+    },
+    "structured_output": {
+      "pass": true,
+      "latencyMs": 5087,
+      "status": 200,
+      "mode": "json_schema",
+      "detail": {
+        "parsed": {
+          "from": "Ahmedabad",
+          "to": "Mumbai",
+          "classCode": "3A",
+          "passengers": 2,
+          "dateText": "agle somvar",
+          "language": "hi"
+        },
+        "toMatches": true,
+        "classMatches": true
+      },
+      "usage": {
+        "completion_tokens": 899,
+        "prompt_tokens": 54,
+        "total_tokens": 953,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "replyPreview": "{\"from\":\"Ahmedabad\",\"to\":\"Mumbai\",\"classCode\":\"3A\",\"passengers\":2,\"dateText\":\"agle somvar\",\"language\":\"hi\"}"
+    },
+    "gujarati_reply": {
+      "pass": true,
+      "latencyMs": 9748,
+      "status": 200,
+      "reasoningEffortAccepted": true,
+      "detail": {
+        "hasGujarati": true,
+        "reasoningEffortAccepted": true,
+        "reasoningEffortError": null
+      },
+      "usage": {
+        "completion_tokens": 1941,
+        "prompt_tokens": 54,
+        "total_tokens": 1995,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "replyPreview": "અમદાવાદથી મુંબઈ કાલે જવા માટે સ્લીપર ક્લાસમાં ગુજરાત મઈલ અને અવંતિકા એક્સપ્રેસ સરસ વિકલ્પો છે. IRCTC અથવા Trainman એપમાં live ઉપલબ્ધતા જોઈને ત્યારે જ ટિકિટ બુક કરજો."
+    }
+  },
+  "verdict": "go",
+  "notes": [
+    "structured_output succeeded using json_schema.",
+    "reasoning_effort was accepted by Sarvam API."
+  ]
+}
