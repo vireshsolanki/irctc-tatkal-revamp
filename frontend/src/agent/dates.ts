@@ -242,7 +242,7 @@ export function resolveMentionedDate(
         const phrase = `${prefix} ${word}`;
         const matched = matchUnicodeToken(text, phrase);
         if (matched) {
-          let diff = (targetDow - dow + 7) % 7;
+          const diff = (targetDow - dow + 7) % 7;
           return {
             text: matched,
             iso: formatIso(y, m, d, diff),

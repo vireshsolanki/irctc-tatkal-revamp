@@ -46,7 +46,7 @@ describe("rate-limit - TokenBucket and RateLimiter", () => {
   });
 
   it("ipLimiter allows 60 requests per 10 min and isolates different keys", () => {
-    let fakeTime = 2_000_000;
+    const fakeTime = 2_000_000;
     const limiter = ipLimiter(() => fakeTime);
 
     for (let i = 0; i < 60; i++) {
