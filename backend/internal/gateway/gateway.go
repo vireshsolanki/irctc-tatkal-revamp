@@ -46,6 +46,8 @@ type Config struct {
 	Auth           *authsvc.Service
 	Wallet         payment.WalletManager
 	WindowFeedPath string
+	StationsPath   string
+	ReliabilityDir string
 	// DemoMode is intentionally opt-in for local hackathon demos. It leaves
 	// production Tatkal timing untouched while allowing the complete booking
 	// flow to be shown outside the live window.
@@ -54,21 +56,23 @@ type Config struct {
 
 // Gateway serves the frontend-facing /api/* surface.
 type Gateway struct {
-	registry   *booking.InventoryRegistry
-	revamp     *booking.RevampService
-	metrics    *metrics.Registry
-	tokens     *token.Service
-	trains     []inventory.TrainProfile
-	byNumber   map[string]inventory.TrainProfile
-	appOrigins []string
-	clock      func() time.Time
-	location   *time.Location
-	sessions   SessionProvider
-	auth       *authsvc.Service
-	wallet     payment.WalletManager
-	store      store.Store
-	windows    *windowPlanner
-	demoMode   bool
+	registry    *booking.InventoryRegistry
+	revamp      *booking.RevampService
+	metrics     *metrics.Registry
+	tokens      *token.Service
+	trains      []inventory.TrainProfile
+	byNumber    map[string]inventory.TrainProfile
+	appOrigins  []string
+	clock       func() time.Time
+	location    *time.Location
+	sessions    SessionProvider
+	auth        *authsvc.Service
+	wallet      payment.WalletManager
+	store       store.Store
+	windows     *windowPlanner
+	stations    *stationCatalog
+	reliability map[string]reliabilitySummary
+	demoMode    bool
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -134,22 +138,32 @@ func New(cfg Config) (*Gateway, error) {
 	if err != nil {
 		return nil, err
 	}
+	stations, err := loadStationCatalog(cfg.StationsPath, enriched)
+	if err != nil {
+		return nil, err
+	}
+	reliability, err := loadReliability(cfg.ReliabilityDir)
+	if err != nil {
+		return nil, err
+	}
 
 	gw := &Gateway{
-		registry:   cfg.Registry,
-		revamp:     cfg.Revamp,
-		metrics:    cfg.Metrics,
-		tokens:     cfg.Tokens,
-		trains:     enriched,
-		byNumber:   byNumber,
-		appOrigins: origins,
-		clock:      clock,
-		location:   location,
-		auth:       cfg.Auth,
-		wallet:     cfg.Wallet,
-		store:      cfg.Registry.Store(),
-		windows:    windows,
-		demoMode:   cfg.DemoMode,
+		registry:    cfg.Registry,
+		revamp:      cfg.Revamp,
+		metrics:     cfg.Metrics,
+		tokens:      cfg.Tokens,
+		trains:      enriched,
+		byNumber:    byNumber,
+		appOrigins:  origins,
+		clock:       clock,
+		location:    location,
+		auth:        cfg.Auth,
+		wallet:      cfg.Wallet,
+		store:       cfg.Registry.Store(),
+		windows:     windows,
+		stations:    stations,
+		reliability: reliability,
+		demoMode:    cfg.DemoMode,
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 
@@ -179,6 +193,7 @@ func (g *Gateway) warmUp() {
 func (g *Gateway) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/trains", g.handleTrains)
+	mux.HandleFunc("GET /api/stations", g.handleStations)
 	mux.HandleFunc("GET /api/time", g.handleTime)
 	mux.HandleFunc("GET /api/window", g.handleWindow)
 	mux.HandleFunc("GET /api/wallet", g.handleWallet)

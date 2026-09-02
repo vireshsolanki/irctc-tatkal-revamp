@@ -1,0 +1,4335 @@
+{
+  "stations": [
+    {
+      "code": "AAP",
+      "name": "AMBIAPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AAP",
+        "AMBIAPUR"
+      ]
+    },
+    {
+      "code": "AB",
+      "name": "AMBUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AB",
+        "AMBUR"
+      ]
+    },
+    {
+      "code": "ADD",
+      "name": "ADAS ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ADD",
+        "ADAS ROAD"
+      ]
+    },
+    {
+      "code": "ADH",
+      "name": "ANDHERI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ADH",
+        "ANDHERI"
+      ]
+    },
+    {
+      "code": "ADI",
+      "name": "Ahmedabad Junction",
+      "nameHi": "अहमदाबाद जंक्शन",
+      "nameGu": "અમદાવાદ જંક્શન",
+      "city": "Ahmedabad",
+      "aliases": [
+        "ADI",
+        "AHMEDABAD JN",
+        "Ahmedabad Junction",
+        "अहमदाबाद जंक्शन",
+        "અમદાવાદ જંક્શન",
+        "Ahmedabad",
+        "अहमदाबाद",
+        "અમદાવાદ"
+      ]
+    },
+    {
+      "code": "AHA",
+      "name": "ABHAIPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AHA",
+        "ABHAIPUR"
+      ]
+    },
+    {
+      "code": "AIG",
+      "name": "ALGAWAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AIG",
+        "ALGAWAN"
+      ]
+    },
+    {
+      "code": "AJI",
+      "name": "ANJHI SHAHABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AJI",
+        "ANJHI SHAHABAD"
+      ]
+    },
+    {
+      "code": "AJJ",
+      "name": "ARAKKONAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AJJ",
+        "ARAKKONAM"
+      ]
+    },
+    {
+      "code": "AKNR",
+      "name": "ADHYATMIK NAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AKNR",
+        "ADHYATMIK NAGAR"
+      ]
+    },
+    {
+      "code": "AKV",
+      "name": "ANKLESHWAR JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AKV",
+        "ANKLESHWAR JN"
+      ]
+    },
+    {
+      "code": "ALB",
+      "name": "ALIA BADA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ALB",
+        "ALIA BADA"
+      ]
+    },
+    {
+      "code": "ALD",
+      "name": "ALLAHABAD JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ALD",
+        "ALLAHABAD JN"
+      ]
+    },
+    {
+      "code": "ALJN",
+      "name": "ALIGARH JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ALJN",
+        "ALIGARH JN"
+      ]
+    },
+    {
+      "code": "AMG",
+      "name": "ALAMNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AMG",
+        "ALAMNAGAR"
+      ]
+    },
+    {
+      "code": "AML",
+      "name": "AMALSAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AML",
+        "AMALSAD"
+      ]
+    },
+    {
+      "code": "AMRO",
+      "name": "AMROHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AMRO",
+        "AMROHA"
+      ]
+    },
+    {
+      "code": "ANND",
+      "name": "ANAND JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ANND",
+        "ANAND JN"
+      ]
+    },
+    {
+      "code": "ANNR",
+      "name": "ANNANUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ANNR",
+        "ANNANUR"
+      ]
+    },
+    {
+      "code": "ANVR",
+      "name": "ANAND VIHAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ANVR",
+        "ANAND VIHAR"
+      ]
+    },
+    {
+      "code": "ANVT",
+      "name": "Anand Vihar Terminal",
+      "nameHi": "आनंद विहार टर्मिनल",
+      "nameGu": "આનંદ વિહાર ટર્મિનલ",
+      "city": "Delhi",
+      "aliases": [
+        "ANVT",
+        "ANAND VIHAR TRM",
+        "Anand Vihar Terminal",
+        "आनंद विहार टर्मिनल",
+        "આનંદ વિહાર ટર્મિનલ",
+        "Delhi",
+        "दिल्ली",
+        "દિલ્હી"
+      ]
+    },
+    {
+      "code": "ARA",
+      "name": "ARA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ARA"
+      ]
+    },
+    {
+      "code": "ARW",
+      "name": "AHRAURA ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ARW",
+        "AHRAURA ROAD"
+      ]
+    },
+    {
+      "code": "ATUL",
+      "name": "ATUL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ATUL"
+      ]
+    },
+    {
+      "code": "AUNG",
+      "name": "AUNG",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AUNG"
+      ]
+    },
+    {
+      "code": "AVD",
+      "name": "AVADI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AVD",
+        "AVADI"
+      ]
+    },
+    {
+      "code": "AVN",
+      "name": "ANAVARDIKHANPET",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AVN",
+        "ANAVARDIKHANPET"
+      ]
+    },
+    {
+      "code": "AXA",
+      "name": "AMARSAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "AXA",
+        "AMARSAR"
+      ]
+    },
+    {
+      "code": "BA",
+      "name": "BANDRA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BA",
+        "BANDRA"
+      ]
+    },
+    {
+      "code": "BBO",
+      "name": "BABUGARH",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BBO",
+        "BABUGARH"
+      ]
+    },
+    {
+      "code": "BBQ",
+      "name": "BASIN BRIDGE JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BBQ",
+        "BASIN BRIDGE JN"
+      ]
+    },
+    {
+      "code": "BC",
+      "name": "BAREILLY CITY",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BC",
+        "BAREILLY CITY"
+      ]
+    },
+    {
+      "code": "BCT",
+      "name": "Mumbai Central",
+      "nameHi": "मुंबई सेंट्रल",
+      "nameGu": "મુંબઈ સેન્ટ્રલ",
+      "city": "Mumbai",
+      "aliases": [
+        "BCT",
+        "Mumbai Central",
+        "मुंबई सेंट्रल",
+        "મુંબઈ સેન્ટ્રલ",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
+      ]
+    },
+    {
+      "code": "BDL",
+      "name": "VINDHYACHAL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BDL",
+        "VINDHYACHAL"
+      ]
+    },
+    {
+      "code": "BDN",
+      "name": "BHADAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BDN",
+        "BHADAN"
+      ]
+    },
+    {
+      "code": "BDNP",
+      "name": "BIDANPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BDNP",
+        "BIDANPUR"
+      ]
+    },
+    {
+      "code": "BDTS",
+      "name": "Bandra Terminus",
+      "nameHi": "बांद्रा टर्मिनस",
+      "nameGu": "બાંદ્રા ટર્મિનસ",
+      "city": "Mumbai",
+      "aliases": [
+        "BDTS",
+        "MUMBAI BANDRA TERMINUS",
+        "Bandra Terminus",
+        "बांद्रा टर्मिनस",
+        "બાંદ્રા ટર્મિનસ",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
+      ]
+    },
+    {
+      "code": "BE",
+      "name": "BAREILLY",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BE",
+        "BAREILLY"
+      ]
+    },
+    {
+      "code": "BEA",
+      "name": "BIHIYA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BEA",
+        "BIHIYA"
+      ]
+    },
+    {
+      "code": "BEG",
+      "name": "BEHTAGOKUL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BEG",
+        "BEHTAGOKUL"
+      ]
+    },
+    {
+      "code": "BEO",
+      "name": "BIROHE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BEO",
+        "BIROHE"
+      ]
+    },
+    {
+      "code": "BFW",
+      "name": "BYATRAYANHALLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BFW",
+        "BYATRAYANHALLI"
+      ]
+    },
+    {
+      "code": "BGH",
+      "name": "BAGHAULI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BGH",
+        "BAGHAULI"
+      ]
+    },
+    {
+      "code": "BGP",
+      "name": "BHAGALPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BGP",
+        "BHAGALPUR"
+      ]
+    },
+    {
+      "code": "BH",
+      "name": "BHARUCH JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BH",
+        "BHARUCH JN"
+      ]
+    },
+    {
+      "code": "BHDH",
+      "name": "BAHADURPUR HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BHDH",
+        "BAHADURPUR HALT"
+      ]
+    },
+    {
+      "code": "BIM",
+      "name": "BILIMORA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BIM",
+        "BILIMORA JN"
+      ]
+    },
+    {
+      "code": "BJD",
+      "name": "BAREJADI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BJD",
+        "BAREJADI"
+      ]
+    },
+    {
+      "code": "BJW",
+      "name": "BAJVA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BJW",
+        "BAJVA"
+      ]
+    },
+    {
+      "code": "BKO",
+      "name": "BINDKI ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BKO",
+        "BINDKI ROAD"
+      ]
+    },
+    {
+      "code": "BKP",
+      "name": "BAKHTIYARPUR JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BKP",
+        "BAKHTIYARPUR JN"
+      ]
+    },
+    {
+      "code": "BL",
+      "name": "VALSAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BL",
+        "VALSAD"
+      ]
+    },
+    {
+      "code": "BLM",
+      "name": "BALAMU JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BLM",
+        "BALAMU JN"
+      ]
+    },
+    {
+      "code": "BLPU",
+      "name": "BILPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BLPU",
+        "BILPUR"
+      ]
+    },
+    {
+      "code": "BNC",
+      "name": "Bengaluru Cantonment",
+      "nameHi": "बेंगलुरु छावनी",
+      "nameGu": "બેંગલુરુ કૅન્ટોનમેન્ટ",
+      "city": "Bengaluru",
+      "aliases": [
+        "BNC",
+        "BANGALORE CANT",
+        "Bengaluru Cantonment",
+        "बेंगलुरु छावनी",
+        "બેંગલુરુ કૅન્ટોનમેન્ટ",
+        "Bengaluru",
+        "Bangalore",
+        "बेंगलुरु",
+        "બેંગલુરુ"
+      ]
+    },
+    {
+      "code": "BNCE",
+      "name": "BANGALORE EAST",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BNCE",
+        "BANGALORE EAST"
+      ]
+    },
+    {
+      "code": "BPKA",
+      "name": "BHOPALKA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BPKA",
+        "BHOPALKA"
+      ]
+    },
+    {
+      "code": "BPU",
+      "name": "BHAUPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BPU",
+        "BHAUPUR"
+      ]
+    },
+    {
+      "code": "BQW",
+      "name": "BARAKALAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BQW",
+        "BARAKALAN"
+      ]
+    },
+    {
+      "code": "BRC",
+      "name": "VADODARA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BRC",
+        "VADODARA JN"
+      ]
+    },
+    {
+      "code": "BRE",
+      "name": "BHARWARI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BRE",
+        "BHARWARI"
+      ]
+    },
+    {
+      "code": "BRN",
+      "name": "BARHAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BRN",
+        "BARHAN"
+      ]
+    },
+    {
+      "code": "BRRD",
+      "name": "BORDI ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BRRD",
+        "BORDI ROAD"
+      ]
+    },
+    {
+      "code": "BSM",
+      "name": "BISANATTAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BSM",
+        "BISANATTAM"
+      ]
+    },
+    {
+      "code": "BSR",
+      "name": "VASAI ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BSR",
+        "VASAI ROAD"
+      ]
+    },
+    {
+      "code": "BTA",
+      "name": "BIHTA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BTA",
+        "BIHTA"
+      ]
+    },
+    {
+      "code": "BTO",
+      "name": "BHITAURA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BTO",
+        "BHITAURA"
+      ]
+    },
+    {
+      "code": "BTRA",
+      "name": "BANTHRA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BTRA",
+        "BANTHRA"
+      ]
+    },
+    {
+      "code": "BUE",
+      "name": "BARUNA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BUE",
+        "BARUNA"
+      ]
+    },
+    {
+      "code": "BUP",
+      "name": "BARIARPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BUP",
+        "BARIARPUR"
+      ]
+    },
+    {
+      "code": "BVI",
+      "name": "BORIVALI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BVI",
+        "BORIVALI"
+      ]
+    },
+    {
+      "code": "BWH",
+      "name": "BHADAURA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BWH",
+        "BHADAURA"
+      ]
+    },
+    {
+      "code": "BWT",
+      "name": "BANGARAPET",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BWT",
+        "BANGARAPET"
+      ]
+    },
+    {
+      "code": "BXR",
+      "name": "BUXAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BXR",
+        "BUXAR"
+      ]
+    },
+    {
+      "code": "BYPL",
+      "name": "BAIYYAPPANAHALI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BYPL",
+        "BAIYYAPPANAHALI"
+      ]
+    },
+    {
+      "code": "BYR",
+      "name": "BHAYANDAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "BYR",
+        "BHAYANDAR"
+      ]
+    },
+    {
+      "code": "CAR",
+      "name": "CHUNAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CAR",
+        "CHUNAR"
+      ]
+    },
+    {
+      "code": "CBJ",
+      "name": "CLUTTER BUCK GANJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CBJ",
+        "CLUTTER BUCK GANJ"
+      ]
+    },
+    {
+      "code": "CE",
+      "name": "CHHARODI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CE",
+        "CHHARODI"
+      ]
+    },
+    {
+      "code": "CHK",
+      "name": "CHAKERI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CHK",
+        "CHAKERI"
+      ]
+    },
+    {
+      "code": "CHL",
+      "name": "CHOLA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CHL",
+        "CHOLA"
+      ]
+    },
+    {
+      "code": "CKLT",
+      "name": "CHAK KALI LAIT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CKLT",
+        "CHAK KALI LAIT"
+      ]
+    },
+    {
+      "code": "CMR",
+      "name": "CHAMROLA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CMR",
+        "CHAMROLA"
+      ]
+    },
+    {
+      "code": "CNB",
+      "name": "KANPUR CENTRAL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CNB",
+        "KANPUR CENTRAL"
+      ]
+    },
+    {
+      "code": "CNJ",
+      "name": "CHANDER NAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CNJ",
+        "CHANDER NAGAR"
+      ]
+    },
+    {
+      "code": "COI",
+      "name": "CHEOKI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "COI",
+        "CHEOKI"
+      ]
+    },
+    {
+      "code": "CSB",
+      "name": "SHIVAJI BRIDGE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CSB",
+        "SHIVAJI BRIDGE"
+      ]
+    },
+    {
+      "code": "CSMT",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "nameHi": "छत्रपति शिवाजी महाराज टर्मिनस",
+      "nameGu": "છત્રપતિ શિવાજી મહારાજ ટર્મિનસ",
+      "city": "Mumbai",
+      "aliases": [
+        "CSMT",
+        "Chhatrapati Shivaji Maharaj Terminus",
+        "छत्रपति शिवाजी महाराज टर्मिनस",
+        "છત્રપતિ શિવાજી મહારાજ ટર્મિનસ",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
+      ]
+    },
+    {
+      "code": "CTRE",
+      "name": "CHITTERI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CTRE",
+        "CHITTERI"
+      ]
+    },
+    {
+      "code": "CVJ",
+      "name": "CHAVAJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "CVJ",
+        "CHAVAJ"
+      ]
+    },
+    {
+      "code": "DAM",
+      "name": "DHAMORA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DAM",
+        "DHAMORA"
+      ]
+    },
+    {
+      "code": "DAN",
+      "name": "DHANETA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DAN",
+        "DHANETA"
+      ]
+    },
+    {
+      "code": "DAP",
+      "name": "DAGMAGPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DAP",
+        "DAGMAGPUR"
+      ]
+    },
+    {
+      "code": "DAQ",
+      "name": "DAUD KHAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DAQ",
+        "DAUD KHAN"
+      ]
+    },
+    {
+      "code": "DDR",
+      "name": "MUMBAI DADAR WEST",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DDR",
+        "MUMBAI DADAR WEST"
+      ]
+    },
+    {
+      "code": "DER",
+      "name": "DADRI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DER",
+        "DADRI"
+      ]
+    },
+    {
+      "code": "DGI",
+      "name": "DUNGRI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DGI",
+        "DUNGRI"
+      ]
+    },
+    {
+      "code": "DHA",
+      "name": "DHEENA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DHA",
+        "DHEENA"
+      ]
+    },
+    {
+      "code": "DIC",
+      "name": "DAHISAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DIC",
+        "DAHISAR"
+      ]
+    },
+    {
+      "code": "DIL",
+      "name": "DILAWARNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DIL",
+        "DILAWARNAGAR"
+      ]
+    },
+    {
+      "code": "DKDE",
+      "name": "DANKAUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DKDE",
+        "DANKAUR"
+      ]
+    },
+    {
+      "code": "DKN",
+      "name": "DEVANGONTHI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DKN",
+        "DEVANGONTHI"
+      ]
+    },
+    {
+      "code": "DLI",
+      "name": "Old Delhi",
+      "nameHi": "पुरानी दिल्ली",
+      "nameGu": "જૂની દિલ્હી",
+      "city": "Delhi",
+      "aliases": [
+        "DLI",
+        "Old Delhi",
+        "पुरानी दिल्ली",
+        "જૂની દિલ્હી",
+        "Delhi",
+        "दिल्ली",
+        "દિલ્હી"
+      ]
+    },
+    {
+      "code": "DLN",
+      "name": "DILDARNAGAR JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DLN",
+        "DILDARNAGAR JN"
+      ]
+    },
+    {
+      "code": "DLQ",
+      "name": "DALELNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DLQ",
+        "DALELNAGAR"
+      ]
+    },
+    {
+      "code": "DNR",
+      "name": "Danapur",
+      "nameHi": "दानापुर",
+      "nameGu": "દાનાપુર",
+      "city": "Patna",
+      "aliases": [
+        "DNR",
+        "DANAPUR",
+        "Danapur",
+        "दानापुर",
+        "દાનાપુર",
+        "Patna",
+        "पटना",
+        "પટના"
+      ]
+    },
+    {
+      "code": "DNRE",
+      "name": "DHANAURI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DNRE",
+        "DHANAURI"
+      ]
+    },
+    {
+      "code": "DR",
+      "name": "Dadar",
+      "nameHi": "दादर",
+      "nameGu": "દાદર",
+      "city": "Mumbai",
+      "aliases": [
+        "DR",
+        "Dadar",
+        "दादर",
+        "દાદર",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
+      ]
+    },
+    {
+      "code": "DRD",
+      "name": "DAHANU ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DRD",
+        "DAHANU ROAD"
+      ]
+    },
+    {
+      "code": "DRV",
+      "name": "DARAULI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DRV",
+        "DARAULI"
+      ]
+    },
+    {
+      "code": "DS",
+      "name": "DASNA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DS",
+        "DASNA"
+      ]
+    },
+    {
+      "code": "DURE",
+      "name": "DUMRAON",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DURE",
+        "DUMRAON"
+      ]
+    },
+    {
+      "code": "DWK",
+      "name": "DWARKA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "DWK",
+        "DWARKA"
+      ]
+    },
+    {
+      "code": "EGT",
+      "name": "EGATTUR HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "EGT",
+        "EGATTUR HALT"
+      ]
+    },
+    {
+      "code": "EKL",
+      "name": "EKDIL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "EKL",
+        "EKDIL"
+      ]
+    },
+    {
+      "code": "EPR",
+      "name": "Mumbai Elphinstone Road",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "EPR",
+        "Mumbai Elphinstone Road"
+      ]
+    },
+    {
+      "code": "ETW",
+      "name": "ETAWAH",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ETW",
+        "ETAWAH"
+      ]
+    },
+    {
+      "code": "FTP",
+      "name": "FATEHPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "FTP",
+        "FATEHPUR"
+      ]
+    },
+    {
+      "code": "FYZ",
+      "name": "FAIZULLAPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "FYZ",
+        "FAIZULLAPUR"
+      ]
+    },
+    {
+      "code": "FZD",
+      "name": "FIROZABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "FZD",
+        "FIROZABAD"
+      ]
+    },
+    {
+      "code": "GAE",
+      "name": "GAIPURA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GAE",
+        "GAIPURA"
+      ]
+    },
+    {
+      "code": "GDP",
+      "name": "GUDUPULLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GDP",
+        "GUDUPULLI"
+      ]
+    },
+    {
+      "code": "GER",
+      "name": "GERATPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GER",
+        "GERATPUR"
+      ]
+    },
+    {
+      "code": "GGB",
+      "name": "GARHMUKTESAR BR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GGB",
+        "GARHMUKTESAR BR"
+      ]
+    },
+    {
+      "code": "GGM",
+      "name": "GORA GHUMA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GGM",
+        "GORA GHUMA"
+      ]
+    },
+    {
+      "code": "GJL",
+      "name": "GAJRAULA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GJL",
+        "GAJRAULA JN"
+      ]
+    },
+    {
+      "code": "GMN",
+      "name": "GOREGAON",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GMN",
+        "GOREGAON"
+      ]
+    },
+    {
+      "code": "GTE",
+      "name": "GOTHAJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GTE",
+        "GOTHAJ"
+      ]
+    },
+    {
+      "code": "GTX",
+      "name": "GOTHANGAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GTX",
+        "GOTHANGAM"
+      ]
+    },
+    {
+      "code": "GVD",
+      "name": "GHOLVAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GVD",
+        "GHOLVAD"
+      ]
+    },
+    {
+      "code": "GYM",
+      "name": "GUDIYATTAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GYM",
+        "GUDIYATTAM"
+      ]
+    },
+    {
+      "code": "GZB",
+      "name": "GHAZIABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "GZB",
+        "GHAZIABAD"
+      ]
+    },
+    {
+      "code": "HAPA",
+      "name": "HAPA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HAPA"
+      ]
+    },
+    {
+      "code": "HAT",
+      "name": "HATHURAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HAT",
+        "HATHURAN"
+      ]
+    },
+    {
+      "code": "HC",
+      "name": "HINDU COLLEGE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HC",
+        "HINDU COLLEGE"
+      ]
+    },
+    {
+      "code": "HDE",
+      "name": "HARDAS BIGHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HDE",
+        "HARDAS BIGHA"
+      ]
+    },
+    {
+      "code": "HKP",
+      "name": "HAKIMPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HKP",
+        "HAKIMPUR"
+      ]
+    },
+    {
+      "code": "HPU",
+      "name": "HAPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HPU",
+        "HAPUR"
+      ]
+    },
+    {
+      "code": "HRI",
+      "name": "HARDOI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HRI",
+        "HARDOI"
+      ]
+    },
+    {
+      "code": "HRS",
+      "name": "HATHRAS JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HRS",
+        "HATHRAS JN"
+      ]
+    },
+    {
+      "code": "HTZ",
+      "name": "HATHIDAH JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "HTZ",
+        "HATHIDAH JN"
+      ]
+    },
+    {
+      "code": "HWH",
+      "name": "Howrah Junction",
+      "nameHi": "हावड़ा जंक्शन",
+      "nameGu": "હાવડા જંક્શન",
+      "city": "Kolkata",
+      "aliases": [
+        "HWH",
+        "Howrah Junction",
+        "हावड़ा जंक्शन",
+        "હાવડા જંક્શન",
+        "Kolkata",
+        "Calcutta",
+        "कोलकाता",
+        "કોલકાતા"
+      ]
+    },
+    {
+      "code": "ITA",
+      "name": "ITOLA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ITA",
+        "ITOLA"
+      ]
+    },
+    {
+      "code": "JAM",
+      "name": "JAMNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JAM",
+        "JAMNAGAR"
+      ]
+    },
+    {
+      "code": "JGR",
+      "name": "JASWANTNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JGR",
+        "JASWANTNAGAR"
+      ]
+    },
+    {
+      "code": "JHG",
+      "name": "JHINGURA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JHG",
+        "JHINGURA"
+      ]
+    },
+    {
+      "code": "JIA",
+      "name": "JIGNA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JIA",
+        "JIGNA"
+      ]
+    },
+    {
+      "code": "JMP",
+      "name": "JAMALPUR JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JMP",
+        "JAMALPUR JN"
+      ]
+    },
+    {
+      "code": "JOS",
+      "name": "JOGESHWARI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JOS",
+        "JOGESHWARI"
+      ]
+    },
+    {
+      "code": "JRS",
+      "name": "JORAVASAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JRS",
+        "JORAVASAN"
+      ]
+    },
+    {
+      "code": "JTJ",
+      "name": "JOLARPETTAI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "JTJ",
+        "JOLARPETTAI"
+      ]
+    },
+    {
+      "code": "KAA",
+      "name": "KAURARA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KAA",
+        "KAURARA"
+      ]
+    },
+    {
+      "code": "KAMP",
+      "name": "KAMALPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KAMP",
+        "KAMALPUR"
+      ]
+    },
+    {
+      "code": "KANJ",
+      "name": "KANIL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KANJ",
+        "KANIL"
+      ]
+    },
+    {
+      "code": "KBN",
+      "name": "KARBIGWAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KBN",
+        "KARBIGWAN"
+      ]
+    },
+    {
+      "code": "KBRV",
+      "name": "KANJARI BORIYAV",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KBRV",
+        "KANJARI BORIYAV"
+      ]
+    },
+    {
+      "code": "KBT",
+      "name": "KADAMBATTUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KBT",
+        "KADAMBATTUR"
+      ]
+    },
+    {
+      "code": "KCN",
+      "name": "KARCHANA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KCN",
+        "KARCHANA"
+      ]
+    },
+    {
+      "code": "KDSD",
+      "name": "KUDSAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KDSD",
+        "KUDSAD"
+      ]
+    },
+    {
+      "code": "KDY",
+      "name": "KETTANDAPATTI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KDY",
+        "KETTANDAPATTI"
+      ]
+    },
+    {
+      "code": "KEB",
+      "name": "KARAMBELI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KEB",
+        "KARAMBELI"
+      ]
+    },
+    {
+      "code": "KGA",
+      "name": "KHAGA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KGA",
+        "KHAGA"
+      ]
+    },
+    {
+      "code": "KGF",
+      "name": "KATHGHAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KGF",
+        "KATHGHAR"
+      ]
+    },
+    {
+      "code": "KGFR",
+      "name": "KATHGHAR RIGHT BANK",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KGFR",
+        "KATHGHAR RIGHT BANK"
+      ]
+    },
+    {
+      "code": "KH",
+      "name": "KAHILIYA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KH",
+        "KAHILIYA"
+      ]
+    },
+    {
+      "code": "KHAR",
+      "name": "KHAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KHAR"
+      ]
+    },
+    {
+      "code": "KHC",
+      "name": "KHORANA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KHC",
+        "KHORANA"
+      ]
+    },
+    {
+      "code": "KHE",
+      "name": "KANKATHER",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KHE",
+        "KANKATHER"
+      ]
+    },
+    {
+      "code": "KHRS",
+      "name": "KHARESHWAR ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KHRS",
+        "KHARESHWAR ROAD"
+      ]
+    },
+    {
+      "code": "KILE",
+      "name": "KANDIVLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KILE",
+        "KANDIVLI"
+      ]
+    },
+    {
+      "code": "KIM",
+      "name": "KIM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KIM"
+      ]
+    },
+    {
+      "code": "KIUL",
+      "name": "KIUL JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KIUL",
+        "KIUL JN"
+      ]
+    },
+    {
+      "code": "KIV",
+      "name": "KAIALSA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KIV",
+        "KAIALSA"
+      ]
+    },
+    {
+      "code": "KJM",
+      "name": "Krishnarajapuram",
+      "nameHi": "कृष्णराजपुरम",
+      "nameGu": "કૃષ્ણરાજપુરમ",
+      "city": "Bengaluru",
+      "aliases": [
+        "KJM",
+        "KRISHNARAJAPURAM",
+        "Krishnarajapuram",
+        "कृष्णराजपुरम",
+        "કૃષ્ણરાજપુરમ",
+        "Bengaluru",
+        "Bangalore",
+        "बेंगलुरु",
+        "બેંગલુરુ"
+      ]
+    },
+    {
+      "code": "KKRH",
+      "name": "KARAHIA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KKRH",
+        "KARAHIA"
+      ]
+    },
+    {
+      "code": "KKS",
+      "name": "KURASTI KALAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KKS",
+        "KURASTI KALAN"
+      ]
+    },
+    {
+      "code": "KLA",
+      "name": "KULWA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KLA",
+        "KULWA"
+      ]
+    },
+    {
+      "code": "KLV",
+      "name": "KELVA ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KLV",
+        "KELVA ROAD"
+      ]
+    },
+    {
+      "code": "KMBL",
+      "name": "KHAMBHALIYA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KMBL",
+        "KHAMBHALIYA"
+      ]
+    },
+    {
+      "code": "KNLS",
+      "name": "KANALAS JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KNLS",
+        "KANALAS JN"
+      ]
+    },
+    {
+      "code": "KNS",
+      "name": "KANCHAUSI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KNS",
+        "KANCHAUSI"
+      ]
+    },
+    {
+      "code": "KOAA",
+      "name": "Kolkata Terminal",
+      "nameHi": "कोलकाता टर्मिनल",
+      "nameGu": "કોલકાતા ટર્મિનલ",
+      "city": "Kolkata",
+      "aliases": [
+        "KOAA",
+        "Kolkata Terminal",
+        "कोलकाता टर्मिनल",
+        "કોલકાતા ટર્મિનલ",
+        "Kolkata",
+        "Calcutta",
+        "कोलकाता",
+        "કોલકાતા"
+      ]
+    },
+    {
+      "code": "KOTR",
+      "name": "KORATTUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KOTR",
+        "KORATTUR"
+      ]
+    },
+    {
+      "code": "KPD",
+      "name": "KATPADI JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KPD",
+        "KATPADI JN"
+      ]
+    },
+    {
+      "code": "KPN",
+      "name": "KUPPAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KPN",
+        "KUPPAM"
+      ]
+    },
+    {
+      "code": "KRJ",
+      "name": "KHURJA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KRJ",
+        "KHURJA JN"
+      ]
+    },
+    {
+      "code": "KRS",
+      "name": "KARISATH",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KRS",
+        "KARISATH"
+      ]
+    },
+    {
+      "code": "KSB",
+      "name": "KOSAMBA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KSB",
+        "KOSAMBA JN"
+      ]
+    },
+    {
+      "code": "KSM",
+      "name": "KAMASAMUDRAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KSM",
+        "KAMASAMUDRAM"
+      ]
+    },
+    {
+      "code": "KSPR",
+      "name": "KASHIPURA SARAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KSPR",
+        "KASHIPURA SARAR"
+      ]
+    },
+    {
+      "code": "KSQ",
+      "name": "KANSPUR GUGAULI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KSQ",
+        "KANSPUR GUGAULI"
+      ]
+    },
+    {
+      "code": "KTCE",
+      "name": "KATOGHAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KTCE",
+        "KATOGHAN"
+      ]
+    },
+    {
+      "code": "KUF",
+      "name": "KAURHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KUF",
+        "KAURHA"
+      ]
+    },
+    {
+      "code": "KUW",
+      "name": "KANWAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KUW",
+        "KANWAR"
+      ]
+    },
+    {
+      "code": "KVN",
+      "name": "KAVANUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KVN",
+        "KAVANUR"
+      ]
+    },
+    {
+      "code": "KYT",
+      "name": "KAILAHAT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "KYT",
+        "KAILAHAT"
+      ]
+    },
+    {
+      "code": "LKD",
+      "name": "LAKODARA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LKD",
+        "LAKODARA"
+      ]
+    },
+    {
+      "code": "LKO",
+      "name": "LUCKNOW",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LKO",
+        "LUCKNOW"
+      ]
+    },
+    {
+      "code": "LKR",
+      "name": "LUCKEESARAI JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LKR",
+        "LUCKEESARAI JN"
+      ]
+    },
+    {
+      "code": "LMC",
+      "name": "LAKHAMANCHI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LMC",
+        "LAKHAMANCHI"
+      ]
+    },
+    {
+      "code": "LPB",
+      "name": "LODIPUR BISHANP",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LPB",
+        "LODIPUR BISHANP"
+      ]
+    },
+    {
+      "code": "LTI",
+      "name": "LATTERI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LTI",
+        "LATTERI"
+      ]
+    },
+    {
+      "code": "LTR",
+      "name": "LAKHTAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "LTR",
+        "LAKHTAR"
+      ]
+    },
+    {
+      "code": "LTT",
+      "name": "Lokmanya Tilak Terminus",
+      "nameHi": "लोकमान्य तिलक टर्मिनस",
+      "nameGu": "લોકમાન્ય તિલક ટર્મિનસ",
+      "city": "Mumbai",
+      "aliases": [
+        "LTT",
+        "Lokmanya Tilak Terminus",
+        "लोकमान्य तिलक टर्मिनस",
+        "લોકમાન્ય તિલક ટર્મિનસ",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
+      ]
+    },
+    {
+      "code": "MAF",
+      "name": "MANUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MAF",
+        "MANUR"
+      ]
+    },
+    {
+      "code": "MAN",
+      "name": "MANI NAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MAN",
+        "MANI NAGAR"
+      ]
+    },
+    {
+      "code": "MAR",
+      "name": "MULANUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MAR",
+        "MULANUR"
+      ]
+    },
+    {
+      "code": "MAS",
+      "name": "Chennai Central",
+      "nameHi": "चेन्नई सेंट्रल",
+      "nameGu": "ચેન્નઈ સેન્ટ્રલ",
+      "city": "Chennai",
+      "aliases": [
+        "MAS",
+        "CHENNAI CENTRAL",
+        "Chennai Central",
+        "चेन्नई सेंट्रल",
+        "ચેન્નઈ સેન્ટ્રલ",
+        "Chennai",
+        "Madras",
+        "चेन्नई",
+        "ચેન્નઈ"
+      ]
+    },
+    {
+      "code": "MB",
+      "name": "MORADABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MB",
+        "MORADABAD"
+      ]
+    },
+    {
+      "code": "MCN",
+      "name": "MUKUNDARAYAPURM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MCN",
+        "MUKUNDARAYAPURM"
+      ]
+    },
+    {
+      "code": "MDD",
+      "name": "MALAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MDD",
+        "MALAD"
+      ]
+    },
+    {
+      "code": "MDPR",
+      "name": "MODPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MDPR",
+        "MODPUR"
+      ]
+    },
+    {
+      "code": "MDVE",
+      "name": "MAHENDRA VADI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MDVE",
+        "MAHENDRA VADI"
+      ]
+    },
+    {
+      "code": "MEH",
+      "name": "MELALATHUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MEH",
+        "MELALATHUR"
+      ]
+    },
+    {
+      "code": "MFH",
+      "name": "MAHRAULI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MFH",
+        "MAHRAULI"
+      ]
+    },
+    {
+      "code": "MGS",
+      "name": "MUGHAL SARAI JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MGS",
+        "MUGHAL SARAI JN"
+      ]
+    },
+    {
+      "code": "MHD",
+      "name": "MAHEMDAVAD KHEDA RD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MHD",
+        "MAHEMDAVAD KHEDA RD"
+      ]
+    },
+    {
+      "code": "MHHR",
+      "name": "MAHESRA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MHHR",
+        "MAHESRA"
+      ]
+    },
+    {
+      "code": "MIL",
+      "name": "MILAK",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MIL",
+        "MILAK"
+      ]
+    },
+    {
+      "code": "MIRA",
+      "name": "MIRA ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MIRA",
+        "MIRA ROAD"
+      ]
+    },
+    {
+      "code": "MIU",
+      "name": "MARIPAT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MIU",
+        "MARIPAT"
+      ]
+    },
+    {
+      "code": "MJA",
+      "name": "MEJA ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MJA",
+        "MEJA ROAD"
+      ]
+    },
+    {
+      "code": "MK",
+      "name": "MIRANPUR KATRA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MK",
+        "MIRANPUR KATRA"
+      ]
+    },
+    {
+      "code": "MKA",
+      "name": "MOKAMEH JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MKA",
+        "MOKAMEH JN"
+      ]
+    },
+    {
+      "code": "MLD",
+      "name": "MALIHABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MLD",
+        "MALIHABAD"
+      ]
+    },
+    {
+      "code": "MLO",
+      "name": "MALUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MLO",
+        "MALUR"
+      ]
+    },
+    {
+      "code": "MLPM",
+      "name": "MELPAKKAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MLPM",
+        "MELPAKKAM"
+      ]
+    },
+    {
+      "code": "MM",
+      "name": "MUMBAI MAHIM JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MM",
+        "MUMBAI MAHIM JN"
+      ]
+    },
+    {
+      "code": "MMKB",
+      "name": "MEMRAKHABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MMKB",
+        "MEMRAKHABAD"
+      ]
+    },
+    {
+      "code": "MOL",
+      "name": "MULI ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MOL",
+        "MULI ROAD"
+      ]
+    },
+    {
+      "code": "MPH",
+      "name": "MUNDHA PANDE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MPH",
+        "MUNDHA PANDE"
+      ]
+    },
+    {
+      "code": "MPI",
+      "name": "MELPATTI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MPI",
+        "MELPATTI"
+      ]
+    },
+    {
+      "code": "MPR",
+      "name": "MAKARPURA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MPR",
+        "MAKARPURA"
+      ]
+    },
+    {
+      "code": "MRE",
+      "name": "MANAURI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MRE",
+        "MANAURI"
+      ]
+    },
+    {
+      "code": "MRL",
+      "name": "MAROLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MRL",
+        "MAROLI"
+      ]
+    },
+    {
+      "code": "MRLM",
+      "name": "MARUDALAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MRLM",
+        "MARUDALAM"
+      ]
+    },
+    {
+      "code": "MRU",
+      "name": "MUMBAI MATUNGA ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MRU",
+        "MUMBAI MATUNGA ROAD"
+      ]
+    },
+    {
+      "code": "MS",
+      "name": "Chennai Egmore",
+      "nameHi": "चेन्नई एग्मोर",
+      "nameGu": "ચેન્નઈ એગમોર",
+      "city": "Chennai",
+      "aliases": [
+        "MS",
+        "Chennai Egmore",
+        "चेन्नई एग्मोर",
+        "ચેન્નઈ એગમોર",
+        "Chennai",
+        "Madras",
+        "चेन्नई",
+        "ચેન્નઈ"
+      ]
+    },
+    {
+      "code": "MST",
+      "name": "MASIT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MST",
+        "MASIT"
+      ]
+    },
+    {
+      "code": "MSU",
+      "name": "MOSUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MSU",
+        "MOSUR"
+      ]
+    },
+    {
+      "code": "MTHP",
+      "name": "MITHAPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MTHP",
+        "MITHAPUR"
+      ]
+    },
+    {
+      "code": "MTO",
+      "name": "MAITHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MTO",
+        "MAITHA"
+      ]
+    },
+    {
+      "code": "MX",
+      "name": "Mumbai Mahalakshmi",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MX",
+        "Mumbai Mahalakshmi"
+      ]
+    },
+    {
+      "code": "MYG",
+      "name": "MIYAGAM KARJAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MYG",
+        "MIYAGAM KARJAN"
+      ]
+    },
+    {
+      "code": "MYGL",
+      "name": "MIYAGAM KARJAN JUNCTION NG",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MYGL",
+        "MIYAGAM KARJAN JUNCTION NG"
+      ]
+    },
+    {
+      "code": "MZV",
+      "name": "MARALAHALLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "MZV",
+        "MARALAHALLI"
+      ]
+    },
+    {
+      "code": "NAT",
+      "name": "NATHNAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NAT",
+        "NATHNAGAR"
+      ]
+    },
+    {
+      "code": "ND",
+      "name": "NADIAD JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ND",
+        "NADIAD JN"
+      ]
+    },
+    {
+      "code": "NDLS",
+      "name": "New Delhi",
+      "nameHi": "नई दिल्ली",
+      "nameGu": "નવી દિલ્હી",
+      "city": "Delhi",
+      "aliases": [
+        "NDLS",
+        "NEW DELHI",
+        "New Delhi",
+        "नई दिल्ली",
+        "નવી દિલ્હી",
+        "Delhi",
+        "दिल्ली",
+        "દિલ્હી"
+      ]
+    },
+    {
+      "code": "NDR",
+      "name": "NANDESARI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NDR",
+        "NANDESARI"
+      ]
+    },
+    {
+      "code": "NEC",
+      "name": "NEMILICHERRY HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NEC",
+        "NEMILICHERRY HALT"
+      ]
+    },
+    {
+      "code": "NEP",
+      "name": "NENPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NEP",
+        "NENPUR"
+      ]
+    },
+    {
+      "code": "NIG",
+      "name": "NAIGAON",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NIG",
+        "NAIGAON"
+      ]
+    },
+    {
+      "code": "NIU",
+      "name": "NABIPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NIU",
+        "NABIPUR"
+      ]
+    },
+    {
+      "code": "NRS",
+      "name": "NAGARIA SADAT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NRS",
+        "NAGARIA SADAT"
+      ]
+    },
+    {
+      "code": "NYN",
+      "name": "NAINI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "NYN",
+        "NAINI"
+      ]
+    },
+    {
+      "code": "NZM",
+      "name": "Hazrat Nizamuddin",
+      "nameHi": "हज़रत निज़ामुद्दीन",
+      "nameGu": "હઝરત નિઝામુદ્દીન",
+      "city": "Delhi",
+      "aliases": [
+        "NZM",
+        "Hazrat Nizamuddin",
+        "हज़रत निज़ामुद्दीन",
+        "હઝરત નિઝામુદ્દીન",
+        "Delhi",
+        "दिल्ली",
+        "દિલ્હી"
+      ]
+    },
+    {
+      "code": "OKD",
+      "name": "OKHA MADHI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "OKD",
+        "OKHA MADHI"
+      ]
+    },
+    {
+      "code": "OKHA",
+      "name": "OKHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "OKHA"
+      ]
+    },
+    {
+      "code": "PAB",
+      "name": "PATTABIRAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PAB",
+        "PATTABIRAM"
+      ]
+    },
+    {
+      "code": "PAD",
+      "name": "PARDI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PAD",
+        "PARDI"
+      ]
+    },
+    {
+      "code": "PAO",
+      "name": "PANOLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PAO",
+        "PANOLI"
+      ]
+    },
+    {
+      "code": "PATA",
+      "name": "PATA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PATA"
+      ]
+    },
+    {
+      "code": "PCKM",
+      "name": "PACHACHAKUPAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PCKM",
+        "PACHACHAKUPAM"
+      ]
+    },
+    {
+      "code": "PCW",
+      "name": "PERAMBUR CARRIAGE WORKS",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PCW",
+        "PERAMBUR CARRIAGE WORKS"
+      ]
+    },
+    {
+      "code": "PDH",
+      "name": "PADADHARI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PDH",
+        "PADADHARI"
+      ]
+    },
+    {
+      "code": "PER",
+      "name": "PERAMBUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PER",
+        "PERAMBUR"
+      ]
+    },
+    {
+      "code": "PEW",
+      "name": "PERAMBUR LOCOMOTIVE WORKS",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PEW",
+        "PERAMBUR LOCOMOTIVE WORKS"
+      ]
+    },
+    {
+      "code": "PHD",
+      "name": "PHAPHUND",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PHD",
+        "PHAPHUND"
+      ]
+    },
+    {
+      "code": "PJY",
+      "name": "PARA JANI HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PJY",
+        "PARA JANI HALT"
+      ]
+    },
+    {
+      "code": "PKW",
+      "name": "PILKHUA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PKW",
+        "PILKHUA"
+      ]
+    },
+    {
+      "code": "PLG",
+      "name": "PALGHAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PLG",
+        "PALGHAR"
+      ]
+    },
+    {
+      "code": "PLJ",
+      "name": "PALEJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PLJ",
+        "PALEJ"
+      ]
+    },
+    {
+      "code": "PLMG",
+      "name": "PULIYAMANGALAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PLMG",
+        "PULIYAMANGALAM"
+      ]
+    },
+    {
+      "code": "PMR",
+      "name": "PITAMBARPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PMR",
+        "PITAMBARPUR"
+      ]
+    },
+    {
+      "code": "PNBE",
+      "name": "Patna Junction",
+      "nameHi": "पटना जंक्शन",
+      "nameGu": "પટના જંક્શન",
+      "city": "Patna",
+      "aliases": [
+        "PNBE",
+        "PATNA JN",
+        "Patna Junction",
+        "पटना जंक्शन",
+        "પટના જંક્શન",
+        "Patna",
+        "पटना",
+        "પટના"
+      ]
+    },
+    {
+      "code": "PNC",
+      "name": "PATNA SAHEB",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PNC",
+        "PATNA SAHEB"
+      ]
+    },
+    {
+      "code": "PNK",
+      "name": "PANKI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PNK",
+        "PANKI"
+      ]
+    },
+    {
+      "code": "PORA",
+      "name": "PORA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PORA"
+      ]
+    },
+    {
+      "code": "PPTA",
+      "name": "Patliputra",
+      "nameHi": "पाटलिपुत्र",
+      "nameGu": "પાટલિપુત્ર",
+      "city": "Patna",
+      "aliases": [
+        "PPTA",
+        "Patliputra",
+        "पाटलिपुत्र",
+        "પાટલિપુત્ર",
+        "Patna",
+        "पटना",
+        "પટના"
+      ]
+    },
+    {
+      "code": "PTLR",
+      "name": "PUTLUR HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PTLR",
+        "PUTLUR HALT"
+      ]
+    },
+    {
+      "code": "PU",
+      "name": "PATCHUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PU",
+        "PATCHUR"
+      ]
+    },
+    {
+      "code": "PVM",
+      "name": "PATTARAVKKAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PVM",
+        "PATTARAVKKAM"
+      ]
+    },
+    {
+      "code": "PWS",
+      "name": "PHULWARI SHARIF",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "PWS",
+        "PHULWARI SHARIF"
+      ]
+    },
+    {
+      "code": "QXR",
+      "name": "KUCHESAR ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "QXR",
+        "KUCHESAR ROAD"
+      ]
+    },
+    {
+      "code": "RAMA",
+      "name": "RAMVA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RAMA",
+        "RAMVA"
+      ]
+    },
+    {
+      "code": "RBD",
+      "name": "RAHIMABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RBD",
+        "RAHIMABAD"
+      ]
+    },
+    {
+      "code": "RDUM",
+      "name": "RAMPUR DUMRA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RDUM",
+        "RAMPUR DUMRA"
+      ]
+    },
+    {
+      "code": "RJPB",
+      "name": "Rajendra Nagar Bihar",
+      "nameHi": "राजेंद्र नगर बिहार",
+      "nameGu": "રાજેન્દ્ર નગર બિહાર",
+      "city": "Patna",
+      "aliases": [
+        "RJPB",
+        "RAJENDRA NAGAR BIHAR",
+        "Rajendra Nagar Bihar",
+        "राजेंद्र नगर बिहार",
+        "રાજેન્દ્ર નગર બિહાર",
+        "Patna",
+        "पटना",
+        "પટના"
+      ]
+    },
+    {
+      "code": "RJT",
+      "name": "RAJKOT JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RJT",
+        "RAJKOT JN"
+      ]
+    },
+    {
+      "code": "RMU",
+      "name": "RAMPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RMU",
+        "RAMPUR"
+      ]
+    },
+    {
+      "code": "RMW",
+      "name": "ROSHAN MAU",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RMW",
+        "ROSHAN MAU"
+      ]
+    },
+    {
+      "code": "RNO",
+      "name": "RANOLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RNO",
+        "RANOLI"
+      ]
+    },
+    {
+      "code": "ROZA",
+      "name": "ROZA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ROZA",
+        "ROZA JN"
+      ]
+    },
+    {
+      "code": "RUB",
+      "name": "RASULABAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RUB",
+        "RASULABAD"
+      ]
+    },
+    {
+      "code": "RXM",
+      "name": "ROOMA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RXM",
+        "ROOMA"
+      ]
+    },
+    {
+      "code": "RYS",
+      "name": "RASURIYA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "RYS",
+        "RASURIYA"
+      ]
+    },
+    {
+      "code": "SAH",
+      "name": "SAPHALE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SAH",
+        "SAPHALE"
+      ]
+    },
+    {
+      "code": "SAR",
+      "name": "SHAHZAD NAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SAR",
+        "SHAHZAD NAGAR"
+      ]
+    },
+    {
+      "code": "SB",
+      "name": "SARAI BHOPAT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SB",
+        "SARAI BHOPAT"
+      ]
+    },
+    {
+      "code": "SBC",
+      "name": "KSR Bengaluru",
+      "nameHi": "केएसआर बेंगलुरु",
+      "nameGu": "કેએસઆર બેંગલુરુ",
+      "city": "Bengaluru",
+      "aliases": [
+        "SBC",
+        "BANGALORE CITY JN",
+        "KSR Bengaluru",
+        "केएसआर बेंगलुरु",
+        "કેએસઆર બેંગલુરુ",
+        "Bengaluru",
+        "Bangalore",
+        "बेंगलुरु",
+        "બેંગલુરુ"
+      ]
+    },
+    {
+      "code": "SBI",
+      "name": "SABARMATI JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SBI",
+        "SABARMATI JN"
+      ]
+    },
+    {
+      "code": "SBIB",
+      "name": "Sabarmati",
+      "nameHi": "साबरमती",
+      "nameGu": "સાબરમતી",
+      "city": "Ahmedabad",
+      "aliases": [
+        "SBIB",
+        "Sabarmati",
+        "साबरमती",
+        "સાબરમતી",
+        "Ahmedabad",
+        "अहमदाबाद",
+        "અમદાવાદ"
+      ]
+    },
+    {
+      "code": "SBT",
+      "name": "SABARMATI JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SBT",
+        "SABARMATI JN"
+      ]
+    },
+    {
+      "code": "SCH",
+      "name": "SACHIN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SCH",
+        "SACHIN"
+      ]
+    },
+    {
+      "code": "SDAH",
+      "name": "Sealdah",
+      "nameHi": "सियालदह",
+      "nameGu": "સિયાલદહ",
+      "city": "Kolkata",
+      "aliases": [
+        "SDAH",
+        "Sealdah",
+        "सियालदह",
+        "સિયાલદહ",
+        "Kolkata",
+        "Calcutta",
+        "कोलकाता",
+        "કોલકાતા"
+      ]
+    },
+    {
+      "code": "SDE",
+      "name": "SADISOPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SDE",
+        "SADISOPUR"
+      ]
+    },
+    {
+      "code": "SFG",
+      "name": "SUBEDARGANJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SFG",
+        "SUBEDARGANJ"
+      ]
+    },
+    {
+      "code": "SGWF",
+      "name": "WHITE FIELD SATELLITE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SGWF",
+        "WHITE FIELD SATELLITE"
+      ]
+    },
+    {
+      "code": "SHU",
+      "name": "SHOLINGHUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SHU",
+        "SHOLINGHUR"
+      ]
+    },
+    {
+      "code": "SHW",
+      "name": "SAMHON",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SHW",
+        "SAMHON"
+      ]
+    },
+    {
+      "code": "SJN",
+      "name": "SANJAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SJN",
+        "SANJAN"
+      ]
+    },
+    {
+      "code": "SJT",
+      "name": "SHUJAATPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SJT",
+        "SHUJAATPUR"
+      ]
+    },
+    {
+      "code": "SKB",
+      "name": "SHIKOHABAD JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SKB",
+        "SHIKOHABAD JN"
+      ]
+    },
+    {
+      "code": "SKPT",
+      "name": "SOMANAYAKKANPTI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SKPT",
+        "SOMANAYAKKANPTI"
+      ]
+    },
+    {
+      "code": "SKQ",
+      "name": "SIKANDARPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SKQ",
+        "SIKANDARPUR"
+      ]
+    },
+    {
+      "code": "SLD",
+      "name": "SAKALDIHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SLD",
+        "SAKALDIHA"
+      ]
+    },
+    {
+      "code": "SMBL",
+      "name": "SIMBHOOLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SMBL",
+        "SIMBHOOLI"
+      ]
+    },
+    {
+      "code": "SNIE",
+      "name": "SATH NARAINI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SNIE",
+        "SATH NARAINI"
+      ]
+    },
+    {
+      "code": "SNS",
+      "name": "SASNI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SNS",
+        "SASNI"
+      ]
+    },
+    {
+      "code": "SOM",
+      "name": "SOMNA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SOM",
+        "SOMNA"
+      ]
+    },
+    {
+      "code": "SPAM",
+      "name": "SENJI PANAMBAKKAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SPAM",
+        "SENJI PANAMBAKKAM"
+      ]
+    },
+    {
+      "code": "SRO",
+      "name": "SIRATHU",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SRO",
+        "SIRATHU"
+      ]
+    },
+    {
+      "code": "ST",
+      "name": "Surat",
+      "nameHi": "सूरत",
+      "nameGu": "સુરત",
+      "city": "Surat",
+      "aliases": [
+        "ST",
+        "SURAT",
+        "Surat",
+        "सूरत",
+        "સુરત"
+      ]
+    },
+    {
+      "code": "STC",
+      "name": "SANTA CRUZ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "STC",
+        "SANTA CRUZ"
+      ]
+    },
+    {
+      "code": "SUNR",
+      "name": "SURENDRANAGAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SUNR",
+        "SURENDRANAGAR"
+      ]
+    },
+    {
+      "code": "SVR",
+      "name": "SEVVAPET ROAD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SVR",
+        "SEVVAPET ROAD"
+      ]
+    },
+    {
+      "code": "SVUR",
+      "name": "SEVUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SVUR",
+        "SEVUR"
+      ]
+    },
+    {
+      "code": "SYWN",
+      "name": "SAIYID SARAWAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "SYWN",
+        "SAIYID SARAWAN"
+      ]
+    },
+    {
+      "code": "TBM",
+      "name": "Tambaram",
+      "nameHi": "तांबरम",
+      "nameGu": "તાંબરમ",
+      "city": "Chennai",
+      "aliases": [
+        "TBM",
+        "Tambaram",
+        "तांबरम",
+        "તાંબરમ",
+        "Chennai",
+        "Madras",
+        "चेन्नई",
+        "ચેન્નઈ"
+      ]
+    },
+    {
+      "code": "TCL",
+      "name": "TYAKAL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TCL",
+        "TYAKAL"
+      ]
+    },
+    {
+      "code": "TDL",
+      "name": "TUNDLA JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TDL",
+        "TUNDLA JN"
+      ]
+    },
+    {
+      "code": "TDP",
+      "name": "TODARPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TDP",
+        "TODARPUR"
+      ]
+    },
+    {
+      "code": "THAN",
+      "name": "THAN JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "THAN",
+        "THAN JN"
+      ]
+    },
+    {
+      "code": "THL",
+      "name": "TIRUVALAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "THL",
+        "TIRUVALAM"
+      ]
+    },
+    {
+      "code": "TI",
+      "name": "TIRUNINRAVUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TI",
+        "TIRUNINRAVUR"
+      ]
+    },
+    {
+      "code": "TKBG",
+      "name": "TEKA BIGHA HALT",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TKBG",
+        "TEKA BIGHA HALT"
+      ]
+    },
+    {
+      "code": "TKJ",
+      "name": "TILAK BRIDGE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TKJ",
+        "TILAK BRIDGE"
+      ]
+    },
+    {
+      "code": "TLH",
+      "name": "TILHAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TLH",
+        "TILHAR"
+      ]
+    },
+    {
+      "code": "TMVL",
+      "name": "TIRUMULLAIVAYIL",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TMVL",
+        "TIRUMULLAIVAYIL"
+      ]
+    },
+    {
+      "code": "TO",
+      "name": "TIRUVALANGADU",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TO",
+        "TIRUVALANGADU"
+      ]
+    },
+    {
+      "code": "TRL",
+      "name": "TIRUVALLUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TRL",
+        "TIRUVALLUR"
+      ]
+    },
+    {
+      "code": "TSA",
+      "name": "TISUA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TSA",
+        "TISUA"
+      ]
+    },
+    {
+      "code": "TUG",
+      "name": "THALANGAI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TUG",
+        "THALANGAI"
+      ]
+    },
+    {
+      "code": "TWG",
+      "name": "TWINING GANJ",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "TWG",
+        "TWINING GANJ"
+      ]
+    },
+    {
+      "code": "UDN",
+      "name": "Udhna",
+      "nameHi": "उधना",
+      "nameGu": "ઉધના",
+      "city": "Surat",
+      "aliases": [
+        "UDN",
+        "UDHNA JN",
+        "Udhna",
+        "उधना",
+        "ઉધના",
+        "Surat",
+        "सूरत",
+        "સુરત"
+      ]
+    },
+    {
+      "code": "ULD",
+      "name": "ACHALDA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ULD",
+        "ACHALDA"
+      ]
+    },
+    {
+      "code": "UND",
+      "name": "UNCHDIH",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "UND",
+        "UNCHDIH"
+      ]
+    },
+    {
+      "code": "UOI",
+      "name": "UMROLI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "UOI",
+        "UMROLI"
+      ]
+    },
+    {
+      "code": "URN",
+      "name": "UTRAN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "URN",
+        "UTRAN"
+      ]
+    },
+    {
+      "code": "UTA",
+      "name": "UMAR TALI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "UTA",
+        "UMAR TALI"
+      ]
+    },
+    {
+      "code": "UTD",
+      "name": "UTARSANDA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "UTD",
+        "UTARSANDA"
+      ]
+    },
+    {
+      "code": "VAPI",
+      "name": "VAPI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VAPI"
+      ]
+    },
+    {
+      "code": "VDA",
+      "name": "VASAD JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VDA",
+        "VASAD JN"
+      ]
+    },
+    {
+      "code": "VDH",
+      "name": "VEDCHHA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VDH",
+        "VEDCHHA"
+      ]
+    },
+    {
+      "code": "VEU",
+      "name": "VEPPAMPATTU",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VEU",
+        "VEPPAMPATTU"
+      ]
+    },
+    {
+      "code": "VG",
+      "name": "VIRAMGAM JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VG",
+        "VIRAMGAM JN"
+      ]
+    },
+    {
+      "code": "VGM",
+      "name": "VINNAMANGALAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VGM",
+        "VINNAMANGALAM"
+      ]
+    },
+    {
+      "code": "VGN",
+      "name": "VANGAON",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VGN",
+        "VANGAON"
+      ]
+    },
+    {
+      "code": "VJ",
+      "name": "VIRINCHIPURAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VJ",
+        "VIRINCHIPURAM"
+      ]
+    },
+    {
+      "code": "VJM",
+      "name": "VYASARPADI JEEVA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VJM",
+        "VYASARPADI JEEVA"
+      ]
+    },
+    {
+      "code": "VLK",
+      "name": "VILLIVAKKAM",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VLK",
+        "VILLIVAKKAM"
+      ]
+    },
+    {
+      "code": "VLP",
+      "name": "VILE PARLE",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VLP",
+        "VILE PARLE"
+      ]
+    },
+    {
+      "code": "VLT",
+      "name": "VALATHOOR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VLT",
+        "VALATHOOR"
+      ]
+    },
+    {
+      "code": "VN",
+      "name": "VANIYAMBADI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VN",
+        "VANIYAMBADI"
+      ]
+    },
+    {
+      "code": "VR",
+      "name": "VIRAR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VR",
+        "VIRAR"
+      ]
+    },
+    {
+      "code": "VRDP",
+      "name": "VARADAPUR",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VRDP",
+        "VARADAPUR"
+      ]
+    },
+    {
+      "code": "VRM",
+      "name": "VARNAMA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VRM",
+        "VARNAMA"
+      ]
+    },
+    {
+      "code": "VS",
+      "name": "VISHVAMITRI",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VS",
+        "VISHVAMITRI"
+      ]
+    },
+    {
+      "code": "VTA",
+      "name": "VATVA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VTA",
+        "VATVA"
+      ]
+    },
+    {
+      "code": "VXD",
+      "name": "VADOD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "VXD",
+        "VADOD"
+      ]
+    },
+    {
+      "code": "WFD",
+      "name": "WHITEFIELD",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "WFD",
+        "WHITEFIELD"
+      ]
+    },
+    {
+      "code": "WJR",
+      "name": "WALAJAH ROAD JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "WJR",
+        "WALAJAH ROAD JN"
+      ]
+    },
+    {
+      "code": "WKR",
+      "name": "WANKANER JN",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "WKR",
+        "WANKANER JN"
+      ]
+    },
+    {
+      "code": "YPR",
+      "name": "Yesvantpur Junction",
+      "nameHi": "यशवंतपुर जंक्शन",
+      "nameGu": "યશવંતપુર જંક્શન",
+      "city": "Bengaluru",
+      "aliases": [
+        "YPR",
+        "Yesvantpur Junction",
+        "यशवंतपुर जंक्शन",
+        "યશવંતપુર જંક્શન",
+        "Bengaluru",
+        "Bangalore",
+        "बेंगलुरु",
+        "બેંગલુરુ"
+      ]
+    },
+    {
+      "code": "ZNA",
+      "name": "ZAMANIA",
+      "nameHi": "",
+      "nameGu": "",
+      "city": "",
+      "aliases": [
+        "ZNA",
+        "ZAMANIA"
+      ]
+    }
+  ],
+  "cities": {
+    "Delhi": [
+      "ANVT",
+      "DLI",
+      "NDLS",
+      "NZM"
+    ],
+    "Mumbai": [
+      "BCT",
+      "BDTS",
+      "CSMT",
+      "DR",
+      "LTT"
+    ],
+    "Surat": [
+      "ST",
+      "UDN"
+    ],
+    "Ahmedabad": [
+      "ADI",
+      "SBIB"
+    ],
+    "Patna": [
+      "DNR",
+      "PNBE",
+      "PPTA",
+      "RJPB"
+    ],
+    "Bengaluru": [
+      "BNC",
+      "KJM",
+      "SBC",
+      "YPR"
+    ],
+    "Chennai": [
+      "MAS",
+      "MS",
+      "TBM"
+    ],
+    "Kolkata": [
+      "HWH",
+      "KOAA",
+      "SDAH"
+    ]
+  }
+}

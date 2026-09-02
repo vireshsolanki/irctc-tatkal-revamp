@@ -173,6 +173,7 @@ func TestPnrRoundTripAcrossGatewayInstances(t *testing.T) {
 			Trains:    trains,
 			AppOrigin: testAppOrigin,
 			Clock:     func() time.Time { return fixedNow },
+			DemoMode:  true,
 		})
 		if err != nil {
 			t.Fatalf("gateway.New() error = %v", err)
@@ -185,10 +186,11 @@ func TestPnrRoundTripAcrossGatewayInstances(t *testing.T) {
 	serverA := makeGateway(t, registryA, revampA)
 	serverB := makeGateway(t, registryB, revampB)
 
+	journeyDate := time.Now().In(time.FixedZone("IST", 5*60*60+30*60)).AddDate(0, 0, 1).Format("2006-01-02")
 	armResp := doRequest(t, http.MethodPost, serverA.URL+"/api/arm", armRequest{
 		TrainID:   "20686",
 		ClassCode: "SL",
-		Date:      "2026-08-28",
+		Date:      journeyDate,
 	})
 	armRaw := readBody(t, armResp)
 	if armResp.StatusCode != http.StatusCreated {
@@ -201,7 +203,7 @@ func TestPnrRoundTripAcrossGatewayInstances(t *testing.T) {
 	bookResp := doRequest(t, http.MethodPost, serverA.URL+"/api/book", bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-28",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "cross", Name: "Cross Gateway", Age: 33, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,

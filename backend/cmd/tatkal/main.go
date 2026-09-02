@@ -148,6 +148,8 @@ func main() {
 		AppOrigin:      getenv("P10_APP_ORIGIN", ""),
 		Auth:           authService,
 		WindowFeedPath: getenv("TATKAL_WINDOW_FEED_FILE", filepath.Join(filepath.Dir(*seedDir), "windows", "tatkal-window-feed.json")),
+		StationsPath:   getenv("TATKAL_STATIONS_FILE", filepath.Join(filepath.Dir(*seedDir), "stations", "aliases.json")),
+		ReliabilityDir: getenv("TATKAL_RELIABILITY_DIR", filepath.Join(filepath.Dir(*seedDir), "reliability")),
 		DemoMode:       strings.EqualFold(getenv("TATKAL_HACKATHON_MODE", "false"), "true"),
 	}
 	if wallet != nil { // see the typed-nil note above

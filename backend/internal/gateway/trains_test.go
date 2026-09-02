@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +19,110 @@ func fetchTrains(t *testing.T, h *harness, query string) trainsResponse {
 	var out trainsResponse
 	decodeInto(t, raw, &out)
 	return out
+}
+
+func TestPlannerTrainSearch(t *testing.T) {
+	t.Parallel()
+	reliabilityDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(reliabilityDir, "12310.json"), []byte(`{"trainNumber":"12310","avgDelayMin":18,"onTimePct30d":85.5}`), 0o600); err != nil {
+		t.Fatalf("write reliability fixture: %v", err)
+	}
+	h := newHarness(t, harnessOptions{seedDir: "trains-planner", reliabilityDir: reliabilityDir})
+
+	tests := []struct {
+		name  string
+		query string
+		check func(*testing.T, []trainJSON)
+	}{
+		{
+			name:  "city alias, exact running date, class, and planner fields",
+			query: "?from=Delhi&to=Patna&date=2026-09-04&days=1&classCode=3A&sort=cheapest",
+			check: func(t *testing.T, trains []trainJSON) {
+				if len(trains) != 3 {
+					t.Fatalf("len(trains) = %d, want 3", len(trains))
+				}
+				train := findTrainJSON(t, trains, "12310")
+				if train.FromCode != "NDLS" || train.ToCode != "DNR" || train.BoardingStation == "" || train.AlightingStation == "" || train.DurationMin <= 0 {
+					t.Fatalf("segment fields = %+v", train)
+				}
+				if train.Reliability == nil || train.Reliability.AvgDelayMin != 18 || train.Reliability.OnTimePct != 85.5 {
+					t.Fatalf("reliability = %+v", train.Reliability)
+				}
+				if len(train.Classes) != 1 || train.Classes[0].Code != "3A" || train.Classes[0].TatkalCharge != 400 {
+					t.Fatalf("classes = %+v", train.Classes)
+				}
+				if train.Demand != (demandJSON{Planned: 0, Seats: 24}) {
+					t.Fatalf("demand = %+v, want planned 0 seats 24", train.Demand)
+				}
+				if len(train.Classes[0].Availability) != 1 || train.Classes[0].Availability[0].Date != "2026-09-04" {
+					t.Fatalf("availability = %+v", train.Classes[0].Availability)
+				}
+			},
+		},
+		{
+			name:  "interior stop pair",
+			query: "?from=CNB&to=RJPB&date=2026-09-04&days=1&limit=8",
+			check: func(t *testing.T, trains []trainJSON) {
+				train := findTrainJSON(t, trains, "12310")
+				if train.FromCode != "CNB" || train.ToCode != "RJPB" || train.DurationMin <= 0 {
+					t.Fatalf("interior journey = %+v", train)
+				}
+			},
+		},
+		{
+			name:  "weekly special appears only on its running day",
+			query: "?from=Ahmedabad&to=Mumbai&date=2026-09-05&days=1&classCode=2A",
+			check: func(t *testing.T, trains []trainJSON) {
+				train := findTrainJSON(t, trains, "09562")
+				if !train.IsSpecial || train.SpecialReason == "" {
+					t.Fatalf("special fields = %+v", train)
+				}
+			},
+		},
+		{
+			name:  "weekly special does not shift to tomorrow",
+			query: "?from=Ahmedabad&to=Mumbai&date=2026-09-06&days=1&classCode=2A",
+			check: func(t *testing.T, trains []trainJSON) {
+				for _, train := range trains {
+					if train.Number == "09562" {
+						t.Fatal("09562 returned on a non-running Sunday")
+					}
+				}
+			},
+		},
+		{
+			name:  "departure window uses the selected boarding stop",
+			query: "?from=Ahmedabad&to=Mumbai&date=2026-09-05&days=1&classCode=2A&departAfter=21:00&departBefore=21:35",
+			check: func(t *testing.T, trains []trainJSON) {
+				if len(trains) != 1 || trains[0].Number != "09562" {
+					t.Fatalf("time-filtered trains = %+v, want only 09562", trains)
+				}
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) { tc.check(t, fetchTrains(t, h, tc.query).Trains) })
+	}
+}
+
+func TestTatkalCharge(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		code       string
+		fare, want int
+	}{
+		{code: "2S", fare: 50, want: 10}, {code: "2S", fare: 999, want: 15},
+		{code: "SL", fare: 200, want: 100}, {code: "SL", fare: 1000, want: 200},
+		{code: "CC", fare: 500, want: 150}, {code: "3A", fare: 2000, want: 400},
+		{code: "2A", fare: 1000, want: 400}, {code: "1A", fare: 2000, want: 500},
+	}
+	for _, tc := range tests {
+		t.Run(tc.code, func(t *testing.T) {
+			if got := tatkalCharge(tc.code, tc.fare); got != tc.want {
+				t.Fatalf("tatkalCharge(%s, %d) = %d, want %d", tc.code, tc.fare, got, tc.want)
+			}
+		})
+	}
 }
 
 func findTrainJSON(t *testing.T, trains []trainJSON, number string) trainJSON {

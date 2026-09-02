@@ -51,13 +51,18 @@ type harness struct {
 }
 
 type harnessOptions struct {
-	failureRate float64
-	clock       func() time.Time
+	failureRate    float64
+	clock          func() time.Time
+	seedDir        string
+	reliabilityDir string
 }
 
-func loadEnrichedTrains(t *testing.T) []inventory.TrainProfile {
+func loadEnrichedTrains(t *testing.T, seedDir string) []inventory.TrainProfile {
 	t.Helper()
-	all, err := inventory.LoadDir(filepath.Join("..", "..", "testdata", "trains"))
+	if seedDir == "" {
+		seedDir = "trains"
+	}
+	all, err := inventory.LoadDir(filepath.Join("..", "..", "testdata", seedDir))
 	if err != nil {
 		t.Fatalf("LoadDir() error = %v", err)
 	}
@@ -76,7 +81,7 @@ func loadEnrichedTrains(t *testing.T) []inventory.TrainProfile {
 func newHarness(t *testing.T, opts harnessOptions) *harness {
 	t.Helper()
 
-	trains := loadEnrichedTrains(t)
+	trains := loadEnrichedTrains(t, opts.seedDir)
 
 	st := store.NewMemoryStore()
 	registry, err := booking.NewInventoryRegistry(trains, booking.RegistryOptions{Store: st, SnapshotEvery: 1})
@@ -115,6 +120,8 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 		AppOrigin:      testAppOrigin,
 		Clock:          clock,
 		WindowFeedPath: defaultGatewayWindowFeed(t, trains),
+		StationsPath:   filepath.Join("..", "..", "testdata", "stations", "aliases.json"),
+		ReliabilityDir: opts.reliabilityDir,
 	})
 	if err != nil {
 		t.Fatalf("gateway.New() error = %v", err)
