@@ -1,0 +1,35 @@
+# Planner train seed
+
+`backend/testdata/trains-planner/` is the compact, 10-service planner seed.
+It is generated from the documented [DataMeet railways](https://github.com/datameet/railways)
+dump with real Tatkal coach quotas. Every profile has 63 legs: the generator
+keeps endpoints, planner city-map stations, junctions, scheduled halts, and
+the required demo pair, then removes only passing stops until it fits the
+allocator's 64-bit bitmap.
+
+The DataMeet snapshot used on 2026-09-03 contains all nine numbered services
+in the planner build notes. It contains no `0xxxx` service travelling from
+New Delhi/Anand Vihar to Patna in that direction. `04202 New Delhi-Lucknow
+tri-weekly Special` is therefore the documented closest source substitution:
+it preserves the Delhi-origin special-service warning, but its required pair
+is `NDLS:LKO` rather than the unavailable Patna route.
+
+The snapshot does not expose a service-weekday field. The generator reads it
+when a source supplies one and otherwise requires explicit `--runs-on`
+overrides for `--numbers`; it never silently turns this demo seed into seven
+day services. In particular `09562` is intentionally `runs_on: [6]`.
+
+Regenerate from a local DataMeet checkout (not from the application seed):
+
+```powershell
+python deploy/data/generate_trains.py --src <datameet-railways> `
+  --out backend/testdata/trains-planner `
+  --numbers 12310,12394,22406,04202,12902,12010,09562,12028,12658,12640 `
+  --tatkal-quota --major-halts `
+  --require 12310=NDLS:RJPB,12394=NDLS:RJPB,22406=ANVT:BGP,04202=NDLS:LKO,12902=ADI:BCT,12010=ADI:BCT,09562=ADI:BDTS,12028=SBC:MAS,12658=SBC:MAS,12640=SBC:MAS `
+  --runs-on 12310=0,1,2,3,4,5,6 --runs-on 12394=0,1,2,3,4,5,6 `
+  --runs-on 22406=2,5 --runs-on 04202=1,3,5 `
+  --runs-on 12902=0,1,2,3,4,5,6 --runs-on 12010=0,1,2,3,4,5,6 `
+  --runs-on 09562=6 --runs-on 12028=0,1,2,3,4,5,6 `
+  --runs-on 12658=0,1,2,3,4,5,6 --runs-on 12640=0,1,2,3,4,5,6
+```

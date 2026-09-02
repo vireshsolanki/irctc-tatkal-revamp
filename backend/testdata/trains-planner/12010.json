@@ -1,0 +1,500 @@
+{
+ "number": "12010",
+ "name": "Ahmedabad-Mumbai Central Shatabdi",
+ "from_code": "ADI",
+ "to_code": "BCT",
+ "zone": "WR",
+ "distance_km": 491,
+ "category": "rajdhani-shatabdi",
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "ADI",
+   "name": "AHMEDABAD JN",
+   "sequence": 1,
+   "time": "14:30",
+   "day_offset": 1
+  },
+  {
+   "code": "MAN",
+   "name": "MANI NAGAR",
+   "sequence": 2,
+   "time": "14:33",
+   "day_offset": 1
+  },
+  {
+   "code": "VTA",
+   "name": "VATVA",
+   "sequence": 3,
+   "time": "14:37",
+   "day_offset": 1
+  },
+  {
+   "code": "BJD",
+   "name": "BAREJADI",
+   "sequence": 4,
+   "time": "14:45",
+   "day_offset": 1
+  },
+  {
+   "code": "NEP",
+   "name": "NENPUR",
+   "sequence": 5,
+   "time": "14:51",
+   "day_offset": 1
+  },
+  {
+   "code": "GTE",
+   "name": "GOTHAJ",
+   "sequence": 6,
+   "time": "15:00",
+   "day_offset": 1
+  },
+  {
+   "code": "ND",
+   "name": "NADIAD JN",
+   "sequence": 7,
+   "time": "15:13",
+   "day_offset": 1
+  },
+  {
+   "code": "UTD",
+   "name": "UTARSANDA",
+   "sequence": 8,
+   "time": "15:18",
+   "day_offset": 1
+  },
+  {
+   "code": "ANND",
+   "name": "ANAND JN",
+   "sequence": 9,
+   "time": "15:31",
+   "day_offset": 1
+  },
+  {
+   "code": "VXD",
+   "name": "VADOD",
+   "sequence": 10,
+   "time": "15:39",
+   "day_offset": 1
+  },
+  {
+   "code": "VDA",
+   "name": "VASAD JN",
+   "sequence": 11,
+   "time": "15:49",
+   "day_offset": 1
+  },
+  {
+   "code": "NDR",
+   "name": "NANDESARI",
+   "sequence": 12,
+   "time": "15:55",
+   "day_offset": 1
+  },
+  {
+   "code": "BJW",
+   "name": "BAJVA",
+   "sequence": 13,
+   "time": "16:04",
+   "day_offset": 1
+  },
+  {
+   "code": "BRC",
+   "name": "VADODARA JN",
+   "sequence": 14,
+   "time": "16:17",
+   "day_offset": 1
+  },
+  {
+   "code": "VS",
+   "name": "VISHVAMITRI",
+   "sequence": 15,
+   "time": "16:19",
+   "day_offset": 1
+  },
+  {
+   "code": "VRM",
+   "name": "VARNAMA",
+   "sequence": 16,
+   "time": "16:26",
+   "day_offset": 1
+  },
+  {
+   "code": "KSPR",
+   "name": "KASHIPURA SARAR",
+   "sequence": 17,
+   "time": "16:32",
+   "day_offset": 1
+  },
+  {
+   "code": "MYGL",
+   "name": "MIYAGAM KARJAN JUNCTION NG",
+   "sequence": 18,
+   "time": "16:37",
+   "day_offset": 1
+  },
+  {
+   "code": "LKD",
+   "name": "LAKODARA",
+   "sequence": 19,
+   "time": "16:42",
+   "day_offset": 1
+  },
+  {
+   "code": "PLJ",
+   "name": "PALEJ",
+   "sequence": 20,
+   "time": "16:47",
+   "day_offset": 1
+  },
+  {
+   "code": "NIU",
+   "name": "NABIPUR",
+   "sequence": 21,
+   "time": "16:56",
+   "day_offset": 1
+  },
+  {
+   "code": "BH",
+   "name": "BHARUCH JN",
+   "sequence": 22,
+   "time": "17:05",
+   "day_offset": 1
+  },
+  {
+   "code": "AKV",
+   "name": "ANKLESHWAR JN",
+   "sequence": 23,
+   "time": "17:13",
+   "day_offset": 1
+  },
+  {
+   "code": "PAO",
+   "name": "PANOLI",
+   "sequence": 24,
+   "time": "17:18",
+   "day_offset": 1
+  },
+  {
+   "code": "KSB",
+   "name": "KOSAMBA JN",
+   "sequence": 25,
+   "time": "17:29",
+   "day_offset": 1
+  },
+  {
+   "code": "KIM",
+   "name": "KIM",
+   "sequence": 26,
+   "time": "17:36",
+   "day_offset": 1
+  },
+  {
+   "code": "KDSD",
+   "name": "KUDSAD",
+   "sequence": 27,
+   "time": "17:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GTX",
+   "name": "GOTHANGAM",
+   "sequence": 28,
+   "time": "17:47",
+   "day_offset": 1
+  },
+  {
+   "code": "URN",
+   "name": "UTRAN",
+   "sequence": 29,
+   "time": "17:52",
+   "day_offset": 1
+  },
+  {
+   "code": "ST",
+   "name": "SURAT",
+   "sequence": 30,
+   "time": "18:02",
+   "day_offset": 1
+  },
+  {
+   "code": "UDN",
+   "name": "UDHNA JN",
+   "sequence": 31,
+   "time": "18:05",
+   "day_offset": 1
+  },
+  {
+   "code": "SCH",
+   "name": "SACHIN",
+   "sequence": 32,
+   "time": "18:11",
+   "day_offset": 1
+  },
+  {
+   "code": "MRL",
+   "name": "MAROLI",
+   "sequence": 33,
+   "time": "18:15",
+   "day_offset": 1
+  },
+  {
+   "code": "VDH",
+   "name": "VEDCHHA",
+   "sequence": 34,
+   "time": "18:26",
+   "day_offset": 1
+  },
+  {
+   "code": "AML",
+   "name": "AMALSAD",
+   "sequence": 35,
+   "time": "18:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BIM",
+   "name": "BILIMORA JN",
+   "sequence": 36,
+   "time": "18:34",
+   "day_offset": 1
+  },
+  {
+   "code": "DGI",
+   "name": "DUNGRI",
+   "sequence": 37,
+   "time": "18:40",
+   "day_offset": 1
+  },
+  {
+   "code": "ATUL",
+   "name": "ATUL",
+   "sequence": 38,
+   "time": "18:50",
+   "day_offset": 1
+  },
+  {
+   "code": "PAD",
+   "name": "PARDI",
+   "sequence": 39,
+   "time": "18:52",
+   "day_offset": 1
+  },
+  {
+   "code": "VAPI",
+   "name": "VAPI",
+   "sequence": 40,
+   "time": "19:02",
+   "day_offset": 1
+  },
+  {
+   "code": "KEB",
+   "name": "KARAMBELI",
+   "sequence": 41,
+   "time": "19:07",
+   "day_offset": 1
+  },
+  {
+   "code": "SJN",
+   "name": "SANJAN",
+   "sequence": 42,
+   "time": "19:20",
+   "day_offset": 1
+  },
+  {
+   "code": "BRRD",
+   "name": "BORDI ROAD",
+   "sequence": 43,
+   "time": "19:28",
+   "day_offset": 1
+  },
+  {
+   "code": "GVD",
+   "name": "GHOLVAD",
+   "sequence": 44,
+   "time": "19:32",
+   "day_offset": 1
+  },
+  {
+   "code": "VGN",
+   "name": "VANGAON",
+   "sequence": 45,
+   "time": "19:50",
+   "day_offset": 1
+  },
+  {
+   "code": "UOI",
+   "name": "UMROLI",
+   "sequence": 46,
+   "time": "20:02",
+   "day_offset": 1
+  },
+  {
+   "code": "KLV",
+   "name": "KELVA ROAD",
+   "sequence": 47,
+   "time": "20:13",
+   "day_offset": 1
+  },
+  {
+   "code": "SAH",
+   "name": "SAPHALE",
+   "sequence": 48,
+   "time": "20:18",
+   "day_offset": 1
+  },
+  {
+   "code": "VR",
+   "name": "VIRAR",
+   "sequence": 49,
+   "time": "20:31",
+   "day_offset": 1
+  },
+  {
+   "code": "BSR",
+   "name": "VASAI ROAD",
+   "sequence": 50,
+   "time": "20:38",
+   "day_offset": 1
+  },
+  {
+   "code": "BYR",
+   "name": "BHAYANDAR",
+   "sequence": 51,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "MIRA",
+   "name": "MIRA ROAD",
+   "sequence": 52,
+   "time": "20:47",
+   "day_offset": 1
+  },
+  {
+   "code": "BVI",
+   "name": "BORIVALI",
+   "sequence": 53,
+   "time": "20:54",
+   "day_offset": 1
+  },
+  {
+   "code": "KILE",
+   "name": "KANDIVLI",
+   "sequence": 54,
+   "time": "20:58",
+   "day_offset": 1
+  },
+  {
+   "code": "GMN",
+   "name": "GOREGAON",
+   "sequence": 55,
+   "time": "21:04",
+   "day_offset": 1
+  },
+  {
+   "code": "ADH",
+   "name": "ANDHERI",
+   "sequence": 56,
+   "time": "21:12",
+   "day_offset": 1
+  },
+  {
+   "code": "VLP",
+   "name": "VILE PARLE",
+   "sequence": 57,
+   "time": "21:15",
+   "day_offset": 1
+  },
+  {
+   "code": "KHAR",
+   "name": "KHAR",
+   "sequence": 58,
+   "time": "21:20",
+   "day_offset": 1
+  },
+  {
+   "code": "BDTS",
+   "name": "MUMBAI BANDRA TERMINUS",
+   "sequence": 59,
+   "time": "21:21",
+   "day_offset": 1
+  },
+  {
+   "code": "MM",
+   "name": "MUMBAI MAHIM JN",
+   "sequence": 60,
+   "time": "21:24",
+   "day_offset": 1
+  },
+  {
+   "code": "MRU",
+   "name": "MUMBAI MATUNGA ROAD",
+   "sequence": 61,
+   "time": "21:26",
+   "day_offset": 1
+  },
+  {
+   "code": "EPR",
+   "name": "Mumbai Elphinstone Road",
+   "sequence": 62,
+   "time": "21:30",
+   "day_offset": 1
+  },
+  {
+   "code": "MX",
+   "name": "Mumbai Mahalakshmi",
+   "sequence": 63,
+   "time": "21:34",
+   "day_offset": 1
+  },
+  {
+   "code": "BCT",
+   "name": "Mumbai Central",
+   "sequence": 64,
+   "time": "21:35",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 574,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 6
+    },
+    {
+     "id": "CC2",
+     "berths": 6
+    },
+    {
+     "id": "CC3",
+     "berths": 6
+    },
+    {
+     "id": "CC4",
+     "berths": 6
+    },
+    {
+     "id": "CC5",
+     "berths": 6
+    },
+    {
+     "id": "CC6",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}

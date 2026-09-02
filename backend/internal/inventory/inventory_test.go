@@ -59,6 +59,57 @@ func TestLoadDir(t *testing.T) {
 	}
 }
 
+func TestLoadPlannerSeed(t *testing.T) {
+	t.Parallel()
+
+	trains, err := LoadDir(filepath.Join("..", "..", "testdata", "trains-planner"))
+	if err != nil {
+		t.Fatalf("LoadDir() error = %v", err)
+	}
+	if got, want := len(trains), 10; got != want {
+		t.Fatalf("LoadDir() loaded %d trains, want %d", got, want)
+	}
+
+	pairs := map[string][2]string{
+		"12310": {"NDLS", "RJPB"},
+		"12394": {"NDLS", "RJPB"},
+		"22406": {"ANVT", "BGP"},
+		"04202": {"NDLS", "LKO"}, // documented closest special substitution
+		"12902": {"ADI", "BCT"},
+		"12010": {"ADI", "BCT"},
+		"09562": {"ADI", "BDTS"},
+		"12028": {"SBC", "MAS"},
+		"12658": {"SBC", "MAS"},
+		"12640": {"SBC", "MAS"},
+	}
+	for _, train := range trains {
+		if got, want := train.Legs(), 63; got != want {
+			t.Errorf("train %s Legs() = %d, want %d", train.Number, got, want)
+		}
+		if train.Zone == "" || train.DistanceKM <= 0 || train.Category == "" {
+			t.Errorf("train %s lost planner metadata: zone=%q distance=%d category=%q", train.Number, train.Zone, train.DistanceKM, train.Category)
+		}
+		pair, ok := pairs[train.Number]
+		if !ok {
+			t.Errorf("unexpected planner train %s", train.Number)
+			continue
+		}
+		from, fromErr := train.StopIndex(pair[0])
+		to, toErr := train.StopIndex(pair[1])
+		if fromErr != nil || toErr != nil || from >= to {
+			t.Errorf("train %s demo pair %s:%s is not in order (from=%d, fromErr=%v, to=%d, toErr=%v)", train.Number, pair[0], pair[1], from, fromErr, to, toErr)
+		}
+	}
+
+	special := findSeedTrain(t, trains, "09562")
+	if got, want := len(special.RunsOn), 1; got != want {
+		t.Fatalf("09562 runs_on length = %d, want %d (%v)", got, want, special.RunsOn)
+	}
+	if got, want := special.RunsOn[0], 6; got != want {
+		t.Fatalf("09562 runs_on = %d, want %d", got, want)
+	}
+}
+
 func TestValidate(t *testing.T) {
 	t.Parallel()
 

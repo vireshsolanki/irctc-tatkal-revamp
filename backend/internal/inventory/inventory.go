@@ -33,10 +33,13 @@ type Class struct {
 }
 
 type TrainProfile struct {
-	Number  string  `json:"number"`
-	Name    string  `json:"name"`
-	Stops   []Stop  `json:"stops"`
-	Classes []Class `json:"classes"`
+	Number     string  `json:"number"`
+	Name       string  `json:"name"`
+	Stops      []Stop  `json:"stops"`
+	Classes    []Class `json:"classes"`
+	Zone       string  `json:"zone,omitempty"`
+	DistanceKM int     `json:"distance_km,omitempty"`
+	Category   string  `json:"category,omitempty"`
 
 	// RunsOn uses JS-style weekday numbering: 0 = Sunday ... 6 = Saturday.
 	RunsOn []int `json:"runs_on,omitempty"`

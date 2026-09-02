@@ -1,0 +1,506 @@
+{
+ "number": "12310",
+ "name": "New Delhi Rajendra Nagar Rajdhani Express",
+ "from_code": "NDLS",
+ "to_code": "RJPB",
+ "zone": "ECR",
+ "distance_km": 1001,
+ "category": "rajdhani-shatabdi",
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "NDLS",
+   "name": "NEW DELHI",
+   "sequence": 1,
+   "time": "17:10",
+   "day_offset": 1
+  },
+  {
+   "code": "CSB",
+   "name": "SHIVAJI BRIDGE",
+   "sequence": 2,
+   "time": "17:11",
+   "day_offset": 1
+  },
+  {
+   "code": "ANVR",
+   "name": "ANAND VIHAR",
+   "sequence": 3,
+   "time": "17:18",
+   "day_offset": 1
+  },
+  {
+   "code": "ANVT",
+   "name": "ANAND VIHAR TRM",
+   "sequence": 4,
+   "time": "17:19",
+   "day_offset": 1
+  },
+  {
+   "code": "GZB",
+   "name": "GHAZIABAD",
+   "sequence": 5,
+   "time": "17:26",
+   "day_offset": 1
+  },
+  {
+   "code": "DER",
+   "name": "DADRI",
+   "sequence": 6,
+   "time": "17:37",
+   "day_offset": 1
+  },
+  {
+   "code": "DKDE",
+   "name": "DANKAUR",
+   "sequence": 7,
+   "time": "17:48",
+   "day_offset": 1
+  },
+  {
+   "code": "CHL",
+   "name": "CHOLA",
+   "sequence": 8,
+   "time": "17:57",
+   "day_offset": 1
+  },
+  {
+   "code": "KRJ",
+   "name": "KHURJA JN",
+   "sequence": 9,
+   "time": "18:06",
+   "day_offset": 1
+  },
+  {
+   "code": "KAMP",
+   "name": "KAMALPUR",
+   "sequence": 10,
+   "time": "18:08",
+   "day_offset": 1
+  },
+  {
+   "code": "KLA",
+   "name": "KULWA",
+   "sequence": 11,
+   "time": "18:26",
+   "day_offset": 1
+  },
+  {
+   "code": "ALJN",
+   "name": "ALIGARH JN",
+   "sequence": 12,
+   "time": "18:33",
+   "day_offset": 1
+  },
+  {
+   "code": "DAQ",
+   "name": "DAUD KHAN",
+   "sequence": 13,
+   "time": "18:38",
+   "day_offset": 1
+  },
+  {
+   "code": "HRS",
+   "name": "HATHRAS JN",
+   "sequence": 14,
+   "time": "18:53",
+   "day_offset": 1
+  },
+  {
+   "code": "PORA",
+   "name": "PORA",
+   "sequence": 15,
+   "time": "18:59",
+   "day_offset": 1
+  },
+  {
+   "code": "CMR",
+   "name": "CHAMROLA",
+   "sequence": 16,
+   "time": "19:10",
+   "day_offset": 1
+  },
+  {
+   "code": "TDL",
+   "name": "TUNDLA JN",
+   "sequence": 17,
+   "time": "19:23",
+   "day_offset": 1
+  },
+  {
+   "code": "FZD",
+   "name": "FIROZABAD",
+   "sequence": 18,
+   "time": "19:34",
+   "day_offset": 1
+  },
+  {
+   "code": "SKB",
+   "name": "SHIKOHABAD JN",
+   "sequence": 19,
+   "time": "19:46",
+   "day_offset": 1
+  },
+  {
+   "code": "BDN",
+   "name": "BHADAN",
+   "sequence": 20,
+   "time": "19:59",
+   "day_offset": 1
+  },
+  {
+   "code": "JGR",
+   "name": "JASWANTNAGAR",
+   "sequence": 21,
+   "time": "20:11",
+   "day_offset": 1
+  },
+  {
+   "code": "EKL",
+   "name": "EKDIL",
+   "sequence": 22,
+   "time": "20:28",
+   "day_offset": 1
+  },
+  {
+   "code": "SHW",
+   "name": "SAMHON",
+   "sequence": 23,
+   "time": "20:41",
+   "day_offset": 1
+  },
+  {
+   "code": "PATA",
+   "name": "PATA",
+   "sequence": 24,
+   "time": "20:49",
+   "day_offset": 1
+  },
+  {
+   "code": "PJY",
+   "name": "PARA JANI HALT",
+   "sequence": 25,
+   "time": "21:06",
+   "day_offset": 1
+  },
+  {
+   "code": "AAP",
+   "name": "AMBIAPUR",
+   "sequence": 26,
+   "time": "21:16",
+   "day_offset": 1
+  },
+  {
+   "code": "MTO",
+   "name": "MAITHA",
+   "sequence": 27,
+   "time": "21:29",
+   "day_offset": 1
+  },
+  {
+   "code": "PNK",
+   "name": "PANKI",
+   "sequence": 28,
+   "time": "21:43",
+   "day_offset": 1
+  },
+  {
+   "code": "CNB",
+   "name": "KANPUR CENTRAL",
+   "sequence": 29,
+   "time": "21:52",
+   "day_offset": 1
+  },
+  {
+   "code": "CHK",
+   "name": "CHAKERI",
+   "sequence": 30,
+   "time": "21:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KBN",
+   "name": "KARBIGWAN",
+   "sequence": 31,
+   "time": "22:14",
+   "day_offset": 1
+  },
+  {
+   "code": "BKO",
+   "name": "BINDKI ROAD",
+   "sequence": 32,
+   "time": "22:22",
+   "day_offset": 1
+  },
+  {
+   "code": "KKS",
+   "name": "KURASTI KALAN",
+   "sequence": 33,
+   "time": "22:38",
+   "day_offset": 1
+  },
+  {
+   "code": "RAMA",
+   "name": "RAMVA",
+   "sequence": 34,
+   "time": "22:46",
+   "day_offset": 1
+  },
+  {
+   "code": "SNIE",
+   "name": "SATH NARAINI",
+   "sequence": 35,
+   "time": "23:00",
+   "day_offset": 1
+  },
+  {
+   "code": "KTCE",
+   "name": "KATOGHAN",
+   "sequence": 36,
+   "time": "23:09",
+   "day_offset": 1
+  },
+  {
+   "code": "SRO",
+   "name": "SIRATHU",
+   "sequence": 37,
+   "time": "23:21",
+   "day_offset": 1
+  },
+  {
+   "code": "BRE",
+   "name": "BHARWARI",
+   "sequence": 38,
+   "time": "23:34",
+   "day_offset": 1
+  },
+  {
+   "code": "SYWN",
+   "name": "SAIYID SARAWAN",
+   "sequence": 39,
+   "time": "23:43",
+   "day_offset": 1
+  },
+  {
+   "code": "SFG",
+   "name": "SUBEDARGANJ",
+   "sequence": 40,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "ALD",
+   "name": "ALLAHABAD JN",
+   "sequence": 41,
+   "time": "23:59",
+   "day_offset": 1
+  },
+  {
+   "code": "COI",
+   "name": "CHEOKI",
+   "sequence": 42,
+   "time": "00:06",
+   "day_offset": 2
+  },
+  {
+   "code": "MJA",
+   "name": "MEJA ROAD",
+   "sequence": 43,
+   "time": "00:28",
+   "day_offset": 2
+  },
+  {
+   "code": "JIA",
+   "name": "JIGNA",
+   "sequence": 44,
+   "time": "00:47",
+   "day_offset": 2
+  },
+  {
+   "code": "BEO",
+   "name": "BIROHE",
+   "sequence": 45,
+   "time": "00:58",
+   "day_offset": 2
+  },
+  {
+   "code": "JHG",
+   "name": "JHINGURA",
+   "sequence": 46,
+   "time": "01:14",
+   "day_offset": 2
+  },
+  {
+   "code": "DAP",
+   "name": "DAGMAGPUR",
+   "sequence": 47,
+   "time": "01:26",
+   "day_offset": 2
+  },
+  {
+   "code": "ARW",
+   "name": "AHRAURA ROAD",
+   "sequence": 48,
+   "time": "01:45",
+   "day_offset": 2
+  },
+  {
+   "code": "MGS",
+   "name": "MUGHAL SARAI JN",
+   "sequence": 49,
+   "time": "02:10",
+   "day_offset": 2
+  },
+  {
+   "code": "SLD",
+   "name": "SAKALDIHA",
+   "sequence": 50,
+   "time": "02:28",
+   "day_offset": 2
+  },
+  {
+   "code": "DHA",
+   "name": "DHEENA",
+   "sequence": 51,
+   "time": "02:41",
+   "day_offset": 2
+  },
+  {
+   "code": "DRV",
+   "name": "DARAULI",
+   "sequence": 52,
+   "time": "03:00",
+   "day_offset": 2
+  },
+  {
+   "code": "DLN",
+   "name": "DILDARNAGAR JN",
+   "sequence": 53,
+   "time": "03:06",
+   "day_offset": 2
+  },
+  {
+   "code": "BWH",
+   "name": "BHADAURA",
+   "sequence": 54,
+   "time": "03:14",
+   "day_offset": 2
+  },
+  {
+   "code": "BQW",
+   "name": "BARAKALAN",
+   "sequence": 55,
+   "time": "03:25",
+   "day_offset": 2
+  },
+  {
+   "code": "BUE",
+   "name": "BARUNA",
+   "sequence": 56,
+   "time": "03:51",
+   "day_offset": 2
+  },
+  {
+   "code": "TWG",
+   "name": "TWINING GANJ",
+   "sequence": 57,
+   "time": "04:05",
+   "day_offset": 2
+  },
+  {
+   "code": "BEA",
+   "name": "BIHIYA",
+   "sequence": 58,
+   "time": "04:28",
+   "day_offset": 2
+  },
+  {
+   "code": "ARA",
+   "name": "ARA",
+   "sequence": 59,
+   "time": "04:49",
+   "day_offset": 2
+  },
+  {
+   "code": "BTA",
+   "name": "BIHTA",
+   "sequence": 60,
+   "time": "05:10",
+   "day_offset": 2
+  },
+  {
+   "code": "DNR",
+   "name": "DANAPUR",
+   "sequence": 61,
+   "time": "05:27",
+   "day_offset": 2
+  },
+  {
+   "code": "PWS",
+   "name": "PHULWARI SHARIF",
+   "sequence": 62,
+   "time": "05:31",
+   "day_offset": 2
+  },
+  {
+   "code": "PNBE",
+   "name": "PATNA JN",
+   "sequence": 63,
+   "time": "05:45",
+   "day_offset": 2
+  },
+  {
+   "code": "RJPB",
+   "name": "RAJENDRA NAGAR BIHAR",
+   "sequence": 64,
+   "time": "06:00",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "3A",
+   "fare": 1366,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 6
+    },
+    {
+     "id": "3A2",
+     "berths": 6
+    },
+    {
+     "id": "3A3",
+     "berths": 6
+    },
+    {
+     "id": "3A4",
+     "berths": 6
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 1952,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 4
+    },
+    {
+     "id": "2A2",
+     "berths": 4
+    }
+   ]
+  }
+ ]
+}
