@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12310",
+  "category": "rajdhani-shatabdi",
+  "isSpecial": false,
+  "avgDelayMin": 26,
+  "p90DelayMin": 46,
+  "onTimePct30d": 85.3,
+  "seasonalRisk": {
+    "fogDecJan": 2.0,
+    "monsoonJunSep": 1.1,
+    "festivalOctNov": 2.2
+  },
+  "worstSegment": {
+    "from": "EKL",
+    "to": "MJA",
+    "reason": "fog_corridor"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

@@ -1,0 +1,23 @@
+{
+  "trainNumber": "09562",
+  "category": "special",
+  "isSpecial": true,
+  "specialReason": "number_prefix_0 + name_token:SPECIAL",
+  "avgDelayMin": 157,
+  "p90DelayMin": 316,
+  "onTimePct30d": 41.4,
+  "seasonalRisk": {
+    "fogDecJan": 1.3,
+    "monsoonJunSep": 1.5,
+    "festivalOctNov": 2.0
+  },
+  "worstSegment": {
+    "from": "KHRS",
+    "to": "AKV",
+    "reason": "festival_congestion"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12640",
+  "category": "superfast",
+  "isSpecial": false,
+  "avgDelayMin": 32,
+  "p90DelayMin": 66,
+  "onTimePct30d": 76.9,
+  "seasonalRisk": {
+    "fogDecJan": 1.3,
+    "monsoonJunSep": 1.6,
+    "festivalOctNov": 1.4
+  },
+  "worstSegment": {
+    "from": "VGM",
+    "to": "MSU",
+    "reason": "monsoon_caution"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

@@ -1,0 +1,23 @@
+{
+  "trainNumber": "04202",
+  "category": "special",
+  "isSpecial": true,
+  "specialReason": "number_prefix_0 + name_token:SPECIAL",
+  "avgDelayMin": 128,
+  "p90DelayMin": 232,
+  "onTimePct30d": 38.9,
+  "seasonalRisk": {
+    "fogDecJan": 2.0,
+    "monsoonJunSep": 1.1,
+    "festivalOctNov": 1.9
+  },
+  "worstSegment": {
+    "from": "CKLT",
+    "to": "MK",
+    "reason": "festival_congestion"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

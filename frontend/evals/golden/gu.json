@@ -1,0 +1,464 @@
+[
+  {
+    "id": "gu-01",
+    "category": "clear_request",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "અમદાવાદથી મુંબઈ સેન્ટ્રલ કાલ માટે સ્લીપરમાં એક ટિકિટ જોઈએ છે",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Clear request in Gujarati script for ADI to BCT in Sleeper"
+  },
+  {
+    "id": "gu-02",
+    "category": "clear_request",
+    "language": "gu",
+    "script": "latin",
+    "input": "kale Ahmedabad thi Mumbai 3 tier AC ma 2 ticket joiye che",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request in Romanised Gujarati for ADI to BCT in 3A with 2 passengers"
+  },
+  {
+    "id": "gu-03",
+    "category": "clear_request",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "બેંગલુરુથી ચેન્નાઈ કાલ માટે ચેર કારમાં ટિકિટ બુક કરવી છે",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Clear request in Gujarati script for SBC to MAS in Chair Car"
+  },
+  {
+    "id": "gu-04",
+    "category": "clear_request",
+    "language": "gu",
+    "script": "latin",
+    "input": "New Delhi thi Patna kale 2 tier AC ma train joiye",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request in Romanised Gujarati for NDLS to PNBE in 2A"
+  },
+  {
+    "id": "gu-05",
+    "category": "missing_origin",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "કાલે મુંબઈ જવું છે સ્લીપરમાં",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "BCT",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Missing origin in Gujarati script; destination and class provided"
+  },
+  {
+    "id": "gu-06",
+    "category": "missing_origin",
+    "language": "gu",
+    "script": "latin",
+    "input": "Patna mate kale 3 tier AC ma ticket joiye che",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "PNBE",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing origin in Romanised Gujarati; destination and class provided"
+  },
+  {
+    "id": "gu-07",
+    "category": "missing_origin",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "ચેન્નાઈ જવા માટે કાલે ચેર કારમાં સીટ આપો",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Missing origin in Gujarati script; destination and class provided"
+  },
+  {
+    "id": "gu-08",
+    "category": "missing_destination",
+    "language": "gu",
+    "script": "latin",
+    "input": "Ahmedabad thi kale 2 tier AC ma niklavu che",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination in Romanised Gujarati; origin and class provided"
+  },
+  {
+    "id": "gu-09",
+    "category": "missing_destination",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "દિલ્હીથી ઉપડતી કાલે સ્લીપરની ટ્રેન બતાવો",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Missing destination in Gujarati script; origin and class provided"
+  },
+  {
+    "id": "gu-10",
+    "category": "missing_destination",
+    "language": "gu",
+    "script": "latin",
+    "input": "Bangalore thi kale 3 tier AC ma train sodho",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "SBC",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination in Romanised Gujarati; asks where to"
+  },
+  {
+    "id": "gu-11",
+    "category": "missing_class",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "અમદાવાદથી મુંબઈ કાલે 2 લોકો માટે ટિકિટ જોઈએ છે",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Missing class in Gujarati script; origin and destination provided"
+  },
+  {
+    "id": "gu-12",
+    "category": "missing_class",
+    "language": "gu",
+    "script": "latin",
+    "input": "New Delhi thi Patna kale javu che",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing class in Romanised Gujarati; asks classCode"
+  },
+  {
+    "id": "gu-13",
+    "category": "other_day",
+    "language": "gu",
+    "script": "latin",
+    "input": "aavta somvare Ahmedabad thi Mumbai sleeper ma",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "User asked for aavta somvare; date locked to tomorrow with note.otherDay"
+  },
+  {
+    "id": "gu-14",
+    "category": "other_day",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "પરમ દિવસે બેંગલુરુથી ચેન્નાઈ ચેર કારમાં જવું છે",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "User asked for parme divse (day after tomorrow); date locked to tomorrow with note.otherDay"
+  },
+  {
+    "id": "gu-15",
+    "category": "other_day",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "દિવાળી પર અમદાવાદથી મુંબઈ ત્રીજા એસીમાં ટિકિટ જોઈએ",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "User named festival Diwali; date locked to tomorrow with note.otherDay"
+  },
+  {
+    "id": "gu-16",
+    "category": "clamped_passengers",
+    "language": "gu",
+    "script": "latin",
+    "input": "Ahmedabad thi Mumbai Central kale sleeper ma 6 jan che",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "SL",
+        "passengers": 4,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Requested 6 passengers in Romanised Gujarati; clamped to Tatkal maximum of 4"
+  },
+  {
+    "id": "gu-17",
+    "category": "colloquial_station",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "અમદાવાદથી બોમ્બે કાલે 3ACમાં ટિકિટ જોઈએ",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Colloquial station name બોમ્બે mapped to BCT"
+  },
+  {
+    "id": "gu-18",
+    "category": "colloquial_station",
+    "language": "gu",
+    "script": "latin",
+    "input": "Ahmdabad thi Mumbai Central kale chair car ma",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Misspelt Ahmdabad mapped to ADI"
+  },
+  {
+    "id": "gu-19",
+    "category": "not_in_seed",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "અમદાવાદથી હાવડા કાલે 3ACમાં ટિકિટ બતાવો",
+    "expect": {
+      "status": "not_found",
+      "slots": {
+        "from": "ADI",
+        "to": "HWH",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Route ADI to HWH not in the 10-train demo seed; returns not_found honestly"
+  },
+  {
+    "id": "gu-20",
+    "category": "special_avoidance",
+    "language": "gu",
+    "script": "latin",
+    "input": "Ahmedabad thi Mumbai kale 3 tier AC ma, koi special train nathi joiti",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ",
+        "preferences": {
+          "avoidSpecial": true
+        }
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Special train avoidance instruction mapped to preferences.avoidSpecial"
+  }
+]

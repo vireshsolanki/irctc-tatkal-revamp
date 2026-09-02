@@ -1,0 +1,468 @@
+[
+  {
+    "id": "hi-01",
+    "category": "clear_request",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "नई दिल्ली से पटना कल स्लीपर में एक टिकट चाहिए",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Clear request in Devanagari Hindi for NDLS to PNBE in Sleeper"
+  },
+  {
+    "id": "hi-02",
+    "category": "clear_request",
+    "language": "hi",
+    "script": "latin",
+    "input": "kal Ahmedabad se Mumbai Central 3 tier AC mein 2 ticket chahiye",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request in Romanised Hindi for ADI to BCT in 3A with 2 passengers"
+  },
+  {
+    "id": "hi-03",
+    "category": "clear_request",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "बेंगलुरु से चेन्नई कल चेयर कार में सीट देख दो",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Clear request in Devanagari Hindi for SBC to MAS in Chair Car"
+  },
+  {
+    "id": "hi-04",
+    "category": "clear_request",
+    "language": "hi",
+    "script": "latin",
+    "input": "New Delhi se Rajendra Nagar kal 2 tier AC mein jana hai",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "RJPB",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request in Romanised Hindi for NDLS to RJPB in 2A"
+  },
+  {
+    "id": "hi-05",
+    "category": "missing_origin",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "कल पटना जाना है स्लीपर में",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Missing origin in Devanagari Hindi; destination and class provided"
+  },
+  {
+    "id": "hi-06",
+    "category": "missing_origin",
+    "language": "hi",
+    "script": "latin",
+    "input": "Mumbai jana hai kal 3 tier AC mein",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing origin in Romanised Hindi; destination and class provided"
+  },
+  {
+    "id": "hi-07",
+    "category": "missing_origin",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "चेन्नई के लिए कल चेयर कार में टिकट चाहिए",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Missing origin in Devanagari Hindi; asks where from"
+  },
+  {
+    "id": "hi-08",
+    "category": "missing_destination",
+    "language": "hi",
+    "script": "latin",
+    "input": "Delhi se chalna hai kal AC 2 tier mein",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination in Romanised Hindi; origin and class provided"
+  },
+  {
+    "id": "hi-09",
+    "category": "missing_destination",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "अहमदाबाद से कल स्लीपर में ट्रेन देखिये",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Missing destination in Devanagari Hindi; origin and class provided"
+  },
+  {
+    "id": "hi-10",
+    "category": "missing_destination",
+    "language": "hi",
+    "script": "latin",
+    "input": "Bangalore se nikalna hai kal 3A mein",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "SBC",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination in Romanised Hindi; asks where to"
+  },
+  {
+    "id": "hi-11",
+    "category": "missing_class",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "नई दिल्ली से पटना कल 2 लोग हैं",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Missing class in Devanagari Hindi; asks classCode"
+  },
+  {
+    "id": "hi-12",
+    "category": "missing_class",
+    "language": "hi",
+    "script": "latin",
+    "input": "Ahmedabad se Mumbai jana hai kal",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing class in Romanised Hindi; asks classCode"
+  },
+  {
+    "id": "hi-13",
+    "category": "other_day",
+    "language": "hi",
+    "script": "latin",
+    "input": "agle somvar Delhi se Patna sleeper mein",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "User asked for agle somvar; date stays tomorrow with note.otherDay"
+  },
+  {
+    "id": "hi-14",
+    "category": "other_day",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "परसों बेंगलुरु से चेन्नई",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "User asked for parso and omitted class; asks class with note.otherDay"
+  },
+  {
+    "id": "hi-15",
+    "category": "other_day",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "छठ पूजा पर पटना के लिए स्लीपर टिकट",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "User named festival Chhath puja and omitted origin; asks origin with note.otherDay"
+  },
+  {
+    "id": "hi-16",
+    "category": "clamped_passengers",
+    "language": "hi",
+    "script": "latin",
+    "input": "kal New Delhi se Patna slipar mein 5 log hain",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 4,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Requested 5 passengers in Romanised Hindi; clamped to Tatkal maximum of 4"
+  },
+  {
+    "id": "hi-17",
+    "category": "colloquial_station",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "दिल्ली से पटना जंक्शन कल स्लीपर में",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Full colloquial Hindi station name पटना जंक्शन mapped to PNBE"
+  },
+  {
+    "id": "hi-18",
+    "category": "colloquial_station",
+    "language": "hi",
+    "script": "latin",
+    "input": "Ahmdabad se Bombay kal 3 tier AC mein",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Misspelt Ahmdabad and colonial name Bombay mapped to ADI and BCT"
+  },
+  {
+    "id": "hi-19",
+    "category": "not_in_seed",
+    "language": "hi",
+    "script": "devanagari",
+    "input": "नई दिल्ली से हावड़ा कल थ्री एसी में टिकट चाहिए",
+    "expect": {
+      "status": "not_found",
+      "slots": {
+        "from": "NDLS",
+        "to": "HWH",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "devanagari"
+    },
+    "notes": "Valid route NDLS to HWH not in the 10-train seed; search returns not_found honestly"
+  },
+  {
+    "id": "hi-20",
+    "category": "special_avoidance",
+    "language": "hi",
+    "script": "latin",
+    "input": "Delhi se Patna kal 3A mein jana hai, koi special train nahi chahiye",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ",
+        "preferences": {
+          "avoidSpecial": true
+        }
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Hinglish avoidance instruction mapped to preferences.avoidSpecial"
+  }
+]

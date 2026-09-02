@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12394",
+  "category": "superfast",
+  "isSpecial": false,
+  "avgDelayMin": 33,
+  "p90DelayMin": 55,
+  "onTimePct30d": 76.9,
+  "seasonalRisk": {
+    "fogDecJan": 1.1,
+    "monsoonJunSep": 1.2,
+    "festivalOctNov": 2.1
+  },
+  "worstSegment": {
+    "from": "ETW",
+    "to": "UND",
+    "reason": "congestion"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

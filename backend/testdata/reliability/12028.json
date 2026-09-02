@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12028",
+  "category": "rajdhani-shatabdi",
+  "isSpecial": false,
+  "avgDelayMin": 22,
+  "p90DelayMin": 41,
+  "onTimePct30d": 84.3,
+  "seasonalRisk": {
+    "fogDecJan": 1.2,
+    "monsoonJunSep": 1.5,
+    "festivalOctNov": 1.4
+  },
+  "worstSegment": {
+    "from": "VGM",
+    "to": "TO",
+    "reason": "monsoon_caution"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

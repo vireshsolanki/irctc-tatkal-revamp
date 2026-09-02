@@ -33,3 +33,12 @@ python deploy/data/generate_trains.py --src <datameet-railways> `
   --runs-on 09562=6 --runs-on 12028=0,1,2,3,4,5,6 `
   --runs-on 12658=0,1,2,3,4,5,6 --runs-on 12640=0,1,2,3,4,5,6
 ```
+
+## Reliability records
+
+Generate deterministic synthetic reliability records for the planner trains:
+
+```powershell
+python deploy/data/generate_reliability.py --trains backend/testdata/trains-planner --out backend/testdata/reliability
+```
+

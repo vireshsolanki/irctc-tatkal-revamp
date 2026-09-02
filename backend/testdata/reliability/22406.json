@@ -1,0 +1,22 @@
+{
+  "trainNumber": "22406",
+  "category": "garib-rath",
+  "isSpecial": false,
+  "avgDelayMin": 35,
+  "p90DelayMin": 71,
+  "onTimePct30d": 76.5,
+  "seasonalRisk": {
+    "fogDecJan": 1.9,
+    "monsoonJunSep": 1.1,
+    "festivalOctNov": 1.8
+  },
+  "worstSegment": {
+    "from": "AUNG",
+    "to": "KRS",
+    "reason": "fog_corridor"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

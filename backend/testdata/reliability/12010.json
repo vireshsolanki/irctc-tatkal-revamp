@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12010",
+  "category": "rajdhani-shatabdi",
+  "isSpecial": false,
+  "avgDelayMin": 23,
+  "p90DelayMin": 45,
+  "onTimePct30d": 86.9,
+  "seasonalRisk": {
+    "fogDecJan": 1.2,
+    "monsoonJunSep": 1.6,
+    "festivalOctNov": 1.3
+  },
+  "worstSegment": {
+    "from": "BH",
+    "to": "BRRD",
+    "reason": "monsoon_caution"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}

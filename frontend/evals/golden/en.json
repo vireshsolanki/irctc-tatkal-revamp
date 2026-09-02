@@ -1,0 +1,463 @@
+[
+  {
+    "id": "en-01",
+    "category": "clear_request",
+    "language": "en",
+    "script": "latin",
+    "input": "Need one sleeper ticket from New Delhi to Patna tomorrow",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request on NDLS to PNBE route using Sleeper class synonym"
+  },
+  {
+    "id": "en-02",
+    "category": "clear_request",
+    "language": "en",
+    "script": "latin",
+    "input": "Book 2 seats in 3 tier AC from Ahmedabad to Mumbai Central tomorrow",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request on ADI to BCT route using 3 tier AC class synonym and 2 passengers"
+  },
+  {
+    "id": "en-03",
+    "category": "clear_request",
+    "language": "en",
+    "script": "latin",
+    "input": "Chair car from Bangalore to Chennai tomorrow morning",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request on SBC to MAS route using Chair Car (CC) class synonym"
+  },
+  {
+    "id": "en-04",
+    "category": "clear_request",
+    "language": "en",
+    "script": "latin",
+    "input": "New Delhi to Rajendra Nagar in AC 2 tier for tomorrow",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "RJPB",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Clear request on NDLS to RJPB route using AC 2 tier (2A) class synonym"
+  },
+  {
+    "id": "en-05",
+    "category": "missing_origin",
+    "language": "en",
+    "script": "latin",
+    "input": "Need a ticket to Patna in sleeper tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing origin station; destination and class provided"
+  },
+  {
+    "id": "en-06",
+    "category": "missing_origin",
+    "language": "en",
+    "script": "latin",
+    "input": "Book 3AC to Mumbai tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing origin station; destination and class provided"
+  },
+  {
+    "id": "en-07",
+    "category": "missing_origin",
+    "language": "en",
+    "script": "latin",
+    "input": "Looking for chair car train to Chennai tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "from"
+      ],
+      "questionKey": "ask.from",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing origin station; destination and class provided"
+  },
+  {
+    "id": "en-08",
+    "category": "missing_destination",
+    "language": "en",
+    "script": "latin",
+    "input": "Going from New Delhi in 3 tier AC tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination station; origin and class provided"
+  },
+  {
+    "id": "en-09",
+    "category": "missing_destination",
+    "language": "en",
+    "script": "latin",
+    "input": "Leaving from Ahmedabad in sleeper tomorrow evening",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination station; origin and class provided"
+  },
+  {
+    "id": "en-10",
+    "category": "missing_destination",
+    "language": "en",
+    "script": "latin",
+    "input": "Train from Bangalore in 2 tier AC tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "SBC",
+        "classCode": "2A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "to"
+      ],
+      "questionKey": "ask.to",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing destination station; origin and class provided"
+  },
+  {
+    "id": "en-11",
+    "category": "missing_class",
+    "language": "en",
+    "script": "latin",
+    "input": "Need 2 tickets from Delhi to Patna tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "passengers": 2,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing classCode; origin and destination provided"
+  },
+  {
+    "id": "en-12",
+    "category": "missing_class",
+    "language": "en",
+    "script": "latin",
+    "input": "Ahmedabad to Mumbai Central tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Missing classCode; origin and destination provided"
+  },
+  {
+    "id": "en-13",
+    "category": "other_day",
+    "language": "en",
+    "script": "latin",
+    "input": "New Delhi to Patna next Monday in sleeper",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "User requested next Monday; date stays tomorrow with note.otherDay"
+  },
+  {
+    "id": "en-14",
+    "category": "other_day",
+    "language": "en",
+    "script": "latin",
+    "input": "Bangalore to Chennai day after tomorrow",
+    "expect": {
+      "status": "needs_slot",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [
+        "classCode"
+      ],
+      "questionKey": "ask.classCode",
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "User requested day after tomorrow and omitted class; asks class with note.otherDay"
+  },
+  {
+    "id": "en-15",
+    "category": "other_day",
+    "language": "en",
+    "script": "latin",
+    "input": "Ahmedabad to Mumbai on Diwali in 3A",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "noteKey": "note.otherDay",
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "User named festival Diwali; date locked to tomorrow with note.otherDay"
+  },
+  {
+    "id": "en-16",
+    "category": "clamped_passengers",
+    "language": "en",
+    "script": "latin",
+    "input": "New Delhi to Patna tomorrow in sleeper for 6 people",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "SL",
+        "passengers": 4,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Requested 6 passengers; Tatkal max is 4 so passenger count is clamped to 4"
+  },
+  {
+    "id": "en-17",
+    "category": "colloquial_station",
+    "language": "en",
+    "script": "latin",
+    "input": "Ahmedabad to Bombay tomorrow in 3 tier AC",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "ADI",
+        "to": "BCT",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Colloquial name 'Bombay' resolved to BCT (Mumbai Central)"
+  },
+  {
+    "id": "en-18",
+    "category": "colloquial_station",
+    "language": "en",
+    "script": "latin",
+    "input": "Banglore to Chennai Central tomorrow in chair car",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "SBC",
+        "to": "MAS",
+        "classCode": "CC",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Misspelt 'Banglore' resolved to SBC (KSR Bengaluru)"
+  },
+  {
+    "id": "en-19",
+    "category": "not_in_seed",
+    "language": "en",
+    "script": "latin",
+    "input": "New Delhi to Howrah tomorrow in 3A",
+    "expect": {
+      "status": "not_found",
+      "slots": {
+        "from": "NDLS",
+        "to": "HWH",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "NDLS to HWH is valid but not in the 10-train demo seed; tool calls allowed then returns not_found"
+  },
+  {
+    "id": "en-20",
+    "category": "special_avoidance",
+    "language": "en",
+    "script": "latin",
+    "input": "New Delhi to Patna tomorrow in 3 tier AC, avoid special trains",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "PNBE",
+        "classCode": "3A",
+        "passengers": 1,
+        "quota": "TQ"
+      },
+      "missing": [],
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Explicit preference to avoid special trains recorded; status found"
+  }
+]

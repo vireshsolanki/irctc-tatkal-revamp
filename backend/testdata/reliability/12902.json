@@ -1,0 +1,22 @@
+{
+  "trainNumber": "12902",
+  "category": "superfast",
+  "isSpecial": false,
+  "avgDelayMin": 28,
+  "p90DelayMin": 54,
+  "onTimePct30d": 74.7,
+  "seasonalRisk": {
+    "fogDecJan": 1.2,
+    "monsoonJunSep": 1.6,
+    "festivalOctNov": 1.5
+  },
+  "worstSegment": {
+    "from": "CVJ",
+    "to": "BRRD",
+    "reason": "monsoon_caution"
+  },
+  "sampleDays": 90,
+  "asOf": "2026-09-03T00:00:00+05:30",
+  "source": "synthetic-v1",
+  "illustrative": true
+}
