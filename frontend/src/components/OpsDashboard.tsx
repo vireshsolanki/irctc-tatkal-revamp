@@ -9,6 +9,8 @@ import { Chip } from "./Chip";
 import { FreshnessLabel } from "./FreshnessLabel";
 import { OpsMetricsBoard } from "./OpsMetricsBoard";
 import { Skeleton } from "./Skeleton";
+import { AgentTile } from "./ops/AgentTile";
+import { DemandBoard } from "./ops/DemandBoard";
 import { fetchFragmentation, fetchOpsDashboard } from "@/lib/contract";
 import type { OpsShard } from "@/lib/contract";
 
@@ -106,6 +108,14 @@ export function OpsDashboard({ initialEpoch, frozenNow }: { initialEpoch: number
           ))}
         </div>
         <OpsMetricsBoard metrics={dashboard.metrics} ledger={dashboard.reconciliation.entries} />
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-ink">Planner</h2>
+          <AgentTile initialEpoch={initialEpoch} />
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold text-ink">Demand for tomorrow</h2>
+          <DemandBoard initialEpoch={initialEpoch} />
+        </section>
         {fragmentationQuery.isLoading && <Skeleton className="h-72 w-full rounded-2xl" />}
         {fragmentationQuery.isError && (
           <div className="rounded-2xl bg-surface p-6 shadow-[var(--shadow-surface)]">

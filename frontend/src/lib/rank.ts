@@ -1,4 +1,4 @@
-import type { AvailabilityDay, AvailabilityState, Train, TrainClass } from "@/lib/contract";
+import type { AvailabilityDay, AvailabilityState, ReliabilitySummary, Train, TrainClass, TrainResult } from "@/lib/contract";
 import type { FallbackKind } from "@/lib/plans";
 
 /**
@@ -28,10 +28,12 @@ export interface Suggestion {
   waitlistDepth?: number;
   score: number;
   isWaitlist: boolean;
+  reliability?: ReliabilitySummary;
+  isSpecial?: boolean;
 }
 
 export interface RankInput {
-  trains: Train[];
+  trains: Array<Train | TrainResult>;
   originTrainId: string;
   originClassCode: string;
   originDate: string;
@@ -73,7 +75,7 @@ function isBookable(day: AvailabilityDay | undefined): day is AvailabilityDay {
 
 interface Raw {
   kind: FallbackKind;
-  train: Train;
+  train: Train | TrainResult;
   cls: TrainClass;
   day: AvailabilityDay;
 }
@@ -123,6 +125,16 @@ export function rankAlternatives(input: RankInput): Suggestion[] {
     const departurePenalty = Math.abs(departureDeltaMinutes) / 240; // gentle tiebreak; keeps confirmChance dominant
     const datePenalty = item.kind === "other-date" ? 4 : 0;
     const fillRatio = input.enrich?.fillRatio?.[keyOf(item.train.id, item.cls.code, item.day.date)] ?? 0;
+
+    const hasSpecial = "isSpecial" in item.train && Boolean(item.train.isSpecial);
+    const reliability = "reliability" in item.train ? item.train.reliability : undefined;
+    const isSpecial = "isSpecial" in item.train ? item.train.isSpecial : undefined;
+
+    // Scoring adjustment: subtract 5 from score when isSpecial is true,
+    // and subtract Math.min(10, avgDelayMin / 6) when reliability is present.
+    const specialPenalty = hasSpecial ? 5 : 0;
+    const delayPenalty = reliability ? Math.min(10, reliability.avgDelayMin / 6) : 0;
+
     const score =
       confirmChance +
       availCount * 0.05 -
@@ -130,7 +142,9 @@ export function rankAlternatives(input: RankInput): Suggestion[] {
       farePenalty -
       departurePenalty -
       datePenalty -
-      fillRatio * 6;
+      fillRatio * 6 -
+      specialPenalty -
+      delayPenalty;
 
     return {
       kind: item.kind,
@@ -150,6 +164,8 @@ export function rankAlternatives(input: RankInput): Suggestion[] {
       departureDeltaMinutes,
       score,
       isWaitlist: false,
+      ...(reliability !== undefined ? { reliability } : {}),
+      ...(isSpecial !== undefined ? { isSpecial } : {}),
     };
   });
 
@@ -171,6 +187,8 @@ export function rankAlternatives(input: RankInput): Suggestion[] {
   if (originTrain && originClass) {
     const originDay = availabilityFor(originClass, originDate);
     const depth = input.enrich?.waitlistDepth?.[keyOf(originTrainId, originClassCode, originDate)] ?? parseCount(originDay?.value ?? "");
+    const originReliability = "reliability" in originTrain ? originTrain.reliability : undefined;
+    const originIsSpecial = "isSpecial" in originTrain ? originTrain.isSpecial : undefined;
     top.push({
       kind: "waitlist",
       rankLabel: "Keep your original",
@@ -190,6 +208,8 @@ export function rankAlternatives(input: RankInput): Suggestion[] {
       waitlistDepth: depth > 0 ? depth : undefined,
       score: -Infinity,
       isWaitlist: true,
+      ...(originReliability !== undefined ? { reliability: originReliability } : {}),
+      ...(originIsSpecial !== undefined ? { isSpecial: originIsSpecial } : {}),
     });
   }
 

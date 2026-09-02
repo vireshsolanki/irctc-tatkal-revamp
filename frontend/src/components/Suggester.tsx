@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { AvailabilityState } from "@/lib/contract";
 import { Button } from "@/components/Button";
+import { ReliabilityBadges } from "@/components/planner/ReliabilityBadges";
 import { departureDeltaLabel, fareDeltaLabel, keyOf } from "@/lib/rank";
 import type { Suggestion } from "@/lib/rank";
 
@@ -53,6 +54,9 @@ export function Suggester({ suggestions, passengerCount, onPick, busyKey }: Sugg
             >
               <p className={`text-xs font-bold uppercase tracking-wide ${suggestion.isWaitlist ? "text-caution" : "text-muted"}`}>{heading}</p>
               <p className="text-base font-extrabold text-ink">{suggestion.trainName} · {suggestion.classLabel}</p>
+              {(suggestion.reliability !== undefined || suggestion.isSpecial !== undefined) && (
+                <ReliabilityBadges compact reliability={suggestion.reliability} isSpecial={suggestion.isSpecial} />
+              )}
               <p className="text-sm font-medium text-muted">{dateLabel(suggestion.date)}</p>
 
               <p className="text-2xl font-extrabold tabular-nums text-ink">

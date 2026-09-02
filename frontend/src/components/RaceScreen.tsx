@@ -11,7 +11,7 @@ import { PayStream, type PayStreamStage, type StageKey, type StageStatus } from 
 import { PlanHealth } from "@/components/PlanHealth";
 import { Suggester } from "@/components/Suggester";
 import { savedPassengers } from "@/fixtures/trains";
-import { apiBase, armBooking, computeBeaconProof, fetchTatkalWindow, fetchTrains, findClass, findTrain, submitBooking, type BookingDemoOutcome, type BookingResult, type Passenger } from "@/lib/contract";
+import { apiBase, armBooking, computeBeaconProof, fetchTatkalWindow, fetchTrainResults, findClass, findTrain, submitBooking, type BookingDemoOutcome, type BookingResult, type Passenger } from "@/lib/contract";
 import { SEED_PLAN, findPlan, usePlansStore } from "@/lib/plans";
 import { keyOf, rankAlternatives, type Suggestion } from "@/lib/rank";
 import { useServerClock } from "@/lib/session";
@@ -38,7 +38,7 @@ function DigitRoll({ text, reduced }: { text: string; reduced: boolean | null })
 export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: RaceScreenProps) {
   const router = useRouter(); const searchParams = useSearchParams(); const demoMode = !apiBase || isTatkalDemo(searchParams); const epoch = useServerClock(initialEpoch, frozenNow); const reduced = useReducedMotion();
   const { plans, updatePlan, markBooked } = usePlansStore(); const plan = findPlan(plans, planId) ?? SEED_PLAN; const { armCredentials, setArmCredentials, setBooking } = useBookingStore();
-  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrains() }); const trains = trainsQuery.data?.trains ?? []; const train = findTrain(trains, plan.trainId); const active = train ? findClass(train, plan.classCode) : undefined; const journeyDate = plan.date;
+  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrainResults() }); const trains = trainsQuery.data?.trains ?? []; const train = findTrain(trains, plan.trainId); const active = train ? findClass(train, plan.classCode) : undefined; const journeyDate = plan.date;
   const windowQuery = useQuery({ queryKey: ["tatkal-window", train?.id, active?.code, journeyDate], queryFn: () => fetchTatkalWindow(train!.id, active!.code, journeyDate), enabled: Boolean(apiBase && train && active && journeyDate), retry: false });
   const resolvedWindow = windowQuery.data ?? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch); const raceEpoch = resolvedWindow?.opensAt ?? epoch; const seconds = secondsUntil(raceEpoch, epoch);
   const windowOpen = demoMode || resolvedWindow?.state === "open" || seconds === 0; const derived: RaceState = windowOpen ? "payable" : seconds > 0 && seconds <= 120 ? "armed" : "before"; const forced = isRaceState(forcedState) ? forcedState : undefined;
