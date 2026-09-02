@@ -21,6 +21,13 @@ export const landing: AreaDictionaries = {
     "landing.facts.night": "Plan the night before",
     "landing.demand": "{count} plans ready for tomorrow's window",
     "landing.honesty.title": "What is real, what is simulated",
+    "landing.how.title": "How it works",
+    "landing.how.1.title": "Say your trip",
+    "landing.how.1.desc": "Speak or type where you want to go. We capture stations, date, and passenger class.",
+    "landing.how.2.title": "See honest options",
+    "landing.how.2.desc": "Review realistic timing and confirmation estimates before deciding.",
+    "landing.how.3.title": "Tap once at 10:00",
+    "landing.how.3.desc": "When the Tatkal window opens, confirm your payment handoff with a single tap.",
   },
   hi: {
     "landing.headline": "बताइए कहाँ जाना है। 10:00 बजे के लिए सब तैयार मिलेगा।",
@@ -40,6 +47,13 @@ export const landing: AreaDictionaries = {
     "landing.facts.night": "रात में ही प्लान",
     "landing.demand": "कल की विंडो के लिए {count} प्लान तैयार",
     "landing.honesty.title": "क्या असली है, क्या सिम्युलेटेड",
+    "landing.how.title": "कैसे काम करता है", // review
+    "landing.how.1.title": "अपनी यात्रा बोलिए", // review
+    "landing.how.1.desc": "बोलकर या लिखकर बताएं कि कहाँ जाना है। हम स्टेशन, तारीख और क्लास दर्ज करेंगे।", // review
+    "landing.how.2.title": "ईमानदार विकल्प देखें", // review
+    "landing.how.2.desc": "निर्णय लेने से पहले वास्तविक समय और कन्फ़र्मेशन अनुमान देखें।", // review
+    "landing.how.3.title": "10:00 बजे एक टैप करें", // review
+    "landing.how.3.desc": "तत्काल विंडो खुलते ही, एक टैप में पेमेंट और बुकिंग कन्फ़र्म करें।", // review
   },
   gu: {
     "landing.headline": "કહો ક્યાં જવું છે. 10:00 માટે બધું તૈયાર હશે.",
@@ -59,5 +73,12 @@ export const landing: AreaDictionaries = {
     "landing.facts.night": "આગલી રાતે જ પ્લાન",
     "landing.demand": "આવતીકાલની વિન્ડો માટે {count} પ્લાન તૈયાર",
     "landing.honesty.title": "શું સાચું છે, શું સિમ્યુલેટેડ",
+    "landing.how.title": "કેવી રીતે કામ કરે છે", // review
+    "landing.how.1.title": "તમારી મુસાફરી બોલો", // review
+    "landing.how.1.desc": "ક્યાં જવું છે તે બોલો અથવા લખો. અમે સ્ટેશનો, તારીખ અને ક્લાસ સમજી લઈશું.", // review
+    "landing.how.2.title": "સાચા વિકલ્પો જુઓ", // review
+    "landing.how.2.desc": "નિર્ણય લેતા પહેલાં સમય અને કન્ફર્મેશનના સાચા અંદાજ તપાસો.", // review
+    "landing.how.3.title": "10:00 વાગ્યે એક ટૅપ કરો", // review
+    "landing.how.3.desc": "તત્કાલ વિન્ડો ખૂલે ત્યારે, એક જ ટૅપમાં પેમેન્ટ અને બુકિંગ કન્ફર્મ કરો.", // review
   },
 };

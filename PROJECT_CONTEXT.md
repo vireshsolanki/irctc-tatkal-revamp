@@ -120,7 +120,8 @@ docker-compose up -d --build
 docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build app
 
 # Planner environment (compact 10-service seed, file-backed plans, hackathon mode)
-docker compose -f docker-compose.yml -f docker-compose.planner.yml up -d --build app
+# Pass the override explicitly: with any -f, compose stops auto-loading docker-compose.override.yml (the :8090 remap).
+docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.planner.yml up -d --build app
 
 # Backend only / frontend only
 cd backend && go run ./cmd/tatkal
@@ -133,7 +134,8 @@ npm run e2e:test   # resets + rebuilds local stack, runs Playwright from e2e/
 
 Note: With `docker-compose.override.yml`, the backend API is published on host port `:8090` (e.g. interactive Swagger docs at http://localhost:8090/docs).
 
-No Go toolchain on this Windows host — build/test backend via:
+Go 1.27, Python 3.12 and Node 24 are installed on this Windows host (verified 2026-09-03), so
+`cd backend && go test ./...` runs natively. The Docker fallback still works:
 ```bash
 docker run --rm -v <repo>/backend:/src -w /src golang:1.25-bookworm go test -race ./...
 ```

@@ -37,6 +37,7 @@ export const planner: AreaDictionaries = {
     "plan.title": "Your plan",
     "plan.saveArm": "Save & arm for 10:00",
     "plan.backups": "Backups",
+    "plan.empty": "Pick a train to build your plan",
     "quick.backups": "Show backups",
     "quick.ac": "AC options",
     "quick.later": "Later departure",
@@ -81,6 +82,7 @@ export const planner: AreaDictionaries = {
     "plan.title": "आपका प्लान",
     "plan.saveArm": "सेव करें और 10:00 के लिए तैयार रखें",
     "plan.backups": "बैकअप",
+    "plan.empty": "अपना प्लान बनाने के लिए कोई ट्रेन चुनें", // review
     "quick.backups": "बैकअप दिखाएँ",
     "quick.ac": "एसी विकल्प",
     "quick.later": "बाद की ट्रेन",
@@ -125,6 +127,7 @@ export const planner: AreaDictionaries = {
     "plan.title": "તમારો પ્લાન",
     "plan.saveArm": "સેવ કરો અને 10:00 માટે તૈયાર રાખો",
     "plan.backups": "બેકઅપ",
+    "plan.empty": "તમારો પ્લાન બનાવવા માટે કોઈ ટ્રેન પસંદ કરો", // review
     "quick.backups": "બેકઅપ બતાવો",
     "quick.ac": "એસી વિકલ્પો",
     "quick.later": "પછીની ટ્રેન",
