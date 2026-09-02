@@ -23,5 +23,18 @@
   { "name": "landing-default", "path": "/?now=2026-09-04T21:00:00%2B05:30", "mobile": true },
   { "name": "landing-hi", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=hi" },
   { "name": "landing-gu", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=gu" },
-  { "name": "landing-listening", "path": "/?now=2026-09-04T21:00:00%2B05:30" }
+  { "name": "landing-listening", "path": "/?now=2026-09-04T21:00:00%2B05:30" },
+  { "name": "planner-idle", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=idle" },
+  { "name": "planner-needs-slot", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=needs-slot" },
+  { "name": "planner-other-day", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=other-day" },
+  { "name": "planner-confirm-slots", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=confirm-slots" },
+  { "name": "planner-searching", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=searching" },
+  { "name": "planner-results", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=results", "mobile": true },
+  { "name": "planner-results-hi", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=results&lang=hi" },
+  { "name": "planner-results-gu", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=results&lang=gu" },
+  { "name": "planner-not-found", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=not-found" },
+  { "name": "planner-partial-failure", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=partial-failure" },
+  { "name": "planner-rate-limited", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=rate-limited" },
+  { "name": "planner-agent-down", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=agent-down" },
+  { "name": "planner-saved", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=saved" }
 ]

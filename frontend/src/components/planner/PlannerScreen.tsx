@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Clock } from "../Clock";
+import { LanguagePill } from "../LanguagePill";
+import { LoginMenu } from "../LoginMenu";
+import { MicButton } from "../MicButton";
+import { PromptBox } from "../PromptBox";
+import { ChatThread } from "./ChatThread";
+import { PlanPanel } from "./PlanPanel";
+import { PlannerLayout } from "./PlannerLayout";
+import { QuickReplies } from "./QuickReplies";
+import { useT } from "@/i18n/use-t";
+import { useServerClock } from "@/lib/session";
+import type { Language } from "@/lib/language";
+import type { PlanProposal, Slots, TrainResult } from "@/agent/schemas";
+import type { PlannerUIMessage } from "@/agent/stream-parts";
+
+export interface PlannerScreenProps {
+  sessionId: string; language: Language; initialEpoch: number;
+  messages: PlannerUIMessage[]; slots: Slots; proposal: PlanProposal | null;
+  trains: Record<string, TrainResult>; pending?: boolean;
+  error?: { status: number; message: string; recovery: string; retryAfter?: number } | null;
+  saving?: boolean; savedPlanId?: string;
+  onSend: (text: string) => void; onQuickReply?: (text: string) => void;
+  onSearch?: () => void; onChangeSlots?: () => void;
+  onUsePlan?: (trainNumber: string, classCode: string) => void;
+  onBackup?: (trainNumber: string, classCode: string) => void;
+  onSaveArm?: () => void;
+}
+
+export function PlannerScreen({
+  language, initialEpoch, messages, slots, proposal, trains,
+  pending = false, error, saving, savedPlanId,
+  onSend, onQuickReply, onSearch, onChangeSlots, onUsePlan, onBackup, onSaveArm,
+}: PlannerScreenProps) {
+  const t = useT();
+  const nowEpoch = useServerClock(initialEpoch);
+  const [value, setValue] = useState("");
+  const [retryCountdown, setRetryCountdown] = useState<number>(error?.retryAfter ?? 60);
+
+  useEffect(() => {
+    if (error?.status !== 429) return;
+    const interval = setInterval(() => setRetryCountdown((prev) => (prev > 0 ? prev - 1 : 0)), 1000);
+    return () => clearInterval(interval);
+  }, [error?.status]);
+
+  const handleSubmit = () => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    setValue("");
+    onSend(trimmed);
+  };
+
+  const quickUrl = `/plan/new?from=${slots.from?.code ?? ""}&to=${slots.to?.code ?? ""}&classCode=${slots.classCode ?? ""}&pax=${slots.passengers}&quota=GN`;
+
+  return (
+    <PlannerLayout
+      header={
+        <header className="bg-rail text-chrome">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
+            <div>
+              <p className="text-sm font-bold tracking-wide">Platform <span className="text-board">10</span></p>
+              <p className="text-xs text-chrome-muted">Your scheduled Tatkal plans</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Clock epoch={nowEpoch} />
+              <LanguagePill />
+              <LoginMenu />
+            </div>
+          </div>
+        </header>
+      }
+      thread={
+        <div className="space-y-4">
+          {error?.status === 429 && (
+            <div role="alert" className="rounded-xl border border-caution/30 bg-surface p-4 text-sm text-caution">
+              <p>{error.message} {t("common.retry")} ({retryCountdown}s)</p>
+            </div>
+          )}
+          {error?.status === 503 && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-held/30 bg-surface p-4 text-sm text-held">
+              <span>{error.message}</span>
+              <Link href={quickUrl} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+                Open Quick mode
+              </Link>
+            </div>
+          )}
+          <ChatThread
+            messages={messages} slots={slots} trains={trains} proposal={proposal}
+            onUsePlan={onUsePlan} onBackup={onBackup} onSearch={onSearch} onChangeSlots={onChangeSlots}
+            pending={pending}
+          />
+        </div>
+      }
+      composer={
+        <div className="space-y-3">
+          <QuickReplies onPick={onQuickReply ?? onSend} disabled={pending} />
+          <PromptBox
+            value={value} onChange={setValue} onSubmit={handleSubmit}
+            placeholder={t("landing.placeholder")}
+            tag={t("landing.tag.tatkalTomorrow", { date: slots.date?.label ?? "Tomorrow" })}
+            disabled={pending}
+          >
+            <MicButton language={language} disabled={pending} onTranscript={(text) => setValue(text)} />
+          </PromptBox>
+        </div>
+      }
+      plan={
+        <div className="space-y-4">
+          <PlanPanel
+            proposal={proposal} trains={trains} slots={slots} saving={saving}
+            disabled={!proposal || proposal.status !== "found"} onSaveArm={onSaveArm}
+          />
+          {savedPlanId && (
+            <div className="flex min-h-11 items-center justify-between rounded-xl border border-hairline bg-surface px-4 py-2 text-sm text-ink">
+              <span>Plan saved.</span>
+              <Link href={`/race/${savedPlanId}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-muted">
+                Open the race screen
+              </Link>
+            </div>
+          )}
+        </div>
+      }
+    />
+  );
+}
