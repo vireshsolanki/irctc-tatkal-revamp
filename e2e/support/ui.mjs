@@ -60,7 +60,7 @@ export function raceURL(config, planId, params = {}) {
 }
 
 export async function openPlansHome(page, config, params = {}) {
-  await page.goto(buildAppURL(config.webBaseURL, "/", params), { waitUntil: "domcontentloaded" });
+  await page.goto(buildAppURL(config.webBaseURL, "/plans", params), { waitUntil: "domcontentloaded" });
 }
 
 export async function openSeededPlan(page, config, params = {}) {

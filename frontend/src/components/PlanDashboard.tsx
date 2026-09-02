@@ -95,7 +95,7 @@ export function PlanDashboard({ initialEpoch, frozenNow }: { initialEpoch: numbe
       paymentMethodId: "railwallet-primary",
       farePerPassenger: trainClass.fare,
     });
-    router.push("/");
+    router.push("/plans");
   };
 
   const header = (

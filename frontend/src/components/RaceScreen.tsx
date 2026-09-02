@@ -143,7 +143,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
   return (
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
       <header className="bg-rail text-chrome"><div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <div className="flex items-center gap-3"><button aria-label="Back to plans" onClick={() => router.push("/")} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-chrome-muted transition hover:bg-chrome/10"><ChevronLeft size={22} /></button><div><p className="text-sm font-bold tracking-wide">Platform <span className="text-board">10</span></p><p className="text-xs text-chrome-muted">Your plan</p></div></div>
+        <div className="flex items-center gap-3"><button aria-label="Back to plans" onClick={() => router.push("/plans")} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-chrome-muted transition hover:bg-chrome/10"><ChevronLeft size={22} /></button><div><p className="text-sm font-bold tracking-wide">Platform <span className="text-board">10</span></p><p className="text-xs text-chrome-muted">Your plan</p></div></div>
         <div className="flex items-center gap-2"><time dateTime={new Date(epoch).toISOString()} className="flex min-h-11 items-center gap-2 rounded-xl border border-chrome/40 px-3 font-mono text-sm tabular-nums text-chrome"><Clock3 size={16} />{formatClock(epoch)}</time><LoginMenu /></div>
       </div></header>
       <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8">

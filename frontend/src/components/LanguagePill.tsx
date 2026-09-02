@@ -1,0 +1,50 @@
+"use client";
+
+import { useEffect } from "react";
+import {
+  LANGUAGES,
+  LANGUAGE_SHORT,
+  detectLanguage,
+  useLanguageStore,
+  type Language,
+} from "@/lib/language";
+
+export function LanguagePill({ className = "" }: { className?: string }) {
+  const language = useLanguageStore((state) => state.language);
+  const explicit = useLanguageStore((state) => state.explicit);
+  const setLanguage = useLanguageStore((state) => state.setLanguage);
+
+  useEffect(() => {
+    if (!explicit && typeof navigator !== "undefined") {
+      const detected = detectLanguage(navigator.language);
+      setLanguage(detected, false);
+    }
+  }, [explicit, setLanguage]);
+
+  return (
+    <div
+      role="group"
+      aria-label="Language selection"
+      className={`inline-flex items-center rounded-full border border-chrome/20 bg-rail/60 p-0.5 ${className}`}
+    >
+      {LANGUAGES.map((lang: Language) => {
+        const isSelected = language === lang;
+        return (
+          <button
+            key={lang}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => setLanguage(lang, true)}
+            className={`min-h-11 min-w-11 rounded-full px-3 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-chrome ${
+              isSelected
+                ? "bg-surface text-rail shadow-sm"
+                : "text-chrome hover:bg-chrome/10"
+            }`}
+          >
+            {LANGUAGE_SHORT[lang]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
