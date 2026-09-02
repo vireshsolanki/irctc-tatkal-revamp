@@ -5,6 +5,8 @@ backend/data/
 # Build output
 backend/tatkal
 *.exe
+__pycache__/
+*.py[cod]
 
 # Local env
 .env

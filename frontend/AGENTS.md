@@ -13,6 +13,10 @@ truth in order:
    verification protocol.
 3. `context/screenshorts/` — the supplied IRCTC reference screenshots. Inspect the
    relevant screenshot(s) visually before implementing the corresponding flow.
+4. For Phase 2 work (landing page, `/planner`, voice, `/plans`): `../PRD.md` §6 (contracts) and
+   §9 (frontend build spec), then `../docs/10-planner-build-notes.md`. Build against
+   `src/fixtures/agent.ts` until the planner service exists. For any Sarvam API detail read
+   `../docs/research/sarvam-reference.md`; do not call the Sarvam MCP tools.
 
 Do not substitute memory, generic UI conventions, or an external design system for
 these files. When they conflict, follow `DESIGN.md` for visual decisions and
