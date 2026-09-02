@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      - TATKAL_SEED_DIR=/app/testdata/trains-planner
+      - TATKAL_PLANS_FILE=/tmp/tatkal-plans.json
+      - TATKAL_HACKATHON_MODE=true
+  frontend:
+    environment:
+      - PLATFORM10_API_URL=http://app:8080
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - AGENT_MOCK=${AGENT_MOCK:-0}

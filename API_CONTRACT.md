@@ -428,3 +428,43 @@ alongside the rest of `/api/*`:
 - [ ] Errors always use the `{ message, recovery }` envelope — `message` is
       user-facing copy.
 - [ ] CORS open to the app origin when hosted separately.
+
+## Phase 2 — planner endpoints
+
+See `/docs` (or `/api/docs` / `/api/openapi.json`) for full OpenAPI 3.0 schemas and payload specifications.
+
+### Gateway planner endpoints (Go backend)
+
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `/api/stations` | GET | Searches and auto-completes station catalog with alias and city code matching. |
+| `/api/trains` | GET | Queries train availability with rich filter params (`from`, `to`, `date`, `class`, `quota`, `sort`, `latency`). |
+| `/api/trains/{number}/reliability` | GET | Returns historical OTP, cancellation rate, and delay distribution for a train. |
+| `/api/trains/{number}/confirmation` | GET | Returns probability and confirmation odds for waitlisted bookings on this service. |
+| `/api/trains/{number}/demand` | GET | Returns booking demand pressure, velocity metrics, and quota exhaustion indicators. |
+| `/api/plans` | POST | Creates a pre-Tatkal travel booking plan with passengers, preferences, and payment mode. |
+| `/api/plans/{id}` | GET | Retrieves an existing pre-Tatkal booking plan by unique identifier. |
+| `/api/openapi.json` | GET | Serves the machine-readable OpenAPI 3.0 specification for all gateway routes. |
+| `/api/docs` | GET | Serves interactive Swagger UI documentation for exploring and testing gateway APIs. |
+
+#### Rate limiting (429 Too Many Requests)
+
+Public search endpoints (`GET /api/stations`, `GET /api/trains`, `GET /api/trains/{number}/reliability`, `GET /api/trains/{number}/confirmation`, and `GET /api/trains/{number}/demand`) enforce per-IP token bucket rate limiting (default 60 requests/minute). When exceeded, the gateway responds with HTTP 429 and a `Retry-After` header specifying the wait duration in seconds:
+
+```json
+{
+  "message": "Too many requests.",
+  "recovery": "Wait a minute and try again.",
+  "retryAfter": 20
+}
+```
+
+### Planner agent routes (Next.js service)
+
+| Endpoint | Method | Description |
+| --- | --- | --- |
+| `/api/agent/sessions` | POST | Creates or resumes a conversational travel planner AI agent session. |
+| `/api/agent/chat` | POST | Streams multi-turn chat responses and tool calls for conversational journey planning. |
+| `/api/stt/transcribe` | POST | Transcribes audio speech input to text using Sarvam AI speech-to-text models. |
+| `/api/ops/agent` | GET | Returns observability metrics, token usage, latency, and session stats for the AI agent. |
+

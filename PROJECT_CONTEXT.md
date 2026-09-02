@@ -119,6 +119,9 @@ docker-compose up -d --build
 # Production-shaped load environment (real trains, 50k synthetic users, DynamoDB-backed store)
 docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml up -d --build app
 
+# Planner environment (compact 10-service seed, file-backed plans, hackathon mode)
+docker compose -f docker-compose.yml -f docker-compose.planner.yml up -d --build app
+
 # Backend only / frontend only
 cd backend && go run ./cmd/tatkal
 npm --prefix frontend run dev
@@ -127,6 +130,8 @@ npm --prefix frontend run dev
 cd backend && go test -race ./...
 npm run e2e:test   # resets + rebuilds local stack, runs Playwright from e2e/
 ```
+
+Note: With `docker-compose.override.yml`, the backend API is published on host port `:8090` (e.g. interactive Swagger docs at http://localhost:8090/docs).
 
 No Go toolchain on this Windows host — build/test backend via:
 ```bash

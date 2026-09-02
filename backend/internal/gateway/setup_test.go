@@ -57,6 +57,7 @@ type harnessOptions struct {
 	seedDir        string
 	reliabilityDir string
 	plansStore     plans.Store
+	rateLimit      *RateLimitConfig
 }
 
 func loadEnrichedTrains(t *testing.T, seedDir string) []inventory.TrainProfile {
@@ -125,6 +126,7 @@ func newHarness(t *testing.T, opts harnessOptions) *harness {
 		StationsPath:   filepath.Join("..", "..", "testdata", "stations", "aliases.json"),
 		ReliabilityDir: opts.reliabilityDir,
 		PlansStore:     opts.plansStore,
+		RateLimit:      opts.rateLimit,
 	})
 	if err != nil {
 		t.Fatalf("gateway.New() error = %v", err)

@@ -42,3 +42,6 @@ Generate deterministic synthetic reliability records for the planner trains:
 python deploy/data/generate_reliability.py --trains backend/testdata/trains-planner --out backend/testdata/reliability
 ```
 
+Configure the backend seed via `TATKAL_SEED_DIR=/app/testdata/trains-planner` (or relative path in dev).
+Configure reliability records via `TATKAL_RELIABILITY_DIR=backend/testdata/reliability`.
+

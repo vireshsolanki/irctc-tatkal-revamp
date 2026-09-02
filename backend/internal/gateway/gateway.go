@@ -55,7 +55,8 @@ type Config struct {
 	// DemoMode is intentionally opt-in for local hackathon demos. It leaves
 	// production Tatkal timing untouched while allowing the complete booking
 	// flow to be shown outside the live window.
-	DemoMode bool
+	DemoMode  bool
+	RateLimit *RateLimitConfig
 }
 
 // Gateway serves the frontend-facing /api/* surface.
@@ -67,18 +68,19 @@ type Gateway struct {
 	trains             []inventory.TrainProfile
 	byNumber           map[string]inventory.TrainProfile
 	appOrigins         []string
-	clock       func() time.Time
-	location    *time.Location
-	sessions    SessionProvider
-	auth        *authsvc.Service
-	wallet      payment.WalletManager
-	store       store.Store
-	windows     *windowPlanner
+	clock              func() time.Time
+	location           *time.Location
+	sessions           SessionProvider
+	auth               *authsvc.Service
+	wallet             payment.WalletManager
+	store              store.Store
+	windows            *windowPlanner
 	stations           *stationCatalog
 	reliability        map[string]reliabilitySummary
 	reliabilityRecords map[string]reliability.Record
 	plans              plans.Store
 	demoMode           bool
+	limiter            *ipLimiter
 
 	guestSeq atomic.Uint64
 	pnrIndex sync.Map // pnr (string) -> pnrRecord
@@ -189,6 +191,7 @@ func New(cfg Config) (*Gateway, error) {
 		reliabilityRecords: reliabilityRecords,
 		plans:              plansStore,
 		demoMode:           cfg.DemoMode,
+		limiter:            newIPLimiter(cfg.RateLimit, clock),
 	}
 	gw.sessions = &hmacSessions{tokens: cfg.Tokens}
 
@@ -217,16 +220,16 @@ func (g *Gateway) warmUp() {
 // handling for the configured app origin.
 func (g *Gateway) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /api/trains", g.handleTrains)
-	mux.HandleFunc("GET /api/stations", g.handleStations)
+	mux.HandleFunc("GET /api/trains", g.limited(g.handleTrains))
+	mux.HandleFunc("GET /api/stations", g.limited(g.handleStations))
 	mux.HandleFunc("GET /api/time", g.handleTime)
 	mux.HandleFunc("GET /api/window", g.handleWindow)
 	mux.HandleFunc("GET /api/wallet", g.handleWallet)
 	mux.HandleFunc("POST /api/book", g.handleBook)
 	mux.HandleFunc("GET /api/pnr/{pnr}", g.handlePNR)
-	mux.HandleFunc("GET /api/trains/{number}/reliability", g.handleTrainReliability)
-	mux.HandleFunc("GET /api/trains/{number}/confirmation", g.handleTrainConfirmation)
-	mux.HandleFunc("GET /api/trains/{number}/demand", g.handleTrainDemand)
+	mux.HandleFunc("GET /api/trains/{number}/reliability", g.limited(g.handleTrainReliability))
+	mux.HandleFunc("GET /api/trains/{number}/confirmation", g.limited(g.handleTrainConfirmation))
+	mux.HandleFunc("GET /api/trains/{number}/demand", g.limited(g.handleTrainDemand))
 	mux.HandleFunc("POST /api/plans", g.handlePlansCreate)
 	mux.HandleFunc("GET /api/plans/{id}", g.handlePlansGet)
 	mux.HandleFunc("GET /api/session", g.handleSessionGet)
@@ -414,6 +417,10 @@ type apiError struct {
 
 func writeEnvelope(w http.ResponseWriter, status int, message, recovery string) {
 	writeJSON(w, status, apiError{Message: message, Recovery: recovery})
+}
+
+func writeEnvelopeRetry(w http.ResponseWriter, status int, message, recovery string, retryAfter int) {
+	writeJSON(w, status, apiError{Message: message, Recovery: recovery, RetryAfter: retryAfter})
 }
 
 func writeJSON(w http.ResponseWriter, status int, payload any) {
