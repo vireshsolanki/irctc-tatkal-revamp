@@ -4,6 +4,23 @@ import { ipLimiter, sessionLimiter, type RateLimiter } from "./rate-limit";
 
 export const SESSION_COOKIE = "p10_session";
 
+/**
+ * Thrown by pipeline.ts's rate-limit gate (session 20/10 min, IP 60/10 min).
+ * chat/route.ts catches this to produce a 429 envelope with a Retry-After
+ * header; other callers (the eval route, tests) see a rejected promise.
+ */
+export class RateLimited extends Error {
+  readonly retryAfterSec: number;
+  readonly scope: "session" | "ip";
+
+  constructor(retryAfterSec: number, scope: "session" | "ip") {
+    super(`Rate limited (${scope}): retry after ${retryAfterSec}s`);
+    this.name = "RateLimited";
+    this.retryAfterSec = retryAfterSec;
+    this.scope = scope;
+  }
+}
+
 interface GlobalWithSingletons {
   __sessionStore?: SessionStore;
   __ipLimiter?: RateLimiter;
@@ -36,6 +53,15 @@ export function getSessionLimiter(): RateLimiter {
     g.__sessionLimiter = sessionLimiter();
   }
   return g.__sessionLimiter;
+}
+
+/**
+ * Where the planner service reaches the Go gateway from the server side
+ * (PRD §8.2). `PLATFORM10_API_URL` wins when set; otherwise falls back to the
+ * browser-facing base, then localhost for local dev.
+ */
+export function apiBase(env: Record<string, string | undefined> = process.env): string {
+  return env.PLATFORM10_API_URL ?? env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8090";
 }
 
 export function clientIp(request: Request): string {

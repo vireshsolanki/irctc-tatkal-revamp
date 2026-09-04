@@ -69,13 +69,16 @@ describe("planner tools", () => {
 
     const tools = createPlannerTools(ctx);
 
-    // Pass input with an extra illegal date key from model
+    // Pass input with an extra illegal date key from model. A model can send
+    // fields outside the declared Zod input schema; `execute` itself never
+    // validates (streamText does that upstream), so this simulates that case
+    // without widening the tool's real input type to `any`.
     const input = {
       from: "ADI",
       to: "BCT",
       date: "2026-12-25", // should be ignored
       extraKey: "model_hallucination",
-    } as any;
+    } as unknown as Parameters<typeof tools.search_trains.execute>[0];
 
     const result = await tools.search_trains.execute(input, EXEC_OPTS);
 
@@ -187,7 +190,7 @@ describe("planner tools", () => {
     };
 
     const tools = createPlannerTools(ctx);
-    let result: any;
+    let result: unknown;
     await expect(
       (async () => {
         result = await tools.search_trains.execute({ from: "ADI", to: "BCT" }, EXEC_OPTS);
@@ -195,7 +198,7 @@ describe("planner tools", () => {
     ).resolves.not.toThrow();
 
     expect(result).toHaveProperty("error");
-    expect(typeof result.error).toBe("string");
+    expect(typeof (result as { error?: unknown }).error).toBe("string");
   });
 
   it("yields { error } on timeout without throwing", async () => {
@@ -215,7 +218,7 @@ describe("planner tools", () => {
     };
 
     const tools = createPlannerTools(ctx);
-    let result: any;
+    let result: unknown;
     await expect(
       (async () => {
         result = await tools.search_trains.execute({ from: "ADI", to: "BCT" }, EXEC_OPTS);
@@ -223,16 +226,23 @@ describe("planner tools", () => {
     ).resolves.not.toThrow();
 
     expect(result).toHaveProperty("error");
-    expect(typeof result.error).toBe("string");
+    expect(typeof (result as { error?: unknown }).error).toBe("string");
   });
 
-  it("propose_plan echoes input unchanged", async () => {
+  it("propose_plan grounds candidates against ctx.results and echoes input when every citation resolves", async () => {
     const trace: ToolTrace[] = [];
+    // ctx.results is the resultId -> payload map search_trains/reliability/confirmation
+    // fill as they run; propose_plan grounds citations against it (grounding.ts).
+    const results = new Map<string, unknown>([
+      ["r-12902", { trainNumber: "12902", classes: [{ code: "SL" }] }],
+      ["conf-12902-SL", { trainNumber: "12902" }],
+    ]);
     const ctx: ToolContext = {
       now: TEST_NOW,
       sessionId: "session-123",
       apiBase: "http://backend.local",
       trace,
+      results,
     };
 
     const tools = createPlannerTools(ctx);
@@ -266,6 +276,54 @@ describe("planner tools", () => {
     const res = await tools.propose_plan.execute(sampleProposal, EXEC_OPTS);
     expect(res).toEqual(sampleProposal);
     expect(trace).toContainEqual(expect.objectContaining({ name: "propose_plan", status: "ok" }));
+    expect(ctx.groundingStripped ?? []).toHaveLength(0);
+  });
+
+  it("propose_plan strips a candidate whose resultId is not in ctx.results", async () => {
+    const trace: ToolTrace[] = [];
+    const ctx: ToolContext = {
+      now: TEST_NOW,
+      sessionId: "session-123",
+      apiBase: "http://backend.local",
+      trace,
+      results: new Map(), // nothing resolved -> every citation is ungrounded
+    };
+
+    const tools = createPlannerTools(ctx);
+
+    const proposal: PlanProposal = {
+      status: "found",
+      slots: {
+        from: { code: "ADI", query: "Ahmedabad", confidence: 1 },
+        to: { code: "BCT", query: "Mumbai Central", confidence: 1 },
+        date: { iso: EXPECTED_JOURNEY_DATE, label: "Tomorrow", locked: true },
+        classCode: "SL",
+        passengers: 1,
+        quota: "TQ",
+        missing: [],
+      },
+      candidates: [
+        {
+          resultId: "r-99999",
+          trainNumber: "99999",
+          classCode: "SL",
+          date: EXPECTED_JOURNEY_DATE,
+          role: "primary",
+          reasons: [],
+          warnings: [],
+        },
+      ],
+      suggestions: [],
+      disclaimer: DISCLAIMER,
+    };
+
+    // execute()'s declared return type is `OUTPUT | AsyncIterable<OUTPUT>` (the AI SDK's
+    // generic ToolExecuteFunction signature covers streaming tools); propose_plan's actual
+    // implementation always resolves a single PlanProposal, never an async iterable.
+    const res = (await tools.propose_plan.execute(proposal, EXEC_OPTS)) as PlanProposal;
+    expect(res.status).toBe("not_found");
+    expect(res.candidates).toHaveLength(0);
+    expect(ctx.groundingStripped).toContain("r-99999");
   });
 
   it("executes search_stations, reliability, confirmation, and window tools", async () => {

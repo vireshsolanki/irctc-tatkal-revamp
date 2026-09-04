@@ -1,6 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
 import { journeyDate } from "./journey-date";
+import { validateProposal } from "./grounding";
 import {
   ClassCodeSchema,
   ConfirmationRecordSchema,
@@ -10,16 +11,54 @@ import {
   StationHitSchema,
   TrainResultSchema,
   WindowRecordSchema,
-  type ClassCode,
   type ConfirmationRecord,
   type PlanProposal,
-  type Quota,
   type ReliabilityRecord,
   type Slots,
   type StationHit,
   type TrainResult,
   type WindowRecord,
 } from "./schemas";
+
+/**
+ * Untrusted shapes for the Go gateway's raw `GET /api/trains` JSON, before
+ * `TrainResultSchema.safeParse` validates the mapped result below. Fields are
+ * all optional/loosely typed on purpose — this is exactly the boundary where
+ * we don't yet trust the payload; every `??` fallback here is preserved from
+ * the original mapping, just spelled out instead of read off `any`.
+ */
+interface RawBackendAvailability {
+  state?: string;
+  value?: string;
+  confirmChance?: number;
+}
+interface RawBackendClass {
+  code?: string;
+  label?: string;
+  fare?: number;
+  tatkalCharge?: number;
+  availability?: RawBackendAvailability | RawBackendAvailability[];
+}
+interface RawBackendTrain {
+  id?: string;
+  number?: string;
+  name?: string;
+  from?: string;
+  to?: string;
+  fromCode?: string;
+  toCode?: string;
+  departure?: string;
+  arrival?: string;
+  durationMin?: number;
+  category?: string;
+  isSpecial?: boolean;
+  specialReason?: string;
+  demand?: { planned?: number; seats?: number };
+  plannedCount?: number;
+  seats?: number;
+  classes?: RawBackendClass[];
+  reliability?: { avgDelayMin?: number; onTimePct?: number };
+}
 
 export interface ToolTrace {
   name: string;
@@ -35,6 +74,28 @@ export interface ToolContext {
   slots?: Slots;
   trace: ToolTrace[];
   fetchImpl?: typeof fetch;
+  /**
+   * resultId -> payload map that every tool (other than propose_plan) fills as it
+   * succeeds. propose_plan reads it to ground the model's citations before the
+   * proposal is streamed to the UI (see grounding.ts's validateProposal).
+   */
+  results?: Map<string, unknown>;
+  /** resultIds (and "reason:<resultId>") that validateProposal stripped as ungrounded. */
+  groundingStripped?: string[];
+}
+
+/** Records any resultId-bearing payload(s) into ctx.results so propose_plan can ground citations against them. */
+function recordResults(ctx: ToolContext, data: unknown): void {
+  if (!ctx.results) return;
+  const items = Array.isArray(data) ? data : [data];
+  for (const item of items) {
+    if (item && typeof item === "object" && "resultId" in item) {
+      const resultId = (item as { resultId: unknown }).resultId;
+      if (typeof resultId === "string") {
+        ctx.results.set(resultId, item);
+      }
+    }
+  }
 }
 
 // Module-level circuit breaker
@@ -78,18 +139,35 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-const coalescingCache = new Map<string, CacheEntry<any> | Promise<any>>();
+const coalescingCache = new Map<string, CacheEntry<unknown> | Promise<unknown>>();
 
 export function _resetPlannerToolState(): void {
   circuitBreakers.clear();
   coalescingCache.clear();
 }
 
+/** Best-effort object view of a fetched JSON payload, for reading an optional
+ * wrapper field (e.g. `{ stations: [...] }`) or spreading a record onto a
+ * result before Zod validates it. */
+function asJsonObject(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+}
+
+/** True when `value` is the tool-layer's `{ error: string }` failure shape. */
+function hasErrorField(value: unknown): value is { error: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof (value as { error: unknown }).error === "string"
+  );
+}
+
 async function fetchWithRetry(
   fetcher: typeof fetch,
   url: string,
   timeoutMs: number,
-): Promise<{ ok: boolean; status: number; json?: any; error?: string }> {
+): Promise<{ ok: boolean; status: number; json?: unknown; error?: string }> {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const signal = AbortSignal.timeout(timeoutMs);
@@ -107,11 +185,10 @@ async function fetchWithRetry(
       }
       const json = await res.json();
       return { ok: true, status: res.status, json };
-    } catch (err: any) {
-      const isTimeout =
-        err?.name === "TimeoutError" ||
-        err?.name === "AbortError" ||
-        (typeof err?.message === "string" && err.message.toLowerCase().includes("timeout"));
+    } catch (err: unknown) {
+      const name = err instanceof Error ? err.name : undefined;
+      const message = err instanceof Error ? err.message : String(err);
+      const isTimeout = name === "TimeoutError" || name === "AbortError" || message.toLowerCase().includes("timeout");
       if (isTimeout) {
         if (attempt < 2) {
           const jitter = 100 + Math.random() * 200;
@@ -139,18 +216,17 @@ async function executeWithCacheAndResilience<T>(
   const cached = coalescingCache.get(cacheKey);
   if (cached) {
     if (cached instanceof Promise) {
-      const awaited = await cached;
+      const awaited = (await cached) as T | { error: string };
       const ms = Date.now() - start;
-      if (awaited && !awaited.error) {
+      if (!hasErrorField(awaited)) {
         ctx.trace.push({ name: toolName, ms, status: "cached", cacheHit: true });
-        return awaited;
       }
       return awaited;
     }
     if (cached.expiresAt > Date.now()) {
       const ms = Date.now() - start;
       ctx.trace.push({ name: toolName, ms, status: "cached", cacheHit: true });
-      return cached.value;
+      return cached.value as T;
     }
     coalescingCache.delete(cacheKey);
   }
@@ -160,7 +236,7 @@ async function executeWithCacheAndResilience<T>(
     return { error: "circuit_open" };
   }
 
-  const inFlightPromise = (async () => {
+  const inFlightPromise: Promise<T | { error: string }> = (async () => {
     try {
       const res = await fetchFn();
       if (!res.ok || res.error || !res.data) {
@@ -168,20 +244,21 @@ async function executeWithCacheAndResilience<T>(
         return { error: res.error ?? "request_failed" };
       }
       return res.data;
-    } catch (e: any) {
+    } catch (e: unknown) {
       recordCircuitFailure(toolName, Date.now());
-      return { error: e?.message ?? "unknown_error" };
+      const message = e instanceof Error ? e.message : "unknown_error";
+      return { error: message };
     }
   })();
 
   coalescingCache.set(cacheKey, inFlightPromise);
 
-  let result: any;
+  let result: T | { error: string } | undefined;
   try {
     result = await inFlightPromise;
   } finally {
     const elapsed = Date.now() - start;
-    if (result && !result.error) {
+    if (result !== undefined && !hasErrorField(result)) {
       coalescingCache.set(cacheKey, {
         value: result,
         expiresAt: Date.now() + 30_000,
@@ -193,7 +270,7 @@ async function executeWithCacheAndResilience<T>(
     }
   }
 
-  return result;
+  return result ?? { error: "unknown_error" };
 }
 
 export function createPlannerTools(ctx: ToolContext) {
@@ -210,7 +287,7 @@ export function createPlannerTools(ctx: ToolContext) {
         const url = `${ctx.apiBase}/api/stations?q=${encodeURIComponent(args.q)}&limit=${args.limit ?? 5}`;
         const res = await fetchWithRetry(fetcher, url, 1000);
         if (!res.ok) return { ok: false, error: res.error };
-        const raw = Array.isArray(res.json) ? res.json : res.json?.stations;
+        const raw = Array.isArray(res.json) ? res.json : asJsonObject(res.json)?.stations;
         const parsed = z.array(StationHitSchema).safeParse(raw);
         if (!parsed.success) return { ok: false, error: "invalid_response" };
         return { ok: true, data: parsed.data };
@@ -271,14 +348,17 @@ export function createPlannerTools(ctx: ToolContext) {
         const res = await fetchWithRetry(fetcher, url, 2500);
         if (!res.ok) return { ok: false, error: res.error };
 
-        const rawTrains = Array.isArray(res.json) ? res.json : res.json?.trains;
+        const rawTrains = Array.isArray(res.json) ? res.json : asJsonObject(res.json)?.trains;
         if (!Array.isArray(rawTrains)) {
           return { ok: false, error: "invalid_response" };
         }
 
-        const mappedTrains: TrainResult[] = rawTrains.map((bt: any) => {
+        // Not annotated as TrainResult[]: this is still untrusted shape at this
+        // point (enum fields like classCode/state aren't verified yet) — the
+        // z.array(TrainResultSchema).safeParse below is what actually validates it.
+        const mappedTrains = (rawTrains as RawBackendTrain[]).map((bt) => {
           const trainNum = String(bt.number ?? bt.id ?? "");
-          const classes = (bt.classes || []).map((c: any) => {
+          const classes = (bt.classes ?? []).map((c) => {
             const firstAvail = Array.isArray(c.availability) ? c.availability[0] : c.availability;
             return {
               code: c.code,
@@ -323,6 +403,9 @@ export function createPlannerTools(ctx: ToolContext) {
         const parsed = z.array(TrainResultSchema).safeParse(mappedTrains);
         if (!parsed.success) return { ok: false, error: "invalid_response" };
         return { ok: true, data: parsed.data };
+      }).then((result) => {
+        if (!("error" in result)) recordResults(ctx, result);
+        return result;
       });
     },
   });
@@ -339,15 +422,18 @@ export function createPlannerTools(ctx: ToolContext) {
         if (!res.ok) return { ok: false, error: res.error };
 
         const record = {
-          ...res.json,
+          ...asJsonObject(res.json),
           resultId: `rel-${args.trainNumber}`,
-          source: res.json?.source ?? "synthetic-v1",
+          source: asJsonObject(res.json)?.source ?? "synthetic-v1",
           illustrative: true,
         };
 
         const parsed = ReliabilityRecordSchema.safeParse(record);
         if (!parsed.success) return { ok: false, error: "invalid_response" };
         return { ok: true, data: parsed.data };
+      }).then((result) => {
+        if (!("error" in result)) recordResults(ctx, result);
+        return result;
       });
     },
   });
@@ -372,13 +458,16 @@ export function createPlannerTools(ctx: ToolContext) {
         if (!res.ok) return { ok: false, error: res.error };
 
         const record = {
-          ...res.json,
+          ...asJsonObject(res.json),
           resultId: `conf-${args.trainNumber}-${args.classCode}`,
         };
 
         const parsed = ConfirmationRecordSchema.safeParse(record);
         if (!parsed.success) return { ok: false, error: "invalid_response" };
         return { ok: true, data: parsed.data };
+      }).then((result) => {
+        if (!("error" in result)) recordResults(ctx, result);
+        return result;
       });
     },
   });
@@ -401,26 +490,30 @@ export function createPlannerTools(ctx: ToolContext) {
         const res = await fetchWithRetry(fetcher, url, 1000);
         if (!res.ok) return { ok: false, error: res.error };
 
+        const windowJson = asJsonObject(res.json);
         const opensAt =
-          typeof res.json?.opensAt === "number"
-            ? new Date(res.json.opensAt).toISOString()
-            : String(res.json?.opensAt ?? "");
+          typeof windowJson?.opensAt === "number"
+            ? new Date(windowJson.opensAt).toISOString()
+            : String(windowJson?.opensAt ?? "");
         const closesAt =
-          typeof res.json?.closesAt === "number"
-            ? new Date(res.json.closesAt).toISOString()
-            : String(res.json?.closesAt ?? "");
+          typeof windowJson?.closesAt === "number"
+            ? new Date(windowJson.closesAt).toISOString()
+            : String(windowJson?.closesAt ?? "");
 
         const record = {
           resultId: `win-${args.trainNumber}`,
           opensAt,
           closesAt,
-          state: res.json?.state ?? "upcoming",
-          rule: res.json?.rule ?? "Tatkal opens at 10:00 IST one calendar day before departure.",
+          state: windowJson?.state ?? "upcoming",
+          rule: windowJson?.rule ?? "Tatkal opens at 10:00 IST one calendar day before departure.",
         };
 
         const parsed = WindowRecordSchema.safeParse(record);
         if (!parsed.success) return { ok: false, error: "invalid_response" };
         return { ok: true, data: parsed.data };
+      }).then((result) => {
+        if (!("error" in result)) recordResults(ctx, result);
+        return result;
       });
     },
   });
@@ -429,8 +522,12 @@ export function createPlannerTools(ctx: ToolContext) {
     description: "Propose a structured Tatkal travel plan with ranked primary and backup candidates.",
     inputSchema: PlanProposalSchema,
     execute: async (input: PlanProposal): Promise<PlanProposal> => {
+      const { proposal, stripped } = validateProposal(input, ctx.results ?? new Map(), ctx.now);
+      if (stripped.length > 0) {
+        ctx.groundingStripped = [...(ctx.groundingStripped ?? []), ...stripped];
+      }
       ctx.trace.push({ name: "propose_plan", ms: 0, status: "ok" });
-      return input;
+      return proposal;
     },
   });
 
