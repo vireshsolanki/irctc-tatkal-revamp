@@ -45,3 +45,12 @@ python deploy/data/generate_reliability.py --trains backend/testdata/trains-plan
 Configure the backend seed via `TATKAL_SEED_DIR=/app/testdata/trains-planner` (or relative path in dev).
 Configure reliability records via `TATKAL_RELIABILITY_DIR=backend/testdata/reliability`.
 
+## Major halts
+
+Trim planner seed trains to their major halts so per-origin Tatkal availability is meaningful. The booking engine splits each class's Tatkal berths fairly across every boarding origin that shares the final leg (`ProgressiveFill` in `backend/internal/booking`); trimming routes down to major halts (~12 stops) ensures each origin gets a fair per-origin split (6–7 seats instead of ~2 out of 70) while keeping the fairness algorithm untouched.
+
+```powershell
+python deploy/data/prune_stops.py --dir backend/testdata/trains-planner --max-stops 12 --require 12310=NDLS:RJPB,12394=NDLS:RJPB,22406=ANVT:BGP,04202=NDLS:LKO,12902=ADI:BCT,12010=ADI:BCT,09562=ADI:BDTS,12028=SBC:MAS,12658=SBC:MAS,12640=SBC:MAS
+```
+
+

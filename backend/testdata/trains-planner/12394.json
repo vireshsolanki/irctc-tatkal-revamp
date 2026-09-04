@@ -24,443 +24,79 @@
    "day_offset": 1
   },
   {
-   "code": "CSB",
-   "name": "SHIVAJI BRIDGE",
-   "sequence": 2,
-   "time": "17:31",
-   "day_offset": 1
-  },
-  {
-   "code": "ANVR",
-   "name": "ANAND VIHAR",
-   "sequence": 3,
-   "time": "17:40",
-   "day_offset": 1
-  },
-  {
    "code": "ANVT",
    "name": "ANAND VIHAR TRM",
-   "sequence": 4,
+   "sequence": 2,
    "time": "17:41",
-   "day_offset": 1
-  },
-  {
-   "code": "GZB",
-   "name": "GHAZIABAD",
-   "sequence": 5,
-   "time": "17:50",
-   "day_offset": 1
-  },
-  {
-   "code": "DER",
-   "name": "DADRI",
-   "sequence": 6,
-   "time": "18:03",
-   "day_offset": 1
-  },
-  {
-   "code": "DKDE",
-   "name": "DANKAUR",
-   "sequence": 7,
-   "time": "18:17",
-   "day_offset": 1
-  },
-  {
-   "code": "CHL",
-   "name": "CHOLA",
-   "sequence": 8,
-   "time": "18:29",
    "day_offset": 1
   },
   {
    "code": "KRJ",
    "name": "KHURJA JN",
-   "sequence": 9,
+   "sequence": 3,
    "time": "18:40",
-   "day_offset": 1
-  },
-  {
-   "code": "KAMP",
-   "name": "KAMALPUR",
-   "sequence": 10,
-   "time": "18:43",
-   "day_offset": 1
-  },
-  {
-   "code": "SOM",
-   "name": "SOMNA",
-   "sequence": 11,
-   "time": "18:58",
    "day_offset": 1
   },
   {
    "code": "ALJN",
    "name": "ALIGARH JN",
-   "sequence": 12,
+   "sequence": 4,
    "time": "19:16",
-   "day_offset": 1
-  },
-  {
-   "code": "DAQ",
-   "name": "DAUD KHAN",
-   "sequence": 13,
-   "time": "19:21",
-   "day_offset": 1
-  },
-  {
-   "code": "HRS",
-   "name": "HATHRAS JN",
-   "sequence": 14,
-   "time": "19:40",
-   "day_offset": 1
-  },
-  {
-   "code": "PORA",
-   "name": "PORA",
-   "sequence": 15,
-   "time": "19:48",
-   "day_offset": 1
-  },
-  {
-   "code": "CMR",
-   "name": "CHAMROLA",
-   "sequence": 16,
-   "time": "20:01",
    "day_offset": 1
   },
   {
    "code": "TDL",
    "name": "TUNDLA JN",
-   "sequence": 17,
+   "sequence": 5,
    "time": "20:19",
-   "day_offset": 1
-  },
-  {
-   "code": "FZD",
-   "name": "FIROZABAD",
-   "sequence": 18,
-   "time": "20:32",
    "day_offset": 1
   },
   {
    "code": "SKB",
    "name": "SHIKOHABAD JN",
-   "sequence": 19,
+   "sequence": 6,
    "time": "20:48",
-   "day_offset": 1
-  },
-  {
-   "code": "KAA",
-   "name": "KAURARA",
-   "sequence": 20,
-   "time": "20:57",
-   "day_offset": 1
-  },
-  {
-   "code": "JGR",
-   "name": "JASWANTNAGAR",
-   "sequence": 21,
-   "time": "21:20",
-   "day_offset": 1
-  },
-  {
-   "code": "ETW",
-   "name": "ETAWAH",
-   "sequence": 22,
-   "time": "21:32",
-   "day_offset": 1
-  },
-  {
-   "code": "SHW",
-   "name": "SAMHON",
-   "sequence": 23,
-   "time": "21:57",
-   "day_offset": 1
-  },
-  {
-   "code": "ULD",
-   "name": "ACHALDA",
-   "sequence": 24,
-   "time": "22:04",
-   "day_offset": 1
-  },
-  {
-   "code": "KNS",
-   "name": "KANCHAUSI",
-   "sequence": 25,
-   "time": "22:18",
-   "day_offset": 1
-  },
-  {
-   "code": "AAP",
-   "name": "AMBIAPUR",
-   "sequence": 26,
-   "time": "22:42",
-   "day_offset": 1
-  },
-  {
-   "code": "RMW",
-   "name": "ROSHAN MAU",
-   "sequence": 27,
-   "time": "22:55",
-   "day_offset": 1
-  },
-  {
-   "code": "PNK",
-   "name": "PANKI",
-   "sequence": 28,
-   "time": "23:16",
    "day_offset": 1
   },
   {
    "code": "CNB",
    "name": "KANPUR CENTRAL",
-   "sequence": 29,
+   "sequence": 7,
    "time": "23:25",
    "day_offset": 1
   },
   {
-   "code": "RXM",
-   "name": "ROOMA",
-   "sequence": 30,
-   "time": "23:38",
-   "day_offset": 1
-  },
-  {
-   "code": "KBN",
-   "name": "KARBIGWAN",
-   "sequence": 31,
-   "time": "23:52",
-   "day_offset": 1
-  },
-  {
-   "code": "KSQ",
-   "name": "KANSPUR GUGAULI",
-   "sequence": 32,
-   "time": "00:09",
-   "day_offset": 2
-  },
-  {
-   "code": "FTP",
-   "name": "FATEHPUR",
-   "sequence": 33,
-   "time": "00:27",
-   "day_offset": 2
-  },
-  {
-   "code": "FYZ",
-   "name": "FAIZULLAPUR",
-   "sequence": 34,
-   "time": "00:36",
-   "day_offset": 2
-  },
-  {
-   "code": "KGA",
-   "name": "KHAGA",
-   "sequence": 35,
-   "time": "00:55",
-   "day_offset": 2
-  },
-  {
-   "code": "KUW",
-   "name": "KANWAR",
-   "sequence": 36,
-   "time": "01:06",
-   "day_offset": 2
-  },
-  {
-   "code": "SJT",
-   "name": "SHUJAATPUR",
-   "sequence": 37,
-   "time": "01:23",
-   "day_offset": 2
-  },
-  {
-   "code": "BRE",
-   "name": "BHARWARI",
-   "sequence": 38,
-   "time": "01:32",
-   "day_offset": 2
-  },
-  {
-   "code": "MRE",
-   "name": "MANAURI",
-   "sequence": 39,
-   "time": "01:48",
-   "day_offset": 2
-  },
-  {
-   "code": "SFG",
-   "name": "SUBEDARGANJ",
-   "sequence": 40,
-   "time": "01:58",
-   "day_offset": 2
-  },
-  {
    "code": "ALD",
    "name": "ALLAHABAD JN",
-   "sequence": 41,
+   "sequence": 8,
    "time": "02:01",
-   "day_offset": 2
-  },
-  {
-   "code": "KCN",
-   "name": "KARCHANA",
-   "sequence": 42,
-   "time": "02:16",
-   "day_offset": 2
-  },
-  {
-   "code": "UND",
-   "name": "UNCHDIH",
-   "sequence": 43,
-   "time": "02:37",
-   "day_offset": 2
-  },
-  {
-   "code": "JIA",
-   "name": "JIGNA",
-   "sequence": 44,
-   "time": "02:52",
-   "day_offset": 2
-  },
-  {
-   "code": "BDL",
-   "name": "VINDHYACHAL",
-   "sequence": 45,
-   "time": "03:08",
-   "day_offset": 2
-  },
-  {
-   "code": "JHG",
-   "name": "JHINGURA",
-   "sequence": 46,
-   "time": "03:20",
-   "day_offset": 2
-  },
-  {
-   "code": "CAR",
-   "name": "CHUNAR",
-   "sequence": 47,
-   "time": "03:39",
-   "day_offset": 2
-  },
-  {
-   "code": "ARW",
-   "name": "AHRAURA ROAD",
-   "sequence": 48,
-   "time": "03:53",
    "day_offset": 2
   },
   {
    "code": "MGS",
    "name": "MUGHAL SARAI JN",
-   "sequence": 49,
+   "sequence": 9,
    "time": "04:04",
-   "day_offset": 2
-  },
-  {
-   "code": "SLD",
-   "name": "SAKALDIHA",
-   "sequence": 50,
-   "time": "04:19",
-   "day_offset": 2
-  },
-  {
-   "code": "DHA",
-   "name": "DHEENA",
-   "sequence": 51,
-   "time": "04:30",
-   "day_offset": 2
-  },
-  {
-   "code": "DRV",
-   "name": "DARAULI",
-   "sequence": 52,
-   "time": "04:45",
-   "day_offset": 2
-  },
-  {
-   "code": "DLN",
-   "name": "DILDARNAGAR JN",
-   "sequence": 53,
-   "time": "04:51",
-   "day_offset": 2
-  },
-  {
-   "code": "KKRH",
-   "name": "KARAHIA",
-   "sequence": 54,
-   "time": "05:00",
-   "day_offset": 2
-  },
-  {
-   "code": "BQW",
-   "name": "BARAKALAN",
-   "sequence": 55,
-   "time": "05:06",
-   "day_offset": 2
-  },
-  {
-   "code": "BUE",
-   "name": "BARUNA",
-   "sequence": 56,
-   "time": "05:27",
-   "day_offset": 2
-  },
-  {
-   "code": "TWG",
-   "name": "TWINING GANJ",
-   "sequence": 57,
-   "time": "05:39",
-   "day_offset": 2
-  },
-  {
-   "code": "BEA",
-   "name": "BIHIYA",
-   "sequence": 58,
-   "time": "05:58",
-   "day_offset": 2
-  },
-  {
-   "code": "ARA",
-   "name": "ARA",
-   "sequence": 59,
-   "time": "06:15",
-   "day_offset": 2
-  },
-  {
-   "code": "BTA",
-   "name": "BIHTA",
-   "sequence": 60,
-   "time": "06:33",
    "day_offset": 2
   },
   {
    "code": "DNR",
    "name": "DANAPUR",
-   "sequence": 61,
+   "sequence": 10,
    "time": "06:47",
-   "day_offset": 2
-  },
-  {
-   "code": "PWS",
-   "name": "PHULWARI SHARIF",
-   "sequence": 62,
-   "time": "06:50",
    "day_offset": 2
   },
   {
    "code": "PNBE",
    "name": "PATNA JN",
-   "sequence": 63,
+   "sequence": 11,
    "time": "07:05",
    "day_offset": 2
   },
   {
    "code": "RJPB",
    "name": "RAJENDRA NAGAR BIHAR",
-   "sequence": 64,
+   "sequence": 12,
    "time": "07:35",
    "day_offset": 2
   }
