@@ -15,13 +15,27 @@ import {
 } from "ai";
 import { z } from "zod";
 import { t } from "@/i18n";
-import { StationHitSchema, TOOL_NAMES, type Extraction, type Language, type Slots, type StationHit } from "./schemas";
+import {
+  StationHitSchema,
+  TOOL_NAMES,
+  type ConfirmationRecord,
+  type Extraction,
+  type Language,
+  type PlanProposal,
+  type ReliabilityRecord,
+  type Slots,
+  type StationHit,
+  type TrainResult,
+  type WindowRecord,
+} from "./schemas";
 import { journeyDate, journeyLabel } from "./journey-date";
 import { applyGate, confirmSlots, type GateDependencies, type GateResult } from "./guards";
 import { redact } from "./pii";
 import { classifyTurn } from "./turn-type";
 import { extractSlots, emptyExtraction } from "./extraction";
 import { createPlannerTools, type ToolContext, type ToolTrace } from "./tools";
+import { rankPlan } from "./rank-plan";
+import { narrateProposal } from "./narration";
 import { plannerModel, reasoningOptions } from "./model";
 import { buildSystemPrompt } from "./prompts/planner.v1";
 import { writeTextPart } from "./mock-stream";
@@ -51,6 +65,22 @@ export interface RunTurnDeps {
    * check is the only one that runs.
    */
   skipRateLimit?: boolean;
+  /**
+   * Selects the confirmed-search-turn strategy (PRD §11's fallback): "code"
+   * (default) runs the six tools itself in a fixed order and ranks in
+   * rank-plan.ts, calling the model once, tool-less, only to narrate the
+   * result (narration.ts). "model" is the original model-driven tool loop,
+   * kept for comparison. Falls back to the `AGENT_LOOP` env var when unset,
+   * so an operator can flip strategies without a code change.
+   */
+  loop?: "code" | "model";
+}
+
+/** deps.loop wins; otherwise `AGENT_LOOP=model` opts into the old model-driven
+ * loop, anything else (including unset) is the code-driven default. */
+function resolveLoopMode(deps: Pick<RunTurnDeps, "loop">): "code" | "model" {
+  if (deps.loop) return deps.loop;
+  return process.env.AGENT_LOOP === "model" ? "model" : "code";
 }
 
 export interface RunTurnInput {
@@ -177,6 +207,171 @@ async function resolveStation(query: string, apiBaseUrl: string, fetchImpl: type
   }
 }
 
+/** True when a tool's `execute` resolved to the tool layer's `{ error: string }`
+ * failure shape (tools.ts never throws — every failure comes back this way). */
+function hasErrorField(value: unknown): value is { error: string } {
+  return typeof value === "object" && value !== null && "error" in value && typeof (value as { error: unknown }).error === "string";
+}
+
+/** Minimal ToolExecutionOptions for a direct, code-driven `.execute()` call
+ * (deliverable 1: "call them directly ... check the execute signature").
+ * `messages`/`context` are unused by every tool in tools.ts; only `toolCallId`
+ * (echoed on the stream parts below) matters in practice. */
+function execOptsFor(toolCallId: string): { toolCallId: string; messages: []; context: Record<string, never> } {
+  return { toolCallId, messages: [], context: {} };
+}
+
+/**
+ * Calls one tool directly (bypassing the model) and writes the same
+ * tool-input-start → tool-input-available → tool-output-available|error
+ * sequence the model-driven loop produces via `toUIMessageStream`, so the UI
+ * (ChatThread.tsx, toolChecklistItems.ts) renders the code-driven chain
+ * identically to a model-called tool. A fresh `toolCallId` is minted per call.
+ */
+async function callToolAndEmit<T>(
+  writer: UIMessageStreamWriter<PlannerUIMessage>,
+  toolName: string,
+  input: unknown,
+  execute: (toolCallId: string) => Promise<T>,
+): Promise<T> {
+  const toolCallId = randomUUID();
+  writer.write({ type: "tool-input-start", toolCallId, toolName });
+  writer.write({ type: "tool-input-available", toolCallId, toolName, input });
+  const output = await execute(toolCallId);
+  if (hasErrorField(output)) {
+    writer.write({ type: "tool-output-error", toolCallId, errorText: output.error });
+  } else {
+    writer.write({ type: "tool-output-available", toolCallId, output });
+  }
+  return output;
+}
+
+interface CodeChainInput {
+  tools: ReturnType<typeof createPlannerTools>;
+  slots: Slots;
+  model: LanguageModel;
+  language: Language;
+  now: number;
+  writer: UIMessageStreamWriter<PlannerUIMessage>;
+  turnId: string;
+}
+
+/**
+ * The confirmed-search-turn fallback the model-flakiness/latency risk in
+ * PRD §11 calls for: our code runs the six tools in a fixed order and ranks;
+ * the model only narrates. Steps (b)-(f) of deliverable 1:
+ *  b. search_stations only if a code is somehow still missing (defensive —
+ *     guards.ts's gate already guarantees both are resolved by "search").
+ *  c. search_trains with the confirmed codes/class/quota/preferences.
+ *  d. get_train_reliability + get_confirmation_probability for the top ≤5
+ *     trains in parallel (Promise.allSettled), get_tatkal_window for the top 1.
+ *  e. rank in code (rank-plan.ts) and propose_plan (grounded via tools.ts).
+ *  f. narrate (narration.ts) — guarantees the turn ends with a text part.
+ */
+async function runCodeDrivenChain(input: CodeChainInput): Promise<void> {
+  const { tools, slots, model, language, now, writer, turnId } = input;
+
+  const classCode = slots.classCode;
+  let fromCode = slots.from?.code;
+  let toCode = slots.to?.code;
+
+  if (!fromCode && slots.from?.query) {
+    const query = slots.from.query;
+    const hits = await callToolAndEmit(writer, "search_stations", { q: query, limit: 5 }, (toolCallId) =>
+      tools.search_stations.execute({ q: query, limit: 5 }, execOptsFor(toolCallId)) as Promise<StationHit[] | { error: string }>,
+    );
+    if (Array.isArray(hits) && hits.length > 0) fromCode = hits[0].code;
+  }
+  if (!toCode && slots.to?.query) {
+    const query = slots.to.query;
+    const hits = await callToolAndEmit(writer, "search_stations", { q: query, limit: 5 }, (toolCallId) =>
+      tools.search_stations.execute({ q: query, limit: 5 }, execOptsFor(toolCallId)) as Promise<StationHit[] | { error: string }>,
+    );
+    if (Array.isArray(hits) && hits.length > 0) toCode = hits[0].code;
+  }
+
+  // guards.ts guarantees all three are set once action === "search"; this is
+  // an apology, never a real path, if that invariant is ever broken upstream.
+  if (!fromCode || !toCode || !classCode) {
+    writeTextPart(writer, `${turnId}-text`, errorText(language));
+    return;
+  }
+
+  const searchInput = {
+    from: fromCode,
+    to: toCode,
+    classCode,
+    quota: slots.quota,
+    ...(slots.preferences?.departAfter ? { departAfter: slots.preferences.departAfter } : {}),
+    ...(slots.preferences?.departBefore ? { departBefore: slots.preferences.departBefore } : {}),
+    limit: 8,
+  };
+
+  const trainsResult = await callToolAndEmit(writer, "search_trains", searchInput, (toolCallId) =>
+    tools.search_trains.execute(searchInput, execOptsFor(toolCallId)) as Promise<TrainResult[] | { error: string }>,
+  );
+  const trains: TrainResult[] = hasErrorField(trainsResult) ? [] : trainsResult;
+  const topTrains = trains.slice(0, 5);
+
+  const reliabilityMap = new Map<string, ReliabilityRecord>();
+  const confirmationMap = new Map<string, ConfirmationRecord>();
+
+  const reliabilityTasks = topTrains.map((train) =>
+    callToolAndEmit(writer, "get_train_reliability", { trainNumber: train.trainNumber }, (toolCallId) =>
+      tools.get_train_reliability.execute({ trainNumber: train.trainNumber }, execOptsFor(toolCallId)) as Promise<
+        ReliabilityRecord | { error: string }
+      >,
+    ).then((output) => {
+      if (!hasErrorField(output)) reliabilityMap.set(train.trainNumber, output);
+    }),
+  );
+
+  const confirmationTasks = topTrains.map((train) => {
+    const cls = train.classes.find((c) => c.code === classCode) ?? train.classes[0];
+    if (!cls) return Promise.resolve();
+    const confirmInput = { trainNumber: train.trainNumber, classCode: cls.code, quota: slots.quota };
+    return callToolAndEmit(writer, "get_confirmation_probability", confirmInput, (toolCallId) =>
+      tools.get_confirmation_probability.execute(confirmInput, execOptsFor(toolCallId)) as Promise<
+        ConfirmationRecord | { error: string }
+      >,
+    ).then((output) => {
+      if (!hasErrorField(output)) confirmationMap.set(`${train.trainNumber}:${cls.code}`, output);
+    });
+  });
+
+  // Emitted as each individually resolves — callToolAndEmit writes its parts
+  // the moment its own execute() settles, not once every task is done.
+  await Promise.allSettled([...reliabilityTasks, ...confirmationTasks]);
+
+  if (topTrains.length > 0) {
+    const top = topTrains[0];
+    const cls = top.classes.find((c) => c.code === classCode) ?? top.classes[0];
+    const windowInput = { trainNumber: top.trainNumber, classCode: cls?.code ?? classCode };
+    await callToolAndEmit(writer, "get_tatkal_window", windowInput, (toolCallId) =>
+      tools.get_tatkal_window.execute(windowInput, execOptsFor(toolCallId)) as Promise<WindowRecord | { error: string }>,
+    );
+  }
+
+  const proposalDraft = rankPlan({
+    trains: topTrains,
+    reliability: reliabilityMap,
+    confirmations: confirmationMap,
+    slots,
+    language,
+    now,
+  });
+
+  const proposal = await callToolAndEmit(writer, "propose_plan", proposalDraft, (toolCallId) =>
+    tools.propose_plan.execute(proposalDraft, execOptsFor(toolCallId)) as Promise<PlanProposal>,
+  );
+
+  await narrateProposal(
+    { model, proposal, trains: topTrains, reliability: reliabilityMap, confirmations: confirmationMap, language, now },
+    writer,
+    `${turnId}-text`,
+  );
+}
+
 /** Plain text of the most recent user message, used both to pick a mock-mode
  * fixture scenario (chat/route.ts) and as this turn's raw input (below). */
 export function lastUserText(messages: PlannerUIMessage[]): string {
@@ -299,49 +494,63 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
   const journeyIso = journeyDate(now);
   const journeyLabelStr = journeyLabel(journeyIso, language);
 
+  const loopMode = resolveLoopMode(deps);
+
   try {
-    const modelMessages = await convertToModelMessages(messages, { tools });
-    const result = streamText({
-      model,
-      system: buildSystemPrompt({ journeyDate: journeyIso, journeyLabel: journeyLabelStr, language, slots: gate.slots }),
-      messages: modelMessages,
-      tools,
-      stopWhen: isStepCount(8),
-      activeTools: TOOL_NAMES,
-      // Step budget exhaustion (build notes §3 step 5): force the final step to
-      // only call propose_plan, so an 8-step run still ends with a clean proposal.
-      prepareStep: ({ stepNumber }) => (stepNumber >= 7 ? { activeTools: ["propose_plan"] as const } : undefined),
-      maxOutputTokens: 2048,
-      providerOptions: reasoningOptions("medium"),
-    });
+    if (loopMode === "model") {
+      const modelMessages = await convertToModelMessages(messages, { tools });
+      const result = streamText({
+        model,
+        system: buildSystemPrompt({ journeyDate: journeyIso, journeyLabel: journeyLabelStr, language, slots: gate.slots }),
+        messages: modelMessages,
+        tools,
+        stopWhen: isStepCount(8),
+        activeTools: TOOL_NAMES,
+        // Step budget exhaustion (build notes §3 step 5): force the final step to
+        // only call propose_plan, so an 8-step run still ends with a clean proposal.
+        prepareStep: ({ stepNumber }) => (stepNumber >= 7 ? { activeTools: ["propose_plan"] as const } : undefined),
+        maxOutputTokens: 2048,
+        providerOptions: reasoningOptions("medium"),
+      });
 
-    writer.merge(toUIMessageStream<typeof tools, PlannerUIMessage>({ stream: result.stream, tools }));
+      writer.merge(toUIMessageStream<typeof tools, PlannerUIMessage>({ stream: result.stream, tools }));
 
-    // .usage "automatically consumes the stream" (it resolves once every step,
-    // including tool execution, has finished) — awaiting it is how we know the
-    // merged stream above is done before persisting the finished turn.
-    const usage = await result.usage;
+      // .usage "automatically consumes the stream" (it resolves once every step,
+      // including tool execution, has finished) — awaiting it is how we know the
+      // merged stream above is done before persisting the finished turn.
+      const usage = await result.usage;
 
-    // A thrown exception isn't the only way this turn can come up empty: the
-    // model can also spend its whole step budget on propose_plan tool calls
-    // that never validate against PlanProposalSchema (observed live — the
-    // AI SDK reports those as in-stream tool-input-error/tool-output-error
-    // parts, not a rejected promise). tools.ts's propose_plan only records a
-    // trace entry once its `execute` actually runs, so an empty trace here
-    // means no grounded proposal ever reached the UI — apologise rather than
-    // end the turn with nothing but failed tool attempts on screen.
-    const proposedSuccessfully = trace.some((t) => t.name === "propose_plan" && t.status === "ok");
-    if (!proposedSuccessfully) {
-      writeTextPart(writer, `${turnId}-error`, errorText(language));
+      // A thrown exception isn't the only way this turn can come up empty: the
+      // model can also spend its whole step budget on propose_plan tool calls
+      // that never validate against PlanProposalSchema (observed live — the
+      // AI SDK reports those as in-stream tool-input-error/tool-output-error
+      // parts, not a rejected promise). tools.ts's propose_plan only records a
+      // trace entry once its `execute` actually runs, so an empty trace here
+      // means no grounded proposal ever reached the UI — apologise rather than
+      // end the turn with nothing but failed tool attempts on screen.
+      const proposedSuccessfully = trace.some((t) => t.name === "propose_plan" && t.status === "ok");
+      if (!proposedSuccessfully) {
+        writeTextPart(writer, `${turnId}-error`, errorText(language));
+      }
+
+      await persist({
+        ...(trace.length > 0 ? { toolCalls: trace } : {}),
+        usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
+        ...(ctx.groundingStripped && ctx.groundingStripped.length > 0
+          ? { counters: { groundingRejections: ctx.groundingStripped.length } }
+          : {}),
+      });
+    } else {
+      // Default (PRD §11 fallback): our code runs the tools, not the model.
+      await runCodeDrivenChain({ tools, slots: gate.slots, model, language, now, writer, turnId });
+
+      await persist({
+        ...(trace.length > 0 ? { toolCalls: trace } : {}),
+        ...(ctx.groundingStripped && ctx.groundingStripped.length > 0
+          ? { counters: { groundingRejections: ctx.groundingStripped.length } }
+          : {}),
+      });
     }
-
-    await persist({
-      ...(trace.length > 0 ? { toolCalls: trace } : {}),
-      usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
-      ...(ctx.groundingStripped && ctx.groundingStripped.length > 0
-        ? { counters: { groundingRejections: ctx.groundingStripped.length } }
-        : {}),
-    });
   } catch {
     // A failure once the model call has started (network error, upstream 5xx,
     // ...) must not leave a broken stream — apologise in-band instead.

@@ -51,6 +51,17 @@ export const planner: AreaDictionaries = {
     "glossary.TQWL": "Tatkal waitlist. Clears only if someone cancels a Tatkal ticket; no refund once confirmed.",
     "glossary.RAC": "Reservation Against Cancellation: you can board and share a berth until one frees up.",
     "glossary.chart": "The final seat list, prepared a few hours before departure.",
+    // Code-ranked candidate reasons (rank-plan.ts) and the narrated/templated summary (narration.ts).
+    "reason.earliestArrival": "Earliest arrival, {time}",
+    "reason.onTime": "{pct}% on time",
+    "reason.avl": "{value} from {station}",
+    "reason.dayTrain": "Day train, reaches {time}",
+    "reason.cheapest": "Lowest fare, ₹{fare}",
+    "summary.found": "Found {count} trains. {primary} ({number}) is the best choice.",
+    "summary.notFound": "No trains found for tomorrow. Try a nearby station, another class, or Quick mode.",
+    "summary.suggestNearby": "Try a nearby station",
+    "summary.suggestClass": "Try another class",
+    "summary.suggestQuick": "Open Quick mode",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -99,6 +110,16 @@ export const planner: AreaDictionaries = {
     "glossary.TQWL": "तत्काल वेटलिस्ट। तभी क्लियर होती है जब कोई तत्काल टिकट रद्द करे; कन्फ़र्म होने पर रिफ़ंड नहीं।",
     "glossary.RAC": "रिज़र्वेशन अगेंस्ट कैंसिलेशन: आप चढ़ सकते हैं और बर्थ खाली होने तक साझा करते हैं।",
     "glossary.chart": "अंतिम सीट सूची, प्रस्थान से कुछ घंटे पहले बनती है।",
+    "reason.earliestArrival": "सबसे पहले पहुँचती है, {time}", // review
+    "reason.onTime": "{pct}% समय पर", // review
+    "reason.avl": "{station} से {value}", // review
+    "reason.dayTrain": "दिन की ट्रेन, {time} पर पहुँचती है", // review
+    "reason.cheapest": "सबसे कम किराया, ₹{fare}", // review
+    "summary.found": "{count} ट्रेनें मिलीं। {primary} ({number}) सबसे अच्छा विकल्प है।", // review
+    "summary.notFound": "कल के लिए कोई ट्रेन नहीं मिली। पास का स्टेशन, दूसरी क्लास, या क्विक मोड आज़माएँ।", // review
+    "summary.suggestNearby": "पास का स्टेशन आज़माएँ", // review
+    "summary.suggestClass": "दूसरी क्लास आज़माएँ", // review
+    "summary.suggestQuick": "क्विक मोड खोलें", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -147,5 +168,15 @@ export const planner: AreaDictionaries = {
     "glossary.TQWL": "તત્કાલ વેઇટલિસ્ટ. કોઈ તત્કાલ ટિકિટ રદ કરે ત્યારે જ ક્લિયર થાય; કન્ફર્મ થયા પછી રિફંડ નહીં.",
     "glossary.RAC": "રિઝર્વેશન અગેન્સ્ટ કેન્સલેશન: તમે ચડી શકો અને બર્થ ખાલી થાય ત્યાં સુધી વહેંચો.",
     "glossary.chart": "અંતિમ સીટ યાદી, ઉપડવાના થોડા કલાક પહેલાં બને છે.",
+    "reason.earliestArrival": "સૌથી વહેલું પહોંચે છે, {time}", // review
+    "reason.onTime": "{pct}% સમયસર", // review
+    "reason.avl": "{station}થી {value}", // review
+    "reason.dayTrain": "દિવસની ટ્રેન, {time} વાગ્યે પહોંચે છે", // review
+    "reason.cheapest": "સૌથી ઓછું ભાડું, ₹{fare}", // review
+    "summary.found": "{count} ટ્રેન મળી. {primary} ({number}) શ્રેષ્ઠ વિકલ્પ છે.", // review
+    "summary.notFound": "આવતીકાલ માટે કોઈ ટ્રેન મળી નહીં. નજીકનું સ્ટેશન, બીજો ક્લાસ કે ક્વિક મોડ અજમાવો.", // review
+    "summary.suggestNearby": "નજીકનું સ્ટેશન અજમાવો", // review
+    "summary.suggestClass": "બીજો ક્લાસ અજમાવો", // review
+    "summary.suggestQuick": "ક્વિક મોડ ખોલો", // review
   },
 };
