@@ -90,6 +90,11 @@ export function PlannerScreen({
               </Link>
             </div>
           )}
+          {error && error.status !== 429 && error.status !== 503 && (
+            <div role="alert" className="rounded-xl border border-held/30 bg-surface p-4 text-sm text-held">
+              <p>{error.message} {error.recovery}</p>
+            </div>
+          )}
           <ChatThread
             messages={messages} slots={slots} trains={trains} proposal={proposal}
             onUsePlan={onUsePlan} onBackup={onBackup} onSearch={onSearch} onChangeSlots={onChangeSlots}

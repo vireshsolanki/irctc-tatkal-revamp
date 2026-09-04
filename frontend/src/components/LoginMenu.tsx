@@ -5,6 +5,7 @@ import { Eye, EyeOff, X } from "lucide-react";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import { useAuthStore } from "@/lib/auth-store";
+import { useBookingStore } from "@/lib/store";
 
 export function LoginMenu() {
   const [open, setOpen] = useState(false);
@@ -16,28 +17,52 @@ export function LoginMenu() {
   const [audio, setAudio] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const loginMenuOpen = useBookingStore((state) => state.loginMenuOpen);
+  const closeLoginMenu = useBookingStore((state) => state.closeLoginMenu);
+  // A screen with a signed-out "Save & arm" (etc.) click pops the dialog open
+  // by flipping this store flag instead of holding a ref to this component.
+  // Derived during render (not synced via an effect) so `dialogOpen` is never
+  // one render behind the store; every path that closes the dialog clears
+  // both `open` and the store flag so it doesn't immediately reopen.
+  const dialogOpen = open || loginMenuOpen;
 
   useEffect(() => {
     void restore();
   }, [restore]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!dialogOpen) return;
     void loadCaptcha();
     closeButton.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeDialog();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [loadCaptcha, open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- closeDialog is a stable local helper, not state
+  }, [loadCaptcha, dialogOpen]);
+
+  function closeDialog() {
+    setOpen(false);
+    closeLoginMenu();
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!challenge) return;
     setSubmitting(true);
-    try { await signIn({ loginId, password, captchaId: challenge.challengeId, captchaAnswer }); setOpen(false); setCaptchaAnswer(""); }
-    finally { setSubmitting(false); }
+    try {
+      await signIn({ loginId, password, captchaId: challenge.challengeId, captchaAnswer });
+      closeDialog();
+      setCaptchaAnswer("");
+      // Hand any parked intent (e.g. planner "Save & arm") back to whichever
+      // screen registered itself to resume it, then clear it.
+      const { pendingIntent, pendingIntentResumeHandler, clearIntent } = useBookingStore.getState();
+      if (pendingIntent && pendingIntentResumeHandler) {
+        pendingIntentResumeHandler(pendingIntent);
+        clearIntent();
+      }
+    } finally { setSubmitting(false); }
   }
 
   return <>
@@ -45,7 +70,7 @@ export function LoginMenu() {
       {status === "warm" ? "Session ready" : status === "refreshing" ? "Restoring…" : "Sign in"}
     </button>
     {status === "warm" && <button type="button" onClick={() => void signOut()} className="sr-only">Sign out</button>}
-    {open && <div className="fixed inset-0 z-50 grid place-items-center bg-rail/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+    {dialogOpen && <div className="fixed inset-0 z-50 grid place-items-center bg-rail/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeDialog(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="login-title" className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-[var(--shadow-surface)] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -53,7 +78,7 @@ export function LoginMenu() {
             <h2 id="login-title" className="mt-1 text-2xl font-extrabold text-ink">Sign in to Platform 10</h2>
             <p className="mt-2 text-sm leading-6 text-muted">Your search and booking choices stay in place while you sign in.</p>
           </div>
-          <button ref={closeButton} type="button" onClick={() => setOpen(false)} className="grid size-11 shrink-0 place-items-center rounded-full bg-canvas text-ink hover:bg-hairline focus:ring-2 focus:ring-saffron" aria-label="Close sign-in dialog"><X size={20} /></button>
+          <button ref={closeButton} type="button" onClick={closeDialog} className="grid size-11 shrink-0 place-items-center rounded-full bg-canvas text-ink hover:bg-hairline focus:ring-2 focus:ring-saffron" aria-label="Close sign-in dialog"><X size={20} /></button>
         </div>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-ink">User ID
@@ -75,7 +100,7 @@ export function LoginMenu() {
           <Button type="submit" disabled={submitting || !challenge} className="w-full">{submitting ? "Signing in…" : "Sign in →"}</Button>
         </form>
         <p className="mt-4 text-center text-xs leading-5 text-muted">Your password is sent securely and never stored in this browser.</p>
-        {status === "warm" && <button type="button" onClick={() => { void signOut(); setOpen(false); }} className="mt-3 min-h-11 w-full rounded-xl px-3 text-sm font-bold text-saffron underline focus:ring-2 focus:ring-saffron">Sign out</button>}
+        {status === "warm" && <button type="button" onClick={() => { void signOut(); closeDialog(); }} className="mt-3 min-h-11 w-full rounded-xl px-3 text-sm font-bold text-saffron underline focus:ring-2 focus:ring-saffron">Sign out</button>}
       </section>
     </div>}
   </>;
