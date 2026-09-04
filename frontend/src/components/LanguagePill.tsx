@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   LANGUAGES,
   LANGUAGE_SHORT,
   detectLanguage,
+  isLanguage,
   useLanguageStore,
   type Language,
 } from "@/lib/language";
@@ -13,13 +15,17 @@ export function LanguagePill({ className = "" }: { className?: string }) {
   const language = useLanguageStore((state) => state.language);
   const explicit = useLanguageStore((state) => state.explicit);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
+  const searchParams = useSearchParams();
 
   useEffect(() => {
+    // An explicit ?lang= in the URL is applied by the page that reads it
+    // (e.g. LandingHero); never race that with browser-locale detection.
+    if (isLanguage(searchParams.get("lang"))) return;
     if (!explicit && typeof navigator !== "undefined") {
       const detected = detectLanguage(navigator.language);
       setLanguage(detected, false);
     }
-  }, [explicit, setLanguage]);
+  }, [explicit, setLanguage, searchParams]);
 
   return (
     <div

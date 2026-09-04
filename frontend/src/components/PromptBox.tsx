@@ -28,7 +28,9 @@ export function PromptBox({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const reducedMotion = useReducedMotion();
   const [isFocused, setIsFocused] = useState(false);
-  const [charIndex, setCharIndex] = useState(0);
+  // Starts at 1 (not 0) so the box never renders with a blank placeholder on
+  // first paint, before the type-on effect below has had a chance to tick.
+  const [charIndex, setCharIndex] = useState(1);
 
   const defaultPlaceholder = t("landing.placeholder");
   const targetPlaceholder = placeholder || defaultPlaceholder;
@@ -44,15 +46,22 @@ export function PromptBox({
     if (reducedMotion || isFocused || value.length > 0) {
       return;
     }
-    const interval = setInterval(() => {
-      setCharIndex((prev) => {
-        if (prev >= targetPlaceholder.length + 15) {
-          return 0;
-        }
-        return prev + 1;
-      });
-    }, 65);
-    return () => clearInterval(interval);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = (next: number) => {
+      if (cancelled) return;
+      setCharIndex(next);
+      if (next < targetPlaceholder.length) {
+        timer = setTimeout(() => tick(next + 1), 65);
+      }
+    };
+    // First character lands immediately; the rest type in at 65ms/char and
+    // hold at the full string (no reset-to-blank loop).
+    tick(1);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [reducedMotion, isFocused, value, targetPlaceholder]);
 
   const displayedPlaceholder =
@@ -72,7 +81,7 @@ export function PromptBox({
   const hasValue = value.trim().length > 0;
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6">
+    <div className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6">
       <textarea
         ref={textareaRef}
         value={value}
@@ -102,7 +111,7 @@ export function PromptBox({
 
         <div className="flex items-center gap-3">
           {tag && (
-            <span className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-canvas px-3.5 text-xs font-medium text-muted select-none">
+            <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3.5 text-xs font-medium text-muted select-none">
               {tag}
             </span>
           )}

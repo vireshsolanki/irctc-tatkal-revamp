@@ -21,10 +21,14 @@ export function ReadBackBar({ slots, onSearch, onChange }: ReadBackBarProps) {
       ? t("common.passengers.one", { count: 1 })
       : t("common.passengers.many", { count: slots.passengers });
 
+  // The template already says "tomorrow"; the date chip label repeats that word
+  // ("Tomorrow · Sat 5 Sep"), so drop the duplicate before interpolating.
+  const shortDate = slots.date.label.replace(/^Tomorrow\s*·\s*/i, "");
+
   const promptText = t("readback.prompt", {
     from,
     to,
-    date: slots.date.label,
+    date: shortDate,
     classLabel,
     passengers,
   });

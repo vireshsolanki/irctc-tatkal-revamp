@@ -25,3 +25,4 @@ Day-0 Sarvam spike: verdict=PARTIAL (tool_call: PASS, round_trip: FAIL, streamin
 Day-0 Sarvam spike: verdict=PARTIAL (tool_call: FAIL, round_trip: FAIL, streaming: PASS, structured_output: FAIL [json_schema], gujarati: PASS [reasoning_effort: accepted])
 Day-0 Sarvam spike: verdict=GO (tool_call: PASS, round_trip: PASS, streaming: PASS, structured_output: PASS [json_schema], gujarati: PASS [reasoning_effort: accepted])
 - Package F1c: assembled planner screen for Platform 10 from existing components driven by fixtures; the PRD's separate "options" column is folded into the thread because train cards render inline.
+- Package P1e: added standalone STT relay sidecar (frontend/tools/stt-relay.mjs) bridging browser WebSocket clients to Sarvam realtime STT socket on port 3002 without frontend dependencies.

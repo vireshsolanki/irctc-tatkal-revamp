@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useT } from "@/i18n/use-t";
 
 export interface ToolChecklistItem {
@@ -26,6 +26,9 @@ export function ToolChecklist({ items }: ToolChecklistProps) {
             )}
             {item.state === "output-available" && (
               <Check className="size-4 shrink-0 text-clear" aria-hidden="true" />
+            )}
+            {item.state === "output-error" && (
+              <X className="size-4 shrink-0 text-held" aria-hidden="true" />
             )}
             <span>{t(`tools.${item.name}`)}</span>
             {isInProgress && <span>…</span>}

@@ -54,6 +54,9 @@ export function PlannerScreen({
   };
 
   const quickUrl = `/plan/new?from=${slots.from?.code ?? ""}&to=${slots.to?.code ?? ""}&classCode=${slots.classCode ?? ""}&pax=${slots.passengers}&quota=GN`;
+  // The date chip's label already reads "Tomorrow · Sat 5 Sep"; the tag copy also says
+  // "for tomorrow", so strip the redundant leading word before interpolating it in.
+  const tagDate = (slots.date?.label ?? "Tomorrow").replace(/^Tomorrow\s*·\s*/i, "");
 
   return (
     <PlannerLayout
@@ -100,7 +103,7 @@ export function PlannerScreen({
           <PromptBox
             value={value} onChange={setValue} onSubmit={handleSubmit}
             placeholder={t("landing.placeholder")}
-            tag={t("landing.tag.tatkalTomorrow", { date: slots.date?.label ?? "Tomorrow" })}
+            tag={t("landing.tag.tatkalTomorrow", { date: tagDate })}
             disabled={pending}
           >
             <MicButton language={language} disabled={pending} onTranscript={(text) => setValue(text)} />

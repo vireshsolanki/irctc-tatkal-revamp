@@ -24,7 +24,7 @@ export function DemandLine() {
   return (
     <div className="my-8 flex min-h-11 items-center justify-center gap-2 text-center text-xs font-medium text-muted">
       <span
-        className="inline-block h-2 w-2 rounded-full bg-board animate-pulse"
+        className="inline-block h-2 w-2 rounded-full bg-clear animate-pulse"
         aria-hidden="true"
       />
       <span>{t("landing.demand", { count })}</span>

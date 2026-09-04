@@ -227,7 +227,7 @@ export function MicButton({ language, onTranscript, disabled = false }: MicButto
             ))}
           </div>
           {showCountdown && (
-            <span className="font-mono text-xs tabular-nums text-muted">
+            <span className="text-xs font-semibold tabular-nums text-muted">
               {countdownSeconds}s
             </span>
           )}

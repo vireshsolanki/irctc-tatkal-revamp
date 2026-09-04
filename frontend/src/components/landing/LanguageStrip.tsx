@@ -47,10 +47,10 @@ export function LanguageStrip() {
         {EXAMPLES.map((item) => (
           <div
             key={item.tag}
-            className="flex flex-col gap-3 rounded border border-hairline bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-7 w-9 items-center justify-center rounded border border-hairline bg-canvas font-mono text-xs font-bold text-ink">
+              <span className="flex h-7 w-9 items-center justify-center rounded-full bg-canvas text-xs font-bold text-ink">
                 {item.tag}
               </span>
               <p className="text-sm font-medium text-ink">{t(item.textKey)}</p>
@@ -59,7 +59,7 @@ export function LanguageStrip() {
               {item.chips.map((chip, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex min-h-11 items-center rounded border border-hairline bg-canvas px-2.5 text-xs text-muted"
+                  className="inline-flex min-h-11 items-center rounded-full bg-canvas px-2.5 text-xs text-muted"
                 >
                   {chip}
                 </span>
@@ -75,7 +75,7 @@ export function LanguageStrip() {
 
   return (
     <section aria-label="Language examples" className="my-12">
-      <div className="relative min-h-[96px] rounded border border-hairline bg-surface p-4">
+      <div className="relative min-h-[96px] rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)]">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentIndex}
@@ -86,7 +86,7 @@ export function LanguageStrip() {
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-7 w-9 items-center justify-center rounded border border-hairline bg-canvas font-mono text-xs font-bold text-ink">
+              <span className="flex h-7 w-9 items-center justify-center rounded-full bg-canvas text-xs font-bold text-ink">
                 {current.tag}
               </span>
               <p className="text-sm font-medium text-ink">{t(current.textKey)}</p>
@@ -95,7 +95,7 @@ export function LanguageStrip() {
               {current.chips.map((chip, idx) => (
                 <span
                   key={idx}
-                  className="inline-flex min-h-11 items-center rounded border border-hairline bg-canvas px-2.5 text-xs text-muted"
+                  className="inline-flex min-h-11 items-center rounded-full bg-canvas px-2.5 text-xs text-muted"
                 >
                   {chip}
                 </span>

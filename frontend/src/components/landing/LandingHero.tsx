@@ -152,7 +152,7 @@ export function LandingHero({
                 key={idx}
                 type="button"
                 onClick={() => setPrompt(example)}
-                className="inline-flex min-h-11 items-center rounded-full border border-hairline bg-surface px-4 text-xs font-medium text-ink transition-colors hover:bg-canvas focus:outline-none focus:ring-2 focus:ring-rail"
+                className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-xs font-medium text-ink transition-colors hover:bg-hairline focus:outline-none focus:ring-2 focus:ring-rail"
               >
                 {example}
               </button>

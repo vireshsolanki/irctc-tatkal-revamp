@@ -2,8 +2,9 @@
 
 import { SlotChips } from "./SlotChips";
 import { ReadBackBar } from "./ReadBackBar";
-import { ToolChecklist, type ToolChecklistItem } from "./ToolChecklist";
+import { ToolChecklist } from "./ToolChecklist";
 import { TrainCard } from "./TrainCard";
+import { buildToolChecklistItems } from "./toolChecklistItems";
 import { Chip } from "../Chip";
 import { useT } from "@/i18n/use-t";
 import { isSlotsPart, isNoticePart, isToolPart, isTextPart, type PlannerUIMessage } from "@/agent/stream-parts";
@@ -54,12 +55,7 @@ export function ChatThread({
 
         const toolParts = message.parts.filter(isToolPart);
         const firstToolIdx = message.parts.findIndex(isToolPart);
-        const toolItems: ToolChecklistItem[] = toolParts.map((tp) => ({
-          name: tp.type.slice(5),
-          state: (tp.state === "output-available" || tp.state === "output-error" || tp.state === "input-available") ? tp.state : "input-streaming",
-          count: tp.type === "tool-search_trains" && tp.state === "output-available" && Array.isArray(tp.output) ? tp.output.length : undefined,
-          errorText: tp.state === "output-error" ? (tp as { errorText?: string }).errorText : undefined,
-        }));
+        const toolItems = buildToolChecklistItems(toolParts);
 
         return (
           <li key={message.id ?? idx} className="space-y-3">

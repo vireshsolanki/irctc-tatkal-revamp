@@ -60,6 +60,10 @@ export function TrainCard({
 
   const estimateText = t("common.estimate") !== "common.estimate" ? t("common.estimate") : "estimate";
 
+  // ReliabilityBadges already surfaces the special-train notice (via `isSpecial`); drop the
+  // duplicate "special_train" warning line here so the same sentence isn't shown twice.
+  const displayWarnings = (warnings ?? []).filter((w) => !(w === "special_train" && train.isSpecial));
+
   return (
     <div className="space-y-3 rounded-2xl border border-hairline bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,9 +107,9 @@ export function TrainCard({
       <ReliabilityBadges reliability={train.reliability} isSpecial={train.isSpecial} />
       <DemandBar planned={train.plannedCount} seats={train.seats} />
 
-      {warnings && warnings.length > 0 && (
+      {displayWarnings.length > 0 && (
         <div className="space-y-1 text-xs text-held">
-          {warnings.map((w, idx) => (
+          {displayWarnings.map((w, idx) => (
             <p key={idx}>{warningLabels[w] || w}</p>
           ))}
         </div>

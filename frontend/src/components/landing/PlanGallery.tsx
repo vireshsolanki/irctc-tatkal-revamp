@@ -42,13 +42,15 @@ export function PlanGallery() {
     },
   ];
 
-  // Enhance cards with plannerTrains fixture data when available
+  // Pull accurate route/class from the fixture, but keep the curated short
+  // display name — the fixture's full official name (e.g. "Ahmedabad–Mumbai
+  // Central Shatabdi Express") just restates the route line below it.
   const resolvedCards = cards.map((card) => {
     const fixture = plannerTrains[card.number];
 
     return {
       number: fixture?.trainNumber ?? card.number,
-      name: fixture?.name ?? card.name,
+      name: card.name,
       route: fixture ? `${fixture.from} → ${fixture.to}` : card.route,
       classCode: fixture?.classes?.[0]?.code ?? card.classCode,
       voiceTag: card.voiceTag,
@@ -69,22 +71,22 @@ export function PlanGallery() {
         {resolvedCards.map((card) => (
           <div
             key={card.number}
-            className={`flex min-h-11 flex-col justify-between rounded border border-hairline bg-surface p-5 ${card.spanClass}`}
+            className={`flex min-h-11 flex-col justify-between rounded-2xl bg-surface p-5 shadow-[var(--shadow-surface)] ${card.spanClass}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <span className="text-xs font-semibold text-muted">
                   Illustrative
                 </span>
                 {card.voiceTag && (
-                  <span className="inline-flex min-h-11 items-center rounded border border-hairline bg-canvas px-2.5 text-xs font-medium text-ink">
+                  <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-2.5 text-xs font-medium text-ink">
                     {card.voiceTag}
                   </span>
                 )}
               </div>
 
               <div className="mt-3">
-                <p className="text-xs font-mono text-muted">{card.number}</p>
+                <p className="text-xs font-semibold tabular-nums text-muted">{card.number}</p>
                 <h3 className="text-base font-bold text-ink sm:text-lg">
                   {card.name}
                 </h3>

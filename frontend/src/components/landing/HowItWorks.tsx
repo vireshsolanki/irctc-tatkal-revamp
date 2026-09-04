@@ -36,17 +36,17 @@ export function HowItWorks() {
               )}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-11 items-center rounded border border-hairline bg-surface px-3 py-1 text-xs font-medium text-ink">
+              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-ink">
                 NDLS
               </span>
               <span className="text-xs text-muted">→</span>
-              <span className="inline-flex min-h-11 items-center rounded border border-hairline bg-surface px-3 py-1 text-xs font-medium text-ink">
+              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-ink">
                 PNBE
               </span>
-              <span className="inline-flex min-h-11 items-center rounded border border-hairline bg-surface px-3 py-1 text-xs font-medium text-muted">
+              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-muted">
                 Tomorrow
               </span>
-              <span className="inline-flex min-h-11 items-center rounded border border-hairline bg-surface px-3 py-1 text-xs font-medium text-muted">
+              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-muted">
                 3A
               </span>
             </div>
@@ -71,7 +71,7 @@ export function HowItWorks() {
                 "Review realistic timing and confirmation estimates before deciding."
               )}
             </p>
-            <div className="mt-4 max-w-sm rounded border border-hairline bg-surface p-4">
+            <div className="mt-4 max-w-sm rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)]">
               <div className="flex items-center justify-between text-xs font-medium text-ink">
                 <span>12310 Rajdhani</span>
                 <span className="text-clear">91% on time</span>
@@ -83,7 +83,7 @@ export function HowItWorks() {
                   <span className="tabular-nums">High</span>
                 </div>
                 <div className="mt-1 h-2 w-full overflow-hidden rounded bg-canvas">
-                  <div className="h-full w-3/4 bg-board" />
+                  <div className="h-full w-3/4 bg-rail" />
                 </div>
               </div>
             </div>
@@ -109,13 +109,13 @@ export function HowItWorks() {
               )}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <div className="flex min-h-11 items-center rounded border border-hairline bg-canvas px-4 font-mono text-sm font-semibold tabular-nums text-ink">
+              <div className="flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-semibold tabular-nums text-ink">
                 00:00:05
               </div>
               <button
                 type="button"
                 disabled
-                className="inline-flex min-h-11 items-center justify-center rounded bg-rail px-6 text-xs font-semibold uppercase tracking-wider text-chrome opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rail px-6 text-sm font-bold text-chrome opacity-50"
               >
                 Pay
               </button>
