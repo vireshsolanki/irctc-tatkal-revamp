@@ -29,6 +29,8 @@ export const planner: AreaDictionaries = {
     "card.usuallyLate": "usually {minutes} min late",
     "card.onTime": "{pct}% on time",
     "card.demand": "{planned} planned · {seats} seats",
+    "card.availFrom": "{value} from {station}",
+    "card.tatkalSeats": "{seats} Tatkal seats",
     "card.special": "Seasonal special — runs on select days and often late",
     "card.oversubscribed": "More plans than Tatkal seats",
     "card.usePlan": "Use this plan",
@@ -74,6 +76,8 @@ export const planner: AreaDictionaries = {
     "card.usuallyLate": "आमतौर पर {minutes} मिनट लेट",
     "card.onTime": "{pct}% समय पर",
     "card.demand": "{planned} प्लान · {seats} सीटें",
+    "card.availFrom": "{station} से {value}", // review
+    "card.tatkalSeats": "{seats} तत्काल सीटें", // review
     "card.special": "मौसमी स्पेशल — चुनिंदा दिनों में चलती है और अक्सर लेट",
     "card.oversubscribed": "तत्काल सीटों से ज़्यादा प्लान",
     "card.usePlan": "यह प्लान चुनें",
@@ -119,6 +123,8 @@ export const planner: AreaDictionaries = {
     "card.usuallyLate": "સામાન્ય રીતે {minutes} મિનિટ મોડી",
     "card.onTime": "{pct}% સમયસર",
     "card.demand": "{planned} પ્લાન · {seats} સીટ",
+    "card.availFrom": "{station}થી {value}", // review
+    "card.tatkalSeats": "{seats} તત્કાલ સીટ", // review
     "card.special": "મોસમી સ્પેશિયલ — પસંદગીના દિવસે દોડે છે અને ઘણી વાર મોડી",
     "card.oversubscribed": "તત્કાલ સીટ કરતાં વધુ પ્લાન",
     "card.usePlan": "આ પ્લાન પસંદ કરો",
