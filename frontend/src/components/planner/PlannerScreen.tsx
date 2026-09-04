@@ -61,14 +61,20 @@ export function PlannerScreen({
   return (
     <PlannerLayout
       header={
-        <header className="bg-rail text-chrome">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
-            <div>
-              <p className="text-sm font-bold tracking-wide">Platform <span className="text-board">10</span></p>
-              <p className="text-xs text-chrome-muted">Your scheduled Tatkal plans</p>
+        <header className="shrink-0 bg-rail text-chrome">
+          <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5 lg:px-8">
+            <div className="flex-nowrap shrink-0 truncate">
+              <p className="text-sm font-bold tracking-wide truncate">
+                Platform <span className="text-board">10</span>
+              </p>
+              <p className="hidden text-xs text-chrome-muted sm:block truncate">
+                {t("planner.subtitle")}
+              </p>
             </div>
-            <div className="flex items-center gap-2">
-              <Clock epoch={nowEpoch} />
+            <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="whitespace-nowrap shrink-0 [&>time]:whitespace-nowrap [&>time]:px-1.5 [&>time]:py-1 [&>time]:text-xs sm:[&>time]:px-3 sm:[&>time]:py-2 sm:[&>time]:text-sm">
+                <Clock epoch={nowEpoch} />
+              </div>
               <LanguagePill />
               <LoginMenu />
             </div>
@@ -104,7 +110,9 @@ export function PlannerScreen({
       }
       composer={
         <div className="space-y-3">
-          <QuickReplies onPick={onQuickReply ?? onSend} disabled={pending} />
+          {proposal?.status === "found" && (
+            <QuickReplies onPick={onQuickReply ?? onSend} disabled={pending} />
+          )}
           <PromptBox
             value={value} onChange={setValue} onSubmit={handleSubmit}
             placeholder={t("landing.placeholder")}

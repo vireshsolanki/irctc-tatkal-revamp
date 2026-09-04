@@ -5,6 +5,7 @@ import type { AreaDictionaries } from "./index";
 // Native review: HI Kushal, GU teammate.
 export const planner: AreaDictionaries = {
   en: {
+    "planner.subtitle": "Plan tomorrow's Tatkal",
     "ask.from": "Where are you starting from?",
     "ask.to": "Where are you going?",
     "ask.classCode": "Which class — Sleeper or AC?",
@@ -52,6 +53,7 @@ export const planner: AreaDictionaries = {
     "glossary.chart": "The final seat list, prepared a few hours before departure.",
   },
   hi: {
+    "planner.subtitle": "कल की तत्काल प्लान करें", // review
     "ask.from": "कहाँ से चलना है?",
     "ask.to": "कहाँ जाना है?",
     "ask.classCode": "कौन-सी क्लास — स्लीपर या एसी?",
@@ -99,6 +101,7 @@ export const planner: AreaDictionaries = {
     "glossary.chart": "अंतिम सीट सूची, प्रस्थान से कुछ घंटे पहले बनती है।",
   },
   gu: {
+    "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
     "ask.from": "ક્યાંથી નીકળવું છે?",
     "ask.to": "ક્યાં જવું છે?",
     "ask.classCode": "કયો ક્લાસ — સ્લીપર કે એસી?", // applied from pre-review

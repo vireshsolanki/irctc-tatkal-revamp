@@ -60,6 +60,14 @@ export function TrainCard({
 
   const estimateText = t("common.estimate") !== "common.estimate" ? t("common.estimate") : "estimate";
 
+  const odds = (() => {
+    const raw = targetClass?.availability.confirmChance;
+    if (raw === null || raw === undefined) return null;
+    if (raw > 0 && raw <= 1) return Math.round(raw * 100);
+    if (raw >= 0 && raw <= 100) return Math.round(raw);
+    return null;
+  })();
+
   // ReliabilityBadges already surfaces the special-train notice (via `isSpecial`); drop the
   // duplicate "special_train" warning line here so the same sentence isn't shown twice.
   const displayWarnings = (warnings ?? []).filter((w) => !(w === "special_train" && train.isSpecial));
@@ -94,12 +102,11 @@ export function TrainCard({
               <span className={`font-bold ${stateColor}`}>{targetClass.availability.value}</span>
               {availAfter} · {t("card.tatkalSeats", { seats: train.seats })}
             </span>
-            {targetClass.availability.confirmChance !== null &&
-              targetClass.availability.confirmChance !== undefined && (
-                <span className="text-xs text-muted">
-                  {targetClass.availability.confirmChance}% ({estimateText})
-                </span>
-              )}
+            {odds !== null && (
+              <span className="text-xs text-muted">
+                {odds}% ({estimateText})
+              </span>
+            )}
           </div>
         </div>
       )}
