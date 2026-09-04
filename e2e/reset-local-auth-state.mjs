@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runtimeConfig } from "./support/config.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const compose = resolveComposeCommand();
@@ -48,4 +49,6 @@ if (process.env.E2E_SKIP_STACK_RESET !== "1") {
   runDockerCompose(["up", "-d", "--build"]);
 }
 
-await waitFor("http://localhost:8080/healthz", (_response, body) => Boolean(body?.ready), 120_000);
+const config = runtimeConfig();
+const healthURL = new URL("/healthz", config.apiBaseURL).toString();
+await waitFor(healthURL, (_response, body) => Boolean(body?.ready), 120_000);

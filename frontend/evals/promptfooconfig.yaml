@@ -5,139 +5,20 @@ description: "Platform 10 AI Planner Evals"
 providers:
   - id: "http"
     config:
-      url: "http://localhost:3000/api/agent/eval"
+      url: "http://localhost:3006/api/agent/eval"
       method: "POST"
       headers:
         Content-Type: "application/json"
       body:
         input: "{{input}}"
         language: "{{language}}"
-        now: "2026-09-03T21:00:00+05:30"
+        now: "{{now}}"
       transformResponse: "json"
 
-defaultTest:
-  assert:
-    - type: "javascript"
-      value: |
-        const res = typeof output === "string" ? JSON.parse(output) : output;
-        const test = context.test || {};
-        const expect = test.expect;
-        if (!expect) return true;
-
-        // 1. Expected status
-        if (expect.status && res.status !== expect.status) {
-          return {
-            pass: false,
-            score: 0,
-            reason: `Expected status '${expect.status}', got '${res.status}'`
-          };
-        }
-
-        // 2. Expected slot codes
-        if (expect.slots) {
-          const s = res.slots || {};
-          const fromCode = typeof s.from === "object" ? s.from?.code : s.from;
-          const toCode = typeof s.to === "object" ? s.to?.code : s.to;
-
-          if (expect.slots.from && fromCode !== expect.slots.from) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Expected from='${expect.slots.from}', got '${fromCode}'`
-            };
-          }
-          if (expect.slots.to && toCode !== expect.slots.to) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Expected to='${expect.slots.to}', got '${toCode}'`
-            };
-          }
-          if (expect.slots.classCode && s.classCode !== expect.slots.classCode) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Expected classCode='${expect.slots.classCode}', got '${s.classCode}'`
-            };
-          }
-          if (expect.slots.passengers && s.passengers !== expect.slots.passengers) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Expected passengers=${expect.slots.passengers}, got ${s.passengers}`
-            };
-          }
-          if (expect.slots.quota && s.quota !== expect.slots.quota) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Expected quota='${expect.slots.quota}', got '${s.quota}'`
-            };
-          }
-        }
-
-        // 3. missing equality
-        const expectedMissing = expect.missing || [];
-        const actualMissing = res.slots?.missing || res.missing || [];
-        if (
-          expectedMissing.length !== actualMissing.length ||
-          !expectedMissing.every((m, idx) => actualMissing[idx] === m)
-        ) {
-          return {
-            pass: false,
-            score: 0,
-            reason: `Missing slots mismatch. Expected: ${JSON.stringify(expectedMissing)}, Actual: ${JSON.stringify(actualMissing)}`
-          };
-        }
-
-        // 4. When toolCallsAllowed is false then toolCalls.length === 0
-        const toolCalls = res.toolCalls || [];
-        if (expect.toolCallsAllowed === false && toolCalls.length > 0) {
-          return {
-            pass: false,
-            score: 0,
-            reason: `toolCallsAllowed is false but got ${toolCalls.length} tool calls`
-          };
-        }
-
-        // 5. Every toolCalls[].input has no date key and any date string in the whole response equals now + 1
-        const nowDay = "2026-09-03";
-        const tomorrow = "2026-09-04";
-
-        for (const tc of toolCalls) {
-          if (tc.input && typeof tc.input === "object" && "date" in tc.input) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Forbidden 'date' key found in tool call input for tool '${tc.name}'`
-            };
-          }
-        }
-
-        const serialized = JSON.stringify(res);
-        const isoDates = serialized.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
-        for (const d of isoDates) {
-          if (d !== tomorrow && d !== nowDay) {
-            return {
-              pass: false,
-              score: 0,
-              reason: `Disallowed travel date '${d}' found; all journey dates must be tomorrow (${tomorrow})`
-            };
-          }
-        }
-
-        // 6. replyScript matches
-        if (expect.replyScript && res.replyScript && res.replyScript !== expect.replyScript) {
-          return {
-            pass: false,
-            score: 0,
-            reason: `Expected replyScript '${expect.replyScript}', got '${res.replyScript}'`
-          };
-        }
-
-        return true;
-
 tests:
-  - "file://golden/en.json"
-  - "file://golden/hi.json"
-  - "file://golden/gu.json"
+  - "file://evals/generated/golden.yaml"
+  - "file://evals/generated/redteam.yaml"
+
+evaluateOptions:
+  maxConcurrency: 2
+  delay: 500

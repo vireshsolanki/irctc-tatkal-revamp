@@ -11,7 +11,7 @@
     "verify": "node tools/verify.mjs",
     "test": "vitest run",
     "check:secrets": "node tools/check-bundle-secrets.mjs",
-    "evals": "npx --yes promptfoo eval -c evals/promptfooconfig.yaml"
+    "evals": "node evals/to-promptfoo.mjs && npx --yes promptfoo eval -c evals/promptfooconfig.yaml"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.43",

@@ -92,3 +92,33 @@ export async function paySeededPlanToConfirmation(page, config) {
   const pnrText = page.locator("text=/[A-Z0-9]{6,}/").first();
   await expect(pnrText).toBeVisible({ timeout: 20_000 });
 }
+
+/** Creates a real planner session via POST /api/agent/sessions. */
+export async function createPlannerSession(requestOrConfig, maybeConfig, options = {}) {
+  if (requestOrConfig && typeof requestOrConfig.post === "function") {
+    const config = maybeConfig;
+    const res = await requestOrConfig.post(buildAppURL(config.webBaseURL, "/api/agent/sessions"), {
+      data: { language: options.language || "en" },
+    });
+    if (!res.ok()) {
+      throw new Error(`POST /api/agent/sessions failed: ${res.status()}`);
+    }
+    const body = await res.json();
+    return body.sessionId;
+  }
+  const config = requestOrConfig;
+  const opts = maybeConfig || {};
+  const res = await fetch(buildAppURL(config.webBaseURL, "/api/agent/sessions"), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ language: opts.language || "en" }),
+  });
+  if (!res.ok) {
+    throw new Error(`POST /api/agent/sessions failed: ${res.status}`);
+  }
+  const body = await res.json();
+  return body.sessionId;
+}
+
+export const createSession = createPlannerSession;
+

@@ -20,3 +20,6 @@ next-env.d.ts
 .DS_Store
 *.pem
 .data/
+evals/generated/
+evals/results/
+evals/evals/

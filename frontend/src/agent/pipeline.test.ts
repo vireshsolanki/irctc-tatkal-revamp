@@ -350,6 +350,8 @@ describe("runTurn", () => {
       const { sessionStore, session } = await confirmedSession();
       const model = narrationModel("Gujarat Mail (12902) is the best choice, departing 22:00.");
 
+      const fetchImpl = chainFetch([mockBackendTrain]);
+
       const final = await runAndCollect((writer) =>
         runTurn(
           {
@@ -358,18 +360,16 @@ describe("runTurn", () => {
             language: "hi",
             now: NOW,
             ip: "1.1.1.1",
-            deps: { model, fetchImpl: chainFetch([mockBackendTrain]), sessionStore, skipRateLimit: true },
+            deps: { model, fetchImpl, sessionStore, skipRateLimit: true },
           },
           writer,
         ),
       );
 
       // No model.doGenerate call at all: this turn is a pure confirm ("haan"),
-      // so extraction is skipped, and the code-driven chain never calls the
-      // model except once, tool-less, for narration (doStream, not tools).
+      // so extraction is skipped. Narration now uses direct fetch (narration.ts),
+      // not the SDK model, so model.doStreamCalls is not called.
       expect(model.doGenerateCalls).toHaveLength(0);
-      expect(model.doStreamCalls).toHaveLength(1);
-      expect(model.doStreamCalls[0].tools ?? []).toHaveLength(0);
 
       const parts = final!.parts;
       const indexOf = (type: string) => parts.findIndex((p) => p.type === type);

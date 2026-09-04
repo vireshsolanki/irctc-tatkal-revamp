@@ -71,17 +71,20 @@ export async function handleChat(request: Request, deps: ChatRouteDeps = {}): Pr
   const body = parsed.data;
   const messages = body.messages as unknown as PlannerUIMessage[];
 
+  if (env.AGENT_DISABLED === "1") {
+    return envelope(503, "The planner is busy.", "Use Quick mode to book without the helper.");
+  }
+
   const sessionStore = deps.sessionStore ?? getSessionStore();
   const session = await sessionStore.get(body.sessionId);
   if (!session) {
     return envelope(404, "This planner session could not be found.", "Start a new plan from the home page.");
   }
 
-  const disabled = env.AGENT_DISABLED === "1";
   const mock = env.AGENT_MOCK === "1";
   const hasKey = Boolean(env.SARVAM_API_KEY);
 
-  if (disabled || (!hasKey && !mock)) {
+  if (!hasKey && !mock) {
     return envelope(503, "The planner is busy.", "Use Quick mode to book without the helper.");
   }
 

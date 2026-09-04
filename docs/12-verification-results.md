@@ -158,3 +158,54 @@ Skipped per recovery instruction. Prior run recorded:
 ## 4. Server Cleanup Verification
 - Command: `netstat -ano | findstr :3000`
 - Result: No processes listening on port 3000. All dev server background tasks terminated.
+
+---
+
+## 6. Re-run after fixes
+
+### 1. Fixes Applied
+1. **Chat Route (`frontend/src/app/api/agent/chat/route.ts`)**: Evaluated `AGENT_DISABLED === "1"` returning the 503 envelope before session lookup in `sessionStore.get(body.sessionId)`. Degraded planner now responds with 503 rather than 404 on unknown session IDs.
+2. **Narration Unit Test (`frontend/src/agent/pipeline.test.ts`)**: Replaced the stale `model.doStreamCalls` expectation with verification that narration uses direct fetch (`narration.ts`), and asserted that the text part is emitted with the templated summary fallback. All 118 unit tests now pass.
+3. **Local Auth Health URL (`e2e/reset-local-auth-state.mjs`)**: Derived the health check URL dynamically via `runtimeConfig()` (`E2E_API_BASE_URL || NEXT_PUBLIC_API_BASE || "http://localhost:8080"`), resolving correctly to `http://localhost:8090/healthz` instead of timing out against hard-coded `:8080`.
+4. **Degradation Spec (`e2e/support/planner.mjs`, `e2e/tests/degradation.spec.mjs`)**: Added `createPlannerSession` helper to create a valid session via `POST /api/agent/sessions` before navigating with `?q=`.
+
+### 2. Static & Unit Verification Checks
+- `cd frontend && npx vitest run`: **118/118 passed** across 22 test files (including `src/agent/pipeline.test.ts` and `src/app/api/agent/chat/route.test.ts`).
+- `npm run typecheck`: **0 errors**.
+- `npx eslint src/app/api src/agent/pipeline.test.ts`: **0 errors / 0 warnings**.
+
+### 3. E2E Spec Re-run Results
+
+#### 1. Live Planner Spec (`e2e/tests/planner.spec.mjs`)
+- **Command**: `E2E_SKIP_STACK_RESET=1 NEXT_PUBLIC_API_BASE=http://localhost:8090 npx --prefix frontend playwright test e2e/tests/planner.spec.mjs --config e2e/playwright.config.mjs`
+- **Server Mode**: `AGENT_MOCK=1 npm run dev -- -p 3000`
+- **Result**: **PASSED (1/1 passed, 13.3s)**
+- **Verification**:
+  - `POST /api/plans` against the Go backend on port 8090 succeeded without CORS errors (gateway permits `Idempotency-Key`).
+  - Browser successfully navigated from `/planner/[sessionId]` to `/race/[planId]` after clicking "Save & arm for 10:00".
+
+#### 2. Planner Degradation Spec (`e2e/tests/degradation.spec.mjs`)
+- **Command**: `E2E_SKIP_STACK_RESET=1 NEXT_PUBLIC_API_BASE=http://localhost:8090 npx --prefix frontend playwright test e2e/tests/degradation.spec.mjs --config e2e/playwright.config.mjs`
+- **Server Mode**: `AGENT_DISABLED=1 npm run dev -- -p 3000`
+- **Result**: **Degradation Hand-off PASSED; Legacy Race Flow FAILED**
+- **Passed Steps**:
+  - `POST /api/agent/sessions` created valid session.
+  - `/api/agent/chat` returned HTTP 503 envelope.
+  - 503 banner with "Open Quick mode" link appeared and navigated to `/plan/new?quota=GN`.
+  - Station pre-fill rendered correctly.
+- **Failure in Legacy Flow**:
+  - Step: `paySeededPlanToConfirmation(page, config)`
+  - Exact failure text:
+    ```
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: /^Pay ₹[\d,]+ now$/ })
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+    ```
+  - **Real Cause**: `paySeededPlanToConfirmation` targets `SEED_PLAN` (`seed-22998-2a`, train 22998 SURAT SUPERFAST). When running against `NEXT_PUBLIC_API_BASE=http://localhost:8090`, `fetchTrainResults()` queries `http://localhost:8090/api/trains`. The Go backend on port 8090 runs the planner overlay (`docker-compose.planner.yml` with `TATKAL_SEED_DIR=/app/testdata/trains-planner`), which contains the 8 planner trains (`04202`, `09562`, `12010`, `12028`, `12310`, `12394`, `12640`, `12658`) and does not include train `22998`. Because train `22998` is absent from backend availability results, `RaceScreen.tsx` returns a blank canvas (`if (!train || !active) return <main data-ready="true" ... />`) and the "Pay now" button never mounts.
+
+### 4. Note on Legacy Suite Environment
+The legacy suite (`e2e/tests/app-flow.spec.mjs`, `e2e/tests/api-smoke.spec.mjs`, and the seeded-plan race payment check in `paySeededPlanToConfirmation`) targets the Phase 1 seed (`testdata/trains`, containing trains 22998 and 20686). To run the legacy suite green, the backend must run against the default stack (`docker compose up -d --build` without the `docker-compose.planner.yml` overlay) so the Phase 1 train inventory is seeded.
+

@@ -1,6 +1,11 @@
 import { expect, test } from "../playwright.mjs";
 import { runtimeConfig } from "../support/config.mjs";
-import { openPlannerSession, paySeededPlanToConfirmation, quickModeLink } from "../support/planner.mjs";
+import {
+  createPlannerSession,
+  openPlannerSession,
+  paySeededPlanToConfirmation,
+  quickModeLink,
+} from "../support/planner.mjs";
 
 // Proves the planner degrades gracefully when the chat route itself is down
 // (Sarvam breaker open / no key), and that the rest of the app — Quick mode
@@ -21,8 +26,9 @@ const config = runtimeConfig();
 const NOW = "2026-09-04T21:00:00+05:30";
 
 test.describe("planner degradation", () => {
-  test("chat route down: banner offers Quick mode, and the existing race flow still books", async ({ page }) => {
-    await openPlannerSession(page, config, "e2e-degraded", {
+  test("chat route down: banner offers Quick mode, and the existing race flow still books", async ({ page, request }) => {
+    const sessionId = await createPlannerSession(request, config);
+    await openPlannerSession(page, config, sessionId, {
       q: "Ahmedabad se Mumbai kal, sleeper, 2 log",
       now: NOW,
     });
