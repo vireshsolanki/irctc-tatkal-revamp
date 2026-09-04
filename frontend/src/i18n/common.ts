@@ -75,7 +75,7 @@ export const common: AreaDictionaries = {
   gu: {
     "app.name": "પ્લેટફોર્મ 10",
     "nav.howItWorks": "કેવી રીતે કામ કરે છે",
-    "nav.forJudges": "જજ માટે",
+    "nav.forJudges": "જજો માટે", // applied from pre-review
     "nav.signIn": "સાઇન ઇન",
     "nav.signOut": "સાઇન આઉટ",
     "nav.yourPlans": "તમારા પ્લાન",

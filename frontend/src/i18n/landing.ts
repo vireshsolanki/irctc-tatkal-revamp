@@ -37,7 +37,7 @@ export const landing: AreaDictionaries = {
     "landing.mic.start": "अपनी यात्रा बोलिए",
     "landing.mic.stop": "रोकें",
     "landing.mic.listening": "सुन रहे हैं",
-    "landing.mic.unavailable": "आवाज़ अभी उपलब्ध नहीं है",
+    "landing.mic.unavailable": "वॉइस सुविधा अभी उपलब्ध नहीं है", // applied from pre-review
     "landing.submit": "प्लान बनाएँ",
     "landing.example.1": "दिल्ली से पटना, स्लीपर, कल",
     "landing.example.2": "અમદાવાદથી મુંબઈ, AC 3 tier",
@@ -63,7 +63,7 @@ export const landing: AreaDictionaries = {
     "landing.mic.start": "તમારી મુસાફરી બોલો",
     "landing.mic.stop": "રોકો",
     "landing.mic.listening": "સાંભળીએ છીએ",
-    "landing.mic.unavailable": "અવાજ અત્યારે ઉપલબ્ધ નથી",
+    "landing.mic.unavailable": "વૉઇસ સર્ચ અત્યારે ઉપલબ્ધ નથી", // applied from pre-review
     "landing.submit": "પ્લાન બનાવો",
     "landing.example.1": "અમદાવાદથી મુંબઈ, સ્લીપર, આવતીકાલે",
     "landing.example.2": "दिल्ली से पटना, AC 3 tier",

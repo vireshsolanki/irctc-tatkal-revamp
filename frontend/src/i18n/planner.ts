@@ -56,8 +56,8 @@ export const planner: AreaDictionaries = {
     "ask.to": "कहाँ जाना है?",
     "ask.classCode": "कौन-सी क्लास — स्लीपर या एसी?",
     "note.otherDay":
-      "तत्काल यात्रा से सिर्फ़ एक दिन पहले खुलता है, इसलिए मैं कल की ट्रेनें ही दिखा सकता हूँ। {day} के लिए क्विक मोड में जनरल बुकिंग देखें।",
-    "readback.prompt": "{from} → {to}, कल {date}, {classLabel}, {passengers}। खोजें?",
+      "तत्काल यात्रा से सिर्फ़ एक दिन पहले खुलता है, इसलिए हम कल की ट्रेनें ही दिखा सकते हैं। {day} के लिए क्विक मोड में जनरल बुकिंग देखें।", // applied from pre-review
+    "readback.prompt": "{from} → {to}, कल {date}, {classLabel}, {passengers}, खोजें?", // applied from pre-review
     "chips.from": "कहाँ से",
     "chips.to": "कहाँ तक",
     "chips.date": "तारीख़",
@@ -66,7 +66,7 @@ export const planner: AreaDictionaries = {
     "chips.quota": "कोटा",
     "chips.dateLocked": "कल · {date}",
     "chips.missing": "तय नहीं",
-    "tools.search_stations": "स्टेशन मिला रहे हैं",
+    "tools.search_stations": "स्टेशन ढूँढ रहे हैं", // applied from pre-review
     "tools.search_trains": "ट्रेनें खोज रहे हैं",
     "tools.get_train_reliability": "देरी जाँच रहे हैं",
     "tools.get_confirmation_probability": "कन्फ़र्म होने की संभावना जाँच रहे हैं",
@@ -78,7 +78,7 @@ export const planner: AreaDictionaries = {
     "card.demand": "{planned} प्लान · {seats} सीटें",
     "card.availFrom": "{station} से {value}", // review
     "card.tatkalSeats": "{seats} तत्काल सीटें", // review
-    "card.special": "मौसमी स्पेशल — चुनिंदा दिनों में चलती है और अक्सर लेट",
+    "card.special": "स्पेशल ट्रेन — चुनिंदा दिनों में चलती है और अक्सर लेट होती है", // applied from pre-review
     "card.oversubscribed": "तत्काल सीटों से ज़्यादा प्लान",
     "card.usePlan": "यह प्लान चुनें",
     "card.backup": "बैकअप",
@@ -101,9 +101,9 @@ export const planner: AreaDictionaries = {
   gu: {
     "ask.from": "ક્યાંથી નીકળવું છે?",
     "ask.to": "ક્યાં જવું છે?",
-    "ask.classCode": "કઈ ક્લાસ — સ્લીપર કે એસી?",
+    "ask.classCode": "કયો ક્લાસ — સ્લીપર કે એસી?", // applied from pre-review
     "note.otherDay":
-      "તત્કાલ મુસાફરીના એક દિવસ પહેલાં જ ખૂલે છે, એટલે હું આવતીકાલની ટ્રેનો જ બતાવી શકું. {day} માટે ક્વિક મોડમાં જનરલ બુકિંગ જુઓ.",
+      "તત્કાલ મુસાફરીના એક દિવસ પહેલાં જ ખૂલે છે, એટલે અમે આવતીકાલની ટ્રેનો જ બતાવી શકીએ છીએ. {day} માટે ક્વિક મોડમાં જનરલ બુકિંગ જુઓ.", // applied from pre-review
     "readback.prompt": "{from} → {to}, આવતીકાલે {date}, {classLabel}, {passengers}. શોધું?",
     "chips.from": "ક્યાંથી",
     "chips.to": "ક્યાં સુધી",
@@ -111,11 +111,11 @@ export const planner: AreaDictionaries = {
     "chips.class": "ક્લાસ",
     "chips.passengers": "મુસાફરો",
     "chips.quota": "ક્વોટા",
-    "chips.dateLocked": "આવતીકાલે · {date}",
+    "chips.dateLocked": "આવતીકાલ · {date}", // applied from pre-review
     "chips.missing": "નક્કી નથી",
     "tools.search_stations": "સ્ટેશન શોધી રહ્યા છીએ",
     "tools.search_trains": "ટ્રેનો શોધી રહ્યા છીએ",
-    "tools.get_train_reliability": "મોડું થવાની તપાસ",
+    "tools.get_train_reliability": "ટ્રેન કેટલી મોડી પડે છે તે તપાસી રહ્યા છીએ", // applied from pre-review
     "tools.get_confirmation_probability": "કન્ફર્મ થવાની શક્યતા તપાસીએ છીએ",
     "tools.get_tatkal_window": "તત્કાલ વિન્ડો તપાસીએ છીએ",
     "tools.propose_plan": "તમારો પ્લાન બનાવીએ છીએ",
@@ -125,7 +125,7 @@ export const planner: AreaDictionaries = {
     "card.demand": "{planned} પ્લાન · {seats} સીટ",
     "card.availFrom": "{station}થી {value}", // review
     "card.tatkalSeats": "{seats} તત્કાલ સીટ", // review
-    "card.special": "મોસમી સ્પેશિયલ — પસંદગીના દિવસે દોડે છે અને ઘણી વાર મોડી",
+    "card.special": "સ્પેશિયલ ટ્રેન — અઠવાડિયાના અમુક જ દિવસે ચાલે છે અને ઘણી વાર મોડી પડે છે", // applied from pre-review
     "card.oversubscribed": "તત્કાલ સીટ કરતાં વધુ પ્લાન",
     "card.usePlan": "આ પ્લાન પસંદ કરો",
     "card.backup": "બેકઅપ",
@@ -139,8 +139,8 @@ export const planner: AreaDictionaries = {
     "quick.later": "પછીની ટ્રેન",
     "quick.why": "આ ટ્રેન કેમ?",
     "notFound.title": "આ માટે કોઈ ટ્રેન મળી નહીં",
-    "notFound.body": "અમે આવતીકાલ માટે {from} → {to}, {classLabel}માં શોધ્યું. નજીકનું સ્ટેશન, બીજી ક્લાસ કે ક્વિક મોડ અજમાવો.",
-    "disclaimer": "મોડું થવાના અને કન્ફર્મેશનના આંકડા જૂના પેટર્ન પરથી અંદાજ છે, ગેરંટી નહીં.",
+    "notFound.body": "અમે આવતીકાલ માટે {from} → {to}, {classLabel}માં શોધ્યું. નજીકનું સ્ટેશન, બીજો ક્લાસ કે ક્વિક મોડ અજમાવો.", // applied from pre-review
+    "disclaimer": "મોડું થવાના અને કન્ફર્મેશનના આંકડા પાછલા રેકોર્ડ પર આધારિત અંદાજ છે, ગેરંટી નહીં.", // applied from pre-review
     "glossary.TQWL": "તત્કાલ વેઇટલિસ્ટ. કોઈ તત્કાલ ટિકિટ રદ કરે ત્યારે જ ક્લિયર થાય; કન્ફર્મ થયા પછી રિફંડ નહીં.",
     "glossary.RAC": "રિઝર્વેશન અગેન્સ્ટ કેન્સલેશન: તમે ચડી શકો અને બર્થ ખાલી થાય ત્યાં સુધી વહેંચો.",
     "glossary.chart": "અંતિમ સીટ યાદી, ઉપડવાના થોડા કલાક પહેલાં બને છે.",
