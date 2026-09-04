@@ -284,3 +284,41 @@ e2e/{planner-voice,degradation}.spec.mjs                  NEW
 **New dependencies** (need a written reason per `frontend/context/AGENT_BUILD_GUIDE.md` §4): `ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible`, `zod`, `openapi-typescript` (dev), `promptfoo` (dev). Go: `github.com/danielgtaylor/huma/v2`, `github.com/mark3labs/mcp-go` (both outside `internal/alloc`, which stays stdlib-only).
 
 **Env vars**: `SARVAM_API_KEY` (server only), `NEXT_PUBLIC_STT_WS`, `AGENT_DISABLED`, `STT_DISABLED`, `AGENT_RATE_TURNS_PER_10M`, `PLATFORM10_API_URL`, `FAULT_RATE`.
+
+## 14. Build status (2026-09-04)
+
+### Packages landed
+
+| Commit | Delivered | Guarded by |
+|---|---|---|
+| `4ce62cc` Add trains-planner seed and generator flags for the 10-train demo | 10-train demo seed data with Tatkal quota, distance and category; generator flags | go test |
+| `e1d68cf` Add station catalog and stop-pair train search to the gateway | Station catalog, stop-pair train search accepting city/alias | go test |
+| `b80bcb6` Freeze Phase 2 frontend contracts: schemas, stream parts, i18n, deps | Frozen TypeScript schemas, stream parts, i18n dictionaries, new dependencies | eslint, vitest |
+| `2df781c` Add reliability records, confirmation formula, plans store, and eval cases | Historical reliability records, confirmation odds formula, plans store, eval cases | go test, eval validator |
+| `cb4271d` Serve reliability, confirmation odds, demand and saved plans from the gateway | Gateway endpoints for reliability, confirmation probability, demand, and saved plans | go test |
+| `9411ffb` Add planner guard modules: journey date, date resolver, slot gate, PII, limits | Tomorrow date lock, relative date resolver, required-slot gate, PII scrub, rate limit | vitest, eslint |
+| `3764621` Fix prefer-const lint errors in planner modules | Fixed prefer-const lint errors across agent guard and helper modules | eslint |
+| `3284af1` Add landing input components and move Plans home to /plans | LandingHero, PromptBox, LanguagePill, MicButton; moved PlansHome to `/plans` | vitest, eslint, verify states |
+| `6224f4b` Add deterministic planner fixtures for every UI scenario | Comprehensive deterministic agent fixtures for all conversational UI states | vitest |
+| `fb67eb3` Add planner card components: slot chips, read-back, checklist, train card | SlotChips, ReadBackBar, ToolChecklist, and TrainCard components | eslint, verify states |
+| `1eda4e1` Complete the landing page: facts strip, how it works, demand line, gallery | FactsStrip, HowItWorks, DemandLine, LanguageStrip, PlanGallery, HonestyBlock | eslint, verify states |
+| `6ffef05` Serve a hand-written OpenAPI 3.1 description and a Scalar docs page | Hand-written OpenAPI 3.1 description and Scalar `/docs` gateway route | go test |
+| `6b79cdf` Add the Sarvam day-0 spike script and its go verdict | Sarvam 105B day-0 exploration benchmark script and recorded GO verdict | vitest, eval validator |
+| `5c7d2ec` Add planner thread, plan panel, quick replies, glossary and why-this-train | ChatThread, PlanPanel, QuickReplies, GlossaryTip, and WhyThisTrain accordion | eslint, verify states |
+| `a2dfa63` Wire sarvam-105b through the AI SDK and add the six read-only planner tools | Sarvam 105B AI SDK client and six read-only planner tool wrappers | vitest, eslint |
+| `2d02869` Rate-limit search endpoints, add the planner compose overlay and contract docs | Gateway search rate limiting (60/min IP), planner compose overlay, contract docs | go test, eslint |
+| `d559231` Add planner session, speech-to-text and ops summary routes | Session lifecycle route, STT transcribe proxy, `/api/ops/agent` telemetry route | vitest, eslint |
+| `3a0f008` Assemble the planner screen and drive it from fixtures | Assembled PlannerScreen and PlannerLayout driven by FixturePlannerHost | eslint, verify states |
+| `a770115` Add i18n completeness test, copy-review sheet, demo run-book and file map | 3-language i18n completeness test, copy-review sheet, demo runbook, frontend FILEMAP | vitest, eslint |
+| `f48eff0` Rewrite the video script for the Phase 2 planner demo | Rewritten 3-minute video script tailored to the Phase 2 conversational planner demo | verify states |
+| `b6de28a` Add ops planner tile and demand board, reliability badges on backups, STT relay | Ops AgentTile + DemandBoard, backup ReliabilityBadges, `stt-relay.mjs` sidecar | vitest, eslint, verify states |
+| `6b842d1` Visual pass on the landing and planner screens, subset verify helper | Visual polish pass on landing/planner screens, `verify-subset.mjs` test runner | eslint, verify states |
+
+### How the agents were run
+Codex for the seed and search, Gemini 3.8 via the codexeni bridge for well-specified packages sized to ~4 minutes each, Sonnet subagents for the chat-route pipeline, live wiring and the screenshot loops, the orchestrator reviewing and committing after each.
+
+### Known gaps / next
+The chat route and live wiring in progress, e2e planner and degradation specs, promptfoo run against `/api/agent/eval`, native review of `docs/copy-review.md` (HI Kushal, GU teammate), seed trimmed to major halts so per-origin availability reads 6–7 seats, the realtime STT relay is a should-have not yet wired into MicButton, `POST /api/book` still books terminal-to-terminal.
+
+### Decisions taken on 2026-09-03
+10:00 window for every class, hand-written OpenAPI + Scalar docs, JSON-file plans store, Sarvam key server-only, tomorrow-only and ask-never-guess enforced in code.

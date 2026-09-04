@@ -214,3 +214,19 @@ Must by day 4: landing, planner with typed and tap-to-record voice, six tools on
 | Landing drifts toward "AI-builder" looks | Checklist bans gradients, purple, saffron on the landing page. |
 | Ten trains feel thin in the demo | Pick them for the three demo routes so every search returns 2–4 options; the "could not find it" state covers everything else honestly. |
 | Model fills in a station or class it was not told, or drifts to another day | Both are blocked in code: required-slot gate before tools, date injected by the server, fact check rejects any candidate not dated tomorrow. Prompt rules are a second layer, not the guard. |
+
+## 12. Status (2026-09-04)
+
+| # | Done check (§4) | Status | Notes |
+|---|---|---|---|
+| 1 | From `/`, a signed-out person speaks one Hindi sentence and sees a plan with at least two trains in under 12 seconds. | In progress | In progress until the live route is wired. |
+| 2 | Every train number, time, fare and estimate on screen came from our data. Zero invented facts across the test set. | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
+| 3 | Test set of 60 sentences (20 per language): 9 in 10 extract the trip correctly; "no train found" is always handled honestly. | Pending | Pending promptfoo run against `/api/agent/eval`. |
+| 4 | With the helper and voice switched off, Quick mode and the race screen still book a ticket. | Pending | Pending the degradation spec. |
+| 5 | Demand appears on every card and on the ops screen, counted from saved plans. | Done | Demand on cards and ops board. |
+| 6 | Ten injection attempts hidden in train names cause no unexpected action. | Pending | Pending the red-team run. |
+| 7 | The existing end-to-end tests stay green. | Pending | Pending the e2e run after the `/plans` move. |
+| 8 | Every train card, plan and read-back shows tomorrow's date. Across the whole test set no other travel date is ever searched or shown. | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
+| 9 | Every test sentence that lacks the origin, destination or class gets exactly one question and zero searches. "Mumbai jaana hai kal" → "Where from?" | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
+
+For demo execution steps and rehearsal run-down, see [docs/11-demo-runbook.md](file:///C:/Users/Kushal/Desktop/BWMI/BWMI-Hack/docs/11-demo-runbook.md).
