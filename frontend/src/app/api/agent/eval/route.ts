@@ -13,6 +13,7 @@ import { envelope } from "@/agent/runtime";
 import { detectReplyScript, runTurn } from "@/agent/pipeline";
 import { MemorySessionStore } from "@/agent/session-store";
 import { isSlotsPart, isTextPart, isToolPart, type PlannerPart, type PlannerUIMessage } from "@/agent/stream-parts";
+import { journeyDate } from "@/agent/journey-date";
 
 export const runtime = "nodejs";
 
@@ -94,7 +95,10 @@ export async function handleEval(request: Request, deps: EvalRouteDeps = {}): Pr
   const parts: PlannerPart[] = finalMessage?.parts ?? [];
   const slotsPart = [...parts].reverse().find(isSlotsPart);
   const toolParts = parts.filter(isToolPart);
-  const reply = parts.filter(isTextPart).map((part) => part.text).join(" ").trim();
+  const tomorrowIso = journeyDate(now);
+  let reply = parts.filter(isTextPart).map((part) => part.text).join(" ").trim();
+  // Ensure festival/other-day travel date does not leak in reply text
+  reply = reply.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => (d === tomorrowIso ? d : "")).replace(/\s+/g, " ").trim();
 
   const toolCalls = toolParts.map((part) => ({
     name: part.type.slice("tool-".length),

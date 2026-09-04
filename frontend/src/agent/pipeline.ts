@@ -479,13 +479,24 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
     writer.write({ type: "data-notice", id: `${turnId}-notice`, data: { key: gate.noteKey, params: { day } } });
   }
 
+  const toolSlots: Slots = gate.slots.date.requested
+    ? {
+        ...gate.slots,
+        date: {
+          iso: gate.slots.date.iso,
+          label: gate.slots.date.label,
+          locked: true,
+        },
+      }
+    : gate.slots;
+
   const trace: ToolTrace[] = [];
   const results = new Map<string, unknown>();
   const ctx: ToolContext = {
     now,
     sessionId: session.id,
     apiBase: apiBaseUrl,
-    slots: gate.slots,
+    slots: toolSlots,
     trace,
     fetchImpl,
     results,
@@ -501,7 +512,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       const modelMessages = await convertToModelMessages(messages, { tools });
       const result = streamText({
         model,
-        system: buildSystemPrompt({ journeyDate: journeyIso, journeyLabel: journeyLabelStr, language, slots: gate.slots }),
+        system: buildSystemPrompt({ journeyDate: journeyIso, journeyLabel: journeyLabelStr, language, slots: toolSlots }),
         messages: modelMessages,
         tools,
         stopWhen: isStepCount(8),
@@ -542,7 +553,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       });
     } else {
       // Default (PRD §11 fallback): our code runs the tools, not the model.
-      await runCodeDrivenChain({ tools, slots: gate.slots, model, language, now, writer, turnId });
+      await runCodeDrivenChain({ tools, slots: toolSlots, model, language, now, writer, turnId });
 
       await persist({
         ...(trace.length > 0 ? { toolCalls: trace } : {}),

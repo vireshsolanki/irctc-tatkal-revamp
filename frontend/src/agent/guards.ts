@@ -28,6 +28,7 @@ export interface GateDependencies {
 export const CITY_PRIMARY: Record<string, string> = {
   mumbai: "BCT",
   delhi: "NDLS",
+  "new delhi": "NDLS",
   patna: "PNBE",
   ahmedabad: "ADI",
   bengaluru: "SBC",
@@ -37,12 +38,16 @@ export const CITY_PRIMARY: Record<string, string> = {
   surat: "ST",
   vadodara: "BRC",
   bhagalpur: "BGP",
+  kolkata: "HWH",
+  calcutta: "HWH",
 
   // Hindi/Gujarati spellings
   मुंबई: "BCT",
   મુંબઈ: "BCT",
   दिल्ली: "NDLS",
+  "नई दिल्ली": "NDLS",
   દિલ્હી: "NDLS",
+  "નવી દિલ્હી": "NDLS",
   पटना: "PNBE",
   પટના: "PNBE",
   अहमदाबाद: "ADI",
@@ -55,6 +60,8 @@ export const CITY_PRIMARY: Record<string, string> = {
   લખનૌ: "LKO",
   सूरत: "ST",
   સુરત: "ST",
+  कोलकाता: "HWH",
+  કોલકાતા: "HWH",
 
   // English aliases
   bombay: "BCT",

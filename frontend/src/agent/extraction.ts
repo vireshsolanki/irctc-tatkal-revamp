@@ -6,6 +6,7 @@
 import { generateText, Output, type LanguageModel } from "ai";
 import { ExtractionSchema, type Extraction, type Language, type Slots } from "./schemas";
 import { reasoningOptions } from "./model";
+import { normalizeExtraction } from "./normalize";
 
 export interface ExtractSlotsInput {
   model: LanguageModel;
@@ -83,8 +84,9 @@ export async function extractSlots(input: ExtractSlotsInput): Promise<Extraction
     });
 
     const parsed = ExtractionSchema.safeParse(result.output);
-    return parsed.success ? parsed.data : empty;
+    const base = parsed.success ? parsed.data : empty;
+    return normalizeExtraction(base, text);
   } catch {
-    return empty;
+    return normalizeExtraction(empty, text);
   }
 }

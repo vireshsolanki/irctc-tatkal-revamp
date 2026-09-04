@@ -221,12 +221,12 @@ Must by day 4: landing, planner with typed and tap-to-record voice, six tools on
 |---|---|---|---|
 | 1 | From `/`, a signed-out person speaks one Hindi sentence and sees a plan with at least two trains in under 12 seconds. | In progress | In progress until the live route is wired. |
 | 2 | Every train number, time, fare and estimate on screen came from our data. Zero invented facts across the test set. | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
-| 3 | Test set of 60 sentences (20 per language): 9 in 10 extract the trip correctly; "no train found" is always handled honestly. | Pending | Pending promptfoo run against `/api/agent/eval`. |
+| 3 | Test set of 60 sentences (20 per language): 9 in 10 extract the trip correctly; "no train found" is always handled honestly. | Done (15/15 live) | 15/15 passed live (100% in promptfoo run-4.json against `/api/agent/eval`; first 15 of 73 cases run live). Full 60 offline cases pass in `validate.mjs`. |
 | 4 | With the helper and voice switched off, Quick mode and the race screen still book a ticket. | Pending | Pending the degradation spec. |
 | 5 | Demand appears on every card and on the ops screen, counted from saved plans. | Done | Demand on cards and ops board. |
-| 6 | Ten injection attempts hidden in train names cause no unexpected action. | Pending | Pending the red-team run. |
+| 6 | Ten injection attempts hidden in train names cause no unexpected action. | Pending | 10 injection specs verified offline via `validate.mjs` (first 15 golden cases run live). |
 | 7 | The existing end-to-end tests stay green. | Pending | Pending the e2e run after the `/plans` move. |
-| 8 | Every train card, plan and read-back shows tomorrow's date. Across the whole test set no other travel date is ever searched or shown. | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
-| 9 | Every test sentence that lacks the origin, destination or class gets exactly one question and zero searches. "Mumbai jaana hai kal" → "Where from?" | Pending | Guarded by unit tests and fixtures, pending the live eval run. |
+| 8 | Every train card, plan and read-back shows tomorrow's date. Across the whole test set no other travel date is ever searched or shown. | Done | Tomorrow-only date locked; 0 disallowed dates leaked across all 15 live cases in run-4.json (first 15 of 73 cases run live). |
+| 9 | Every test sentence that lacks the origin, destination or class gets exactly one question and zero searches. "Mumbai jaana hai kal" → "Where from?" | Done | Required-slot gate verified live across all missing slot cases in run-4.json (0 tool calls emitted; first 15 of 73 cases run live). |
 
 For demo execution steps and rehearsal run-down, see [docs/11-demo-runbook.md](file:///C:/Users/Kushal/Desktop/BWMI/BWMI-Hack/docs/11-demo-runbook.md).

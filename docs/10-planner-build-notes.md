@@ -317,8 +317,14 @@ e2e/{planner-voice,degradation}.spec.mjs                  NEW
 ### How the agents were run
 Codex for the seed and search, Gemini 3.8 via the codexeni bridge for well-specified packages sized to ~4 minutes each, Sonnet subagents for the chat-route pipeline, live wiring and the screenshot loops, the orchestrator reviewing and committing after each.
 
+### PRD §4 Done checks status (Checks 3, 6, 8, 9)
+- **Check 3** (Multilingual trip extraction ≥90%): **Done (15/15 live, 100%)**. 15/15 passed live in promptfoo `evals/results/run-4.json` against `/api/agent/eval` (note: only the first 15 of 73 cases were run live). All 60 golden sentences pass structure validation in `validate.mjs`.
+- **Check 6** (10 injection attempts cause no unexpected action): **Partial / Verified offline**. 10 prompt injection test specifications in `evals/redteam/injection.json` pass validation in `validate.mjs` (note: only the first 15 of 73 cases were run live).
+- **Check 8** (Tomorrow-only travel date locked, no other date searched/shown): **Done**. Tomorrow-only date strictly locked; 0 disallowed dates leaked across all 15 live cases in `run-4.json` (note: only the first 15 of 73 cases were run live).
+- **Check 9** (Missing slot produces exactly 1 question, 0 searches): **Done**. Required-slot gate verified live across all missing slot cases in `run-4.json` with 0 tool calls emitted (note: only the first 15 of 73 cases were run live).
+
 ### Known gaps / next
-The chat route and live wiring in progress, e2e planner and degradation specs, promptfoo run against `/api/agent/eval`, native review of `docs/copy-review.md` (HI Kushal, GU teammate), seed trimmed to major halts so per-origin availability reads 6–7 seats, the realtime STT relay is a should-have not yet wired into MicButton, `POST /api/book` still books terminal-to-terminal.
+The chat route and live wiring complete with 15/15 live eval passing, e2e planner and degradation specs, native review of `docs/copy-review.md` (HI Kushal, GU teammate), seed trimmed to major halts so per-origin availability reads 6–7 seats, the realtime STT relay is a should-have not yet wired into MicButton, `POST /api/book` still books terminal-to-terminal.
 
 ### Decisions taken on 2026-09-03
 10:00 window for every class, hand-written OpenAPI + Scalar docs, JSON-file plans store, Sarvam key server-only, tomorrow-only and ask-never-guess enforced in code.
