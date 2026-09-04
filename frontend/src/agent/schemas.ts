@@ -184,7 +184,7 @@ export const ReliabilityRecordSchema = z.object({
   p90DelayMin: z.number(),
   onTimePct30d: z.number(),
   seasonalRisk: z.object({ fogDecJan: z.number(), monsoonJunSep: z.number(), festivalOctNov: z.number() }),
-  worstSegment: z.string().optional(),
+  worstSegment: z.union([z.string(), z.object({ from: z.string(), to: z.string(), reason: z.string().optional() })]).optional(),
   sampleDays: z.number().int(),
   asOf: z.string(),
   source: z.literal("synthetic-v1"),

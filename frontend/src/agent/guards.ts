@@ -25,12 +25,50 @@ export interface GateDependencies {
   resolveStation(query: string): Promise<StationHit[]>;
 }
 
+export const CITY_PRIMARY: Record<string, string> = {
+  mumbai: "BCT",
+  delhi: "NDLS",
+  patna: "PNBE",
+  ahmedabad: "ADI",
+  bengaluru: "SBC",
+  bangalore: "SBC",
+  chennai: "MAS",
+  lucknow: "LKO",
+  surat: "ST",
+  vadodara: "BRC",
+  bhagalpur: "BGP",
+
+  // Hindi/Gujarati spellings
+  मुंबई: "BCT",
+  મુંબઈ: "BCT",
+  दिल्ली: "NDLS",
+  દિલ્હી: "NDLS",
+  पटना: "PNBE",
+  પટના: "PNBE",
+  अहमदाबाद: "ADI",
+  અમદાવાદ: "ADI",
+  बेंगलुरु: "SBC",
+  બેંગલુરુ: "SBC",
+  चेन्नई: "MAS",
+  ચેન્નઈ: "MAS",
+  लखनऊ: "LKO",
+  લખનૌ: "LKO",
+  सूरत: "ST",
+  સુરત: "ST",
+
+  // English aliases
+  bombay: "BCT",
+  banglore: "SBC",
+  ahmdabad: "ADI",
+};
+
 /**
  * Resolves a station slot using the provided resolveStation dependency.
  * - Exact code match wins (code + confidence 1)
  * - Single hit -> code + confidence 1
- * - Multiple hits sharing one city -> code set to primary hit + confidence < 1 (resolved)
- * - Nothing matched or multiple disparate cities -> code undefined (unresolved)
+ * - Query (normalised) names a city in CITY_PRIMARY -> code = that primary, candidates = the other hits' codes, confidence 0.9
+ * - Multiple hits sharing one city (ignoring hits without city) -> code = CITY_PRIMARY[city] if listed in hits else the first hit, confidence 0.8
+ * - Otherwise unresolved
  */
 async function resolveStationSlot(
   query: string | null | undefined,
@@ -53,7 +91,7 @@ async function resolveStationSlot(
     };
   }
 
-  // Exact code match
+  // 1. Exact code match
   const exact = hits.find((h) => h.code.toUpperCase() === q.toUpperCase());
   if (exact) {
     return {
@@ -64,7 +102,7 @@ async function resolveStationSlot(
     };
   }
 
-  // Single hit
+  // 2. Single hit
   if (hits.length === 1) {
     return {
       query: q,
@@ -74,20 +112,39 @@ async function resolveStationSlot(
     };
   }
 
-  // Multiple hits: check if they share the same city
-  const firstCity = hits[0].city?.trim().toLowerCase();
-  const sharesCity = Boolean(firstCity && hits.every((h) => h.city?.trim().toLowerCase() === firstCity));
+  const normQuery = q.toLowerCase();
 
-  if (sharesCity) {
+  // 3. Query (normalised) names a city in CITY_PRIMARY -> code = that primary, candidates = the other hits' codes, confidence 0.9
+  const primaryFromQuery = CITY_PRIMARY[normQuery];
+  if (primaryFromQuery) {
+    const otherCandidates = hits.map((h) => h.code).filter((c) => c !== primaryFromQuery);
     return {
       query: q,
-      code: hits[0].code,
-      candidates: hits.map((h) => h.code),
-      confidence: 0.8,
+      code: primaryFromQuery,
+      candidates: otherCandidates.length > 0 ? otherCandidates : hits.map((h) => h.code),
+      confidence: 0.9,
     };
   }
 
-  // Multiple hits across different cities -> unresolved
+  // 4. Hits share one city ignoring hits without a city -> code = CITY_PRIMARY[city] if listed in hits else the first hit, confidence 0.8
+  const hitsWithCity = hits.filter((h) => h.city && h.city.trim());
+  if (hitsWithCity.length > 0) {
+    const firstCity = hitsWithCity[0].city!.trim().toLowerCase();
+    const sharesCity = hitsWithCity.every((h) => h.city?.trim().toLowerCase() === firstCity);
+    if (sharesCity) {
+      const primaryCode = CITY_PRIMARY[firstCity];
+      const primaryInHits = primaryCode ? hits.find((h) => h.code === primaryCode) : undefined;
+      const code = primaryInHits ? primaryInHits.code : hits[0].code;
+      return {
+        query: q,
+        code,
+        candidates: hits.map((h) => h.code),
+        confidence: 0.8,
+      };
+    }
+  }
+
+  // 5. Otherwise unresolved
   return {
     query: q,
     code: undefined,

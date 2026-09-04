@@ -38,10 +38,14 @@
       "name": "ANDHERI",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Mumbai",
       "aliases": [
         "ADH",
-        "ANDHERI"
+        "ANDHERI",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
       ]
     },
     {
@@ -322,10 +326,14 @@
       "name": "BANDRA",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Mumbai",
       "aliases": [
         "BA",
-        "BANDRA"
+        "BANDRA",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
       ]
     },
     {
@@ -500,10 +508,13 @@
       "name": "BHAGALPUR",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Bhagalpur",
       "aliases": [
         "BGP",
-        "BHAGALPUR"
+        "BHAGALPUR",
+        "Bhagalpur",
+        "भागलपुर",
+        "ભાગલપુર"
       ]
     },
     {
@@ -683,10 +694,14 @@
       "name": "VADODARA JN",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Vadodara",
       "aliases": [
         "BRC",
-        "VADODARA JN"
+        "VADODARA JN",
+        "Vadodara",
+        "वडोदरा",
+        "વડોદરા",
+        "Baroda"
       ]
     },
     {
@@ -804,10 +819,14 @@
       "name": "BORIVALI",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Mumbai",
       "aliases": [
         "BVI",
-        "BORIVALI"
+        "BORIVALI",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
       ]
     },
     {
@@ -1074,10 +1093,14 @@
       "name": "MUMBAI DADAR WEST",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Mumbai",
       "aliases": [
         "DDR",
-        "MUMBAI DADAR WEST"
+        "MUMBAI DADAR WEST",
+        "Mumbai",
+        "Bombay",
+        "मुंबई",
+        "મુંબઈ"
       ]
     },
     {
@@ -2240,10 +2263,13 @@
       "name": "LUCKNOW",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Lucknow",
       "aliases": [
         "LKO",
-        "LUCKNOW"
+        "LUCKNOW",
+        "Lucknow",
+        "लखनऊ",
+        "લખનૌ"
       ]
     },
     {
@@ -2334,10 +2360,13 @@
       "name": "MANI NAGAR",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Ahmedabad",
       "aliases": [
         "MAN",
-        "MANI NAGAR"
+        "MANI NAGAR",
+        "Ahmedabad",
+        "अहमदाबाद",
+        "અમદાવાદ"
       ]
     },
     {
@@ -2941,9 +2970,12 @@
       "name": "OKHA",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Okha",
       "aliases": [
-        "OKHA"
+        "OKHA",
+        "Okha",
+        "ओखा",
+        "ઓખા"
       ]
     },
     {
@@ -3027,10 +3059,14 @@
       "name": "PERAMBUR",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Chennai",
       "aliases": [
         "PER",
-        "PERAMBUR"
+        "PERAMBUR",
+        "Chennai",
+        "Madras",
+        "चेन्नई",
+        "ચેન્નઈ"
       ]
     },
     {
@@ -3143,10 +3179,13 @@
       "name": "PATNA SAHEB",
       "nameHi": "",
       "nameGu": "",
-      "city": "",
+      "city": "Patna",
       "aliases": [
         "PNC",
-        "PATNA SAHEB"
+        "PATNA SAHEB",
+        "Patna",
+        "पटना",
+        "પટના"
       ]
     },
     {

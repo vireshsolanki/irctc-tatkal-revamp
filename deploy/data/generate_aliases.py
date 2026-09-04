@@ -60,6 +60,24 @@ CITY_ALIASES = {
     "Bengaluru": ["Bangalore", "बेंगलुरु", "બેંગલુરુ"],
     "Chennai": ["Madras", "चेन्नई", "ચેન્નઈ"],
     "Kolkata": ["Calcutta", "कोलकाता", "કોલકાતા"],
+    "Lucknow": ["लखनऊ", "લખનૌ"],
+    "Vadodara": ["वडोदरा", "વડોદરા", "Baroda"],
+    "Bhagalpur": ["भागलपुर", "ભાગલપુર"],
+    "Okha": ["ओखा", "ઓખા"],
+}
+
+METRO_STATIONS = {
+    "Mumbai": ["BCT", "BDTS", "DR", "DDR", "BVI", "LTT", "CSMT", "ADH", "BA", "KYN", "TNA"],
+    "Delhi": ["NDLS", "NZM", "DLI", "ANVT", "DEE", "SZM"],
+    "Patna": ["PNBE", "PPTA", "RJPB", "DNR", "PNC"],
+    "Ahmedabad": ["ADI", "SBIB", "MAN", "ASV"],
+    "Bengaluru": ["SBC", "YPR", "BNC", "KJM", "BAND"],
+    "Chennai": ["MAS", "MS", "TBM", "PER", "MSB"],
+    "Lucknow": ["LKO", "LJN"],
+    "Surat": ["ST", "UDN"],
+    "Vadodara": ["BRC"],
+    "Bhagalpur": ["BGP"],
+    "Okha": ["OKHA"],
 }
 
 
@@ -84,7 +102,13 @@ def main():
     parser.add_argument("--out", default="backend/testdata/stations/aliases.json")
     args = parser.parse_args()
 
+    output = Path(args.out)
     stations = {}
+    if output.exists():
+        existing = json.loads(output.read_text(encoding="utf-8"))
+        for s in existing.get("stations", []):
+            stations[s["code"]] = s
+
     for path in sorted(Path(args.trains).glob("*.json")):
         train = json.loads(path.read_text(encoding="utf-8"))
         for stop in train["stops"]:
@@ -96,8 +120,18 @@ def main():
         for code, (name, name_hi, name_gu) in entries.items():
             add_station(stations, code, name, name_hi, name_gu, city, [city, *CITY_ALIASES.get(city, [])])
 
+    for city, codes in METRO_STATIONS.items():
+        for code in codes:
+            if code in stations:
+                add_station(
+                    stations,
+                    code,
+                    stations[code].get("name", ""),
+                    city=city,
+                    aliases=[city, *CITY_ALIASES.get(city, [])],
+                )
+
     result = {"stations": [stations[code] for code in sorted(stations)], "cities": cities}
-    output = Path(args.out)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {len(result['stations'])} stations to {output}")

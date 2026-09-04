@@ -157,4 +157,118 @@ describe("guards - slot gate", () => {
     expect(result.action).toBe("ask");
     expect(result.questionKey).toBe("ask.from");
   });
+
+  describe("station resolution order", () => {
+    it("'Mumbai' → BCT with candidates", async () => {
+      const extracted: Extraction = {
+        from: "Mumbai",
+        to: "PNBE",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "en",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBe("BCT");
+      expect(result.slots.from?.confidence).toBe(0.9);
+      expect(result.slots.from?.candidates).toBeDefined();
+      expect(result.slots.from?.candidates?.length).toBeGreaterThan(0);
+      expect(result.slots.from?.candidates).not.toContain("BCT");
+    });
+
+    it("'Bombay' → BCT", async () => {
+      const extracted: Extraction = {
+        from: "Bombay",
+        to: "PNBE",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "en",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBe("BCT");
+      expect(result.slots.from?.confidence).toBe(0.9);
+    });
+
+    it("'मुंबई' → BCT", async () => {
+      const extracted: Extraction = {
+        from: "मुंबई",
+        to: "PNBE",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "hi",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBe("BCT");
+      expect(result.slots.from?.confidence).toBe(0.9);
+    });
+
+    it("'Ahmdabad' → ADI", async () => {
+      const extracted: Extraction = {
+        from: "Ahmdabad",
+        to: "BCT",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "en",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBe("ADI");
+      expect(result.slots.from?.confidence).toBe(0.9);
+    });
+
+    it("an exact 'BDTS' stays BDTS", async () => {
+      const extracted: Extraction = {
+        from: "BDTS",
+        to: "ADI",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "en",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBe("BDTS");
+      expect(result.slots.from?.confidence).toBe(1);
+      expect(result.slots.from?.candidates).toEqual(["BDTS"]);
+    });
+
+    it("'Xanadu' stays unresolved", async () => {
+      const extracted: Extraction = {
+        from: "Xanadu",
+        to: "ADI",
+        classCode: "SL",
+        passengers: 1,
+        quota: null,
+        dateText: null,
+        departAfter: null,
+        departBefore: null,
+        avoidSpecial: null,
+        language: "en",
+      };
+      const result = await applyGate(extracted, undefined, deps);
+      expect(result.slots.from?.code).toBeUndefined();
+      expect(result.slots.missing).toContain("from");
+    });
+  });
 });

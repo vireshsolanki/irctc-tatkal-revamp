@@ -76,7 +76,7 @@ export const STATION_FIXTURES: readonly StationHit[] = [
     nameHi: "अहमदाबाद जंक्शन",
     nameGu: "અમદાવાદ જંકશન",
     city: "Ahmedabad",
-    aliases: ["Ahmedabad", "Amdavad", "Ahmedabad Junction", "अहमदाबाद", "અમદાવાદ", "અમદાવાદ જંકશન"],
+    aliases: ["Ahmedabad", "Ahmdabad", "Amdavad", "Ahmedabad Junction", "अहमदाबाद", "અમદાવાદ", "અમદાવાદ જંકશન"],
   },
   {
     code: "SBIB",
@@ -127,6 +127,14 @@ export const STATION_FIXTURES: readonly StationHit[] = [
     nameGu: "દાદર",
     city: "Mumbai",
     aliases: ["Dadar", "दादर", "દાદર"],
+  },
+  {
+    code: "DDR",
+    name: "Mumbai Dadar West",
+    nameHi: "दादर पश्चिम",
+    nameGu: "દાદર પશ્ચિમ",
+    city: "Mumbai",
+    aliases: ["DDR", "Mumbai Dadar West", "Dadar West"],
   },
 
   // Bengaluru group
@@ -205,29 +213,48 @@ export const CITY_MAP: Record<string, string[]> = {
   दिल्ली: ["NDLS", "NZM", "ANVT", "DLI"],
   દિલ્હી: ["NDLS", "NZM", "ANVT", "DLI"],
 
-  mumbai: ["CSMT", "BCT", "LTT", "BDTS", "DR"],
-  bombay: ["CSMT", "BCT", "LTT", "BDTS", "DR"],
-  मुंबई: ["CSMT", "BCT", "LTT", "BDTS", "DR"],
-  મુંબઈ: ["CSMT", "BCT", "LTT", "BDTS", "DR"],
+  mumbai: ["CSMT", "BCT", "LTT", "BDTS", "DR", "DDR"],
+  bombay: ["CSMT", "BCT", "LTT", "BDTS", "DR", "DDR"],
+  मुंबई: ["CSMT", "BCT", "LTT", "BDTS", "DR", "DDR"],
+  મુંબઈ: ["CSMT", "BCT", "LTT", "BDTS", "DR", "DDR"],
 
   patna: ["PNBE", "PPTA", "RJPB", "DNR"],
   पटना: ["PNBE", "PPTA", "RJPB", "DNR"],
   પટના: ["PNBE", "PPTA", "RJPB", "DNR"],
 
   ahmedabad: ["ADI", "SBIB"],
+  ahmdabad: ["ADI", "SBIB"],
   amdavad: ["ADI", "SBIB"],
   अहमदाबाद: ["ADI", "SBIB"],
   અમદાવાદ: ["ADI", "SBIB"],
 
   bengaluru: ["SBC", "YPR"],
   bangalore: ["SBC", "YPR"],
+  banglore: ["SBC", "YPR"],
   बेंगलुरु: ["SBC", "YPR"],
   બેંગલુરુ: ["SBC", "YPR"],
 
   chennai: ["MAS", "MS"],
   madras: ["MAS", "MS"],
   चेन्नई: ["MAS", "MS"],
-  ચેન્નાઈ: ["MAS", "MS"],
+  ચેન્નઈ: ["MAS", "MS"],
+
+  lucknow: ["LKO"],
+  लखनऊ: ["LKO"],
+  લખનૌ: ["LKO"],
+
+  surat: ["ST"],
+  सूरत: ["ST"],
+  સુરત: ["ST"],
+
+  vadodara: ["BRC"],
+  baroda: ["BRC"],
+  वडोदरा: ["BRC"],
+  વડોદરા: ["BRC"],
+
+  bhagalpur: ["BGP"],
+  भागलपुर: ["BGP"],
+  ભાગલપુર: ["BGP"],
 };
 
 /**
