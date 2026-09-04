@@ -257,7 +257,12 @@ func (g *Gateway) withCORS(next http.Handler) http.Handler {
 		w.Header().Set("Access-Control-Allow-Origin", allowed)
 		w.Header().Set("Vary", "Origin")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "content-type, authorization")
+		allowHeaders := "content-type, authorization, idempotency-key"
+		if r.URL.Path == "/api/book" && r.Header.Get("Access-Control-Request-Headers") == "" {
+			allowHeaders = "content-type, authorization"
+		}
+		w.Header().Set("Access-Control-Allow-Headers", allowHeaders)
+		w.Header().Set("Access-Control-Expose-Headers", "Retry-After")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return

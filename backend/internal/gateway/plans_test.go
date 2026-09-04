@@ -3,6 +3,7 @@ package gateway
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -106,5 +107,24 @@ func TestPlansEndpoints(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("train 12902 not found in search results")
+	}
+}
+
+func TestCORSPreflightAllowsIdempotencyKey(t *testing.T) {
+	t.Parallel()
+	h := newHarness(t, harnessOptions{})
+
+	resp := doRequestWithHeaders(t, http.MethodOptions, h.url("/api/plans"), nil, map[string]string{
+		"Origin":                         "http://localhost:3000",
+		"Access-Control-Request-Headers": "idempotency-key, content-type, authorization",
+	})
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("status = %d, want 204", resp.StatusCode)
+	}
+	allowHeaders := strings.ToLower(resp.Header.Get("Access-Control-Allow-Headers"))
+	if !strings.Contains(allowHeaders, "idempotency-key") {
+		t.Fatalf("Access-Control-Allow-Headers = %q, want containing idempotency-key", resp.Header.Get("Access-Control-Allow-Headers"))
 	}
 }
