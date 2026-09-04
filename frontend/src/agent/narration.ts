@@ -5,9 +5,8 @@
 // data rank-plan.ts scored, and its output is sanitised before it ever
 // reaches the UI. A turn never ends without a text part: on any failure,
 // timeout, or degenerate output, a templated i18n fallback is written instead.
-import { streamText, type LanguageModel, type UIMessageStreamWriter } from "ai";
+import type { LanguageModel, UIMessageStreamWriter } from "ai";
 import { t } from "@/i18n";
-import { reasoningOptions } from "./model";
 import { journeyDate } from "./journey-date";
 import { writeTextPart } from "./mock-stream";
 import type {
@@ -20,7 +19,7 @@ import type {
 import type { PlannerUIMessage } from "./stream-parts";
 
 export interface NarrateProposalInput {
-  model: LanguageModel;
+  model?: LanguageModel;
   proposal: PlanProposal;
   /** The same top-≤5 trains rank-plan.ts scored, for names/times/fares. */
   trains: TrainResult[];
@@ -30,6 +29,10 @@ export interface NarrateProposalInput {
   confirmations: Map<string, ConfirmationRecord>;
   language: Language;
   now: number;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+  apiKey?: string;
+  maxTokens?: number;
 }
 
 export interface NarrationResult {
@@ -44,7 +47,7 @@ const LANGUAGE_LABEL: Record<Language, string> = {
 };
 
 const NARRATION_TIMEOUT_MS = 12_000;
-const NARRATION_MAX_OUTPUT_TOKENS = 1024;
+const NARRATION_MAX_OUTPUT_TOKENS = 3000;
 
 const TAG_RE = /<[^>]*>/g;
 const PLACEHOLDER_RE = /\{[^{}]*\}/g;
@@ -156,7 +159,7 @@ export async function narrateProposal(
   writer: UIMessageStreamWriter<PlannerUIMessage>,
   textId: string,
 ): Promise<NarrationResult> {
-  const { model, proposal, trains, reliability, confirmations, language, now } = input;
+  const { proposal, trains, reliability, confirmations, language, now } = input;
   const journeyIso = journeyDate(now);
 
   const fallback = (): NarrationResult => {
@@ -175,23 +178,51 @@ export async function narrateProposal(
 
   const prompt = `${JSON.stringify(digest)}\nWrite two sentences in ${LANGUAGE_LABEL[language]} for the traveller; mention only these trains.`;
 
+  const apiKey = input.apiKey ?? process.env.SARVAM_API_KEY ?? "";
+  const fetchFn = input.fetchImpl ?? fetch;
+  const timeoutMs = input.timeoutMs ?? NARRATION_TIMEOUT_MS;
+  const maxTokens = input.maxTokens ?? NARRATION_MAX_OUTPUT_TOKENS;
+
   try {
-    const result = streamText({
-      model,
-      system: NARRATION_SYSTEM_PROMPT,
-      prompt,
-      maxOutputTokens: NARRATION_MAX_OUTPUT_TOKENS,
-      providerOptions: reasoningOptions("low"),
-      abortSignal: AbortSignal.timeout(NARRATION_TIMEOUT_MS),
+    const res = await fetchFn("https://api.sarvam.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "api-subscription-key": apiKey,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "sarvam-105b",
+        stream: false,
+        max_tokens: maxTokens,
+        reasoning_effort: "low",
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: NARRATION_SYSTEM_PROMPT },
+          { role: "user", content: prompt },
+        ],
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
-    // Buffered rather than flushed delta-by-delta: the sentence-level checks
-    // below (5-digit numbers, dates) need full-sentence context, so nothing is
-    // written to `writer` until the complete, sanitised text is known — this
-    // is what keeps a rejected sentence from ever reaching the client instead
-    // of needing to be retracted after the fact.
-    const rawText = await result.text;
-    const usage = await result.usage;
+    if (!res.ok) {
+      return fallback();
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{
+        message?: { content?: string | null };
+        finish_reason?: string;
+      }>;
+      usage?: {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+      };
+    };
+
+    const rawText = data.choices?.[0]?.message?.content ?? "";
+    if (!rawText) {
+      return fallback();
+    }
 
     const sanitized = sanitizeNarration(rawText, allowedTrainNumbers, journeyIso);
     if (!sanitized) {
@@ -199,7 +230,13 @@ export async function narrateProposal(
     }
 
     writeTextPart(writer, textId, sanitized);
-    return { usedModel: true, usage: { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens } };
+    return {
+      usedModel: true,
+      usage: {
+        inputTokens: data.usage?.prompt_tokens,
+        outputTokens: data.usage?.completion_tokens,
+      },
+    };
   } catch {
     return fallback();
   }

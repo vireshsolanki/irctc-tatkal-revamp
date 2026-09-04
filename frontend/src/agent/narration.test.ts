@@ -1,6 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { createUIMessageStream, readUIMessageStream, simulateReadableStream, type UIMessageStreamWriterWithOutcome } from "ai";
-import { MockLanguageModelV4 } from "ai/test";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createUIMessageStream, readUIMessageStream, type UIMessageStreamWriterWithOutcome } from "ai";
 import { t } from "@/i18n";
 import { narrateProposal, sanitizeNarration } from "./narration";
 import { journeyDate } from "./journey-date";
@@ -9,11 +8,6 @@ import { isTextPart, type PlannerUIMessage } from "./stream-parts";
 
 const NOW = Date.parse("2026-09-03T10:00:00+05:30");
 const JOURNEY_DATE = journeyDate(NOW); // "2026-09-04"
-
-const USAGE = {
-  inputTokens: { total: 20, noCache: 20, cacheRead: undefined, cacheWrite: undefined },
-  outputTokens: { total: 30, text: 30, reasoning: undefined },
-};
 
 const trainA: TrainResult = {
   resultId: "r-12902",
@@ -53,20 +47,28 @@ const foundProposal: PlanProposal = {
   disclaimer: DISCLAIMER,
 };
 
-function streamingModel(text: string): MockLanguageModelV4 {
-  return new MockLanguageModelV4({
-    doStream: async () => ({
-      stream: simulateReadableStream({
-        chunks: [
-          { type: "stream-start", warnings: [] },
-          { type: "text-start", id: "n1" },
-          { type: "text-delta", id: "n1", delta: text },
-          { type: "text-end", id: "n1" },
-          { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
+function mockFetchJson(
+  content: string | null,
+  usage = { prompt_tokens: 20, completion_tokens: 30 },
+  status = 200,
+): typeof fetch {
+  return vi.fn(async () => {
+    if (status !== 200) {
+      return new Response("Internal Server Error", { status });
+    }
+    return new Response(
+      JSON.stringify({
+        choices: [
+          {
+            message: { content },
+            finish_reason: "stop",
+          },
         ],
+        usage,
       }),
-    }),
-  });
+      { status: 200, headers: { "content-type": "application/json" } },
+    );
+  }) as unknown as typeof fetch;
 }
 
 async function runAndCollect(
@@ -107,13 +109,78 @@ describe("sanitizeNarration", () => {
 });
 
 describe("narrateProposal", () => {
-  it("writes the sanitised model text as a single text part and reports usedModel: true", async () => {
-    const model = streamingModel("Gujarat Mail (12902) is the best pick, departing 22:00.");
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("prose returned → sanitised text written and reports usedModel: true", async () => {
+    const fetchImpl = mockFetchJson("Gujarat Mail (12902) is the best pick, departing 22:00.");
+
+    let narrationOutcome: { usedModel: boolean; usage?: { inputTokens?: number; outputTokens?: number } } | undefined;
+    const final = await runAndCollect(async (writer) => {
+      narrationOutcome = await narrateProposal(
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        writer,
+        "t1",
+      );
+    });
+
+    expect(narrationOutcome?.usedModel).toBe(true);
+    expect(narrationOutcome?.usage?.inputTokens).toBe(20);
+    expect(narrationOutcome?.usage?.outputTokens).toBe(30);
+    const textParts = final!.parts.filter(isTextPart);
+    expect(textParts).toHaveLength(1);
+    expect(textParts[0].text).toContain("12902");
+    expect(textParts[0].text).toBe("Gujarat Mail (12902) is the best pick, departing 22:00.");
+  });
+
+  it("empty content → template fallback", async () => {
+    const fetchImpl = mockFetchJson("");
 
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { model, proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        writer,
+        "t1",
+      );
+    });
+
+    expect(narrationOutcome?.usedModel).toBe(false);
+    const textParts = final!.parts.filter(isTextPart);
+    expect(textParts).toHaveLength(1);
+    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+  });
+
+  it("fetch rejects/timeouts → template fallback", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error("upstream timeout");
+    }) as unknown as typeof fetch;
+
+    let narrationOutcome: { usedModel: boolean } | undefined;
+    const final = await runAndCollect(async (writer) => {
+      narrationOutcome = await narrateProposal(
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        writer,
+        "t1",
+      );
+    });
+
+    expect(narrationOutcome?.usedModel).toBe(false);
+    const textParts = final!.parts.filter(isTextPart);
+    expect(textParts).toHaveLength(1);
+    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+  });
+
+  it("a sentence naming an unknown train is dropped", async () => {
+    const fetchImpl = mockFetchJson(
+      "Gujarat Mail (12902) is confirmed for travel. Train 99999 has no seats and is unlisted.",
+    );
+
+    let narrationOutcome: { usedModel: boolean } | undefined;
+    const final = await runAndCollect(async (writer) => {
+      narrationOutcome = await narrateProposal(
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
         writer,
         "t1",
       );
@@ -123,39 +190,16 @@ describe("narrateProposal", () => {
     const textParts = final!.parts.filter(isTextPart);
     expect(textParts).toHaveLength(1);
     expect(textParts[0].text).toContain("12902");
-  });
-
-  it("falls back to the templated summary when the model call fails or times out", async () => {
-    const model = new MockLanguageModelV4({
-      doStream: async () => {
-        throw new Error("upstream unavailable");
-      },
-    });
-
-    let narrationOutcome: { usedModel: boolean } | undefined;
-    const final = await runAndCollect(async (writer) => {
-      narrationOutcome = await narrateProposal(
-        { model, proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
-        writer,
-        "t1",
-      );
-    });
-
-    expect(narrationOutcome?.usedModel).toBe(false);
-    const textParts = final!.parts.filter(isTextPart);
-    expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+    expect(textParts[0].text).not.toContain("99999");
   });
 
   it("falls back to the templated summary when every sentence the model wrote gets sanitised away", async () => {
-    // The only train it names (99999) is not in the result set, so the whole
-    // sentence — and therefore the whole reply — is dropped as degenerate.
-    const model = streamingModel("Take train 99999 instead, it is faster.");
+    const fetchImpl = mockFetchJson("Take train 99999 instead, it is faster.");
 
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { model, proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
         writer,
         "t1",
       );
@@ -167,40 +211,61 @@ describe("narrateProposal", () => {
     expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
   });
 
-  it("uses summary.notFound and never calls the model when the proposal status is not_found", async () => {
-    const model = new MockLanguageModelV4({
-      doStream: async () => {
-        throw new Error("narration must not call the model on a not_found proposal");
-      },
-    });
+  it("uses summary.notFound and never calls fetch when the proposal status is not_found", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error("narration must not call fetch on a not_found proposal");
+    }) as unknown as typeof fetch;
     const notFound: PlanProposal = { ...foundProposal, status: "not_found", candidates: [] };
 
     const final = await runAndCollect(async (writer) => {
       await narrateProposal(
-        { model, proposal: notFound, trains: [], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
+        { proposal: notFound, trains: [], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
         writer,
         "t1",
       );
     });
 
-    expect(model.doStreamCalls).toHaveLength(0);
+    expect(fetchImpl).not.toHaveBeenCalled();
     const textParts = final!.parts.filter(isTextPart);
     expect(textParts).toHaveLength(1);
     expect(textParts[0].text).toBe(t("en", "summary.notFound"));
   });
 
+  it("supports global fetch stubbing via vi.stubGlobal", async () => {
+    const globalFetch = mockFetchJson("Gujarat Mail (12902) is ready.");
+    vi.stubGlobal("fetch", globalFetch);
+
+    let narrationOutcome: { usedModel: boolean } | undefined;
+    const final = await runAndCollect(async (writer) => {
+      narrationOutcome = await narrateProposal(
+        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
+        writer,
+        "t1",
+      );
+    });
+
+    expect(narrationOutcome?.usedModel).toBe(true);
+    expect(globalFetch).toHaveBeenCalledOnce();
+    const textParts = final!.parts.filter(isTextPart);
+    expect(textParts).toHaveLength(1);
+    expect(textParts[0].text).toBe("Gujarat Mail (12902) is ready.");
+  });
+
   it("never ends a turn without a text part, in every branch", async () => {
-    for (const model of [
-      streamingModel("Gujarat Mail (12902) is ready."),
-      new MockLanguageModelV4({
-        doStream: async () => {
-          throw new Error("fails");
-        },
-      }),
-    ]) {
+    const cases: Array<typeof fetch> = [
+      mockFetchJson("Gujarat Mail (12902) is ready."),
+      vi.fn(async () => {
+        throw new Error("fails");
+      }) as unknown as typeof fetch,
+      mockFetchJson(null, undefined, 500),
+      mockFetchJson(""),
+      mockFetchJson("Take train 99999."),
+    ];
+
+    for (const fetchImpl of cases) {
       const final = await runAndCollect(async (writer) => {
         await narrateProposal(
-          { model, proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
+          { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
           writer,
           "t1",
         );
