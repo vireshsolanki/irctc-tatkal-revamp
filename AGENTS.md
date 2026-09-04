@@ -336,14 +336,28 @@ file at root, and do not duplicate config between the two trees.
 
 # Phase 2 — landing page + AI planner (read before touching planner, landing, or voice code)
 
-- **Spec**: `PRD.md` (product, contracts, per-part build specs) then `docs/10-planner-build-notes.md`
-  (schemas, endpoints, guards, file map). Research inputs live in `docs/research/`.
-- **Sarvam API details** (speech-to-text, chat completions, translate, language-ID, limits, code):
-  read `docs/research/sarvam-reference.md`. **Do not call the Sarvam MCP tools** — the reference
-  already captures everything the MCP returns, and the runtime tools spend API credits.
-- The planner is **read-only**: no tool may book, arm, pay, save, or touch the wallet. The 10:00
-  booking path (`/race`, `/api/arm`, `/api/book`) must never depend on the LLM or on Sarvam.
-- Backend changes for Phase 2 stay out of `internal/alloc` and the booking path; `boundary_test.go`
-  and the allocator benchmarks are the bar.
-- Planner brain is Sarvam `sarvam-105b` via `@ai-sdk/openai-compatible` (AI SDK v7); `sarvam-30b`
-  is deprecated and rejected by the API.
+- **Status pointer**: `docs/10-planner-build-notes.md` §14 and `PRD.md` §12 list what landed on 2026-09-03/04.
+- **Stack command & API docs**: Start backend in planner mode from run-book (`docs/11-demo-runbook.md` §1):
+  ```bash
+  docker compose -f docker-compose.yml -f docker-compose.override.yml -f docker-compose.planner.yml up -d --build app
+  ```
+  Pass the override file explicitly: once any `-f` is given, compose no longer auto-loads `docker-compose.override.yml`, which prevents host port 8080 conflicts. Interactive OpenAPI documentation lives at http://localhost:8090/docs.
+- **Frontend commands**:
+  - `npm run test` (vitest)
+  - `npm run typecheck`
+  - `npm run lint`
+  - `npm run verify` / `node tools/verify-subset.mjs <prefix>` (needs a running dev server; `VERIFY_BASE_URL`)
+  - `node evals/validate.mjs`
+  - `npm run evals` (needs the key and the dev server)
+  - `npm run check:secrets` after `next build`
+- **Four switches**: `AGENT_MOCK` / `AGENT_DISABLED` / `STT_DISABLED` / `NEXT_PUBLIC_STT_DISABLED`.
+- **Hard rules that stay**:
+  - Planner is **read-only**: no tool may book, arm, pay, save, or touch the wallet. The 10:00 booking path (`/race`, `/api/arm`, `/api/book`) must never depend on the LLM or on Sarvam.
+  - **Tomorrow-only** and **ask-never-guess** are enforced in `src/agent/guards.ts` and `tools.ts` (never add a date parameter to a tool).
+  - The Sarvam key is **server-only** (ESLint rule + bundle check). Never prefix with `NEXT_PUBLIC_`.
+  - **Do not call the Sarvam MCP** (read `docs/research/sarvam-reference.md`).
+  - Keep `internal/alloc` and `internal/booking` free of new imports (`boundary_test.go` and allocator benchmarks remain the bar).
+
+### Working with agents
+
+Work on one package per job with an explicit owned-paths list. Run the checks named above before reporting. Never commit.

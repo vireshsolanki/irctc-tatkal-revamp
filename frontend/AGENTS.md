@@ -14,8 +14,10 @@ truth in order:
 3. `context/screenshorts/` — the supplied IRCTC reference screenshots. Inspect the
    relevant screenshot(s) visually before implementing the corresponding flow.
 4. For Phase 2 work (landing page, `/planner`, voice, `/plans`): `../PRD.md` §6 (contracts) and
-   §9 (frontend build spec), then `../docs/10-planner-build-notes.md`. Build against
-   `src/fixtures/agent.ts` until the planner service exists. For any Sarvam API detail read
+   §9 (frontend build spec), then `../docs/10-planner-build-notes.md`. The fixture host is
+   `/planner/[sessionId]?state=<scenario>` (scenarios in `src/fixtures/agent.ts`), the live host
+   uses `AGENT_MOCK=1` for a Sarvam-free run, and screenshots for one family come from
+   `node tools/verify-subset.mjs planner-`. For any Sarvam API detail read
    `../docs/research/sarvam-reference.md`; do not call the Sarvam MCP tools.
 
 Do not substitute memory, generic UI conventions, or an external design system for
@@ -45,10 +47,10 @@ changing the design.
 For each scoped feature or screen, use this bounded loop:
 
 1. Build the smallest complete change.
-2. Run the relevant typecheck, lint, unit test, or build command.
-3. Run the visual harness (`tools/verify.mjs`) when it exists; inspect its generated
-   screenshots against the applicable `checks/*.md` checklist and the context
-   screenshots.
+2. Run the relevant typecheck, lint, or unit test (`npm run test` alongside typecheck/lint), or build command.
+3. Run the visual harness (`tools/verify.mjs` or `tools/verify-subset.mjs`) when it exists; inspect its generated
+   screenshots against the applicable checklist (including the two new checklists `checks/landing.md` and
+   `checks/planner.md`) and the context screenshots.
 4. Fix the single highest-impact failed check, then repeat from step 2.
 
 Use focused tests only: add or update tests for changed behavior, regressions, API
