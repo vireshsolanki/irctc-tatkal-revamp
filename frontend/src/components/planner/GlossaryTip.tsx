@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useT } from "@/i18n/use-t";
@@ -53,7 +53,7 @@ export function GlossaryTip({ term, children }: GlossaryTipProps) {
       {open && (
         <div
           role="tooltip"
-          className="absolute z-20 mt-1 w-64 rounded-xl border border-hairline bg-surface p-3 text-xs text-ink shadow"
+          className="absolute z-20 mt-1 w-64 rounded-control border border-hairline bg-surface p-3 text-xs text-ink shadow-level-2"
         >
           {t(`glossary.${term}`)}
         </div>

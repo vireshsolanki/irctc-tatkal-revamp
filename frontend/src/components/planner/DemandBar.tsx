@@ -12,7 +12,7 @@ export function DemandBar({ planned, seats }: DemandBarProps) {
   const pct = seats > 0 ? Math.min(100, Math.round((planned / seats) * 100)) : 0;
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5 text-xs">
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted">{t("card.demand", { planned, seats })}</span>
         {isOversubscribed && (
@@ -27,7 +27,7 @@ export function DemandBar({ planned, seats }: DemandBarProps) {
         className="h-1.5 w-full overflow-hidden rounded-full bg-hairline"
       >
         <div
-          className={`h-full rounded-full transition-all ${isOversubscribed ? "bg-held" : "bg-rail"}`}
+          className={`h-full rounded-full transition-[width] duration-500 ease-out-quint ${isOversubscribed ? "bg-held" : "bg-rail"}`}
           style={{ width: `${pct}%` }}
         />
       </div>

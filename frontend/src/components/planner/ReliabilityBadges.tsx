@@ -20,7 +20,7 @@ export function ReliabilityBadges({
     : "—";
 
   return (
-    <div className={`flex flex-col gap-1 ${compact ? "text-xs" : "text-sm"}`}>
+    <div className={compact ? "flex flex-col gap-1 text-xs" : "flex flex-col gap-1 text-xs"}>
       <span className="text-muted">{textLine}</span>
       {isSpecial && (
         <span className="flex items-center gap-1.5 text-caution">

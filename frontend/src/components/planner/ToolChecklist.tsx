@@ -1,4 +1,8 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, X } from "lucide-react";
+import { HOUSE_SPRING } from "@/lib/motion";
 import { useT } from "@/i18n/use-t";
 
 export interface ToolChecklistItem {
@@ -12,23 +16,37 @@ export interface ToolChecklistProps {
   items: ToolChecklistItem[];
 }
 
+const SCALE_IN = { initial: { scale: 0.6, opacity: 0 }, animate: { scale: 1, opacity: 1 } };
+
 export function ToolChecklist({ items }: ToolChecklistProps) {
   const t = useT();
+  const reduced = useReducedMotion();
 
   return (
     <ol aria-live="polite" className="space-y-2 text-xs text-ink">
       {items.map((item, idx) => {
         const isInProgress = item.state === "input-streaming" || item.state === "input-available";
         return (
-          <li key={idx} className="flex items-center gap-2">
+          <li key={idx} className="flex items-center gap-2 rounded-control">
             {isInProgress && (
-              <span className="size-2 rounded-full bg-rail animate-pulse" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span className="size-1.5 rounded-full bg-rail motion-safe:animate-pulse" style={{ animationDelay: "0ms" }} />
+                <span className="size-1.5 rounded-full bg-rail motion-safe:animate-pulse" style={{ animationDelay: "150ms" }} />
+                <span className="size-1.5 rounded-full bg-rail motion-safe:animate-pulse" style={{ animationDelay: "300ms" }} />
+              </span>
             )}
             {item.state === "output-available" && (
-              <Check className="size-4 shrink-0 text-clear" aria-hidden="true" />
+              <motion.span
+                initial={reduced ? false : SCALE_IN.initial}
+                animate={SCALE_IN.animate}
+                transition={HOUSE_SPRING}
+                className="inline-flex items-center"
+              >
+                <Check className="size-3.5 shrink-0 text-clear stroke-[3]" aria-hidden="true" />
+              </motion.span>
             )}
             {item.state === "output-error" && (
-              <X className="size-4 shrink-0 text-held" aria-hidden="true" />
+              <X className="size-3.5 shrink-0 text-held" aria-hidden="true" />
             )}
             <span>{t(`tools.${item.name}`)}</span>
             {isInProgress && <span>…</span>}

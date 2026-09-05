@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { ChevronRight } from "lucide-react";
 import { Button } from "../Button";
 import { ReliabilityBadges } from "./ReliabilityBadges";
 import { DemandBar } from "./DemandBar";
@@ -25,6 +26,15 @@ export interface TrainCardProps {
 const WEEK_DAYS = [{ l: "M", d: 1 }, { l: "T", d: 2 }, { l: "W", d: 3 }, { l: "T", d: 4 }, { l: "F", d: 5 }, { l: "S", d: 6 }, { l: "S", d: 0 }];
 const WARN_KEYS: Record<string, string> = { special_train: "card.special", oversubscribed: "card.oversubscribed" };
 
+function parseMinutes(timeStr: string): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(timeStr);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
 export function TrainCard({
   train, classCode, selectedClass, role, reasons, warnings, why,
   onPickClass, onBook, onUse, onBackup, disabled = false,
@@ -46,8 +56,12 @@ export function TrainCard({
   const dateMatch = train.date.match(/-(\d{2})-(\d{2})$/);
   const dateStr = dateMatch ? `${parseInt(dateMatch[2], 10)} Sep` : "5 Sep";
 
+  const depMinutes = parseMinutes(train.departure);
+  const durationMin = train.durationMin;
+  const isNextDay = depMinutes !== null && typeof durationMin === "number" && !isNaN(durationMin) && depMinutes + durationMin >= 1440;
+
   return (
-    <div className="space-y-3 rounded-2xl border border-hairline bg-surface p-4 text-ink">
+    <div className={`space-y-3 rounded-card border bg-surface p-5 text-ink shadow-level-1 transition-shadow duration-200 ease-out-quint hover:shadow-level-2 ${role === "primary" ? "border-rail/40" : "border-hairline"}`}>
       <div className="flex items-center justify-between gap-2">
         <div>
           {role === "primary" && <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-xs font-semibold text-ink">★ {t("card.topMatch")}</span>}
@@ -62,33 +76,36 @@ export function TrainCard({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <span className="text-base font-bold text-ink">{train.name}</span>
-        <span className="text-sm font-medium tabular-nums text-muted">{train.trainNumber}</span>
+        <span className="text-lg font-semibold tracking-tight text-ink">{train.name}</span>
+        <span className="font-mono text-xs tabular-nums text-muted">{train.trainNumber}</span>
       </div>
 
-      <div className="flex items-center justify-between gap-2 py-1">
-        <div className="min-w-0 text-left">
-          <div className="truncate text-xs text-muted">{train.from}</div>
-          <div className="text-xl font-bold tabular-nums text-ink">{train.departure}</div>
-        </div>
-        <div className="flex flex-1 flex-col items-center px-3">
-          <span className="text-xs tabular-nums text-muted">{durationStr}</span>
-          <div className="relative my-1 h-px w-full bg-hairline">
-            <div className="absolute right-0 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-muted" />
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-xl font-semibold tabular-nums text-ink">
+            {train.departure}
+          </span>
+          <div className="flex flex-1 flex-col items-center px-1.5">
+            <span className="pb-1 whitespace-nowrap text-[11px] text-muted">{durationStr}</span>
+            <span className="relative h-px w-full bg-hairline" />
+          </div>
+          <div className="flex items-baseline gap-1">
+            <span className="font-mono text-xl font-semibold tabular-nums text-ink">
+              {train.arrival}
+            </span>
+            {isNextDay ? (
+              <span
+                className="whitespace-nowrap text-[10px] font-semibold text-saffron"
+                aria-label={t("landing.gallery.nextDay")}
+              >
+                +1
+              </span>
+            ) : null}
           </div>
         </div>
-        <div className="min-w-0 text-right">
-          <div className="truncate text-xs text-muted">{train.to}</div>
-          <div className="text-xl font-bold tabular-nums text-ink">{train.arrival}</div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-muted">{t("card.tomorrow", { date: dateStr })}</span>
-        <div className="flex items-center gap-1 font-mono text-[11px]" aria-label="Runs on days">
-          {WEEK_DAYS.map(({ l, d }, idx) => (
-            <span key={idx} className={train.runsOn?.includes(d) ?? true ? "font-bold text-ink" : "text-disabled-ash"}>{l}</span>
-          ))}
+        <div className="mt-1 flex items-center justify-between text-xs text-muted">
+          <span className="truncate">{train.from}</span>
+          <span className="truncate">{train.to}</span>
         </div>
       </div>
 
@@ -100,9 +117,12 @@ export function TrainCard({
           const label = s === "AVL" ? "AVAILABLE" : s === "CLOSED" ? "Closed" : cls.availability.value;
           return (
             <button
-              key={cls.code} type="button" disabled={disabled} onClick={() => onPickClass?.(cls.code)}
-              className={`flex min-h-11 min-w-[76px] flex-col items-center justify-center rounded-xl px-2.5 py-1.5 text-xs transition-all focus-visible:outline-saffron ${
-                isChosen ? "border-2 border-ink bg-surface shadow-xs" : "border border-hairline bg-canvas hover:bg-surface"
+              key={cls.code}
+              type="button"
+              disabled={disabled}
+              onClick={() => onPickClass?.(cls.code)}
+              className={`flex min-h-11 min-w-[76px] flex-col items-center justify-center rounded-control px-2.5 py-1.5 text-xs transition-[border-color,background-color,box-shadow] duration-150 ease-out-quint focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:cursor-not-allowed disabled:opacity-50 ${
+                isChosen ? "border-2 border-ink bg-surface shadow-level-1" : "border border-hairline bg-canvas hover:bg-surface"
               }`}
             >
               <span className="font-bold text-ink">{cls.code}</span>
@@ -112,59 +132,76 @@ export function TrainCard({
         })}
       </div>
 
-      {train.stops && train.stops.length > 0 && (
-        <details className="text-xs text-muted">
-          <summary className="cursor-pointer font-medium text-ink hover:underline">{t("card.route")}</summary>
-          <div className="mt-2 space-y-1.5 border-l border-hairline pl-2.5">
-            {train.stops.map((stop, idx) => (
-              <div key={idx} className="flex items-center justify-between text-ink">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono tabular-nums text-muted">{stop.time}</span>
-                  <span>{stop.name}</span>
-                  <span className="text-[11px] text-muted">({stop.code})</span>
-                </div>
-                {stop.dayOffset > 0 && <span className="rounded bg-saffron-soft px-1.5 py-0.5 text-[10px] font-semibold text-ink">{t("card.nextDay")}</span>}
-              </div>
+      <div className="border-t border-hairline pt-3 space-y-2 text-xs">
+        <div className="flex items-center justify-between text-xs">
+          <span className="text-muted">{t("card.tomorrow", { date: dateStr })}</span>
+          <div className="flex items-center gap-1 font-mono text-[11px]" aria-label="Runs on days">
+            {WEEK_DAYS.map(({ l, d }, idx) => (
+              <span key={idx} className={train.runsOn?.includes(d) ?? true ? "font-bold text-ink" : "text-disabled-ash"}>{l}</span>
             ))}
           </div>
-        </details>
-      )}
-
-      <ReliabilityBadges reliability={train.reliability} isSpecial={train.isSpecial} compact />
-      <DemandBar planned={train.plannedCount} seats={train.seats} />
-
-      {targetClass && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-ink">₹{targetClass.fare} + ₹{targetClass.tatkalCharge} Tatkal</span>
-          <span className="text-muted">
-            {availBefore}<span className={`font-bold ${stateColor}`}>{targetClass.availability.value}</span>{availAfter} · {t("card.tatkalSeats", { seats: train.seats })}
-            {odds !== null && ` · ${odds}%`}
-          </span>
         </div>
-      )}
 
-      {displayWarnings.length > 0 && (
-        <div className="space-y-1 text-xs text-held">
-          {displayWarnings.map((w, idx) => <p key={idx}>{WARN_KEYS[w] ? t(WARN_KEYS[w]) : w}</p>)}
-        </div>
-      )}
+        <ReliabilityBadges reliability={train.reliability} isSpecial={train.isSpecial} compact />
+        <DemandBar planned={train.plannedCount} seats={train.seats} />
 
-      {reasons && reasons.length > 0 && (
-        <ul className="list-inside list-disc space-y-0.5 text-xs text-muted">
-          {reasons.map((r, idx) => <li key={idx}>{r}</li>)}
-        </ul>
-      )}
+        {targetClass && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-ink">₹{targetClass.fare} + ₹{targetClass.tatkalCharge} Tatkal</span>
+            <span className="text-muted">
+              {availBefore}<span className={`font-bold ${stateColor}`}>{targetClass.availability.value}</span>{availAfter} · {t("card.tatkalSeats", { seats: train.seats })}
+              {odds !== null && ` · ${odds}%`}
+            </span>
+          </div>
+        )}
 
-      {why && (
-        <details className="text-xs text-muted">
-          <summary className="cursor-pointer font-medium text-ink hover:underline">{t("card.why")}</summary>
-          <div className="mt-1">{why}</div>
-        </details>
-      )}
+        {train.stops && train.stops.length > 0 && (
+          <details className="group text-xs text-muted">
+            <summary className="flex items-center gap-1.5 cursor-pointer font-medium text-ink">
+              <ChevronRight className="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" aria-hidden="true" />
+              <span>{t("card.route")}</span>
+            </summary>
+            <div className="mt-2 space-y-1.5 border-l border-hairline pl-2.5">
+              {train.stops.map((stop, idx) => (
+                <div key={idx} className="flex items-center justify-between text-ink">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono tabular-nums text-muted">{stop.time}</span>
+                    <span>{stop.name}</span>
+                    <span className="text-[11px] text-muted">({stop.code})</span>
+                  </div>
+                  {stop.dayOffset > 0 && <span className="rounded bg-saffron-soft px-1.5 py-0.5 text-[10px] font-semibold text-ink">{t("card.nextDay")}</span>}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+
+        {displayWarnings.length > 0 && (
+          <div className="space-y-1 text-xs text-held">
+            {displayWarnings.map((w, idx) => <p key={idx}>{WARN_KEYS[w] ? t(WARN_KEYS[w]) : w}</p>)}
+          </div>
+        )}
+
+        {reasons && reasons.length > 0 && (
+          <ul className="list-disc pl-4 space-y-0.5 text-xs text-muted">
+            {reasons.map((r, idx) => <li key={idx}>{r}</li>)}
+          </ul>
+        )}
+
+        {why && (
+          <details className="group text-xs text-muted">
+            <summary className="flex items-center gap-1.5 cursor-pointer font-medium text-ink">
+              <ChevronRight className="size-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" aria-hidden="true" />
+              <span>{t("card.why")}</span>
+            </summary>
+            <div className="mt-1">{why}</div>
+          </details>
+        )}
+      </div>
 
       <div className="flex items-center gap-2 pt-1">
-        <Button tone="primary" className="!rounded-full px-6 font-semibold" onClick={onBook ?? onUse} disabled={disabled}>{t("card.book")}</Button>
-        <Button tone="secondary" className="!rounded-full px-4 text-xs font-normal text-muted hover:text-ink" onClick={onBackup} disabled={disabled}>{t("card.backup")}</Button>
+        <Button tone="primary" pill onClick={onBook ?? onUse} disabled={disabled}>{t("card.book")}</Button>
+        <Button tone="secondary" pill size="sm" onClick={onBackup} disabled={disabled}>{t("card.backup")}</Button>
       </div>
     </div>
   );

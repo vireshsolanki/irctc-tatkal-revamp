@@ -1,14 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { SlotChips } from "./SlotChips";
 import { ThinkingCard } from "./ThinkingCard";
 import { TrainCard } from "./TrainCard";
 import { QuickReplies } from "./QuickReplies";
 import { buildToolChecklistItems } from "./toolChecklistItems";
+import { Button } from "../Button";
 import { Chip } from "../Chip";
 import { useT } from "@/i18n/use-t";
+import { messageEnter, cardEnter, createStagger } from "@/lib/motion";
+import { useEnter } from "@/lib/use-enter";
 import {
   isSlotsPart,
   isNoticePart,
@@ -32,6 +36,61 @@ export interface ChatThreadProps {
   onQuickReply?: (text: string) => void;
   pending?: boolean;
   leadingMessages?: PlannerUIMessage[];
+}
+
+const CANDIDATE_STAGGER = createStagger(0.06);
+
+export interface AssistantShellProps {
+  children: ReactNode;
+  timeStr?: string | null;
+  className?: string;
+}
+
+export function AssistantShell({ children, timeStr, className = "" }: AssistantShellProps) {
+  const t = useT();
+  const onlineKey = t("assistant.online");
+  const onlineAria = !onlineKey || onlineKey === "assistant.online" ? "Online" : onlineKey;
+
+  return (
+    <div
+      className={`w-full max-w-full space-y-3 rounded-card border border-hairline bg-surface p-5 text-ink shadow-level-1 sm:max-w-[92%] ${className}`.trim()}
+    >
+      <div className="flex items-center justify-between border-b border-hairline/60 pb-2.5">
+        <div className="flex items-center gap-2">
+          <Sparkles className="size-4 text-saffron shrink-0" aria-hidden="true" />
+          <span className="text-[13px] font-semibold text-ink">{t("assistant.name")}</span>
+          <span className="text-xs text-muted">/</span>
+          <span className="text-xs text-muted">{t("assistant.role")}</span>
+          <span className="size-2 rounded-full bg-clear inline-block ml-0.5" aria-label={onlineAria} />
+        </div>
+      </div>
+      {children}
+      {timeStr && (
+        <div className="text-left text-[10px] text-muted tabular-nums pt-1">
+          {timeStr}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Enter({
+  children,
+  variants = messageEnter,
+  delay = 0,
+  className,
+}: {
+  children: ReactNode;
+  variants?: typeof messageEnter;
+  delay?: number;
+  className?: string;
+}) {
+  const enter = useEnter(variants, delay);
+  return (
+    <motion.div {...enter} className={className}>
+      {children}
+    </motion.div>
+  );
 }
 
 function formatKolkataTime(at?: number): string | null {
@@ -78,6 +137,7 @@ function AssistantBubble({
   pending,
 }: AssistantBubbleProps) {
   const t = useT();
+  const reduced = useReducedMotion();
   const [showMore, setShowMore] = useState(false);
 
   const timeStr = formatKolkataTime(message.metadata?.at);
@@ -113,122 +173,217 @@ function AssistantBubble({
   const suggestions = sugPart?.data.items;
 
   return (
-    <div className="w-full max-w-full space-y-3 rounded-2xl border border-hairline bg-surface p-4 text-ink sm:max-w-[92%]">
-      <div className="flex items-center justify-between border-b border-hairline/60 pb-2.5">
-        <div className="flex items-center gap-2">
-          <Sparkles className="size-4 text-saffron shrink-0" aria-hidden="true" />
-          <span className="text-sm font-bold text-ink">{t("assistant.name")}</span>
-          <span className="text-xs text-muted">/</span>
-          <span className="text-xs text-muted">{t("assistant.role")}</span>
-          <span className="size-2 rounded-full bg-clear inline-block ml-0.5" aria-label="Online" />
-        </div>
-      </div>
-
-      {showSlots && activeSlots && <SlotChips slots={activeSlots} />}
+    <AssistantShell timeStr={timeStr}>
+      {showSlots && activeSlots && (
+        <Enter>
+          <SlotChips slots={activeSlots} />
+        </Enter>
+      )}
 
       {message.parts.filter(isNoticePart).map((p, pIdx) => (
-        <p key={pIdx} className="text-xs text-muted">{t(p.data.key, p.data.params)}</p>
+        <Enter key={pIdx}>
+          <p className="text-xs text-muted">{t(p.data.key, p.data.params)}</p>
+        </Enter>
       ))}
 
-      {lastStatus && <ThinkingCard status={lastStatus} checklist={checklist} />}
+      {lastStatus && (
+        <Enter>
+          <ThinkingCard status={lastStatus} checklist={checklist} />
+        </Enter>
+      )}
 
       {message.parts.filter(isTextPart).map((p, pIdx) => (
-        <p key={pIdx} className="text-sm text-ink whitespace-pre-wrap">{p.text}</p>
+        <Enter key={pIdx}>
+          <p className="text-sm text-ink whitespace-pre-wrap">{p.text}</p>
+        </Enter>
       ))}
 
       {msgProposal?.status === "not_found" && (
-        <div className="space-y-2 rounded-2xl border border-hairline bg-canvas p-4 text-ink">
-          <h3 className="text-sm font-bold">{t("notFound.title")}</h3>
-          <p className="text-xs text-muted">
-            {t("notFound.body", {
-              from: activeSlots?.from?.code ?? "",
-              to: activeSlots?.to?.code ?? "",
-              classLabel: activeSlots?.classCode ? t(`class.${activeSlots.classCode}`) : "",
-            })}
-          </p>
-          {msgProposal.suggestions && msgProposal.suggestions.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {msgProposal.suggestions.map((sug, sIdx) => (
-                <Chip key={sIdx} type="button" onClick={() => onQuickReply?.(sug)}>{sug}</Chip>
-              ))}
-            </div>
-          )}
-        </div>
+        <Enter>
+          <div className="space-y-2 rounded-control border border-hairline bg-canvas p-4 text-ink">
+            <h3 className="text-sm font-bold">{t("notFound.title")}</h3>
+            <p className="text-xs text-muted">
+              {t("notFound.body", {
+                from: activeSlots?.from?.code ?? "",
+                to: activeSlots?.to?.code ?? "",
+                classLabel: activeSlots?.classCode ? t(`class.${activeSlots.classCode}`) : "",
+              })}
+            </p>
+            {msgProposal.suggestions && msgProposal.suggestions.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {msgProposal.suggestions.map((sug, sIdx) => (
+                  <Chip key={sIdx} type="button" onClick={() => onQuickReply?.(sug)}>{sug}</Chip>
+                ))}
+              </div>
+            )}
+          </div>
+        </Enter>
       )}
 
       {candidates.length > 0 && (
         <div className="space-y-3 pt-1">
           <p className="text-sm font-medium text-ink">{t("results.intro")}</p>
-          {candidates.map((cand) => {
-            const resolvedTrain = trains?.[cand.trainNumber] ?? allSearchTrains.find((tr) => tr.trainNumber === cand.trainNumber);
-            if (!resolvedTrain) return null;
-            const currentClass = classChoice?.[resolvedTrain.trainNumber] ?? cand.classCode;
-            return (
-              <TrainCard
-                key={cand.resultId || resolvedTrain.trainNumber}
-                train={resolvedTrain}
-                classCode={cand.classCode}
-                selectedClass={currentClass}
-                role={cand.role}
-                reasons={cand.reasons?.map((r) => r.text)}
-                warnings={cand.warnings}
-                onPickClass={(code) => onPickClass?.(resolvedTrain.trainNumber, code)}
-                onBook={() => onBook?.(resolvedTrain.trainNumber, currentClass)}
-                onBackup={() => onBackup?.(resolvedTrain.trainNumber, currentClass)}
-              />
-            );
-          })}
+          <motion.div
+            variants={CANDIDATE_STAGGER}
+            initial={reduced ? false : "hidden"}
+            animate="visible"
+            className="space-y-3"
+          >
+            {candidates.map((cand) => {
+              const resolvedTrain = trains?.[cand.trainNumber] ?? allSearchTrains.find((tr) => tr.trainNumber === cand.trainNumber);
+              if (!resolvedTrain) return null;
+              const currentClass = classChoice?.[resolvedTrain.trainNumber] ?? cand.classCode;
+              return (
+                <motion.div key={cand.resultId || resolvedTrain.trainNumber} variants={cardEnter}>
+                  <TrainCard
+                    train={resolvedTrain}
+                    classCode={cand.classCode}
+                    selectedClass={currentClass}
+                    role={cand.role}
+                    reasons={cand.reasons?.map((r) => r.text)}
+                    warnings={cand.warnings}
+                    onPickClass={(code) => onPickClass?.(resolvedTrain.trainNumber, code)}
+                    onBook={() => onBook?.(resolvedTrain.trainNumber, currentClass)}
+                    onBackup={() => onBackup?.(resolvedTrain.trainNumber, currentClass)}
+                  />
+                </motion.div>
+              );
+            })}
+          </motion.div>
 
           {remainingTrains.length > 0 && (
             <div className="space-y-3 pt-1">
-              <button
+              <Button
+                tone="secondary"
+                size="sm"
                 type="button"
                 onClick={() => setShowMore(!showMore)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-hairline bg-canvas px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-saffron"
               >
                 {showMore
                   ? t("card.showLess")
                   : remainingTrains.length === 1
                     ? t("card.showMoreOne")
                     : t("card.showMore", { count: remainingTrains.length })}
-              </button>
+              </Button>
 
-              {showMore && (
-                <div className="space-y-3 pt-1">
-                  {remainingTrains.map((train) => {
-                    const currentClass = classChoice?.[train.trainNumber] ?? train.classes[0]?.code ?? "SL";
-                    return (
-                      <TrainCard
-                        key={train.trainNumber}
-                        train={train}
-                        classCode={train.classes[0]?.code ?? "SL"}
-                        selectedClass={currentClass}
-                        role="backup"
-                        onPickClass={(code) => onPickClass?.(train.trainNumber, code)}
-                        onBook={() => onBook?.(train.trainNumber, currentClass)}
-                        onBackup={() => onBackup?.(train.trainNumber, currentClass)}
-                      />
-                    );
-                  })}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {showMore && (
+                  <motion.div
+                    variants={cardEnter}
+                    initial="hidden"
+                    animate="visible"
+                    exit="hidden"
+                    className="space-y-3 pt-1"
+                  >
+                    {remainingTrains.map((train) => {
+                      const currentClass = classChoice?.[train.trainNumber] ?? train.classes[0]?.code ?? "SL";
+                      return (
+                        <TrainCard
+                          key={train.trainNumber}
+                          train={train}
+                          classCode={train.classes[0]?.code ?? "SL"}
+                          selectedClass={currentClass}
+                          role="backup"
+                          onPickClass={(code) => onPickClass?.(train.trainNumber, code)}
+                          onBook={() => onBook?.(train.trainNumber, currentClass)}
+                          onBackup={() => onBackup?.(train.trainNumber, currentClass)}
+                        />
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>
       )}
 
       {isLastAssistant && !pending && suggestions && suggestions.length > 0 && (
-        <div className="pt-2">
+        <Enter className="pt-2">
           <QuickReplies items={suggestions} onPick={(text) => onQuickReply?.(text)} />
-        </div>
+        </Enter>
       )}
+    </AssistantShell>
+  );
+}
 
-      {timeStr && (
-        <div className="text-left text-[10px] text-muted tabular-nums pt-1">
-          {timeStr}
+interface MessageItemProps {
+  message: PlannerUIMessage;
+  isLastAssistant: boolean;
+  slots?: Slots;
+  showSlots: boolean;
+  trains?: Record<string, TrainResult>;
+  proposal?: PlanProposal | null;
+  classChoice?: Record<string, string>;
+  onPickClass?: (trainNumber: string, classCode: string) => void;
+  onBook?: (trainNumber: string, classCode: string) => void;
+  onBackup?: (trainNumber: string, classCode: string) => void;
+  onQuickReply?: (text: string) => void;
+  pending?: boolean;
+}
+
+function MessageItem({
+  message,
+  isLastAssistant,
+  slots,
+  showSlots,
+  trains,
+  proposal,
+  classChoice,
+  onPickClass,
+  onBook,
+  onBackup,
+  onQuickReply,
+  pending,
+}: MessageItemProps) {
+  const enter = useEnter(messageEnter);
+  const timeStr = formatKolkataTime(message.metadata?.at);
+
+  if (message.role === "user") {
+    return (
+      <motion.li {...enter} className="flex justify-end">
+        <div className="max-w-[85%] space-y-1 rounded-card rounded-br-control bg-rail px-4 py-3 text-chrome">
+          {message.parts.filter(isTextPart).map((p, pIdx) => (
+            <p key={pIdx} className="text-sm whitespace-pre-wrap">{p.text}</p>
+          ))}
+          {timeStr && (
+            <div className="text-right text-[10px] text-chrome-muted tabular-nums pt-0.5">
+              {timeStr}
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </motion.li>
+    );
+  }
+
+  return (
+    <motion.li {...enter} className="flex justify-start">
+      <AssistantBubble
+        message={message}
+        isLastAssistant={isLastAssistant}
+        slots={slots}
+        showSlots={showSlots}
+        trains={trains}
+        proposal={proposal}
+        classChoice={classChoice}
+        onPickClass={onPickClass}
+        onBook={onBook}
+        onBackup={onBackup}
+        onQuickReply={onQuickReply}
+        pending={pending}
+      />
+    </motion.li>
+  );
+}
+
+function PendingItem() {
+  const enter = useEnter(messageEnter);
+  return (
+    <motion.li {...enter} className="flex justify-start">
+      <AssistantShell>
+        <ThinkingCard status={{ phase: "thinking" }} pending={true} />
+      </AssistantShell>
+    </motion.li>
   );
 }
 
@@ -271,64 +426,29 @@ export function ChatThread({
 
       <ol aria-live="polite" className="space-y-4">
         {displayMessages.map((message, idx) => {
-          const timeStr = formatKolkataTime(message.metadata?.at);
-
-          if (message.role === "user") {
-            return (
-              <li key={message.id ?? idx} className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl bg-rail p-3.5 text-chrome space-y-1">
-                  {message.parts.filter(isTextPart).map((p, pIdx) => (
-                    <p key={pIdx} className="text-sm whitespace-pre-wrap">{p.text}</p>
-                  ))}
-                  {timeStr && (
-                    <div className="text-right text-[10px] text-chrome-muted tabular-nums pt-0.5">
-                      {timeStr}
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          }
-
           const showSlots = displayMessages.slice(0, idx + 1).some((m) => m.parts.some(isSlotsPart));
 
           return (
-            <li key={message.id ?? idx} className="flex justify-start">
-              <AssistantBubble
-                message={message}
-                isLastAssistant={idx === lastAssistantIdx}
-                slots={slots}
-                showSlots={showSlots}
-                trains={trains}
-                proposal={proposal}
-                classChoice={classChoice}
-                onPickClass={onPickClass}
-                onBook={onBook}
-                onBackup={onBackup}
-                onQuickReply={onQuickReply}
-                pending={pending}
-              />
-            </li>
+            <MessageItem
+              key={message.id ?? idx}
+              message={message}
+              isLastAssistant={idx === lastAssistantIdx}
+              slots={slots}
+              showSlots={showSlots}
+              trains={trains}
+              proposal={proposal}
+              classChoice={classChoice}
+              onPickClass={onPickClass}
+              onBook={onBook}
+              onBackup={onBackup}
+              onQuickReply={onQuickReply}
+              pending={pending}
+            />
           );
         })}
 
-        {showPendingPlaceholder && (
-          <li className="flex justify-start">
-            <div className="w-full max-w-full space-y-3 rounded-2xl border border-hairline bg-surface p-4 text-ink sm:max-w-[92%]">
-              <div className="flex items-center justify-between border-b border-hairline/60 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="size-4 text-saffron shrink-0" aria-hidden="true" />
-                  <span className="text-sm font-bold text-ink">{t("assistant.name")}</span>
-                  <span className="text-xs text-muted">/</span>
-                  <span className="text-xs text-muted">{t("assistant.role")}</span>
-                  <span className="size-2 rounded-full bg-clear inline-block ml-0.5" />
-                </div>
-              </div>
-              <ThinkingCard status={{ phase: "thinking" }} pending={true} />
-            </div>
-          </li>
-        )}
+        {showPendingPlaceholder && <PendingItem />}
       </ol>
     </div>
   );
-}
+}
