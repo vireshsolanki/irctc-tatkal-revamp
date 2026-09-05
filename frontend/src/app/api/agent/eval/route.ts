@@ -107,13 +107,22 @@ export async function handleEval(request: Request, deps: EvalRouteDeps = {}): Pr
         part.type === "tool-propose_plan" && part.state === "output-available",
     );
 
+  const planTrainsPart = [...toolParts]
+    .reverse()
+    .find(
+      (part): part is Extract<PlannerPart, { type: "tool-plan_trains"; state: "output-available" }> =>
+        part.type === "tool-plan_trains" && part.state === "output-available",
+    );
+
   const hasPlanTrains = toolParts.some((part) => part.type === "tool-plan_trains");
 
   const status: "found" | "needs_slot" | "not_found" | "chat" = !hasPlanTrains
     ? "chat"
-    : slotsPart && slotsPart.data.missing.length > 0
-      ? "needs_slot"
-      : (proposePlanPart?.output.status ?? "not_found");
+    : planTrainsPart?.output.status === "not_found"
+      ? "not_found"
+      : slotsPart && slotsPart.data.missing.length > 0
+        ? "needs_slot"
+        : (proposePlanPart?.output.status ?? "not_found");
 
   return Response.json({
     slots: slotsPart?.data,

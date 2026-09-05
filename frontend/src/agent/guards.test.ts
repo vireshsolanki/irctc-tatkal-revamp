@@ -121,7 +121,7 @@ describe("guards - slot gate", () => {
     expect(resultUnder.slots.passengers).toBe(1);
   });
 
-  it("never invents a station code for an unmatched query", async () => {
+  it("never invents a station code for an unmatched query, returns unknown_station", async () => {
     const request: PlanRequest = {
       from: "xyzunknownplace",
       to: "PNBE",
@@ -134,6 +134,21 @@ describe("guards - slot gate", () => {
     });
     expect(result.slots.from?.code).toBeUndefined();
     expect(result.slots.from?.confidence).toBe(0);
+    expect(result.slots.missing).not.toContain("from");
+    expect(result.action).toBe("unknown_station");
+    expect(result.unknown).toContain("from");
+  });
+
+  it("marks unmentioned station as missing and asks", async () => {
+    const request: Partial<PlanRequest> = {
+      to: "PNBE",
+      classCode: "SL",
+    };
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      language: "en",
+      userTexts: ["to PNBE"],
+    });
     expect(result.slots.missing).toContain("from");
     expect(result.action).toBe("ask");
     expect(result.questionKey).toBe("ask.from");
@@ -153,6 +168,12 @@ describe("guards - slot gate", () => {
       city: "Prayagraj",
       aliases: ["Allahabad", "Prayag"],
     };
+    const ahmedabadHit: StationHit = {
+      code: "ADI",
+      name: "Ahmedabad Junction",
+      city: "Ahmedabad",
+      aliases: ["Ahmedabad", "Ahmdabad", "અમદાવાદ"],
+    };
 
     it('user "Mumbai jaana hai" + from "Delhi" → false (missing from)', () => {
       expect(mentionedByUser("Delhi", [delhiHit], ["Mumbai jaana hai"])).toBe(false);
@@ -164,6 +185,18 @@ describe("guards - slot gate", () => {
 
     it('user "delhi-prayagraj" + to "Prayagraj" → true', () => {
       expect(mentionedByUser("Prayagraj", [prayagrajHit], ["delhi-prayagraj"])).toBe(true);
+    });
+
+    it('user "અમદાવાદથી મુંબઈ કાલે" + from "Ahmedabad" (hit aliases include "અમદાવાદ") → true', () => {
+      expect(mentionedByUser("Ahmedabad", [ahmedabadHit], ["અમદાવાદથી મુંબઈ કાલે"])).toBe(true);
+    });
+
+    it('user "Ahmdabad se Bombay" + from "Ahmedabad" → true', () => {
+      expect(mentionedByUser("Ahmedabad", [ahmedabadHit], ["Ahmdabad se Bombay"])).toBe(true);
+    });
+
+    it('user "Mumbai jaana hai" + from "Delhi" → still false', () => {
+      expect(mentionedByUser("Delhi", [delhiHit], ["Mumbai jaana hai"])).toBe(false);
     });
   });
 
@@ -247,7 +280,9 @@ describe("guards - slot gate", () => {
         userTexts: ["Xanadu to ADI"],
       });
       expect(result.slots.from?.code).toBeUndefined();
-      expect(result.slots.missing).toContain("from");
+      expect(result.slots.missing).not.toContain("from");
+      expect(result.action).toBe("unknown_station");
+      expect(result.unknown).toContain("from");
     });
   });
 });

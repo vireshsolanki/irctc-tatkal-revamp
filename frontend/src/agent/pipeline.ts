@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { LanguageModel, UIMessageStreamWriter } from "ai";
 import { z } from "zod";
-import { t } from "@/i18n";
+import { t, hasKey } from "@/i18n";
 import {
   StationHitSchema,
   type Language,
@@ -72,6 +72,28 @@ export function detectReplyScript(text: string): "latin" | "devanagari" | "gujar
   return "latin";
 }
 
+export type ReplyHint = "latin-hindi" | "latin-gujarati" | "default";
+
+export function computeReplyHint(language: Language, text: string): ReplyHint {
+  if (language === "hi" && !/[\u0900-\u097F]/.test(text)) {
+    return "latin-hindi";
+  }
+  if (language === "gu" && !/[\u0A80-\u0AFF]/.test(text)) {
+    return "latin-gujarati";
+  }
+  return "default";
+}
+
+export function tKey(language: Language, key: string, replyHint?: string): string {
+  if (replyHint && replyHint.startsWith("latin-")) {
+    const latinKey = `${key}.latin`;
+    if (hasKey(language, latinKey)) {
+      return latinKey;
+    }
+  }
+  return key;
+}
+
 const NOTE_LOCALE: Record<Language, string> = { en: "en-IN", hi: "hi-IN", gu: "gu-IN" };
 
 function formatRequestedDayLabel(requested: Slots["date"]["requested"], language: Language): string {
@@ -91,18 +113,21 @@ function formatRequestedDayLabel(requested: Slots["date"]["requested"], language
   }
 }
 
-function buildAskText(gate: GateResult, language: Language): string {
-  const question = gate.questionKey ? t(language, gate.questionKey) : "";
+function buildAskText(gate: GateResult, language: Language, replyHint?: string): string {
+  const questionKey = gate.questionKey ? tKey(language, gate.questionKey, replyHint) : "";
+  const question = questionKey ? t(language, questionKey) : "";
   if (!gate.noteKey) return question;
   const day = formatRequestedDayLabel(gate.slots.date.requested, language);
-  return `${t(language, gate.noteKey, { day })} ${question}`.trim();
+  const noteKey = tKey(language, gate.noteKey, replyHint);
+  return `${t(language, noteKey, { day })} ${question}`.trim();
 }
 
 const FALLBACK_ERROR_TEXT = "The planner hit a problem. Use Quick mode to book.";
 
-function errorText(language: Language): string {
-  const msg = t(language, "error.agent");
-  return msg === "error.agent" ? FALLBACK_ERROR_TEXT : msg;
+function errorText(language: Language, replyHint?: string): string {
+  const key = tKey(language, "error.agent", replyHint);
+  const msg = t(language, key);
+  return msg === key ? FALLBACK_ERROR_TEXT : msg;
 }
 
 async function resolveStation(query: string, apiBaseUrl: string, fetchImpl: typeof fetch): Promise<StationHit[]> {
@@ -154,6 +179,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
 
   const rawText = lastUserText(messages);
   const { text: redactedText } = redact(rawText);
+  const replyHint = computeReplyHint(language, redactedText);
 
   try {
     // 2. Train numbers allowed for narration filtering from session.context?.digest
@@ -185,10 +211,12 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       let replyText = convResult.text;
 
       if (!replyText && !convResult.failed) {
-        replyText = isGreeting ? t(language, "greeting.text") : t(language, "chat.fallback");
+        replyText = isGreeting
+          ? t(language, tKey(language, "greeting.text", replyHint))
+          : t(language, tKey(language, "chat.fallback", replyHint));
         writeTextPart(writer, `${turnId}-text`, replyText);
       } else if (convResult.failed) {
-        replyText = errorText(language);
+        replyText = errorText(language, replyHint);
         writeTextPart(writer, `${turnId}-error`, replyText);
       }
 
@@ -262,7 +290,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
         output: { status: "asking", missing: gateResult.slots.missing },
       });
 
-      const askText = buildAskText(gateResult, language);
+      const askText = buildAskText(gateResult, language, replyHint);
       writeTextPart(writer, `${turnId}-text`, askText);
 
       writer.write({
@@ -291,6 +319,50 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       return;
     }
 
+    if (gateResult.action === "unknown_station") {
+      writer.write({
+        type: "data-status",
+        id: `${turnId}-status-not-found`,
+        data: { phase: "not_found" },
+      });
+      writer.write({
+        type: "tool-output-available",
+        toolCallId,
+        output: { status: "not_found" },
+      });
+
+      const unknownSlot = gateResult.unknown?.[0] ?? "to";
+      const unknownQuery = (unknownSlot === "from" ? gateResult.slots.from?.query : gateResult.slots.to?.query) || "";
+      const unknownKey = tKey(language, "ask.unknownStation", replyHint);
+      const unknownText = t(language, unknownKey, { query: unknownQuery });
+      writeTextPart(writer, `${turnId}-text`, unknownText);
+
+      writer.write({
+        type: "data-suggestions",
+        id: `${turnId}-suggestions`,
+        data: { items: suggestionsFor("not_found", language, gateResult.slots) },
+      });
+
+      await sessionStore.updateSlots(session.id, gateResult.slots);
+      await sessionStore.appendTurn(session.id, {
+        turnId,
+        at: startedAt,
+        role: "user",
+        text: redactedText,
+        slots: gateResult.slots,
+        toolCalls: [{ name: "plan_trains", ms: Date.now() - startedAt, status: "ok" }],
+        ms: Date.now() - startedAt,
+      });
+      await sessionStore.appendTurn(session.id, {
+        turnId: `${turnId}-assistant`,
+        at: Date.now(),
+        role: "assistant",
+        text: unknownText,
+        ms: Date.now() - startedAt,
+      });
+      return;
+    }
+
     // action === "search"
     if (gateResult.noteKey) {
       const day = formatRequestedDayLabel(gateResult.slots.date.requested, language);
@@ -307,6 +379,16 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       output: { status: "searching" },
     });
 
+    const toolDate = {
+      iso: gateResult.slots.date.iso,
+      label: gateResult.slots.date.label,
+      locked: true as const,
+    };
+    const toolSlots: Slots = {
+      ...gateResult.slots,
+      date: toolDate,
+    };
+
     const trace: ToolTrace[] = [
       { name: "plan_trains", ms: Date.now() - startedAt, status: "ok" },
     ];
@@ -315,7 +397,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       now,
       sessionId: session.id,
       apiBase: apiBaseUrl,
-      slots: gateResult.slots,
+      slots: toolSlots,
       trace,
       fetchImpl,
       results,
@@ -324,7 +406,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
 
     const { proposal, trains, digest } = await runSearchChain({
       tools,
-      slots: gateResult.slots,
+      slots: toolSlots,
       stations: gateResult.stations,
       model,
       language,
@@ -334,8 +416,6 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
     });
 
     let assistantText = "";
-    const hasDevanagari = /[\u0900-\u097F]/.test(redactedText);
-    const replyHint = language === "hi" && !hasDevanagari ? "latin-hindi" : "default";
 
     if (proposal.status === "found" && proposal.candidates.length > 0) {
       const narration = await narrateProposal(
@@ -354,7 +434,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       );
       assistantText = narration.text;
     } else {
-      assistantText = t(language, "summary.notFound");
+      assistantText = t(language, tKey(language, "summary.notFound", replyHint));
       writeTextPart(writer, `${turnId}-text`, assistantText);
     }
 
@@ -390,7 +470,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
       ms: Date.now() - startedAt,
     });
   } catch {
-    writeTextPart(writer, `${turnId}-error`, errorText(language));
+    writeTextPart(writer, `${turnId}-error`, errorText(language, replyHint));
     await sessionStore.appendTurn(session.id, {
       turnId,
       at: startedAt,

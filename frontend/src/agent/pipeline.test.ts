@@ -102,16 +102,84 @@ function searchChainFetch(trains: unknown[]): typeof fetch {
     if (url.includes("/api/stations?")) {
       const q = new URL(url).searchParams.get("q")?.toLowerCase() ?? "";
       if (q.includes("ahmedabad") || q.includes("adi")) {
-        return new Response(JSON.stringify({ stations: [{ code: "ADI", name: "Ahmedabad Junction", city: "Ahmedabad" }] }), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            stations: [
+              {
+                code: "ADI",
+                name: "Ahmedabad Junction",
+                nameHi: "अहमदाबाद जंक्शन",
+                nameGu: "અમદાવાદ જંકશન",
+                city: "Ahmedabad",
+                aliases: ["Ahmedabad", "ADI", "અમદાવાદ", "अहमदाबाद"],
+              },
+            ],
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        );
       }
       if (q.includes("mumbai") || q.includes("bct")) {
-        return new Response(JSON.stringify({ stations: [{ code: "BCT", name: "Mumbai Central", city: "Mumbai" }] }), {
-          status: 200,
-          headers: { "content-type": "application/json" },
-        });
+        return new Response(
+          JSON.stringify({
+            stations: [
+              {
+                code: "BCT",
+                name: "Mumbai Central",
+                nameHi: "मुंबई सेंट्रल",
+                nameGu: "મુંબઈ સેન્ટ્રલ",
+                city: "Mumbai",
+                aliases: ["Mumbai", "BCT", "Bombay", "મુંબઈ", "मुंबई"],
+              },
+            ],
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        );
+      }
+      if (q.includes("delhi") || q.includes("ndls")) {
+        return new Response(
+          JSON.stringify({
+            stations: [
+              {
+                code: "NDLS",
+                name: "New Delhi",
+                nameHi: "नई दिल्ली",
+                nameGu: "નવી દિલ્હી",
+                city: "Delhi",
+                aliases: ["New Delhi", "NDLS", "Delhi", "Dilli", "नई दिल्ली", "નવી દિલ્હી"],
+              },
+            ],
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        );
+      }
+      if (q.includes("patna") || q.includes("pnbe")) {
+        return new Response(
+          JSON.stringify({
+            stations: [
+              {
+                code: "PNBE",
+                name: "Patna Junction",
+                nameHi: "पटना जंक्शन",
+                nameGu: "પટના જંકશન",
+                city: "Patna",
+                aliases: ["Patna", "PNBE", "पटना", "પટના"],
+              },
+            ],
+          }),
+          {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          },
+        );
       }
       return new Response(JSON.stringify({ stations: [] }), { status: 200, headers: { "content-type": "application/json" } });
     }
@@ -275,7 +343,7 @@ describe("runTurn", () => {
 
     // Text asks for 'from'
     const textPart = parts[textIdx] as Extract<PlannerPart, { type: "text" }>;
-    expect(textPart.text).toBe(t("hi", "ask.from"));
+    expect(textPart.text).toBe(t("hi", "ask.from.latin"));
 
     // Zero search tools called
     const searchToolParts = parts.filter((p) => p.type.startsWith("tool-") && p.type !== "tool-plan_trains");
@@ -375,6 +443,90 @@ describe("runTurn", () => {
 
     const noticePart = final!.parts.find(isNoticePart);
     expect(noticePart?.data.key).toBe("note.otherDay");
+  });
+
+  it("other-day date does not leak into tool parts for 'agle somvar Delhi se Patna'", async () => {
+    const model = modelReturningToolCall("plan_trains", {
+      from: "Delhi",
+      to: "Patna",
+      dateText: "agle somvar",
+    });
+    const fetchImpl = searchChainFetch([mockBackendTrain]);
+
+    const sessionStore = new MemorySessionStore();
+    const session = await sessionStore.create("hi");
+
+    const final = await runAndCollect((writer) =>
+      runTurn(
+        {
+          session,
+          messages: [userMessage("agle somvar Delhi se Patna")],
+          language: "hi",
+          now: NOW,
+          ip: "1.1.1.1",
+          deps: { model, fetchImpl, sessionStore, skipRateLimit: true },
+        },
+        writer,
+      ),
+    );
+
+    const parts = final!.parts;
+    const toolParts = parts.filter(isToolPart);
+    expect(toolParts.length).toBeGreaterThan(0);
+
+    // No tool part input or output contains the requested other-day date "2026-09-07"
+    for (const toolPart of toolParts) {
+      const serialized = JSON.stringify(toolPart);
+      expect(serialized).not.toContain("2026-09-07");
+    }
+
+    // data-slots DOES carry the requested date
+    const slotsPart = parts.find(isSlotsPart);
+    expect(slotsPart).toBeDefined();
+    expect(slotsPart!.data.date.requested).toBeDefined();
+    expect(slotsPart!.data.date.requested?.iso).toBe("2026-09-07");
+  });
+
+  it("unknown station path: emits not_found status and unknownStation text without running search tools", async () => {
+    const model = modelReturningToolCall("plan_trains", {
+      from: "New Delhi",
+      to: "हावड़ा",
+    });
+    const fetchImpl = searchChainFetch([]);
+
+    const sessionStore = new MemorySessionStore();
+    const session = await sessionStore.create("hi");
+
+    const final = await runAndCollect((writer) =>
+      runTurn(
+        {
+          session,
+          messages: [userMessage("नई दिल्ली से हावड़ा कल थ्री एसी में टिकट चाहिए")],
+          language: "hi",
+          now: NOW,
+          ip: "1.1.1.1",
+          deps: { model, fetchImpl, sessionStore, skipRateLimit: true },
+        },
+        writer,
+      ),
+    );
+
+    const parts = final!.parts;
+    const statusPart = parts.find((p) => p.type === "data-status" && (p as { data: { phase: string } }).data.phase === "not_found");
+    expect(statusPart).toBeDefined();
+
+    const planTrainsPart = parts.find((p) => p.type === "tool-plan_trains") as Extract<PlannerPart, { type: "tool-plan_trains"; state: "output-available" }>;
+    expect(planTrainsPart.output.status).toBe("not_found");
+
+    const searchTools = parts.filter((p) => p.type.startsWith("tool-") && p.type !== "tool-plan_trains");
+    expect(searchTools).toHaveLength(0);
+
+    const slotsPart = parts.find(isSlotsPart);
+    expect(slotsPart?.data.missing).toEqual([]);
+    expect(slotsPart?.data.to?.query).toBe("हावड़ा");
+
+    const textPart = parts.find(isTextPart);
+    expect(textPart?.text).toContain("हावड़ा");
   });
 
   it("rejects with a typed RateLimited error (and never writes) once the session bucket is exhausted", async () => {

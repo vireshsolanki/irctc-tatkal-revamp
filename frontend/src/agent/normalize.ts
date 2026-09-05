@@ -12,10 +12,10 @@ const CLASS_MATCHERS: ClassMatcher[] = [
   { pattern: /(?:^|[^\p{L}\p{N}])(chair\s+car|चेयर\s*कार|ચેર\s*કાર)(?=[^\p{L}\p{N}]|$)/iu, code: "CC" },
   { pattern: /(?:^|[^\p{L}\p{N}])(chair|cc)(?=[^\p{L}\p{N}]|$)/iu, code: "CC" },
 
-  // 3A: "3 tier ac"/"3ac"/"third ac"/"ac 3"/"3a"/"थ्री एसी"/"तीसरा एसी"/"ત્રીજું એસી"/"3 tier"
+  // 3A: "3 tier ac"/"3ac"/"third ac"/"thri ac"/"ac 3"/"3a"/"थ्री एसी"/"तीसरा एसी"/"ત્રીજું એસી"/"3 tier"
   {
     pattern:
-      /(?:^|[^\p{L}\p{N}])(3\s*tier\s*ac|third\s*ac|ac\s*3|3\s*tier|थ्री\s*एसी|तीसरा\s*एसी|ત્રીજું\s*એસી)(?=[^\p{L}\p{N}]|$)/iu,
+      /(?:^|[^\p{L}\p{N}])(3\s*tier\s*ac|third\s*ac|thri\s*ac|ac\s*3|3\s*tier|थ्री\s*एसी|तीसरा\s*एसी|ત્રીજું\s*એસી)(?=[^\p{L}\p{N}]|$)/iu,
     code: "3A",
   },
   { pattern: /(?:^|[^\p{L}\p{N}])(3ac|3a)(?=[^\p{L}\p{N}]|$)/iu, code: "3A" },

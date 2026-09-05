@@ -11,13 +11,15 @@ import type {
 import { SlotsSchema } from "./schemas";
 import { journeyDate, journeyLabel } from "./journey-date";
 import { resolveMentionedDate } from "./dates";
+import { extractClassFromText } from "./normalize";
 
 export interface GateResult {
   slots: Slots;
-  action: "ask" | "search";
+  action: "ask" | "search" | "unknown_station";
   questionKey?: "ask.from" | "ask.to";
   noteKey?: "note.otherDay";
   stations: { from?: StationHit; to?: StationHit };
+  unknown?: RequiredSlot[];
 }
 
 export interface GateDependencies {
@@ -83,6 +85,25 @@ function matchesUnicodeBoundary(text: string, token: string): boolean {
   return pattern.test(text);
 }
 
+export function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > 2) return Math.abs(m - n);
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      if (a[i - 1] === b[j - 1]) {
+        dp[i][j] = dp[i - 1][j - 1];
+      } else {
+        dp[i][j] = 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
 export function mentionedByUser(query: string, hits: StationHit[], userTexts: string[]): boolean {
   if (!userTexts || userTexts.length === 0) return false;
   const joinedText = userTexts
@@ -118,7 +139,7 @@ export function mentionedByUser(query: string, hits: StationHit[], userTexts: st
     }
   }
 
-  // Condition A: candidate of length >= 3 matches with Unicode word-boundary regex
+  // Condition A: candidate of length >= 3
   const candidates = new Set<string>();
   if (normQuery) candidates.add(normQuery);
   for (const hit of hits) {
@@ -134,9 +155,36 @@ export function mentionedByUser(query: string, hits: StationHit[], userTexts: st
     }
   }
 
+  const userLatinWords = (joinedText.match(/[a-z]+/gi) ?? []).filter((w) => w.length >= 5);
+
   for (const candidate of candidates) {
-    if (candidate.length >= 3 && matchesUnicodeBoundary(joinedText, candidate)) {
-      return true;
+    if (candidate.length < 3) continue;
+
+    const isNonLatin = /[^\p{Script=Latin}\p{N}\s]/u.test(candidate);
+
+    if (isNonLatin) {
+      // (a) Indic postpositions attach to the word ("અમદાવાદથી", "દિલ્હીથી", "મુંબઈમાં", "दिल्लीसे")
+      // Match on prefix: candidate may be followed by any letters (drop trailing boundary), keep leading boundary
+      const prefixPattern = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(candidate)}`, "iu");
+      if (prefixPattern.test(joinedText)) {
+        return true;
+      }
+    } else {
+      // Latin candidate: exact Unicode boundary
+      if (matchesUnicodeBoundary(joinedText, candidate)) {
+        return true;
+      }
+
+      // (b) Latin misspellings ("Ahmdabad", "Banglore", etc.)
+      // For Latin candidates of length >= 5, also accept a user token within Levenshtein distance <= 2
+      const candidateTokens = candidate.split(/\s+/).filter((t) => t.length >= 5 && /^[a-z]+$/i.test(t));
+      for (const candToken of candidateTokens) {
+        for (const userWord of userLatinWords) {
+          if (levenshteinDistance(candToken, userWord) <= 2) {
+            return true;
+          }
+        }
+      }
     }
   }
 
@@ -302,10 +350,11 @@ export async function applyGate(
   let winningToHit: StationHit | undefined = toRes.hit;
 
   // Mention check for station slots that came from THIS request (not carried over from previous)
+  let fromMentioned = fromRes.fromPrevious;
   if (!fromRes.fromPrevious) {
     const fromQuery = request.from ?? "";
-    const isMentioned = fromQuery.trim() !== "" && mentionedByUser(fromQuery, fromRes.hits, deps.userTexts);
-    if (!isMentioned) {
+    fromMentioned = fromQuery.trim() !== "" && mentionedByUser(fromQuery, fromRes.hits, deps.userTexts);
+    if (!fromMentioned) {
       fromSlot = {
         query: fromQuery,
         code: undefined,
@@ -316,10 +365,11 @@ export async function applyGate(
     }
   }
 
+  let toMentioned = toRes.fromPrevious;
   if (!toRes.fromPrevious) {
     const toQuery = request.to ?? "";
-    const isMentioned = toQuery.trim() !== "" && mentionedByUser(toQuery, toRes.hits, deps.userTexts);
-    if (!isMentioned) {
+    toMentioned = toQuery.trim() !== "" && mentionedByUser(toQuery, toRes.hits, deps.userTexts);
+    if (!toMentioned) {
       toSlot = {
         query: toQuery,
         code: undefined,
@@ -331,7 +381,12 @@ export async function applyGate(
   }
 
   // 3. Class code (optional)
-  const classCode: ClassCode | undefined = request.classCode ?? previous?.classCode;
+  let classCode: ClassCode | undefined = request.classCode ?? previous?.classCode;
+  if (!classCode && deps.userTexts && deps.userTexts.length > 0) {
+    const lastText = deps.userTexts[deps.userTexts.length - 1];
+    const extracted = extractClassFromText(lastText);
+    if (extracted) classCode = extracted;
+  }
 
   // 4. Passengers (default 1, clamp 1-4)
   const rawPax = request.passengers ?? previous?.passengers ?? 1;
@@ -358,18 +413,30 @@ export async function applyGate(
 
   // 7. Check required slots: only "from" and "to"
   const missing: RequiredSlot[] = [];
+  const unknown: RequiredSlot[] = [];
+
   if (!fromSlot || !fromSlot.code) {
-    missing.push("from");
+    if (fromMentioned && Boolean(fromSlot?.query.trim())) {
+      unknown.push("from");
+    } else {
+      missing.push("from");
+    }
   }
   if (!toSlot || !toSlot.code) {
-    missing.push("to");
+    if (toMentioned && Boolean(toSlot?.query.trim())) {
+      unknown.push("to");
+    } else {
+      missing.push("to");
+    }
   }
 
   // 8. Determine action
-  let action: "ask" | "search";
+  let action: "ask" | "search" | "unknown_station";
   let questionKey: "ask.from" | "ask.to" | undefined;
 
-  if (missing.length > 0) {
+  if (unknown.length > 0) {
+    action = "unknown_station";
+  } else if (missing.length > 0) {
     action = "ask";
     questionKey = missing[0] === "from" ? "ask.from" : "ask.to";
   } else {
@@ -403,5 +470,6 @@ export async function applyGate(
       from: winningFromHit,
       to: winningToHit,
     },
+    ...(unknown.length > 0 ? { unknown } : {}),
   };
 }

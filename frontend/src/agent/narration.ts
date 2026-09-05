@@ -21,7 +21,7 @@ export interface NarrateProposalInput {
   confirmations?: Map<string, ConfirmationRecord>;
   language: Language;
   now: number;
-  replyHint?: "latin-hindi" | "default";
+  replyHint?: "latin-hindi" | "latin-gujarati" | "default";
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   apiKey?: string;
@@ -163,11 +163,16 @@ function buildTemplatedSummary(
   digest: ResultDigest,
   trains: TrainResult[],
   language: Language,
-  replyHint?: "latin-hindi" | "default",
+  replyHint?: "latin-hindi" | "latin-gujarati" | "default",
 ): string {
   const isLatinHindi = language === "hi" && replyHint === "latin-hindi";
+  const isLatinGujarati = language === "gu" && replyHint === "latin-gujarati";
+  const isLatin = isLatinHindi || isLatinGujarati;
 
   if (proposal.status !== "found" || proposal.candidates.length === 0) {
+    if (isLatinGujarati) {
+      return "Aavtikal mate koi train mali nathi. Najiknu station, bijo class ke Quick mode ajmavo.";
+    }
     return isLatinHindi ? "Koyi train nahi mili." : t(language, "summary.notFound");
   }
 
@@ -199,8 +204,8 @@ function buildTemplatedSummary(
     const minutes = primaryDigest?.avgDelayMin ?? train?.reliability?.avgDelayMin ?? 0;
     const pct = primaryDigest?.onTimePct ?? train?.reliability?.onTimePct ?? 0;
 
-    const foundKey = isLatinHindi ? "summary.foundDelayLatin" : "summary.foundDelay";
-    const foundDelayText = t(isLatinHindi ? "hi" : language, foundKey, {
+    const foundKey = isLatin ? "summary.foundDelayLatin" : "summary.foundDelay";
+    const foundDelayText = t(isLatinHindi ? "hi" : (isLatinGujarati ? "gu" : language), foundKey, {
       primaryName,
       number: primaryNumber,
       minutes,
@@ -210,9 +215,9 @@ function buildTemplatedSummary(
 
     let backupDelayText: string | undefined;
     if (backupNumber && backupName) {
-      const backupKey = isLatinHindi ? "summary.backupDelayLatin" : "summary.backupDelay";
+      const backupKey = isLatin ? "summary.backupDelayLatin" : "summary.backupDelay";
       const backupMinutes = backupDigest?.avgDelayMin ?? backupTrain?.reliability?.avgDelayMin ?? 0;
-      backupDelayText = t(isLatinHindi ? "hi" : language, backupKey, {
+      backupDelayText = t(isLatinHindi ? "hi" : (isLatinGujarati ? "gu" : language), backupKey, {
         backupName,
         backupNumber,
         backupMinutes,
@@ -225,8 +230,8 @@ function buildTemplatedSummary(
     }
 
     if (hasUnmetDelay) {
-      const unmetPrefix = isLatinHindi
-        ? t("hi", "summary.constraintUnmetLatin")
+      const unmetPrefix = isLatin
+        ? t(isLatinHindi ? "hi" : (isLatinGujarati ? "gu" : language), "summary.constraintUnmetLatin")
         : t(language, "summary.constraintUnmet");
       text = `${unmetPrefix} ${text}`;
     }
@@ -237,13 +242,17 @@ function buildTemplatedSummary(
   // Case 2: without a delay constraint, keep today's fallback but append primary delay/on-time sentence when figures exist
   const hasFigures = primaryDigest?.avgDelayMin != null && primaryDigest?.onTimePct != null;
 
-  if (isLatinHindi) {
-    let text = `Kal ke liye Tatkal vikalp: ${primaryName} (${primaryNumber}) sabse behtar vikalp hai.`;
+  if (isLatin) {
+    let text = isLatinGujarati
+      ? `Aavtikal mate Tatkal vikalp: ${primaryName} (${primaryNumber}) shreshth vikalp chhe.`
+      : `Kal ke liye Tatkal vikalp: ${primaryName} (${primaryNumber}) sabse behtar vikalp hai.`;
     if (proposal.constraintUnmet && proposal.constraintUnmet.length > 0) {
-      text += " Koyi train limit ke andar nahi mili, yeh sabse paas hain.";
+      text += isLatinGujarati
+        ? " Koi train limit ni andar nathi mali, aa sauthi najik chhe."
+        : " Koyi train limit ke andar nahi mili, yeh sabse paas hain.";
     }
     if (hasFigures) {
-      text += ` ${t("hi", "summary.primaryDelayLatin", {
+      text += ` ${t(isLatinHindi ? "hi" : "gu", "summary.primaryDelayLatin", {
         primaryName,
         number: primaryNumber,
         minutes: primaryDigest.avgDelayMin!,
@@ -309,6 +318,8 @@ export async function narrateProposal(
   let languageInstruction = LANGUAGE_LABEL[language];
   if (language === "hi" && input.replyHint === "latin-hindi") {
     languageInstruction = "Hindi written in Latin letters";
+  } else if (language === "gu" && input.replyHint === "latin-gujarati") {
+    languageInstruction = "Gujarati written in Latin letters";
   }
 
   let systemPrompt = `You are Platform 10 AI. Given a JSON digest of trains already chosen by the planner, write 2–3 short sentences in ${languageInstruction}: one friendly opener like 'Here are the best Tatkal options for tomorrow', one sentence on why the top match fits (use its avg delay / on-time / availability figures from the digest; if the traveller set a delay limit, say the train is within it), optionally one on the backup. Mention only trains in the digest. Latin digits. No lists, no markup.`;

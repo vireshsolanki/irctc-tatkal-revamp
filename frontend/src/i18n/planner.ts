@@ -110,6 +110,7 @@ export const planner: AreaDictionaries = {
     "summary.primaryDelay": "{primaryName} ({number}) usually runs {minutes} min late ({pct}% on time).",
     "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).",
     "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.",
+    "ask.unknownStation": "I couldn't find a station called {query} in this demo. Try a nearby major station.",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -216,6 +217,17 @@ export const planner: AreaDictionaries = {
     "summary.primaryDelay": "{primaryName} ({number}) आमतौर पर {minutes} मिनट लेट चलती है ({pct}% समय पर)।", // review
     "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).", // review
     "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.", // review
+    "ask.from.latin": "Kahan se chalna hai?", // review
+    "ask.to.latin": "Kahan jana hai?", // review
+    "note.otherDay.latin":
+      "Tatkal yatra se sirf ek din pehle khulta hai, isliye hum kal ki trainein hi dikha sakte hain. {day} ke liye Quick mode mein general booking dekhein.", // review
+    "summary.notFound.latin": "Kal ke liye koi train nahi mili. Paas ka station, doosri class, ya Quick mode aazmaayein.", // review
+    "summary.found.latin": "{count} trainein mili. {primary} ({number}) sabse acchha vikalp hai.", // review
+    "chat.fallback.latin": "Bataiye kal kahan jana hai, main trainein dhoondhta hoon.", // review
+    "greeting.text.latin":
+      "Namaste! 👋 Main Platform 10 AI hoon, aapka tatkal train-planning sahayak. Mujhe batayein ki aap kal kahan ja rahe hain aur main sabse acchha train dhoondhunga.", // review
+    "ask.unknownStation": "मुझे इस डेमो में {query} नाम का स्टेशन नहीं मिला। पास का कोई बड़ा स्टेशन आज़माएँ।", // review
+    "ask.unknownStation.latin": "Mujhe is demo mein {query} naam ka station nahi mila. Paas ka koi bada station aazmaayein.", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -322,5 +334,16 @@ export const planner: AreaDictionaries = {
     "summary.primaryDelay": "{primaryName} ({number}) સામાન્ય રીતે {minutes} મિનિટ મોડી ચાલે છે ({pct}% સમયસર).", // review
     "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).", // review
     "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.", // review
+    "ask.from.latin": "Kyanthi nikalvu chhe?", // review
+    "ask.to.latin": "Kyan javu chhe?", // review
+    "note.otherDay.latin":
+      "Tatkal musafari na ek divas pahela ja khule chhe, etle ame aavtikal ni traino ja batavi shakie chhiye. {day} mate Quick mode ma general booking juo.", // review
+    "summary.notFound.latin": "Aavtikal mate koi train mali nathi. Najiknu station, bijo class ke Quick mode ajmavo.", // review
+    "summary.found.latin": "{count} train mali. {primary} ({number}) shreshth vikalp chhe.", // review
+    "chat.fallback.latin": "Janavo kale kyan javu chhe, hu train sodhi aapish.", // review
+    "greeting.text.latin":
+      "Namaste! 👋 Hu Platform 10 AI chhu, tamaro tatkal train planning sahayak. Mane kaho ke tame aavtikale kyan javana chho ane hu shreshth traino sodhi aapish.", // review
+    "ask.unknownStation": "મને આ ડેમોમાં {query} નામનું સ્ટેશન મળ્યું નહીં. નજીકનું કોઈ મોટું સ્ટેશન અજમાવો.", // review
+    "ask.unknownStation.latin": "Mane aa demo ma {query} naam nu station malyu nahi. Najiknu koi motu station ajmavo.", // review
   },
 };
