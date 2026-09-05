@@ -2,11 +2,23 @@
 
 import { CheckCircle2, FlaskConical, type LucideIcon } from "lucide-react";
 import { useT } from "@/i18n/use-t";
+import { Reveal } from "@/components/motion/Reveal";
+import { Section } from "./Section";
+import { SectionHeader } from "./SectionHeader";
 
-const real = ["Ten real trains with real Tatkal quotas.", "The booking engine, wallet, and PNR issuance.", "The 10:00 window synchronization."];
-const simulated = ["Delay and on-time figures are synthetic estimates.", "Confirmation odds are model predictions.", "Demand counts are synthetic benchmarks.", "No direct connection to IRCTC servers."];
-
-function Disclosure({ title, Icon, items, accent }: { title: string; Icon: LucideIcon; items: string[]; accent: "navy" | "saffron" }) {
+function Disclosure({
+  kicker,
+  title,
+  Icon,
+  items,
+  accent,
+}: {
+  kicker: string;
+  title: string;
+  Icon: LucideIcon;
+  items: string[];
+  accent: "navy" | "saffron";
+}) {
   const iconSurface = accent === "navy" ? "bg-rail text-chrome" : "bg-saffron-soft text-ink";
   const marker = accent === "navy" ? "bg-rail" : "bg-saffron";
 
@@ -17,7 +29,7 @@ function Disclosure({ title, Icon, items, accent }: { title: string; Icon: Lucid
           <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <div>
-          <p className="text-sm font-medium text-muted">What we can say plainly</p>
+          <p className="text-sm font-medium text-muted">{kicker}</p>
           <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">{title}</h3>
         </div>
       </div>
@@ -25,7 +37,7 @@ function Disclosure({ title, Icon, items, accent }: { title: string; Icon: Lucid
         {items.map((item) => (
           <li key={item} className="flex gap-3">
             <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${marker}`} aria-hidden="true" />
-            {item}
+            <span>{item}</span>
           </li>
         ))}
       </ul>
@@ -36,17 +48,45 @@ function Disclosure({ title, Icon, items, accent }: { title: string; Icon: Lucid
 export function HonestyBlock() {
   const t = useT();
 
+  const realItems = [
+    t("landing.honesty.real.1"),
+    t("landing.honesty.real.2"),
+    t("landing.honesty.real.3"),
+  ];
+
+  const simulatedItems = [
+    t("landing.honesty.simulated.1"),
+    t("landing.honesty.simulated.2"),
+    t("landing.honesty.simulated.3"),
+    t("landing.honesty.simulated.4"),
+  ];
+
   return (
-    <section id="honesty" aria-label="System honesty" className="my-24 scroll-mt-12">
-      <div className="max-w-2xl">
-        <span className="block h-px w-12 bg-saffron" aria-hidden="true" />
-        <p className="mt-4 text-sm font-medium text-muted">Straightforward by design</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t("landing.honesty.title")}</h2>
-      </div>
-      <div className="mt-8 overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-surface sm:grid sm:grid-cols-2 sm:divide-x sm:divide-hairline">
-        <Disclosure title="Real" Icon={CheckCircle2} items={real} accent="navy" />
-        <Disclosure title="Simulated" Icon={FlaskConical} items={simulated} accent="saffron" />
-      </div>
-    </section>
+    <Section id="honesty" ariaLabel={t("landing.honesty.title")}>
+      <SectionHeader
+        eyebrow={t("landing.honesty.eyebrow")}
+        title={t("landing.honesty.title")}
+      />
+      <Reveal className="mt-8">
+        <div className="overflow-hidden rounded-card border border-hairline bg-surface shadow-level-1 sm:grid sm:grid-cols-2 sm:divide-x sm:divide-hairline">
+          <Disclosure
+            kicker={t("landing.honesty.kicker")}
+            title={t("landing.honesty.real")}
+            Icon={CheckCircle2}
+            items={realItems}
+            accent="navy"
+          />
+          <Disclosure
+            kicker={t("landing.honesty.kicker")}
+            title={t("landing.honesty.simulated")}
+            Icon={FlaskConical}
+            items={simulatedItems}
+            accent="saffron"
+          />
+        </div>
+      </Reveal>
+    </Section>
   );
 }
+
+export default HonestyBlock;

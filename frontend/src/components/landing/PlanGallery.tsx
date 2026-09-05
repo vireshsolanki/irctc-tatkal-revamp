@@ -1,70 +1,129 @@
-import { ArrowUpRight, TrainFront } from "lucide-react";
+"use client";
+
+import { ArrowUpRight } from "lucide-react";
 import { plannerTrains } from "@/fixtures/agent";
+import { useT } from "@/i18n/use-t";
+import { t as serverT } from "@/i18n";
+import type { Language } from "@/lib/language";
+import { Reveal } from "@/components/motion/Reveal";
+import { Section } from "./Section";
+import { SectionHeader } from "./SectionHeader";
+import { DemandStat } from "./DemandStat";
 
 interface PlanCard {
   number: string;
   title: string;
   classCode: string;
-  voice?: string;
-  span: string;
+  voiceLanguage?: string;
 }
 
 const cards: PlanCard[] = [
-  { number: "12902", title: "Gujarat Mail", classCode: "3A", span: "lg:col-span-7" },
-  { number: "12010", title: "Shatabdi Express", classCode: "CC", span: "lg:col-span-5" },
-  { number: "12310", title: "Patna Rajdhani", classCode: "3A", voice: "Planned by voice · हिन्दी", span: "lg:col-span-5" },
-  { number: "12658", title: "Chennai Mail", classCode: "SL", span: "lg:col-span-7" },
+  { number: "12902", title: "Gujarat Mail", classCode: "3A" },
+  { number: "12010", title: "Shatabdi Express", classCode: "CC" },
+  { number: "12310", title: "Patna Rajdhani", classCode: "3A", voiceLanguage: "हिन्दी" },
+  { number: "12658", title: "Chennai Mail", classCode: "SL" },
 ];
 
-export function PlanGallery() {
+function parseMinutes(timeStr: string): number {
+  const [hours, minutes] = timeStr.split(":").map(Number);
+  return (hours || 0) * 60 + (minutes || 0);
+}
+
+export function PlanGallery({ lang }: { lang?: Language } = {}) {
+  const clientT = useT();
+  const t = lang
+    ? (key: string, params?: Record<string, string | number>) => serverT(lang, key, params)
+    : clientT;
+
   return (
-    <section aria-label="Example plans" className="my-24 scroll-mt-12">
-      <div className="grid gap-6 border-b border-hairline pb-8 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-7">
-          <span className="block h-px w-12 bg-saffron" aria-hidden="true" />
-          <p className="mt-4 text-sm font-medium text-muted">Illustrative journeys</p>
-          <h2 className="mt-2 max-w-xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Plans, before the rush</h2>
-        </div>
-        <p className="max-w-sm text-sm leading-relaxed text-muted lg:col-span-4 lg:col-start-9">
-          Routes and classes come from the planner fixture; availability is not implied here.
-        </p>
-      </div>
+    <Section ariaLabel={t("landing.gallery.title")}>
+      <SectionHeader
+        eyebrow={t("landing.gallery.eyebrow")}
+        title={t("landing.gallery.title")}
+        lead={t("landing.gallery.lead")}
+        aside={<DemandStat />}
+      />
 
-      <div className="mt-8 overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-surface">
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {cards.map((card, index) => {
-            const train = plannerTrains[card.number];
-            const classCode = train?.classes.find((entry) => entry.code === card.classCode)?.code ?? card.classCode;
-            const isLeadingPlan = index === 0;
+      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto -mx-5 px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
+        {cards.map((card, index) => {
+          const train = plannerTrains[card.number];
+          const departure = train?.departure ?? "--:--";
+          const arrival = train?.arrival ?? "--:--";
+          const durationMin = train?.durationMin ?? 0;
+          const fromCode = train?.fromCode ?? "";
+          const toCode = train?.toCode ?? "";
+          const durationLabel = `${Math.floor(durationMin / 60)}h ${durationMin % 60}m`;
+          const isNextDay = parseMinutes(departure) + durationMin >= 1440;
+          const classCode =
+            train?.classes.find((entry) => entry.code === card.classCode)?.code ?? card.classCode;
 
-            return (
-              <article
-                key={card.number}
-                className={`relative min-h-52 p-6 sm:p-8 ${card.span} ${index === 1 ? "border-t border-hairline lg:border-t-0" : index > 1 ? "border-t border-hairline" : ""} ${index % 2 === 1 ? "bg-canvas" : ""} ${isLeadingPlan ? "lg:border-r lg:border-hairline" : ""} ${index === 2 ? "lg:border-r lg:border-hairline" : ""}`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex min-w-0 items-start gap-4">
-                    <span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-rail text-chrome">
-                      <TrainFront className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          return (
+            <Reveal
+              key={card.number}
+              delay={index * 0.06}
+              className="h-full w-[82vw] shrink-0 snap-center sm:w-auto"
+            >
+              <article className="group flex h-full flex-col rounded-card border border-hairline bg-surface p-6 shadow-level-1 transition-[transform,box-shadow] duration-200 ease-out-quint hover:-translate-y-0.5 hover:shadow-level-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs tabular-nums text-muted">
+                    {train?.trainNumber ?? card.number}
+                  </span>
+                  <ArrowUpRight
+                    className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <h3 className="mt-1 text-lg font-semibold tracking-tight text-ink">
+                  {card.title}
+                </h3>
+
+                <div className="mt-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
+                      {departure}
                     </span>
-                    <div>
-                      <p className="text-sm font-medium tabular-nums text-muted">{train?.trainNumber ?? card.number}</p>
-                      <h3 className="mt-2 text-xl font-semibold tracking-tight text-ink">{card.title}</h3>
+                    <div className="flex flex-1 flex-col items-center px-2">
+                      <span className="pb-1 text-xs text-muted">{durationLabel}</span>
+                      <span className="h-px w-full bg-hairline" />
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
+                        {arrival}
+                      </span>
+                      {isNextDay ? (
+                        <span className="text-xs font-semibold text-saffron">
+                          {t("landing.gallery.nextDay")}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
-                  <ArrowUpRight className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
+                  <div className="mt-1 flex items-center justify-between text-xs text-muted">
+                    <span>{fromCode}</span>
+                    <span>{toCode}</span>
+                  </div>
                 </div>
-                <p className="mt-8 text-base font-medium text-ink">{train ? `${train.from} → ${train.to}` : "Route unavailable"}</p>
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hairline pt-4 text-sm">
-                  <span className="font-medium text-ink">Class {classCode}</span>
-                  {card.voice ? <span className="text-muted">{card.voice}</span> : null}
-                  <span className="text-muted">Illustrative plan</span>
+
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-hairline pt-4 text-xs">
+                  <span className="rounded-full bg-canvas px-2.5 py-1 font-medium text-ink">
+                    {t("landing.gallery.class", { code: classCode })}
+                  </span>
+                  {card.voiceLanguage ? (
+                    <span className="rounded-full bg-canvas px-2.5 py-1 font-medium text-ink">
+                      {t("landing.gallery.voice", { language: card.voiceLanguage })}
+                    </span>
+                  ) : null}
+                  <span className="text-muted">{t("landing.gallery.illustrative")}</span>
                 </div>
               </article>
-            );
-          })}
-        </div>
+            </Reveal>
+          );
+        })}
       </div>
-    </section>
+
+      <p className="mt-4 text-xs text-muted">{t("landing.gallery.note")}</p>
+    </Section>
   );
 }
+
+export default PlanGallery;
