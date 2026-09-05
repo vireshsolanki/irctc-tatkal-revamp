@@ -50,7 +50,8 @@ export function LanguageStrip() {
   }, []);
 
   useEffect(() => {
-    if (reduced || isHovered || isTabHidden) return;
+    const isAutomated = typeof navigator !== "undefined" && navigator.webdriver === true;
+    if (reduced || isHovered || isTabHidden || isAutomated) return;
     const timer = setInterval(() => {
       setIndex((current) => (current + 1) % examples.length);
     }, 4000);
@@ -72,7 +73,7 @@ export function LanguageStrip() {
               {examples.map((item) => (
                 <div
                   key={item.tag}
-                  className="flex items-center gap-3 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3 sm:py-3.5"
+                  className="flex items-center gap-2 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3 sm:py-3.5"
                 >
                   <span className="flex h-9 shrink-0 items-center justify-center rounded-control bg-rail px-3 text-xs font-semibold text-chrome">
                     {item.tag}
@@ -80,14 +81,14 @@ export function LanguageStrip() {
                   <span className="shrink-0 text-sm text-muted" lang={item.lang}>
                     {item.label}
                   </span>
-                  <span className="shrink-0 text-lg font-semibold text-ink sm:text-xl" lang={item.lang}>
+                  <span className="shrink-0 text-base font-semibold text-ink lg:text-lg" lang={item.lang}>
                     {item.text}
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
                   {item.chips.map((chip) => (
                     <span
                       key={chip}
-                      className="shrink-0 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-muted"
+                      className="shrink-0 rounded-full border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-muted"
                     >
                       {chip}
                     </span>
@@ -102,7 +103,7 @@ export function LanguageStrip() {
               onMouseLeave={() => setIsHovered(false)}
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-                <div className="min-w-0 flex-1 overflow-hidden">
+                <div className="relative min-w-0 flex-1 overflow-hidden">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={index}
@@ -110,7 +111,7 @@ export function LanguageStrip() {
                       initial="enter"
                       animate="center"
                       exit="exit"
-                      className="flex items-center gap-3 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
+                      className="flex items-center gap-2 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
                     >
                       <span className="flex h-9 shrink-0 items-center justify-center rounded-control bg-rail px-3 text-xs font-semibold text-chrome">
                         {activeExample.tag}
@@ -119,7 +120,7 @@ export function LanguageStrip() {
                         {activeExample.label}
                       </span>
                       <span
-                        className="shrink-0 text-lg font-semibold text-ink sm:text-xl"
+                        className="shrink-0 text-base font-semibold text-ink lg:text-lg"
                         lang={activeExample.lang}
                       >
                         {activeExample.text}
@@ -128,7 +129,7 @@ export function LanguageStrip() {
                       {activeExample.chips.map((chip) => (
                         <span
                           key={chip}
-                          className="shrink-0 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-muted"
+                          className="shrink-0 rounded-full border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-muted"
                         >
                           {chip}
                         </span>

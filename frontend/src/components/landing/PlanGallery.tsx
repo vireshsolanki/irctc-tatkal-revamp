@@ -76,20 +76,23 @@ export function PlanGallery() {
 
                 <div className="mt-6">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
+                    <span className="font-mono text-xl font-semibold tabular-nums text-ink">
                       {departure}
                     </span>
-                    <div className="flex flex-1 flex-col items-center px-2">
-                      <span className="pb-1 text-xs text-muted">{durationLabel}</span>
+                    <div className="flex flex-1 flex-col items-center px-1.5">
+                      <span className="pb-1 whitespace-nowrap text-[11px] text-muted">{durationLabel}</span>
                       <span className="h-px w-full bg-hairline" />
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="font-mono text-2xl font-semibold tabular-nums text-ink">
+                      <span className="font-mono text-xl font-semibold tabular-nums text-ink">
                         {arrival}
                       </span>
                       {isNextDay ? (
-                        <span className="text-xs font-semibold text-saffron">
-                          {t("landing.gallery.nextDay")}
+                        <span
+                          className="whitespace-nowrap text-[10px] font-semibold text-saffron"
+                          aria-label={t("landing.gallery.nextDay")}
+                        >
+                          +1
                         </span>
                       ) : null}
                     </div>

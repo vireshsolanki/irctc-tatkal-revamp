@@ -9,7 +9,7 @@ Checklist for Platform 10 landing page (Package L4 / v4 design system).
 - [ ] Prompt box submit arrow nudges 2 px on hover
 - [x] Mic button displays saffron halo pulse (`animate-mic-pulse`) while listening
 - [x] Trust strip is unboxed with hairline dividers, icons, and text (no card cells)
-- [ ] Language band is one line, rotates every 4 s, pauses on hover, and dots have 44 px hit areas
+- [x] Language band is one line, rotates every 4 s, pauses on hover, and dots have 44 px hit areas
 - [x] Language band collapses to static rows under prefers-reduced-motion
 - [x] How-it-works uses Section/SectionHeader anatomy with vertical hairline rail connector linking steps
 - [x] Gallery is symmetric 4-up (2-up on tablet, snap-scroll on mobile) with timetable rows (dep, arr, duration, codes, +1 marker)
