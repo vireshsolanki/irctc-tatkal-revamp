@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import type { AvailabilityState } from "@/lib/contract";
 import { Button } from "@/components/Button";
 import { ReliabilityBadges } from "@/components/planner/ReliabilityBadges";
+import { DURATIONS, EASE_OUT_QUINT } from "@/lib/motion";
 import { departureDeltaLabel, fareDeltaLabel, keyOf } from "@/lib/rank";
 import type { Suggestion } from "@/lib/rank";
 
@@ -16,6 +17,21 @@ interface SuggesterProps {
   busyKey?: string | null;
 }
 
+const SUGGESTION_ITEM: Variants = {
+  hidden: { opacity: 0, y: 8, scale: 0.98 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT, delay },
+  }),
+  exit: {
+    opacity: 0,
+    y: -8,
+    transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT },
+  },
+};
+
 function chipTone(state: AvailabilityState): string {
   if (state === "AVL" || state === "RAC") return "bg-clear/10 text-clear";
   if (state === "WL") return "bg-caution/10 text-caution";
@@ -23,7 +39,11 @@ function chipTone(state: AvailabilityState): string {
 }
 
 function dateLabel(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 export function Suggester({ suggestions, passengerCount, onPick, busyKey }: SuggesterProps) {
@@ -33,7 +53,11 @@ export function Suggester({ suggestions, passengerCount, onPick, busyKey }: Sugg
   const ordered = waitlist ? [...cards, waitlist] : cards;
 
   if (ordered.length === 0) {
-    return <p className="rounded-2xl bg-surface p-6 text-sm font-medium text-muted shadow-[var(--shadow-surface)]">No alternatives available right now.</p>;
+    return (
+      <p className="rounded-card border border-hairline bg-surface p-6 text-sm font-medium text-muted shadow-level-1">
+        No alternatives available right now.
+      </p>
+    );
   }
 
   return (
@@ -46,30 +70,55 @@ export function Suggester({ suggestions, passengerCount, onPick, busyKey }: Sugg
           return (
             <motion.article
               key={key}
-              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
-              transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 100, damping: 20, delay: index * 0.06 }}
-              className={`flex flex-col gap-3 rounded-2xl p-5 shadow-[var(--shadow-surface)] ${suggestion.isWaitlist ? "bg-caution/5 ring-1 ring-caution/30 sm:col-span-2 xl:col-span-3" : "bg-surface"}`}
+              variants={SUGGESTION_ITEM}
+              custom={index * 0.06}
+              initial={shouldReduceMotion ? false : "hidden"}
+              animate="visible"
+              exit={shouldReduceMotion ? false : "exit"}
+              className={`flex flex-col gap-3 rounded-card border border-hairline p-5 shadow-level-1 transition-shadow duration-200 ease-out-quint hover:shadow-level-2 ${
+                suggestion.isWaitlist ? "bg-caution/5 ring-1 ring-caution/30 sm:col-span-2 xl:col-span-3" : "bg-surface"
+              }`}
             >
-              <p className={`text-xs font-bold uppercase tracking-wide ${suggestion.isWaitlist ? "text-caution" : "text-muted"}`}>{heading}</p>
-              <p className="text-base font-extrabold text-ink">{suggestion.trainName} · {suggestion.classLabel}</p>
+              <p
+                className={`text-xs font-bold uppercase tracking-wide ${
+                  suggestion.isWaitlist ? "text-caution" : "text-muted"
+                }`}
+              >
+                {heading}
+              </p>
+              <p className="text-base font-extrabold text-ink">
+                {suggestion.trainName} · {suggestion.classLabel}
+              </p>
               {(suggestion.reliability !== undefined || suggestion.isSpecial !== undefined) && (
                 <ReliabilityBadges compact reliability={suggestion.reliability} isSpecial={suggestion.isSpecial} />
               )}
               <p className="text-sm font-medium text-muted">{dateLabel(suggestion.date)}</p>
 
               <p className="text-2xl font-extrabold tabular-nums text-ink">
-                {suggestion.confirmChance ?? "—"}% <span className="text-sm font-bold text-muted">likely to confirm</span>
+                {suggestion.confirmChance ?? "—"}%{" "}
+                <span className="text-sm font-bold text-muted">likely to confirm</span>
               </p>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex min-h-7 items-center rounded-full px-3 py-1 text-xs font-bold ${chipTone(suggestion.state)}`}>{suggestion.availabilityValue}</span>
-                <span className="text-xs font-bold tabular-nums text-ink">{fareDeltaLabel(suggestion.fareDeltaTotal)}</span>
-                <span className="text-xs font-medium text-muted">{departureDeltaLabel(suggestion.departureDeltaMinutes)}</span>
+                <span
+                  className={`inline-flex min-h-7 items-center rounded-full px-3 py-1 text-xs font-bold ${chipTone(
+                    suggestion.state
+                  )}`}
+                >
+                  {suggestion.availabilityValue}
+                </span>
+                <span className="text-xs font-bold tabular-nums text-ink">
+                  {fareDeltaLabel(suggestion.fareDeltaTotal)}
+                </span>
+                <span className="text-xs font-medium text-muted">
+                  {departureDeltaLabel(suggestion.departureDeltaMinutes)}
+                </span>
               </div>
 
-              <p className="text-xs font-medium tabular-nums text-muted">₹{suggestion.fareTotal.toLocaleString("en-IN")} total for {passengerCount} passenger{passengerCount === 1 ? "" : "s"}</p>
+              <p className="text-xs font-medium tabular-nums text-muted">
+                ₹{suggestion.fareTotal.toLocaleString("en-IN")} total for {passengerCount} passenger
+                {passengerCount === 1 ? "" : "s"}
+              </p>
 
               {suggestion.isWaitlist && typeof suggestion.waitlistDepth === "number" && (
                 <p className="text-xs font-bold text-caution">{suggestion.waitlistDepth} ahead in the waitlist</p>
@@ -87,3 +136,4 @@ export function Suggester({ suggestions, passengerCount, onPick, busyKey }: Sugg
     </div>
   );
 }
+

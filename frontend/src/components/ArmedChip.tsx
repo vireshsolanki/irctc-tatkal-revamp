@@ -48,17 +48,21 @@ export function ArmedChip({ state, attemptsRemaining, expiresAt, nowEpoch, queue
   const wave = typeof queuePosition === "number" && queuePosition > 0 ? queuePosition : null;
 
   return (
-    <div className={`flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl px-4 py-2 text-sm font-bold transition-colors ${tone.wrap}`} role="status">
+    <div
+      className={`flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-full px-4 py-2 text-sm font-bold transition-colors ${tone.wrap}`}
+      role="status"
+    >
       <Icon size={16} aria-hidden="true" className="shrink-0" />
       <span>{LABEL[state]}</span>
       {attempts !== null && <span className="font-medium">· {attempts} attempts</span>}
       {expiry && <span className="font-mono text-xs font-medium">· {expiry}</span>}
       {wave !== null && <span className="font-medium">· Wave {wave}</span>}
       {state === "expired" && onReArm && (
-        <Button tone="primary" onClick={onReArm} className="ml-auto">
+        <Button tone="primary" size="sm" pill onClick={onReArm} className="ml-auto">
           Re-arm
         </Button>
       )}
     </div>
   );
 }
+

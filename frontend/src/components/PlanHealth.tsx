@@ -52,9 +52,10 @@ export function PlanHealth({ train, classCode, date, variant = "badge" }: PlanHe
   }
 
   return (
-    <div className={`w-full rounded-control px-4 py-3 ${tone}`}>
+    <div className={`w-full rounded-control border border-hairline px-4 py-3 ${tone}`}>
       <p className="text-sm font-bold tabular-nums">{label}</p>
       {degraded && <p className="mt-1 text-xs font-medium">{DEGRADED_HINT}</p>}
     </div>
   );
 }
+
