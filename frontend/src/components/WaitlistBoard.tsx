@@ -80,7 +80,7 @@ export function WaitlistBoard({ frozenNow }: { frozenNow?: string }) {
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
       <header className="bg-rail text-chrome">
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-5 py-5 sm:px-8">
-          <button aria-label="Back to train results" onClick={() => router.push("/trains")} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-chrome-muted transition hover:bg-chrome/10">
+          <button aria-label="Back to plan builder" onClick={() => router.push("/plan/new")} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-chrome-muted transition hover:bg-chrome/10">
             <ChevronLeft size={22} />
           </button>
           <div>
@@ -116,7 +116,7 @@ export function WaitlistBoard({ frozenNow }: { frozenNow?: string }) {
           <div className="rounded-2xl bg-surface p-6 shadow-[var(--shadow-surface)]">
             <p className="font-bold">Nobody is waiting for this train yet.</p>
             <p className="mt-1 text-sm text-muted">Seats may still be open. Head back to check current availability.</p>
-            <Button tone="secondary" className="mt-4" onClick={() => router.push("/trains")}>Back to trains</Button>
+            <Button tone="secondary" className="mt-4" onClick={() => router.push("/plan/new")}>Back to plan builder</Button>
           </div>
         )}
 

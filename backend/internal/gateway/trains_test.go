@@ -355,12 +355,12 @@ func TestTrainsClampsToOriginBudgetWhenExhausted(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
 
-	const bookingDate = "2026-08-24" // Monday — a running day for 22998
-	// A base date a few days earlier (also a running day for 22998) so
+	bookingDate := h.nextJourneyDate("22998")
+	// A base date one running day earlier so
 	// bookingDate lands at a non-zero index in the 7-day window; index 0 is
 	// always forced CLOSED regardless of shard state, which would hide the
 	// clamp this test is checking.
-	const baseDateQuery = "?date=2026-08-21"
+	baseDateQuery := "?date=" + h.previousJourneyDate("22998", bookingDate)
 
 	h.fillToWaitlistBoundary("22998", "2A", bookingDate, 2565, "trains-budget-fill", 60)
 

@@ -33,6 +33,8 @@ type RevampService struct {
 	tokens            *token.Service
 	metrics           *metrics.Registry
 	settlementTimeout time.Duration
+	recoveryEvery     time.Duration
+	recoveryBatch     int
 	ledger            *ledger.Ledger
 	orderPolicy       OrderPolicy
 	admission         *AdmissionWindow
@@ -59,8 +61,23 @@ type bookingRecord struct {
 }
 
 type persistedBookingRecord struct {
-	Ticket Ticket `json:"ticket"`
-	Error  string `json:"error,omitempty"`
+	Ticket     Ticket                     `json:"ticket"`
+	Error      string                     `json:"error,omitempty"`
+	Settlement *persistedSettlementRecord `json:"settlement,omitempty"`
+}
+
+type persistedSettlementRecord struct {
+	TrainNumber     string `json:"train_number"`
+	ClassCode       string `json:"class_code"`
+	OriginCode      string `json:"origin_code"`
+	DestinationCode string `json:"destination_code"`
+	JourneyDate     string `json:"journey_date"`
+	UserID          string `json:"user_id"`
+	AmountPaise     int64  `json:"amount_paise"`
+	IdempotencyKey  string `json:"idempotency_key"`
+	PaymentToken    string `json:"payment_token"`
+	Strategy        string `json:"strategy,omitempty"`
+	AutoWaitlist    bool   `json:"auto_waitlist,omitempty"`
 }
 
 func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, tokens *token.Service, metricsRegistry *metrics.Registry, settlementTimeout time.Duration, options ...RevampOptions) (*RevampService, error) {
@@ -87,6 +104,8 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 			opts.OrderPolicy = options[0].OrderPolicy
 		}
 		opts.Admission = options[0].Admission
+		opts.SettlementRecoveryEvery = options[0].SettlementRecoveryEvery
+		opts.SettlementRecoveryBatch = options[0].SettlementRecoveryBatch
 	}
 	if opts.Admission == nil {
 		admission, err := NewAdmissionWindow(opts.OrderPolicy, time.Now(), 128, 0, 16384)
@@ -103,12 +122,15 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 		tokens:            tokens,
 		metrics:           metricsRegistry,
 		settlementTimeout: settlementTimeout,
+		recoveryEvery:     opts.SettlementRecoveryEvery,
+		recoveryBatch:     opts.SettlementRecoveryBatch,
 		ledger:            ledger.New(),
 		orderPolicy:       opts.OrderPolicy,
 		admission:         opts.Admission,
 		settleQueue:       make(chan settleJob, 1024),
 	}
 	service.startSettlers(32)
+	service.startSettlementRecovery()
 	return service, nil
 }
 
@@ -188,7 +210,7 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		if err != nil {
 			return s.failBooking(ctx, record, Ticket{}, err)
 		}
-		if persistErr := s.persistTicket(ctx, record, ticket, nil); persistErr != nil {
+		if persistErr := s.persistTicket(ctx, record, ticket, nil, nil); persistErr != nil {
 			return Ticket{}, persistErr
 		}
 		return ticket, nil
@@ -202,7 +224,7 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 			if err != nil {
 				return s.failBooking(ctx, record, Ticket{}, err)
 			}
-			if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
+			if err := s.persistTicket(ctx, record, ticket, nil, nil); err != nil {
 				return Ticket{}, err
 			}
 			return ticket, nil
@@ -231,7 +253,7 @@ func (s *RevampService) Book(ctx context.Context, req Request) (Ticket, error) {
 		IdempotencyKey: key,
 	}
 	record.setTicket(ticket)
-	if err := s.persistTicket(ctx, record, ticket, nil); err != nil {
+	if err := s.persistTicket(ctx, record, ticket, &req, nil); err != nil {
 		_ = shard.Release(ticket.OriginCode, ticket.Berth, ticket.Mask, "persist_failed")
 		_ = s.store.DeleteIdempotency(ctx, key)
 		s.records.Delete(key)
@@ -317,6 +339,12 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 	})
 
 	if err != nil {
+		if payment.IsRetryableSettlementError(err) {
+			ticket.FailureReason = err.Error()
+			record.setTicket(ticket)
+			_ = s.persistTicket(context.Background(), record, ticket, &req, nil)
+			return
+		}
 		s.metrics.IncPaymentFailures(metrics.ModeRevamp)
 		s.metrics.IncCompensations(metrics.ModeRevamp)
 		if releaser, ok := s.gateway.(payment.Releaser); ok {
@@ -348,7 +376,7 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 		s.syncReconciliation()
 		ticket.Status = StatusCompensated
 		ticket.FailureReason = err.Error()
-		_ = s.persistTicket(ctx, record, ticket, nil)
+		_ = s.persistTicket(ctx, record, ticket, nil, nil)
 		record.finish(ticket, nil)
 		s.records.Delete(record.key)
 		s.fulfillWaitlist(shard)
@@ -357,15 +385,20 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 
 	ticket.Status = StatusConfirmed
 	ticket.PaymentRef = result.Reference
+	ticket.FailureReason = ""
 	s.metrics.IncTicketsSold(metrics.ModeRevamp)
 	s.metrics.ObserveOriginStation(ticket.OriginCode)
+	settledAt := result.SettledAt.UTC()
+	if settledAt.IsZero() {
+		settledAt = time.Now().UTC()
+	}
 	s.ledger.Append(ledger.Entry{
 		ID:             fmt.Sprintf("%s-settlement", req.IdempotencyKey),
 		IdempotencyKey: req.IdempotencyKey,
 		PNR:            ticket.PNR,
 		Type:           "settlement",
 		AmountPaise:    req.AmountPaise,
-		At:             time.Now(),
+		At:             settledAt,
 	})
 	_ = s.store.AppendLedger(ctx, store.LedgerEntry{
 		ID:             fmt.Sprintf("%s-settlement", req.IdempotencyKey),
@@ -373,10 +406,10 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 		PNR:            ticket.PNR,
 		Type:           "settlement",
 		AmountPaise:    req.AmountPaise,
-		At:             time.Now(),
+		At:             settledAt,
 	})
 	s.syncReconciliation()
-	_ = s.persistTicket(ctx, record, ticket, nil)
+	_ = s.persistTicket(ctx, record, ticket, nil, nil)
 	record.finish(ticket, nil)
 	s.records.Delete(record.key)
 }
@@ -467,6 +500,23 @@ func (s *RevampService) startSettlers(workers int) {
 	}
 }
 
+func (s *RevampService) startSettlementRecovery() {
+	if s.recoveryEvery <= 0 {
+		return
+	}
+	if s.recoveryBatch <= 0 {
+		s.recoveryBatch = 128
+	}
+	go func() {
+		s.recoverPendingSettlements()
+		ticker := time.NewTicker(s.recoveryEvery)
+		defer ticker.Stop()
+		for range ticker.C {
+			s.recoverPendingSettlements()
+		}
+	}()
+}
+
 func (s *RevampService) enqueueSettlement(record *bookingRecord, shard *Shard, req Request) bool {
 	select {
 	case s.settleQueue <- settleJob{record: record, shard: shard, req: req}:
@@ -476,10 +526,15 @@ func (s *RevampService) enqueueSettlement(record *bookingRecord, shard *Shard, r
 	}
 }
 
-func (s *RevampService) persistTicket(ctx context.Context, record *bookingRecord, ticket Ticket, err error) error {
+func (s *RevampService) persistTicket(ctx context.Context, record *bookingRecord, ticket Ticket, req *Request, err error) error {
+	var settlement *persistedSettlementRecord
+	if ticket.Status == StatusPending && req != nil {
+		settlement = persistSettlementRequest(*req)
+	}
 	payload, marshalErr := json.Marshal(persistedBookingRecord{
-		Ticket: ticket,
-		Error:  errorString(err),
+		Ticket:     ticket,
+		Error:      errorString(err),
+		Settlement: settlement,
 	})
 	if marshalErr != nil {
 		return fmt.Errorf("booking: marshal idempotency payload: %w", marshalErr)
@@ -501,27 +556,110 @@ func (s *RevampService) persistTicket(ctx context.Context, record *bookingRecord
 func (s *RevampService) failBooking(ctx context.Context, record *bookingRecord, ticket Ticket, err error) (Ticket, error) {
 	record.finish(ticket, err)
 	defer s.records.Delete(record.key)
-	if persistErr := s.persistTicket(ctx, record, ticket, err); persistErr != nil {
+	if persistErr := s.persistTicket(ctx, record, ticket, nil, err); persistErr != nil {
 		return Ticket{}, persistErr
 	}
 	return record.snapshot()
 }
 
 func (s *RevampService) loadStoredRecord(ctx context.Context, key string) (Ticket, error, bool) {
-	record, ok, err := s.store.GetIdempotency(ctx, key)
+	persisted, _, ok, err := s.loadPersistedRecord(ctx, key)
 	if err != nil || !ok {
 		return Ticket{}, err, ok
-	}
-	var persisted persistedBookingRecord
-	if len(record.Payload) > 0 {
-		if err := json.Unmarshal(record.Payload, &persisted); err != nil {
-			return Ticket{}, err, false
-		}
 	}
 	if persisted.Error != "" {
 		return persisted.Ticket, errors.New(persisted.Error), true
 	}
 	return persisted.Ticket, nil, true
+}
+
+func (s *RevampService) loadPersistedRecord(ctx context.Context, key string) (persistedBookingRecord, store.IdempotencyRecord, bool, error) {
+	record, ok, err := s.store.GetIdempotency(ctx, key)
+	if err != nil || !ok {
+		return persistedBookingRecord{}, record, ok, err
+	}
+	var persisted persistedBookingRecord
+	if len(record.Payload) > 0 {
+		if err := json.Unmarshal(record.Payload, &persisted); err != nil {
+			return persistedBookingRecord{}, store.IdempotencyRecord{}, false, err
+		}
+	}
+	return persisted, record, true, nil
+}
+
+func (s *RevampService) recoverPendingSettlements() {
+	records, err := s.store.ListIdempotencyByStatus(context.Background(), StatusPending, s.recoveryBatch)
+	if err != nil {
+		return
+	}
+	for _, item := range records {
+		persisted, req, ok := loadRecoverableSettlement(item)
+		if !ok {
+			continue
+		}
+		shard, _, err := s.registry.Resolve(req.TrainNumber, req.ClassCode, req.OriginCode, req.DestinationCode, req.JourneyDate)
+		if err != nil {
+			continue
+		}
+		record := &bookingRecord{}
+		if value, loaded := s.records.Load(item.Key); loaded {
+			record = value.(*bookingRecord)
+		} else {
+			record = &bookingRecord{
+				done:   make(chan struct{}),
+				key:    item.Key,
+				expiry: item.ExpiresAt,
+			}
+			record.setTicket(persisted.Ticket)
+		}
+		s.settle(record, shard, req)
+	}
+}
+
+func persistSettlementRequest(req Request) *persistedSettlementRecord {
+	return &persistedSettlementRecord{
+		TrainNumber:     req.TrainNumber,
+		ClassCode:       req.ClassCode,
+		OriginCode:      req.OriginCode,
+		DestinationCode: req.DestinationCode,
+		JourneyDate:     req.JourneyDate.Format("2006-01-02"),
+		UserID:          req.UserID,
+		AmountPaise:     req.AmountPaise,
+		IdempotencyKey:  req.IdempotencyKey,
+		PaymentToken:    req.PaymentToken,
+		Strategy:        req.Strategy,
+		AutoWaitlist:    req.AutoWaitlist,
+	}
+}
+
+func loadRecoverableSettlement(item store.IdempotencyRecord) (persistedBookingRecord, Request, bool) {
+	var persisted persistedBookingRecord
+	if len(item.Payload) == 0 {
+		return persisted, Request{}, false
+	}
+	if err := json.Unmarshal(item.Payload, &persisted); err != nil {
+		return persisted, Request{}, false
+	}
+	if persisted.Ticket.Status != StatusPending || persisted.Settlement == nil {
+		return persisted, Request{}, false
+	}
+	journeyDate, err := time.Parse("2006-01-02", persisted.Settlement.JourneyDate)
+	if err != nil {
+		return persisted, Request{}, false
+	}
+	return persisted, Request{
+		TrainNumber:     persisted.Settlement.TrainNumber,
+		ClassCode:       persisted.Settlement.ClassCode,
+		OriginCode:      persisted.Settlement.OriginCode,
+		DestinationCode: persisted.Settlement.DestinationCode,
+		JourneyDate:     journeyDate,
+		UserID:          persisted.Settlement.UserID,
+		AmountPaise:     persisted.Settlement.AmountPaise,
+		IdempotencyKey:  persisted.Settlement.IdempotencyKey,
+		PaymentToken:    persisted.Settlement.PaymentToken,
+		Strategy:        persisted.Settlement.Strategy,
+		AutoWaitlist:    persisted.Settlement.AutoWaitlist,
+	}, true
 }
 
 func errorString(err error) string {

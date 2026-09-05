@@ -13,6 +13,8 @@ import (
 	"tatkal/internal/queue"
 )
 
+const defaultWaveEvery = 200 * time.Millisecond
+
 type AdmissionWindow struct {
 	mu          sync.RWMutex
 	beacon      string
@@ -34,6 +36,9 @@ func NewAdmissionWindow(orderPolicy OrderPolicy, now time.Time, waveSize int, wa
 	}
 	if waveSize <= 0 {
 		waveSize = queueSize
+	}
+	if orderPolicy == OrderRandomised && waveEvery <= 0 {
+		waveEvery = defaultWaveEvery
 	}
 	if now.IsZero() {
 		now = time.Now()

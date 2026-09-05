@@ -58,12 +58,13 @@ func TestOpsDashboardCamelCaseKeys(t *testing.T) {
 func TestOpsDashboardReflectsBooking(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "ops-dashboard-booking"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	req := bookRequest{
-		TrainID: "20686", ClassCode: "SL", Date: "2026-08-24",
+		TrainID: "20686", ClassCode: "SL", Date: journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680, Token: arm.Token, Proof: proof, IdempotencyKey: idemKey,
 	}
@@ -82,7 +83,7 @@ func TestOpsDashboardReflectsBooking(t *testing.T) {
 	}
 	foundShard := false
 	for _, shard := range dashboard.Shards {
-		if shard.TrainNumber == "20686" && shard.ClassCode == "SL" && shard.JourneyDate == "2026-08-24" {
+		if shard.TrainNumber == "20686" && shard.ClassCode == "SL" && shard.JourneyDate == journeyDate {
 			foundShard = true
 			if shard.OccupiedLegs <= 0 {
 				t.Fatalf("shard occupiedLegs = %d, want > 0", shard.OccupiedLegs)
@@ -97,12 +98,13 @@ func TestOpsDashboardReflectsBooking(t *testing.T) {
 func TestOpsFragmentationCoachAndLegLabels(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "ops-fragmentation-booking"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	req := bookRequest{
-		TrainID: "20686", ClassCode: "SL", Date: "2026-08-24",
+		TrainID: "20686", ClassCode: "SL", Date: journeyDate,
 		Passengers:       []passengerJSON{{ID: "p1", Name: "P One", Age: 30, Type: "Adult"}},
 		FarePerPassenger: 680, Token: arm.Token, Proof: proof, IdempotencyKey: idemKey,
 	}
@@ -114,7 +116,7 @@ func TestOpsFragmentationCoachAndLegLabels(t *testing.T) {
 	var booked bookingResult
 	decodeInto(t, bookRaw, &booked)
 
-	resp := doRequest(t, http.MethodGet, h.url("/api/ops/fragmentation?train=20686&class=SL&date=2026-08-24"), nil)
+	resp := doRequest(t, http.MethodGet, h.url("/api/ops/fragmentation?train=20686&class=SL&date="+journeyDate), nil)
 	raw := readBody(t, resp)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", resp.StatusCode, raw)
@@ -146,10 +148,11 @@ func TestOpsFragmentationCoachAndLegLabels(t *testing.T) {
 func TestOpsWaitlistEntriesAfterSoldOut(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
 
-	h.fillToWaitlistBoundary("22998", "2A", "2026-08-24", 2565, "ops-waitlist-fill", 60)
+	h.fillToWaitlistBoundary("22998", "2A", journeyDate, 2565, "ops-waitlist-fill", 60)
 
-	resp := doRequest(t, http.MethodGet, h.url("/api/ops/waitlist?train=22998&class=2A&date=2026-08-24"), nil)
+	resp := doRequest(t, http.MethodGet, h.url("/api/ops/waitlist?train=22998&class=2A&date="+journeyDate), nil)
 	raw := readBody(t, resp)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", resp.StatusCode, raw)

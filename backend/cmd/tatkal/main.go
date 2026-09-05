@@ -114,8 +114,10 @@ func main() {
 		}
 	}
 	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second, booking.RevampOptions{
-		OrderPolicy: booking.OrderPolicy(*orderPolicy),
-		Admission:   admission,
+		OrderPolicy:             booking.OrderPolicy(*orderPolicy),
+		Admission:               admission,
+		SettlementRecoveryEvery: envDurationMillisWithDefault("TATKAL_SETTLEMENT_RECOVERY_EVERY_MS", 5*time.Second),
+		SettlementRecoveryBatch: envInt("TATKAL_SETTLEMENT_RECOVERY_BATCH", 128),
 	})
 	if err != nil {
 		log.Fatalf("create revamp service: %v", err)
@@ -206,6 +208,18 @@ func envDurationMillis(key string) time.Duration {
 	parsed, err := strconv.Atoi(value)
 	if err != nil {
 		return 0
+	}
+	return time.Duration(parsed) * time.Millisecond
+}
+
+func envDurationMillisWithDefault(key string, fallback time.Duration) time.Duration {
+	value := strings.TrimSpace(os.Getenv(key))
+	if value == "" {
+		return fallback
+	}
+	parsed, err := strconv.Atoi(value)
+	if err != nil {
+		return fallback
 	}
 	return time.Duration(parsed) * time.Millisecond
 }

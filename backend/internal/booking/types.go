@@ -50,6 +50,8 @@ type Ticket struct {
 }
 
 type RevampOptions struct {
-	OrderPolicy OrderPolicy
-	Admission   *AdmissionWindow
+	OrderPolicy             OrderPolicy
+	Admission               *AdmissionWindow
+	SettlementRecoveryEvery time.Duration
+	SettlementRecoveryBatch int
 }

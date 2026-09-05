@@ -10,6 +10,7 @@ import { ProductThinking } from "@/features/thinking/ProductThinking";
 import { VideoExperience } from "@/features/video/VideoExperience";
 import { sections, SystemExplorer } from "@/features/system/SystemExplorer";
 import { tourSteps, type TourStep } from "@/features/tour/steps";
+import { defaultRepositoryURL, defaultVideoPosterURL, defaultVideoURL } from "@/lib/showcase";
 import type { DemoScenario, ShowcaseTab, SystemSection, VideoConfig } from "@/types/showcase";
 
 const isSection = (value: string | null): value is SystemSection => sections.some((section) => section.id === value);
@@ -55,9 +56,9 @@ export function ShowcaseApp() {
   const scenario = params.get("scenario");
   const tourRequested = params.get("tour") === "1";
   const videoConfig: VideoConfig = {
-    url: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL,
-    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL,
-    repositoryUrl: process.env.NEXT_PUBLIC_REPOSITORY_URL,
+    url: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || defaultVideoURL,
+    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL || defaultVideoPosterURL,
+    repositoryUrl: process.env.NEXT_PUBLIC_REPOSITORY_URL || defaultRepositoryURL,
   };
 
   const tourRef = useRef<Driver | null>(null);
@@ -205,7 +206,7 @@ export function ShowcaseApp() {
       </div>
     </header>
     <main id="main-content" className={tab === "system" ? "main-wrap system-wrap" : "main-wrap"} tabIndex={-1}>
-      {tab === "demo" && <DemoExperience initialScenario={scenario} onScenarioChange={(nextScenario) => navigate({ tab: "demo", scenario: nextScenario })} />}
+      {tab === "demo" && <DemoExperience initialScenario={scenario} repositoryUrl={videoConfig.repositoryUrl} onScenarioChange={(nextScenario) => navigate({ tab: "demo", scenario: nextScenario })} />}
       {tab === "thinking" && <ProductThinking onOpenDemo={() => navigate({ tab: "demo", scenario: null })} />}
       {tab === "engineering" && <EngineeringBlog onOpenSystem={() => navigate({ tab: "system", section: "architecture", scenario: null })} />}
       {tab === "video" && <VideoExperience config={videoConfig} onOpenDemo={() => navigate({ tab: "demo", scenario: null })} />}

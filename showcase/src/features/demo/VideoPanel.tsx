@@ -7,6 +7,7 @@ type Media = { type: "native"; src: string } | { type: "embed"; src: string } | 
 
 export function resolveVideo(url?: string): Media {
   if (!url) return { type: "none" };
+  if (url.startsWith("/")) return /\.(mp4|webm)(?:$|\?)/i.test(url) ? { type: "native", src: url } : { type: "invalid" };
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return { type: "invalid" };
@@ -48,7 +49,7 @@ export function VideoPanel({ config }: { config: VideoConfig }) {
         <span className="evidence-badge evidence-implemented">Recorded evidence</span>
       </div>
       <div className="video-frame" data-video-state={media.type}>
-        {media.type === "native" && <video controls preload="metadata" poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
+        {media.type === "native" && <video controls preload="auto" playsInline poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
         {media.type === "embed" && <iframe src={media.src} title="Platform 10 backend walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
         {(media.type === "none" || media.type === "invalid") && (
           <div className="video-placeholder">

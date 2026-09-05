@@ -31,6 +31,7 @@ type gatewayAuthWalletHarness struct {
 	t           *testing.T
 	server      *httptest.Server
 	registry    *booking.InventoryRegistry
+	revamp      *booking.RevampService
 	walletStore *gatewayWalletStore
 	tokens      *token.Service
 	admission   *booking.AdmissionWindow
@@ -64,8 +65,10 @@ func newGatewayAuthWalletHarnessWithOptions(t *testing.T, orderPolicy booking.Or
 	}
 	metricsRegistry := metrics.NewRegistry()
 	revamp, err := booking.NewRevampService(registry, wallet, tokenService, metricsRegistry, 2*time.Second, booking.RevampOptions{
-		OrderPolicy: orderPolicy,
-		Admission:   admission,
+		OrderPolicy:             orderPolicy,
+		Admission:               admission,
+		SettlementRecoveryEvery: 25 * time.Millisecond,
+		SettlementRecoveryBatch: 32,
 	})
 	if err != nil {
 		t.Fatalf("booking.NewRevampService() error = %v", err)
@@ -100,6 +103,7 @@ func newGatewayAuthWalletHarnessWithOptions(t *testing.T, orderPolicy booking.Or
 		t:           t,
 		server:      server,
 		registry:    registry,
+		revamp:      revamp,
 		walletStore: walletStore,
 		tokens:      tokenService,
 		admission:   revamp.Admission(),
@@ -122,6 +126,11 @@ func (h *gatewayAuthWalletHarness) accessToken(userID string, expiresAt time.Tim
 		h.t.Fatalf("sign access token: %v", err)
 	}
 	return raw
+}
+
+func (h *gatewayAuthWalletHarness) registryRevampTicket(idempotencyKey string) (booking.Ticket, error, bool) {
+	h.t.Helper()
+	return h.revamp.Get(idempotencyKey)
 }
 
 func TestSessionGetWarmWithAuthAccessToken(t *testing.T) {
@@ -396,7 +405,11 @@ func TestWindowFallsBackToTatkalRule(t *testing.T) {
 	t.Parallel()
 	h := newGatewayAuthWalletHarness(t)
 
-	resp := doRequest(t, http.MethodGet, h.url("/api/window?trainId=20686&classCode=SL&date=2026-09-06"), nil)
+	// Travel the day after tomorrow so the rule-derived window (10:00 IST on the
+	// booking day, i.e. tomorrow) is always still upcoming on the real clock.
+	travelDate := futureJourneyDate(2)
+	wantBookingDate := futureJourneyDate(1)
+	resp := doRequest(t, http.MethodGet, h.url("/api/window?trainId=20686&classCode=SL&date="+travelDate), nil)
 	raw := readBody(t, resp)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, want 200; body = %s", resp.StatusCode, raw)
@@ -406,8 +419,8 @@ func TestWindowFallsBackToTatkalRule(t *testing.T) {
 	if out.Source != windowSourceRule {
 		t.Fatalf("source = %q, want %q", out.Source, windowSourceRule)
 	}
-	if out.BookingDate != "2026-09-05" {
-		t.Fatalf("bookingDate = %q, want 2026-09-05", out.BookingDate)
+	if out.BookingDate != wantBookingDate {
+		t.Fatalf("bookingDate = %q, want %s", out.BookingDate, wantBookingDate)
 	}
 	if out.State != "upcoming" {
 		t.Fatalf("state = %q, want upcoming", out.State)
@@ -541,7 +554,7 @@ func TestBookReturnsPaymentFailureWhenWalletAuthorizeLosesAccountPlane(t *testin
 		Rule:        "Imported from the upstream railway booking-window feed.",
 	}))
 	access := h.accessToken("user_000001", fixedNow.Add(10*time.Minute))
-	h.walletStore.createErr = context.DeadlineExceeded
+	h.walletStore.SetCreateErr(context.DeadlineExceeded)
 
 	before, err := h.registry.Availability("20686", "SL", "YPR", "ST", mustJourneyDate(t, journeyDate))
 	if err != nil {
@@ -591,7 +604,7 @@ func TestBookReturnsPaymentFailureWhenWalletAuthorizeLosesAccountPlane(t *testin
 	}
 }
 
-func TestBookCompensatesAndReleasesSeatWhenWalletCaptureLosesAccountPlane(t *testing.T) {
+func TestBookKeepsPendingSeatWhenWalletCaptureTemporarilyLosesAccountPlane(t *testing.T) {
 	t.Parallel()
 
 	journeyDate := "2026-08-28"
@@ -606,7 +619,7 @@ func TestBookCompensatesAndReleasesSeatWhenWalletCaptureLosesAccountPlane(t *tes
 		Rule:        "Imported from the upstream railway booking-window feed.",
 	}))
 	access := h.accessToken("user_000001", fixedNow.Add(10*time.Minute))
-	h.walletStore.captureErr = context.DeadlineExceeded
+	h.walletStore.SetCaptureErr(context.DeadlineExceeded)
 
 	before, err := h.registry.Availability("20686", "SL", "YPR", "ST", mustJourneyDate(t, journeyDate))
 	if err != nil {
@@ -651,45 +664,37 @@ func TestBookCompensatesAndReleasesSeatWhenWalletCaptureLosesAccountPlane(t *tes
 	if err != nil {
 		t.Fatalf("WalletBalance() error = %v", err)
 	}
-	if balance.AvailablePaise != 300000 || balance.HeldPaise != 0 {
-		t.Fatalf("WalletBalance() = %+v, want available=300000 held=0", balance)
+	if balance.AvailablePaise != 232000 || balance.HeldPaise != 68000 {
+		t.Fatalf("WalletBalance() = %+v, want available=232000 held=68000", balance)
 	}
 
 	after, err := h.registry.Availability("20686", "SL", "YPR", "ST", mustJourneyDate(t, journeyDate))
 	if err != nil {
 		t.Fatalf("Availability(after) error = %v", err)
 	}
-	if after != before {
-		t.Fatalf("availability after compensation = %d, want %d", after, before)
+	if after != before-1 {
+		t.Fatalf("availability after pending capture = %d, want %d", after, before-1)
 	}
 
-	h.walletStore.captureErr = nil
-	nextArmResp := doRequestWithHeaders(t, http.MethodPost, h.url("/api/arm"), armRequest{
-		TrainID:   "20686",
-		ClassCode: "SL",
-		Date:      journeyDate,
-	}, map[string]string{"Authorization": "Bearer " + access})
-	nextArmRaw := readBody(t, nextArmResp)
-	if nextArmResp.StatusCode != http.StatusCreated {
-		t.Fatalf("second arm status = %d, want 201; body = %s", nextArmResp.StatusCode, nextArmRaw)
+	h.walletStore.SetCaptureErr(nil)
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		ticket, bookErr, ok := h.registryRevampTicket(idemKey)
+		if ok && bookErr == nil && ticket.Status == booking.StatusConfirmed {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("pending booking %q did not recover before deadline; last ticket=%+v err=%v", idemKey, ticket, bookErr)
+		}
+		time.Sleep(25 * time.Millisecond)
 	}
-	var nextArm armResponse
-	decodeInto(t, nextArmRaw, &nextArm)
 
-	confirmResp := doRequestWithHeaders(t, http.MethodPost, h.url("/api/book"), bookRequest{
-		TrainID:          "20686",
-		ClassCode:        "SL",
-		Date:             journeyDate,
-		Passengers:       []passengerJSON{{ID: "p2", Name: "Recovered User", Age: 31, Type: "Adult"}},
-		PaymentMethodID:  railWalletMethodPrimary,
-		FarePerPassenger: 680,
-		Token:            nextArm.Token,
-		Proof:            computeProof(nextArm.Beacon, nextArm.Token, "wallet-book-retry-ok"),
-		IdempotencyKey:   "wallet-book-retry-ok",
-	}, map[string]string{"Authorization": "Bearer " + access})
-	confirmRaw := readBody(t, confirmResp)
-	if confirmResp.StatusCode != http.StatusCreated {
-		t.Fatalf("retry status = %d, want 201; body = %s", confirmResp.StatusCode, confirmRaw)
+	recoveredBalance, err := h.walletStore.WalletBalance(context.Background(), "user_000001")
+	if err != nil {
+		t.Fatalf("WalletBalance(recovered) error = %v", err)
+	}
+	if recoveredBalance.AvailablePaise != 232000 || recoveredBalance.HeldPaise != 0 {
+		t.Fatalf("WalletBalance(recovered) = %+v, want available=232000 held=0", recoveredBalance)
 	}
 }
 
@@ -731,11 +736,11 @@ type gatewayWalletHoldState struct {
 }
 
 type gatewayWalletStore struct {
-	mu       sync.Mutex
-	accounts map[string]*gatewayWalletAccountState
-	holds    map[string]*gatewayWalletHoldState
-	topups   map[string]accounts.WalletTopUp
-	createErr error
+	mu         sync.Mutex
+	accounts   map[string]*gatewayWalletAccountState
+	holds      map[string]*gatewayWalletHoldState
+	topups     map[string]accounts.WalletTopUp
+	createErr  error
 	captureErr error
 	releaseErr error
 }
@@ -746,6 +751,24 @@ func newGatewayWalletStore() *gatewayWalletStore {
 		holds:    make(map[string]*gatewayWalletHoldState),
 		topups:   make(map[string]accounts.WalletTopUp),
 	}
+}
+
+func (s *gatewayWalletStore) SetCreateErr(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.createErr = err
+}
+
+func (s *gatewayWalletStore) SetCaptureErr(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.captureErr = err
+}
+
+func (s *gatewayWalletStore) SetReleaseErr(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.releaseErr = err
 }
 
 func (s *gatewayWalletStore) TopUpWallet(_ context.Context, topUp accounts.WalletTopUp) (accounts.WalletAccount, error) {

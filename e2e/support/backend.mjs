@@ -5,6 +5,8 @@ function absoluteURL(baseURL, maybeRelative) {
   return new URL(maybeRelative, baseURL.endsWith("/") ? baseURL : `${baseURL}/`).toString();
 }
 
+let cachedTargets = null;
+
 async function parseJSON(response) {
   return await response.json().catch(() => null);
 }
@@ -12,6 +14,90 @@ async function parseJSON(response) {
 async function failForStatus(response, context) {
   const body = await parseJSON(response);
   throw new Error(`${context} failed with ${response.status()}: ${JSON.stringify(body)}`);
+}
+
+async function fetchTrainsResponse(request, config) {
+  const response = await request.get(`${config.apiBaseURL}/api/trains`);
+  if (!response.ok()) {
+    await failForStatus(response, "fetch trains");
+  }
+  return await response.json();
+}
+
+function firstOpenDay(trainClass) {
+  return trainClass.availability.find((day) => day.state !== "CLOSED") ?? null;
+}
+
+function advertisedAvailability(day) {
+  const match = /^AVL\s+(\d+)$/i.exec(day?.value ?? "");
+  if (!match) {
+    return 0;
+  }
+  return Number.parseInt(match[1], 10);
+}
+
+function buildTarget(train, trainClass, day) {
+  return {
+    trainId: train.id,
+    trainName: train.name,
+    classCode: trainClass.code,
+    farePerPassenger: trainClass.fare,
+    date: day.date,
+    advertisedAvailability: advertisedAvailability(day),
+    from: train.schedule?.[0]?.code ?? train.from,
+    to: train.schedule?.[train.schedule.length - 1]?.code ?? train.to,
+  };
+}
+
+function targetKey(target) {
+  return `${target.trainId}|${target.classCode}|${target.date}`;
+}
+
+function pickTarget(trains, classCodes, options = {}) {
+  const minimumSeats = options.minimumSeats ?? 1;
+  const exclude = options.exclude ?? null;
+  for (const classCode of classCodes) {
+    for (const train of trains) {
+      const trainClass = train.classes.find((candidate) => candidate.code === classCode);
+      if (!trainClass) {
+        continue;
+      }
+      for (const day of trainClass.availability) {
+        if (day.state !== "AVL") {
+          continue;
+        }
+        const seats = advertisedAvailability(day);
+        if (seats < minimumSeats) {
+          continue;
+        }
+        const target = buildTarget(train, trainClass, day);
+        if (exclude && targetKey(target) === exclude) {
+          continue;
+        }
+        return target;
+      }
+    }
+  }
+  return null;
+}
+
+export async function discoverLiveTargets(request, config) {
+  if (cachedTargets) {
+    return cachedTargets;
+  }
+  const payload = await fetchTrainsResponse(request, config);
+  const trains = Array.isArray(payload?.trains) ? payload.trains : [];
+  const primary = pickTarget(trains, ["SL", "2A", "3A"], { minimumSeats: 1 });
+  const browser = pickTarget(trains, ["SL", "3A", "2A"], {
+    minimumSeats: Math.max(1, Number.parseInt(String(config.seedPassengerCount ?? 2), 10) || 2),
+    exclude: primary ? targetKey(primary) : null,
+  });
+  const waitlist = pickTarget(trains, ["2A", "3A", "SL"], { minimumSeats: 1, exclude: browser ? targetKey(browser) : null }) ?? primary;
+  if (!primary || !browser || !waitlist) {
+    throw new Error("no live booking target with an open Tatkal day was available from /api/trains");
+  }
+  cachedTargets = { primary, browser, waitlist };
+  return cachedTargets;
 }
 
 export function bookingProof(beacon, token, idempotencyKey) {

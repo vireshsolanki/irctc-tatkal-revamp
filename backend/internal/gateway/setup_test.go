@@ -39,6 +39,20 @@ const testAppOrigin = "http://localhost:3000"
 // on this Clock.
 var fixedNow = time.Now()
 
+func futureJourneyDate(days int) string {
+	return fixedNow.AddDate(0, 0, days).Format("2006-01-02")
+}
+
+func runsOnDate(train inventory.TrainProfile, date time.Time) bool {
+	weekday := int(date.Weekday())
+	for _, day := range train.RunsOn {
+		if day == weekday {
+			return true
+		}
+	}
+	return false
+}
+
 type harness struct {
 	t              *testing.T
 	gateway        *Gateway
@@ -152,13 +166,13 @@ func defaultGatewayWindowFeed(t *testing.T, trains []inventory.TrainProfile) str
 	t.Helper()
 
 	dates := []string{
-		"2026-08-21",
-		"2026-08-24",
-		"2026-08-25",
-		"2026-08-27",
-		"2026-08-28",
-		"2026-09-05",
-		"2026-09-06",
+		futureJourneyDate(1),
+		futureJourneyDate(2),
+		futureJourneyDate(3),
+		futureJourneyDate(4),
+		futureJourneyDate(5),
+		futureJourneyDate(8),
+		futureJourneyDate(9),
 	}
 	entries := make([]windowFeedEntry, 0, len(trains)*len(dates))
 	opensAt := fixedNow.Add(-time.Minute).Format(time.RFC3339)
@@ -184,6 +198,45 @@ func defaultGatewayWindowFeed(t *testing.T, trains []inventory.TrainProfile) str
 
 func (h *harness) url(path string) string {
 	return h.server.URL + path
+}
+
+func (h *harness) trainProfile(trainID string) inventory.TrainProfile {
+	h.t.Helper()
+	for _, train := range h.trains {
+		if train.Number == trainID {
+			return train
+		}
+	}
+	h.t.Fatalf("train %s not found in harness", trainID)
+	return inventory.TrainProfile{}
+}
+
+func (h *harness) nextJourneyDate(trainID string) string {
+	h.t.Helper()
+	train := h.trainProfile(trainID)
+	for date := fixedNow.AddDate(0, 0, 1); date.Before(fixedNow.AddDate(0, 0, 32)); date = date.AddDate(0, 0, 1) {
+		if runsOnDate(train, date) {
+			return date.Format("2006-01-02")
+		}
+	}
+	h.t.Fatalf("no future running day found for train %s", trainID)
+	return ""
+}
+
+func (h *harness) previousJourneyDate(trainID, journeyDate string) string {
+	h.t.Helper()
+	train := h.trainProfile(trainID)
+	date, err := time.Parse("2006-01-02", journeyDate)
+	if err != nil {
+		h.t.Fatalf("parse journey date %q: %v", journeyDate, err)
+	}
+	for date = date.AddDate(0, 0, -1); date.After(fixedNow.AddDate(0, 0, -32)); date = date.AddDate(0, 0, -1) {
+		if runsOnDate(train, date) {
+			return date.Format("2006-01-02")
+		}
+	}
+	h.t.Fatalf("no earlier running day found for train %s before %s", trainID, journeyDate)
+	return ""
 }
 
 // arm drives the real POST /api/arm handler to obtain a token + beacon,

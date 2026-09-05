@@ -27,6 +27,7 @@ func jsonReader(v any) io.Reader {
 func TestRaceConcurrentBookingsNoDoubleBerth(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
 
 	const n = 40
 	type outcome struct {
@@ -42,7 +43,7 @@ func TestRaceConcurrentBookingsNoDoubleBerth(t *testing.T) {
 		go func(i int) {
 			defer wg.Done()
 
-			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "22998", ClassCode: "2A", Date: "2026-08-25"}))
+			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "22998", ClassCode: "2A", Date: journeyDate}))
 			if err != nil {
 				t.Errorf("arm[%d]: %v", i, err)
 				return
@@ -66,7 +67,7 @@ func TestRaceConcurrentBookingsNoDoubleBerth(t *testing.T) {
 			idemKey := fmt.Sprintf("race-berth-%d", i)
 			proof := computeProof(arm.Beacon, arm.Token, idemKey)
 			req := bookRequest{
-				TrainID: "22998", ClassCode: "2A", Date: "2026-08-25",
+				TrainID: "22998", ClassCode: "2A", Date: journeyDate,
 				Passengers:       []passengerJSON{{ID: "p", Name: fmt.Sprintf("Racer %d", i), Age: 30, Type: "Adult"}},
 				FarePerPassenger: 2565, Token: arm.Token, Proof: proof, IdempotencyKey: idemKey,
 			}
@@ -130,6 +131,7 @@ func TestRaceConcurrentBookingsNoDoubleBerth(t *testing.T) {
 func TestRaceConcurrentTrainsAndOpsDuringBooking(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("16588")
 
 	stop := make(chan struct{})
 	var readers sync.WaitGroup
@@ -166,7 +168,7 @@ func TestRaceConcurrentTrainsAndOpsDuringBooking(t *testing.T) {
 		go func(i int) {
 			defer bookersWG.Done()
 
-			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "16588", ClassCode: "SL", Date: "2026-08-24"}))
+			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "16588", ClassCode: "SL", Date: journeyDate}))
 			if err != nil {
 				t.Errorf("arm: %v", err)
 				return
@@ -186,7 +188,7 @@ func TestRaceConcurrentTrainsAndOpsDuringBooking(t *testing.T) {
 			idemKey := fmt.Sprintf("race-ops-%d", i)
 			proof := computeProof(arm.Beacon, arm.Token, idemKey)
 			req := bookRequest{
-				TrainID: "16588", ClassCode: "SL", Date: "2026-08-24",
+				TrainID: "16588", ClassCode: "SL", Date: journeyDate,
 				Passengers:       []passengerJSON{{ID: "p", Name: "Racer", Age: 30, Type: "Adult"}},
 				FarePerPassenger: 615, Token: arm.Token, Proof: proof, IdempotencyKey: idemKey,
 			}
@@ -218,6 +220,8 @@ func TestRaceConcurrentTrainsAndOpsDuringBooking(t *testing.T) {
 func TestRaceConcurrentTrainsDuringOriginBudgetExhaustion(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
+	baseDateQuery := "?date=" + h.previousJourneyDate("22998", journeyDate)
 
 	stop := make(chan struct{})
 	var readers sync.WaitGroup
@@ -230,7 +234,7 @@ func TestRaceConcurrentTrainsDuringOriginBudgetExhaustion(t *testing.T) {
 				return
 			default:
 			}
-			resp, err := http.Get(h.url("/api/trains?date=2026-08-21"))
+			resp, err := http.Get(h.url("/api/trains" + baseDateQuery))
 			if err != nil {
 				t.Errorf("GET /api/trains: %v", err)
 				return
@@ -251,7 +255,7 @@ func TestRaceConcurrentTrainsDuringOriginBudgetExhaustion(t *testing.T) {
 		go func(i int) {
 			defer bookersWG.Done()
 
-			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "22998", ClassCode: "2A", Date: "2026-08-24"}))
+			armResp, err := http.Post(h.url("/api/arm"), "application/json", jsonReader(armRequest{TrainID: "22998", ClassCode: "2A", Date: journeyDate}))
 			if err != nil {
 				t.Errorf("arm: %v", err)
 				return
@@ -271,7 +275,7 @@ func TestRaceConcurrentTrainsDuringOriginBudgetExhaustion(t *testing.T) {
 			idemKey := fmt.Sprintf("race-budget-%d", i)
 			proof := computeProof(arm.Beacon, arm.Token, idemKey)
 			req := bookRequest{
-				TrainID: "22998", ClassCode: "2A", Date: "2026-08-24",
+				TrainID: "22998", ClassCode: "2A", Date: journeyDate,
 				Passengers:       []passengerJSON{{ID: "p", Name: "Racer", Age: 30, Type: "Adult"}},
 				FarePerPassenger: 2565, Token: arm.Token, Proof: proof, IdempotencyKey: idemKey,
 			}

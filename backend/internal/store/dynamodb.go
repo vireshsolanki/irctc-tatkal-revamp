@@ -325,6 +325,58 @@ func (s *DynamoDBStore) GetIdempotency(ctx context.Context, key string) (Idempot
 	return record, true, nil
 }
 
+func (s *DynamoDBStore) ListIdempotencyByStatus(ctx context.Context, status string, limit int) ([]IdempotencyRecord, error) {
+	status = strings.TrimSpace(status)
+	if status == "" {
+		return nil, nil
+	}
+	if limit <= 0 {
+		limit = 100
+	}
+	out := make([]IdempotencyRecord, 0, limit)
+	input := &dynamodb.ScanInput{
+		TableName:        aws.String(s.tableName),
+		FilterExpression: aws.String("begins_with(PK, :prefix) AND #status = :status AND expiresAt > :now"),
+		ExpressionAttributeNames: map[string]string{
+			"#status": "status",
+		},
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":prefix": &types.AttributeValueMemberS{Value: "IDEM#"},
+			":status": &types.AttributeValueMemberS{Value: status},
+			":now":    &types.AttributeValueMemberN{Value: strconv.FormatInt(time.Now().UTC().Unix(), 10)},
+		},
+		Limit: aws.Int32(int32(limit)),
+	}
+	for {
+		page, err := s.ddb.Scan(ctx, input)
+		if err != nil {
+			return nil, fmt.Errorf("store: list idempotency by status %s: %w", status, err)
+		}
+		for _, item := range page.Items {
+			key := strings.TrimPrefix(parseString(item["PK"]), "IDEM#")
+			record := IdempotencyRecord{
+				Key:       key,
+				Status:    parseString(item["status"]),
+				Payload:   parseBytes(item["payload"]),
+				Error:     parseString(item["error"]),
+				ExpiresAt: time.Unix(parseInt(item["expiresAt"]), 0).UTC(),
+			}
+			if updatedAt := parseString(item["updatedAt"]); updatedAt != "" {
+				record.UpdatedAt, _ = time.Parse(time.RFC3339Nano, updatedAt)
+			}
+			out = append(out, record)
+			if len(out) == limit {
+				return out, nil
+			}
+		}
+		if page.LastEvaluatedKey == nil || len(page.LastEvaluatedKey) == 0 {
+			break
+		}
+		input.ExclusiveStartKey = page.LastEvaluatedKey
+	}
+	return out, nil
+}
+
 func (s *DynamoDBStore) SaveIdempotency(ctx context.Context, record IdempotencyRecord) error {
 	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
 		TableName: aws.String(s.tableName),

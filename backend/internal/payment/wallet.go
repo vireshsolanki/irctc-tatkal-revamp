@@ -264,3 +264,27 @@ func operationID(prefix, subject, idempotencyKey string) string {
 func canonicalSpendExpiry(value time.Time) time.Time {
 	return value.UTC().Truncate(time.Microsecond)
 }
+
+func IsRetryableSettlementError(err error) bool {
+	if err == nil {
+		return false
+	}
+	switch {
+	case errors.Is(err, ErrInvalidSpendToken):
+		return false
+	case errors.Is(err, ErrExpiredSpendToken):
+		return false
+	case errors.Is(err, ErrDeclined):
+		return false
+	case errors.Is(err, accounts.ErrHoldExpired):
+		return false
+	case errors.Is(err, accounts.ErrHoldCaptured):
+		return false
+	case errors.Is(err, accounts.ErrHoldReleased):
+		return false
+	case errors.Is(err, accounts.ErrIdempotencyConflict):
+		return false
+	default:
+		return true
+	}
+}

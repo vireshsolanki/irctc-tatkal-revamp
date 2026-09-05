@@ -10,6 +10,8 @@ Primary tabs:
 - Engineering blog
 - Demo film
 
+The film tab now ships with the recorded walkthrough bundled at `public/platform-10-demo.mp4`, and the product-demo home screen includes a visible GitHub CTA pointing to the repository.
+
 ## Evidence and environment
 
 The showcase remains static. Its evidence copy references measured repository artefacts:
@@ -51,4 +53,4 @@ npm run test:e2e
 - Build command: `npm run build`
 - Output directory: `out`
 
-The three `NEXT_PUBLIC_*` variables in `.env.example` are optional and contain no secrets.
+The three `NEXT_PUBLIC_*` variables in `.env.example` are optional and contain no secrets. If `NEXT_PUBLIC_DEMO_VIDEO_URL` is unset, the showcase falls back to the bundled local MP4.

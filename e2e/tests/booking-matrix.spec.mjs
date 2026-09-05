@@ -1,5 +1,6 @@
 import { expect, test } from "../playwright.mjs";
 import {
+  discoverLiveTargets,
   fetchOpsWaitlist,
   fetchPNR,
   fetchWallet,
@@ -13,8 +14,6 @@ import {
 import { runtimeConfig } from "../support/config.mjs";
 
 const config = runtimeConfig();
-
-const openWaitlistTrain = { trainId: "22998", classCode: "2A", date: "2026-08-28", farePerPassenger: 2565 };
 
 async function jsonBody(response) {
   return await response.json();
@@ -39,25 +38,26 @@ async function fillToWaitlist(request, accessToken, options) {
 
 test.describe("booking matrix", () => {
   test("different idempotency keys create different PNRs", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     const user = { userID: "user_000001", userPassword: config.userPassword };
     await topUpWallet(request, config, user.userID, 500_000);
     const accessToken = issueLocalAccessToken(config, user.userID);
 
     const first = await submitBooking(request, config, accessToken, {
-      trainId: "20686",
-      classCode: "SL",
-      date: "2026-08-28",
-      farePerPassenger: 680,
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       idempotencyKey: `pnr-a-${Date.now()}`,
     });
     expect([201, 202]).toContain(first.response.status());
     const firstBody = await jsonBody(first.response);
 
     const second = await submitBooking(request, config, accessToken, {
-      trainId: "20686",
-      classCode: "SL",
-      date: "2026-08-28",
-      farePerPassenger: 680,
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       idempotencyKey: `pnr-b-${Date.now()}`,
     });
     expect([201, 202]).toContain(second.response.status());
@@ -70,6 +70,7 @@ test.describe("booking matrix", () => {
   });
 
   test("rejects an invalid booking token", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     const user = { userID: "user_000002", userPassword: config.userPassword };
     await topUpWallet(request, config, user.userID, 300_000);
     const accessToken = issueLocalAccessToken(config, user.userID);
@@ -77,12 +78,12 @@ test.describe("booking matrix", () => {
     const response = await request.post(`${config.apiBaseURL}/api/book`, {
       headers: { Authorization: `Bearer ${accessToken}` },
       data: {
-        trainId: "20686",
-        classCode: "SL",
-        date: "2026-08-28",
+        trainId: primary.trainId,
+        classCode: primary.classCode,
+        date: primary.date,
         passengers: [{ id: "p1", name: "Token User", age: 30, type: "Adult" }],
         paymentMethodId: "railwallet-primary",
-        farePerPassenger: 680,
+        farePerPassenger: primary.farePerPassenger,
         token: "not-a-real-token",
         proof: "irrelevant",
         idempotencyKey: `bad-token-${Date.now()}`,
@@ -94,15 +95,16 @@ test.describe("booking matrix", () => {
   });
 
   test("rejects an unknown payment method", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     const user = { userID: "user_000003", userPassword: config.userPassword };
     await topUpWallet(request, config, user.userID, 300_000);
     const accessToken = issueLocalAccessToken(config, user.userID);
 
     const attempt = await submitBooking(request, config, accessToken, {
-      trainId: "20686",
-      classCode: "SL",
-      date: "2026-08-28",
-      farePerPassenger: 680,
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       paymentMethodId: "upi-primary",
       idempotencyKey: `bad-method-${Date.now()}`,
     });
@@ -112,6 +114,7 @@ test.describe("booking matrix", () => {
   });
 
   test("rejects insufficient RailWallet balance", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     const user = { userID: "user_000003", userPassword: config.userPassword };
     const accessToken = issueLocalAccessToken(config, user.userID);
     const wallet = await fetchWallet(request, config, accessToken);
@@ -120,9 +123,9 @@ test.describe("booking matrix", () => {
     const hugeFare = Math.floor(walletBody.availablePaise / 100) + 1000;
 
     const attempt = await submitBooking(request, config, accessToken, {
-      trainId: "20686",
-      classCode: "SL",
-      date: "2026-08-28",
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
       farePerPassenger: hugeFare,
       idempotencyKey: `insufficient-${Date.now()}`,
     });
@@ -132,6 +135,7 @@ test.describe("booking matrix", () => {
   });
 
   test("waitlist, PNR, ops view, sold-out reject, and chart freeze all behave consistently", async ({ request }) => {
+    const { waitlist: openWaitlistTrain } = await discoverLiveTargets(request, config);
     const user = { userID: "user_000002", userPassword: config.userPassword };
     await topUpWallet(request, config, user.userID, 20_000_000);
     const accessToken = issueLocalAccessToken(config, user.userID);

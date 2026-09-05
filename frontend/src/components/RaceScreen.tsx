@@ -39,8 +39,14 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
   const router = useRouter(); const searchParams = useSearchParams(); const demoMode = !apiBase || isTatkalDemo(searchParams); const epoch = useServerClock(initialEpoch, frozenNow); const reduced = useReducedMotion();
   const { plans, updatePlan, markBooked } = usePlansStore(); const plan = findPlan(plans, planId) ?? SEED_PLAN; const { armCredentials, setArmCredentials, setBooking } = useBookingStore();
   const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrainResults() }); const trains = trainsQuery.data?.trains ?? []; const train = findTrain(trains, plan.trainId); const active = train ? findClass(train, plan.classCode) : undefined; const journeyDate = plan.date;
-  const windowQuery = useQuery({ queryKey: ["tatkal-window", train?.id, active?.code, journeyDate], queryFn: () => fetchTatkalWindow(train!.id, active!.code, journeyDate), enabled: Boolean(apiBase && train && active && journeyDate), retry: false });
-  const resolvedWindow = windowQuery.data ?? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch); const raceEpoch = resolvedWindow?.opensAt ?? epoch; const seconds = secondsUntil(raceEpoch, epoch);
+  const windowQuery = useQuery({ queryKey: ["tatkal-window", train?.id, active?.code, journeyDate], queryFn: () => fetchTatkalWindow(train!.id, active!.code, journeyDate), enabled: Boolean(apiBase && train && active && journeyDate && !frozenNow), retry: false });
+  // The E2E/demo harness freezes `now` via the URL, but `/api/window` always
+  // resolves against the backend's live clock. Prefer the local derivation
+  // whenever time is frozen so the UI state matches the presented timestamp.
+  const resolvedWindow = frozenNow
+    ? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch)
+    : (windowQuery.data ?? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch));
+  const raceEpoch = resolvedWindow?.opensAt ?? epoch; const seconds = secondsUntil(raceEpoch, epoch);
   const windowOpen = demoMode || resolvedWindow?.state === "open" || seconds === 0; const derived: RaceState = windowOpen ? "payable" : seconds > 0 && seconds <= 120 ? "armed" : "before"; const forced = isRaceState(forcedState) ? forcedState : undefined;
   const [phase, setPhase] = useState<RaceState | null>(null);
   const [stages, setStages] = useState<PayStreamStage[]>(() => (forced === "paying" ? advance(advance(buildStages(), "wallet", "done"), "berth") : buildStages()));

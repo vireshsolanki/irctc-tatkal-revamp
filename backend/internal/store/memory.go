@@ -181,6 +181,32 @@ func (s *MemoryStore) GetIdempotency(_ context.Context, key string) (Idempotency
 	return record, true, nil
 }
 
+func (s *MemoryStore) ListIdempotencyByStatus(_ context.Context, status string, limit int) ([]IdempotencyRecord, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	now := time.Now()
+	status = strings.TrimSpace(status)
+	if limit <= 0 {
+		limit = len(s.idempotency)
+	}
+	out := make([]IdempotencyRecord, 0, min(limit, len(s.idempotency)))
+	for key, record := range s.idempotency {
+		if !record.ExpiresAt.IsZero() && !record.ExpiresAt.After(now) {
+			delete(s.idempotency, key)
+			continue
+		}
+		if record.Status != status {
+			continue
+		}
+		out = append(out, record)
+		if len(out) == limit {
+			break
+		}
+	}
+	return out, nil
+}
+
 func (s *MemoryStore) SaveIdempotency(_ context.Context, record IdempotencyRecord) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

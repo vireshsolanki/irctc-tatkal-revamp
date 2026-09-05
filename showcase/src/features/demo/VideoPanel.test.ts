@@ -7,6 +7,7 @@ describe("video allowlist", () => {
   });
 
   it.each([
+    ["/platform-10-demo.mp4", "native", "/platform-10-demo.mp4"],
     ["https://cdn.example.com/demo.mp4", "native", "https://cdn.example.com/demo.mp4"],
     ["https://cdn.example.com/demo.webm?version=2", "native", "https://cdn.example.com/demo.webm?version=2"],
     ["https://youtu.be/dQw4w9WgXcQ", "embed", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"],

@@ -1,6 +1,7 @@
 import { expect, test } from "../playwright.mjs";
 import {
   armBooking,
+  discoverLiveTargets,
   ensureStackReady,
   issueLocalAccessToken,
   submitBooking,
@@ -18,11 +19,16 @@ test.describe("backend api smoke", () => {
   });
 
   test("replays the same idempotency key with the same PNR and timestamp", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     await topUpWallet(request, config, idempotencyUser.userID, config.topUpPaise);
     const accessToken = issueLocalAccessToken(config, idempotencyUser.userID);
     const idem = `e2e-idem-${Date.now()}`;
 
     const first = await submitBooking(request, config, accessToken, {
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       idempotencyKey: idem,
     });
     expect([201, 202]).toContain(first.response.status());
@@ -30,6 +36,10 @@ test.describe("backend api smoke", () => {
 
     const second = await submitBooking(request, config, accessToken, {
       arm: first.arm,
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       idempotencyKey: idem,
     });
     expect(second.response.status()).toBe(first.response.status());
@@ -41,12 +51,21 @@ test.describe("backend api smoke", () => {
   });
 
   test("rejects an invalid beacon proof without mutating inventory", async ({ request }) => {
+    const { primary } = await discoverLiveTargets(request, config);
     await topUpWallet(request, config, invalidProofUser.userID, config.topUpPaise);
     const accessToken = issueLocalAccessToken(config, invalidProofUser.userID);
-    const arm = await armBooking(request, config, accessToken);
+    const arm = await armBooking(request, config, accessToken, {
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+    });
 
     const attempt = await submitBooking(request, config, accessToken, {
       arm,
+      trainId: primary.trainId,
+      classCode: primary.classCode,
+      date: primary.date,
+      farePerPassenger: primary.farePerPassenger,
       proof: "deadbeef",
     });
 

@@ -18,14 +18,15 @@ import (
 func TestPnrRoundTripConfirmed(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("20686")
 
-	arm := h.arm("20686", "SL", "2026-08-24")
+	arm := h.arm("20686", "SL", journeyDate)
 	idemKey := "pnr-roundtrip-confirmed"
 	proof := computeProof(arm.Beacon, arm.Token, idemKey)
 	bookReq := bookRequest{
 		TrainID:          "20686",
 		ClassCode:        "SL",
-		Date:             "2026-08-24",
+		Date:             journeyDate,
 		Passengers:       []passengerJSON{{ID: "anita", Name: "Anita Rao", Age: 34, Type: "Adult"}},
 		FarePerPassenger: 680,
 		Token:            arm.Token,
@@ -89,8 +90,9 @@ func TestPnrRoundTripConfirmed(t *testing.T) {
 func TestPnrRoundTripWaitlisted(t *testing.T) {
 	t.Parallel()
 	h := newHarness(t, harnessOptions{})
+	journeyDate := h.nextJourneyDate("22998")
 
-	_, waitlisted := h.fillToWaitlistBoundary("22998", "2A", "2026-08-24", 2565, "pnr-waitlist-fill", 60)
+	_, waitlisted := h.fillToWaitlistBoundary("22998", "2A", journeyDate, 2565, "pnr-waitlist-fill", 60)
 
 	pnrResp := doRequest(t, http.MethodGet, h.url("/api/pnr/"+waitlisted.PNR), nil)
 	raw := readBody(t, pnrResp)
@@ -185,8 +187,8 @@ func TestPnrRoundTripAcrossGatewayInstances(t *testing.T) {
 
 	serverA := makeGateway(t, registryA, revampA)
 	serverB := makeGateway(t, registryB, revampB)
+	journeyDate := futureJourneyDate(1)
 
-	journeyDate := time.Now().In(time.FixedZone("IST", 5*60*60+30*60)).AddDate(0, 0, 1).Format("2006-01-02")
 	armResp := doRequest(t, http.MethodPost, serverA.URL+"/api/arm", armRequest{
 		TrainID:   "20686",
 		ClassCode: "SL",
