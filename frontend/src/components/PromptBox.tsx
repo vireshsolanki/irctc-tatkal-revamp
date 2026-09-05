@@ -54,22 +54,28 @@ export function PromptBox({
 
   const submitButton = (
     <button
-        type="button"
-        onClick={onSubmit}
-        disabled={disabled || !value.trim()}
-        aria-label={t("landing.submit")}
-        className={`flex items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform hover:opacity-90 active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash ${
-          isHero ? "min-h-[52px] min-w-[52px]" : "min-h-11 min-w-11"
-        }`}
-      >
-        <ArrowRight size={isHero ? 24 : 20} aria-hidden="true" />
+      type="button"
+      onClick={onSubmit}
+      disabled={disabled || !value.trim()}
+      aria-label={t("landing.submit")}
+      className={
+        isHero
+          ? "flex size-[52px] items-center justify-center rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2 active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash disabled:hover:bg-disabled-ash disabled:hover:shadow-level-1 [&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:translate-x-0.5 disabled:hover:[&_svg]:translate-x-0"
+          : "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash"
+      }
+    >
+      <ArrowRight size={isHero ? 24 : 20} aria-hidden="true" />
     </button>
   );
 
   return (
     <section
       aria-busy={disabled || undefined}
-      className={`bg-surface ${isHero ? "min-h-64 rounded-3xl shadow-[var(--shadow-hero)]" : "rounded-2xl p-4 shadow-[var(--shadow-surface)] sm:p-6"}`}
+      className={
+        isHero
+          ? "min-h-64 rounded-hero border border-white/70 bg-surface/95 shadow-level-3"
+          : "rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6"
+      }
     >
       <div className={isHero ? "flex min-h-44 flex-col p-4" : ""}>
         {isHero && languageHint && <p id="prompt-language-hint" className="mb-2 text-sm text-muted">{languageHint}</p>}
@@ -95,15 +101,22 @@ export function PromptBox({
         </div>
       </div>
       {isHero && (
-        <footer className="flex flex-wrap items-center gap-2 border-t border-hairline px-4 py-3 sm:px-5">
-          {examples?.length ? <span className="mr-1 text-sm font-medium text-muted">{t("landing.tryExample")}</span> : null}
+        <footer className="flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:px-5">
+          {examples?.length ? <span className="mr-1 shrink-0 text-sm font-medium text-muted">{t("landing.tryExample")}</span> : null}
           {examples?.map((example) => (
-            <button key={example.value} type="button" onClick={() => onChange(example.value)} disabled={disabled}
-              className="min-h-11 rounded-full bg-canvas px-3 text-sm font-medium text-ink transition-colors hover:bg-hairline disabled:cursor-not-allowed">
+            <button
+              key={example.value}
+              type="button"
+              onClick={() => onChange(example.value)}
+              disabled={disabled}
+              className="h-9 shrink-0 rounded-full border border-hairline bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-rail hover:bg-canvas disabled:cursor-not-allowed"
+            >
               {example.label}
             </button>
           ))}
-          <PassengerSelector count={count} onCountChange={changePassengers} disabled={disabled} />
+          <div className="shrink-0 sm:ml-auto">
+            <PassengerSelector count={count} onCountChange={changePassengers} disabled={disabled} />
+          </div>
         </footer>
       )}
     </section>

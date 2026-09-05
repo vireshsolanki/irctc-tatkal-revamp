@@ -1,32 +1,28 @@
 "use client";
 
-import { ShieldCheck, Target, Zap } from "lucide-react";
+import { Clock3, ShieldCheck, Zap } from "lucide-react";
 import { useT } from "@/i18n/use-t";
 
-const facts = [
+const trustItems = [
   { key: "landing.facts.captcha", Icon: ShieldCheck },
   { key: "landing.facts.oneTap", Icon: Zap },
-  { key: "landing.facts.night", Icon: Target },
+  { key: "landing.facts.night", Icon: Clock3 },
 ] as const;
 
-export function FactsStrip() {
+export function TrustStrip() {
   const t = useT();
 
   return (
     <section
-      aria-label="Platform facts"
-      className="-mx-5 border-b border-hairline bg-surface px-5 sm:-mx-8 sm:px-8"
+      aria-label="Why Platform 10"
+      className="grid py-6 divide-y divide-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0"
     >
-      <div className="mx-auto grid max-w-5xl divide-y divide-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {facts.map(({ key, Icon }) => (
-          <div key={key} className="flex min-h-20 items-center gap-3 py-5 sm:px-7">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-saffron-soft text-saffron">
-              <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <p className="text-sm font-semibold leading-snug text-ink">{t(key)}</p>
-          </div>
-        ))}
-      </div>
+      {trustItems.map(({ key, Icon }) => (
+        <div key={key} className="flex min-h-14 items-center justify-center gap-3 text-base font-semibold text-ink">
+          <Icon size={22} strokeWidth={1.75} className="shrink-0 text-saffron" aria-hidden="true" />
+          <span>{t(key)}</span>
+        </div>
+      ))}
     </section>
   );
 }

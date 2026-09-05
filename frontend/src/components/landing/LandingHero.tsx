@@ -8,9 +8,8 @@ import { MarketingHeader } from "@/components/brand/MarketingHeader";
 import { useLanguageStore } from "@/lib/language";
 import { useServerClock } from "@/lib/session";
 import { useT } from "@/i18n/use-t";
-import { FactsStrip } from "./FactsStrip";
+import { TrustStrip } from "./TrustStrip";
 import { HowItWorks } from "./HowItWorks";
-import { DemandLine } from "./DemandLine";
 import { LanguageStrip } from "./LanguageStrip";
 import { PlanGallery } from "./PlanGallery";
 import { HonestyBlock } from "./HonestyBlock";
@@ -88,24 +87,39 @@ export function LandingHero({
 
   const examples = [t("landing.example.1"), t("landing.example.2"), t("landing.example.3")].map((value) => ({ label: value, value }));
 
+  const [headlinePrefix, headlineSuffix = ""] = t("landing.headline").split("{time}");
+
   return (
     <div lang={language} className="min-h-[100dvh] bg-canvas">
-      <section className="relative overflow-hidden bg-rail text-chrome">
+      <section className="relative overflow-hidden bg-night text-chrome">
         <HeroArt />
         <MarketingHeader epoch={nowEpoch} />
-        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12">
+        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16">
           <div className="mx-auto max-w-5xl text-center">
-            <p className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron">
+            <p
+              className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron motion-safe:animate-fade-rise"
+              style={{ animationDelay: "0ms" }}
+            >
               {t("landing.badge")}
             </p>
-            <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-chrome sm:text-5xl lg:text-6xl">
-              {t("landing.headline").split("{time}")[0]}<span className="text-saffron">10:00</span>{t("landing.headline").split("{time}")[1]}
+            <h1
+              className="mx-auto mt-5 max-w-[900px] text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome motion-safe:animate-fade-rise"
+              style={{ animationDelay: "80ms" }}
+            >
+              {headlinePrefix}<span className="text-saffron">10:00</span>{headlineSuffix}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-chrome-muted sm:text-lg">
+            <p
+              className="mx-auto mt-4 max-w-[700px] text-lg text-chrome-muted motion-safe:animate-fade-rise"
+              style={{ animationDelay: "160ms" }}
+            >
               {t("landing.subheadline")}
             </p>
           </div>
-          <div id="plan" className="mx-auto mt-7 max-w-[1140px] scroll-mt-24">
+          <div
+            id="plan"
+            className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise"
+            style={{ animationDelay: "260ms" }}
+          >
             <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}
               tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
               languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
@@ -116,10 +130,9 @@ export function LandingHero({
         </main>
       </section>
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-        <FactsStrip />
-        <HowItWorks />
-        <DemandLine />
+        <TrustStrip />
         <LanguageStrip />
+        <HowItWorks />
         <PlanGallery />
         <HonestyBlock />
       </div>
