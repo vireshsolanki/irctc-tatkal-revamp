@@ -116,7 +116,7 @@ export function LanguageStrip() {
                       <span className="flex h-9 shrink-0 items-center justify-center rounded-control bg-rail px-3 text-xs font-semibold text-chrome">
                         {activeExample.tag}
                       </span>
-                      <span className="shrink-0 text-sm text-muted" lang={activeExample.lang}>
+                      <span className="hidden 2xl:inline shrink-0 text-sm text-muted" lang={activeExample.lang}>
                         {activeExample.label}
                       </span>
                       <span
