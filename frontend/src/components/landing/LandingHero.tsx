@@ -99,7 +99,7 @@ export function LandingHero({
               {t("landing.badge")}
             </p>
             <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-chrome sm:text-5xl lg:text-6xl">
-              {t("landing.headline").split("10:00")[0]}<span className="text-saffron">10:00</span>{t("landing.headline").split("10:00")[1]}
+              {t("landing.headline").split("{time}")[0]}<span className="text-saffron">10:00</span>{t("landing.headline").split("{time}")[1]}
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-chrome-muted sm:text-lg">
               {t("landing.subheadline")}

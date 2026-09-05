@@ -183,3 +183,40 @@ src/components/planner/PlannerScreen.tsx:118: >Plan saved.<
 2. **Keep placeholders**: Preserve all interpolation variables (e.g. `{date}`, `{count}`, `{time}`, `{from}`, `{to}`, `{classLabel}`, `{passengers}`, `{minutes}`, `{pct}`, `{planned}`, `{seats}`, `{day}`) exactly as formatted in English.
 3. **Sentence case**: Use natural sentence casing for translated strings.
 4. **Numbers in Latin digits**: Keep digits in standard Latin numerals (e.g. `10:00`, `1`, `2`, `3`) rather than Devanagari or Gujarati numeral glyphs.
+
+### landing (v4 revamp, 2026-09-05) — new keys, HI/GU drafted by the agent, unreviewed
+
+| Key | Hindi | Gujarati | Notes |
+| :--- | :--- | :--- | :--- |
+| `landing.headline` | बताइए कहाँ जाना है। {time} बजे के लिए सब तैयार मिलेगा। | કહો ક્યાં જવું છે. {time} માટે બધું તૈયાર હશે. | Replaced literal 10:00 with {time} placeholder |
+| `landing.nav.how` | कैसे काम करता है | કેવી રીતે કામ કરે છે | Header navigation link |
+| `landing.nav.plans` | आपकी योजनाएँ | તમારા પ્લાન | Header navigation link |
+| `landing.nav.ops` | रेस ऑप्स | રેસ ઑપ્સ | Header navigation link |
+| `landing.nav.cta` | यात्रा प्लान करें | મુસાફરી પ્લાન કરો | Header primary CTA button |
+| `landing.demand.label` | लाइव प्लानर माँग | લાઈવ પ્લાનર માંગ | Demand aside label |
+| `landing.language.eyebrow` | तीन भाषाएँ, एक स्पष्ट योजना | ત્રણ ભાષાઓ, એક સ્પષ્ટ પ્લાન | Language section eyebrow |
+| `landing.language.title` | अपनी भाषा में पूछें | તમારી ભાષામાં પૂછો | Language section heading |
+| `landing.how.eyebrow` | तैयार होने का शांत तरीका | તૈયાર થવાની શાંત રીત | How it works section eyebrow |
+| `landing.gallery.eyebrow` | उदाहरणात्मक यात्राएँ | ઉદાહરણરૂપ મુસાફરી | Plan gallery section eyebrow |
+| `landing.gallery.title` | भीड़ से पहले, तैयार प्लान | ભીડ પહેલાં, તૈયાર પ્લાન | Plan gallery section heading |
+| `landing.gallery.lead` | चार नमूना योजनाएँ, उसी तरह जैसे सहायक उन्हें प्रस्तुत करता है। | ચાર નમૂનારૂપ પ્લાન, જે રીતે સહાયક રજૂ કરે છે. | Plan gallery lead paragraph |
+| `landing.gallery.note` | रूट और क्लास प्लानर फ़िक्सचर से आते हैं; उपलब्धता की गारंटी नहीं है। | રૂટ અને ક્લાસ પ્લાનર ફિક્સ્ચર પરથી છે; ઉપલબ્ધતાની ખાતરી નથી. | Plan gallery footnote |
+| `landing.gallery.class` | क्लास {code} | ક્લાસ {code} | Travel class chip label |
+| `landing.gallery.voice` | वॉइस से प्लान किया गया · {language} | વૉઇસ દ્વારા પ્લાન કરેલ · {language} | Voice badge on gallery card |
+| `landing.gallery.illustrative` | उदाहरणात्मक प्लान | ઉદાહરણરૂપ પ્લાન | Illustrative card pill |
+| `landing.gallery.nextDay` | +1 दिन | +1 દિવસ | Overnight arrival indicator |
+| `landing.honesty.eyebrow` | डिज़ाइन से ही सीधा और स्पष्ट | ડિઝાઇનથી જ સરળ અને સ્પષ્ટ | Honesty section eyebrow |
+| `landing.honesty.kicker` | जो हम स्पष्ट रूप से कह सकते हैं | જે અમે સ્પષ્ટપણે કહી શકીએ છીએ | Disclosure card kicker |
+| `landing.honesty.real` | वास्तविक | સાચું | Real disclosure column title |
+| `landing.honesty.simulated` | सिम्युलेटेड | સિમ્યુલેટેડ | Simulated disclosure column title |
+| `landing.honesty.real.1` | असली तत्काल कोटे वाली दस असली ट्रेनें। | વાસ્તવિક તત્કાલ ક્વોટા સાથે દસ સાચી ટ્રેનો. | Real item 1 |
+| `landing.honesty.real.2` | बुकिंग इंजन, वॉलेट और पीएनआर जारी करना। | બુકિંગ એન્જિન, વૉલેટ અને પીએનઆર જારી કરવું. | Real item 2 |
+| `landing.honesty.real.3` | 10:00 बजे की विंडो का समन्वय। | 10:00 વાગ્યાની વિન્ડોનું સિંક્રોનાઇઝેશન. | Real item 3 |
+| `landing.honesty.simulated.1` | देरी और समय पर चलने के आँकड़े अनुमानित हैं। | વિલંબ અને સમયસરતાના આંકડા અંદાજિત છે. | Simulated item 1 |
+| `landing.honesty.simulated.2` | कन्फ़र्मेशन की संभावना मॉडल के अनुमान हैं। | કન્ફર્મેશનની શક્યતા મોડેલની આગાહીઓ છે. | Simulated item 2 |
+| `landing.honesty.simulated.3` | माँग की संख्या सिंथेटिक बेंचमार्क है। | માંગની ગણતરી સિન્થેટિક બેન્ચમાર્ક છે. | Simulated item 3 |
+| `landing.honesty.simulated.4` | आईआरसीटीसी सर्वर से कोई सीधा संबंध नहीं। | IRCTC સર્વર સાથે કોઈ સીધું જોડાણ નથી. | Simulated item 4 |
+| `landing.footer.tagline` | शांत और निष्पक्ष तत्काल अनुभव के लिए एक हैकथॉन प्रोटोटाइप। तत्काल यात्रा से एक दिन पहले सुबह 10:00 बजे IST पर खुलता है। | શાંત અને ન્યાયી તત્કાલ અનુભવ માટેનું હેકાથોન પ્રોટોટાઇપ. મુસાફરીના એક દિવસ પહેલાં 10:00 IST વાગ્યે તત્કાલ ખુલે છે. | Footer tagline |
+| `landing.footer.plans` | आपकी योजनाएँ | તમારા પ્લાન | Footer navigation link |
+| `landing.footer.ops` | रेस ऑप्स | રેસ ઑપ્સ | Footer navigation link |
+| `landing.footer.github` | गिटहब रिपॉजिटरी जल्द आ रही है | GitHub રિપોઝિટરી ટૂંક સમયમાં આવી રહી છે | Footer repository notice |
