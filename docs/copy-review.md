@@ -114,6 +114,48 @@
 | `glossary.RAC` | Reservation Against Cancellation: you can board and share a berth until one frees up. | रिज़र्वेशन अगेंस्ट कैंसिलेशन: आप चढ़ सकते हैं और बर्थ खाली होने तक साझा करते हैं। | રિઝર્વેશન અગેન્સ્ટ કેન્સલેશન: તમે ચડી શકો અને બર્થ ખાલી થાય ત્યાં સુધી વહેંચો. | [ ] | [ ] |
 | `glossary.chart` | The final seat list, prepared a few hours before departure. | अंतिम सीट सूची, प्रस्थान से कुछ घंटे पहले बनती है। | અંતિમ સીટ યાદી, ઉપડવાના થોડા કલાક પહેલાં બને છે. | [ ] | [ ] |
 
+### planner v2 (conversation-first rework, added 2026-09-05)
+
+| Key | English | हिंदी | ગુજરાતી | HI ok | GU ok |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| `assistant.name` | Platform 10 AI | प्लेटफ़ॉर्म 10 AI | પ્લેટફોર્મ 10 AI | [ ] | [ ] |
+| `assistant.role` | AI travel assistant | AI यात्रा सहायक | AI મુસાફરી સહાયક | [ ] | [ ] |
+| `thread.today` | Today | आज | આજે | [ ] | [ ] |
+| `thinking.label` | Thinking | सोच रहे हैं | વિચારી રહ્યા છીએ | [ ] | [ ] |
+| `thinking.searching` | Searching trains from {from} to {to} | {from} से {to} के लिए ट्रेनें खोज रहे हैं | {from}થી {to} માટે ટ્રેનો શોધી રહ્યા છીએ | [ ] | [ ] |
+| `thinking.wait` | This may take a few seconds… | इसमें कुछ सेकंड लग सकते हैं… | આમાં થોડી સેકન્ડ લાગી શકે છે… | [ ] | [ ] |
+| `thinking.found` | Found {count} trains | {count} ट्रेनें मिलीं | {count} ટ્રેન મળી | [ ] | [ ] |
+| `thinking.notFound` | No trains found | कोई ट्रेन नहीं मिली | કોઈ ટ્રેન મળી નહીં | [ ] | [ ] |
+| `thinking.asking` | Need one more detail | एक और जानकारी चाहिए | હજી એક વિગત જોઈએ છે | [ ] | [ ] |
+| `thinking.details` | What I checked | हमने क्या जाँचा | અમે શું તપાસ્યું | [ ] | [ ] |
+| `results.intro` | Here are the best Tatkal options | ये रहे सबसे अच्छे तत्काल विकल्प | આ રહ્યા શ્રેષ્ઠ તત્કાલ વિકલ્પો | [ ] | [ ] |
+| `card.topMatch` | Top Match | सबसे बेहतरीन विकल्प | શ્રેષ્ઠ મેળ | [ ] | [ ] |
+| `card.tatkalAvailable` | Tatkal Available | तत्काल उपलब्ध | તત્કાલ ઉપલબ્ધ | [ ] | [ ] |
+| `card.waitlist` | Waitlist {value} | वेटलिस्ट {value} | વેઇટલિસ્ટ {value} | [ ] | [ ] |
+| `card.rac` | RAC {value} | RAC {value} | RAC {value} | [ ] | [ ] |
+| `card.tomorrow` | Tomorrow, {date} | कल, {date} | આવતીકાલે, {date} | [ ] | [ ] |
+| `card.route` | View route & stops | रूट और स्टॉप देखें | રૂટ અને સ્ટોપ જુઓ | [ ] | [ ] |
+| `card.book` | Book Tatkal | तत्काल बुक करें | તત્કાલ બુક કરો | [ ] | [ ] |
+| `card.pickClass` | Pick a class | क्लास चुनें | ક્લાસ પસંદ કરો | [ ] | [ ] |
+| `card.anyClass` | Any class | कोई भी क्लास | કોઈપણ ક્લાસ | [ ] | [ ] |
+| `card.showMore` | Show {count} more trains | {count} और ट्रेनें दिखाएँ | બીજી {count} ટ્રેન બતાવો | [ ] | [ ] |
+| `card.showLess` | Show fewer | कम दिखाएँ | ઓછી બતાવો | [ ] | [ ] |
+| `card.nextDay` | +1 day | +1 दिन | +1 દિવસ | [ ] | [ ] |
+| `tools.plan_trains` | Understanding your trip | आपकी यात्रा समझ रहे हैं | તમારી મુસાફરી સમજી રહ્યા છીએ | [ ] | [ ] |
+| `reason.delay` | Usually {minutes} min late · {pct}% on time | आमतौर पर {minutes} मिनट लेट · {pct}% समय पर | સામાન્ય રીતે {minutes} મિનિટ મોડી · {pct}% સમયસર | [ ] | [ ] |
+| `summary.constraintUnmet` | No train met that limit, so these are the closest. | उस सीमा में कोई ट्रेन नहीं मिली, इसलिए ये सबसे करीबी विकल्प हैं। | તે મર્યાદામાં કોઈ ટ્રેન ન મળી, તેથી આ સૌથી નજીકના વિકલ્પો છે. | [ ] | [ ] |
+| `greeting.text` | Hi! 👋 I'm Platform 10 AI, your fair Tatkal train-planning assistant. Tell me where you're going tomorrow and I'll find the best trains. | नमस्ते! 👋 मैं प्लेटफ़ॉर्म 10 AI हूँ, आपका निष्पक्ष तत्काल ट्रेन-प्लानिंग सहायक। मुझे बताएं कि आप कल कहाँ जा रहे हैं और मैं सबसे अच्छी ट्रेनें खोजूँगा। | નમસ્તે! 👋 હું પ્લેટફોર્મ 10 AI છું, તમારો યોગ્ય તત્કાલ ટ્રેન પ્લાનિંગ સહાયક. મને કહો કે તમે આવતીકાલે ક્યાં જવાના છો અને હું શ્રેષ્ઠ ટ્રેનો શોધી આપીશ. | [ ] | [ ] |
+| `suggest.greet.1` | Trains from Delhi to Prayagraj | दिल्ली से प्रयागराज की ट्रेनें | દિલ્હીથી પ્રયાગરાજની ટ્રેનો | [ ] | [ ] |
+| `suggest.greet.2` | Tatkal tips for tomorrow | कल के लिए तत्काल टिप्स | આવતીકાલ માટે તત્કાલ ટિપ્સ | [ ] | [ ] |
+| `suggest.greet.3` | Best trains at 10:00 Tatkal | 10:00 तत्काल के लिए बेहतरीन ट्रेनें | 10:00 તત્કાલ માટે શ્રેષ્ઠ ટ્રેનો | [ ] | [ ] |
+| `suggest.results.1` | Show AC options | एसी विकल्प दिखाएँ | એસી વિકલ્પો બતાવો | [ ] | [ ] |
+| `suggest.results.2` | Which one is fastest? | सबसे तेज़ कौन सी है? | સૌથી ઝડપી કઈ છે? | [ ] | [ ] |
+| `suggest.results.3` | Show more trains | और ट्रेनें दिखाएँ | વધુ ટ્રેનો બતાવો | [ ] | [ ] |
+| `suggest.ask.1` | From New Delhi | नई दिल्ली से | નવી દિલ્હીથી | [ ] | [ ] |
+| `suggest.ask.2` | From Mumbai | मुंबई से | મુંબઈથી | [ ] | [ ] |
+| `suggest.chat.1` | Find me a train | मेरे लिए एक ट्रेन खोजें | મારા માટે ટ્રેન શોધો | [ ] | [ ] |
+| `suggest.chat.2` | How does Tatkal work? | तत्काल कैसे काम करता है? | તત્કાલ કેવી રીતે કામ કરે છે? | [ ] | [ ] |
+
 ## Hardcoded English strings still in components
 
 Listing English literals found by `grep -rnoE ">[A-Z][a-z][^<{]{6,}<" frontend/src/components/landing frontend/src/components/planner` (best effort, up to 40 lines):

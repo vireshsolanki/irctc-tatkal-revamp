@@ -16,7 +16,9 @@ truth in order:
 4. For Phase 2 work (landing page, `/planner`, voice, `/plans`): `../PRD.md` §6 (contracts) and
    §9 (frontend build spec), then `../docs/10-planner-build-notes.md`. The fixture host is
    `/planner/[sessionId]?state=<scenario>` (scenarios in `src/fixtures/agent.ts`), the live host
-   uses `AGENT_MOCK=1` for a Sarvam-free run, and screenshots for one family come from
+   uses `AGENT_MOCK=1` for a Sarvam-free run (`AGENT_DISABLED=1` turns the planner off entirely,
+   falling back to Quick mode; `STT_DISABLED=1` hides the mic) — there is a single turn pipeline now,
+   no `AGENT_LOOP` switch — and screenshots for one family come from
    `node tools/verify-subset.mjs planner-`. For any Sarvam API detail read
    `../docs/research/sarvam-reference.md`; do not call the Sarvam MCP tools.
 
