@@ -50,6 +50,9 @@ CITIES = {
         "SDAH": ("Sealdah", "सियालदह", "સિયાલદહ"),
         "KOAA": ("Kolkata Terminal", "कोलकाता टर्मिनल", "કોલકાતા ટર્મિનલ"),
     },
+    "Prayagraj": {
+        "ALD": ("Prayagraj Jn", "प्रयागराज जंक्शन", "પ્રયાગરાજ જંક્શન"),
+    },
 }
 CITY_ALIASES = {
     "Delhi": ["दिल्ली", "દિલ્હી"],
@@ -64,6 +67,7 @@ CITY_ALIASES = {
     "Vadodara": ["वडोदरा", "વડોદરા", "Baroda"],
     "Bhagalpur": ["भागलपुर", "ભાગલપુર"],
     "Okha": ["ओखा", "ઓખા"],
+    "Prayagraj": ["Prayagraj", "Allahabad", "Allahabad Jn", "Prayag", "इलाहाबाद", "प्रयागराज", "અલાહાબાદ", "પ્રયાગરાજ"],
 }
 
 METRO_STATIONS = {
@@ -78,13 +82,17 @@ METRO_STATIONS = {
     "Vadodara": ["BRC"],
     "Bhagalpur": ["BGP"],
     "Okha": ["OKHA"],
+    "Prayagraj": ["ALD"],
 }
 
 
 def add_station(stations, code, name, name_hi="", name_gu="", city="", aliases=()):
     code = code.upper().strip()
+    city_names = {c: n for entries in CITIES.values() for c, (n, *_) in entries.items()}
     current = stations.get(code, {"code": code, "name": name, "nameHi": "", "nameGu": "", "city": "", "aliases": []})
-    if name:
+    if code in city_names:
+        current["name"] = city_names[code]
+    elif name:
         current["name"] = name
     current["nameHi"] = name_hi or current["nameHi"]
     current["nameGu"] = name_gu or current["nameGu"]
@@ -109,10 +117,12 @@ def main():
         for s in existing.get("stations", []):
             stations[s["code"]] = s
 
+    city_names = {code: name for entries in CITIES.values() for code, (name, *_) in entries.items()}
     for path in sorted(Path(args.trains).glob("*.json")):
         train = json.loads(path.read_text(encoding="utf-8"))
         for stop in train["stops"]:
-            add_station(stations, stop["code"], stop["name"])
+            stop_name = city_names.get(stop["code"], stop["name"])
+            add_station(stations, stop["code"], stop_name)
 
     cities = {}
     for city, entries in CITIES.items():

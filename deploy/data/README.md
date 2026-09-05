@@ -53,4 +53,18 @@ Trim planner seed trains to their major halts so per-origin Tatkal availability 
 python deploy/data/prune_stops.py --dir backend/testdata/trains-planner --max-stops 12 --require 12310=NDLS:RJPB,12394=NDLS:RJPB,22406=ANVT:BGP,04202=NDLS:LKO,12902=ADI:BCT,12010=ADI:BCT,09562=ADI:BDTS,12028=SBC:MAS,12658=SBC:MAS,12640=SBC:MAS
 ```
 
+## Rename stops
 
+Rename stop names and train endpoints according to station code renames (e.g., updating ALD to "Prayagraj Jn") while preserving file formatting:
+
+```powershell
+python deploy/data/rename_stops.py --dir backend/testdata/trains-planner
+```
+
+## Station aliases
+
+Regenerate the committed station alias catalog from the planner train seed:
+
+```powershell
+python deploy/data/generate_aliases.py --trains backend/testdata/trains-planner --out backend/testdata/stations/aliases.json
+```

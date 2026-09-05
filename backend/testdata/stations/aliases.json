@@ -144,13 +144,24 @@
     },
     {
       "code": "ALD",
-      "name": "ALLAHABAD JN",
-      "nameHi": "",
-      "nameGu": "",
-      "city": "",
+      "name": "Prayagraj Jn",
+      "nameHi": "प्रयागराज जंक्शन",
+      "nameGu": "પ્રયાગરાજ જંક્શન",
+      "city": "Prayagraj",
       "aliases": [
         "ALD",
-        "ALLAHABAD JN"
+        "ALLAHABAD JN",
+        "Prayagraj Jn",
+        "प्रयागराज जंक्शन",
+        "પ્રયાગરાજ જંક્શન",
+        "Prayagraj",
+        "Allahabad",
+        "Allahabad Jn",
+        "Prayag",
+        "इलाहाबाद",
+        "प्रयागराज",
+        "અલાહાબાદ",
+        "પ્રયાગરાજ"
       ]
     },
     {
@@ -4369,6 +4380,9 @@
       "HWH",
       "KOAA",
       "SDAH"
+    ],
+    "Prayagraj": [
+      "ALD"
     ]
   }
 }
