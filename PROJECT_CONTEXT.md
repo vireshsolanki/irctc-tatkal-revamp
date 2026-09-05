@@ -104,6 +104,54 @@ and booking are gated together — see `VIDEO_SCRIPT.md` for the seeded demo log
 `API_CONTRACT.md` + `frontend/src/lib/contract.ts` (the law) define the integration; switch
 between mock and live backend via `NEXT_PUBLIC_API_BASE` in `frontend/.env.local`.
 
+## AI planner (Phase 2: "Say it. We plan it.")
+
+**Platform 10 AI** is a conversational assistant on the planner screen (`/planner/[session]`),
+not a form. It plans **tomorrow's** Tatkal trains only, in the traveller's own language, and
+hands off to the existing race screen to actually book.
+
+- **Say "Hi"** → a chatty greeting plus three suggestion chips (search a route, ask for Tatkal
+  tips, best trains at 10:00). This is plain chat — zero tool calls.
+- **Ask for Tatkal tips** → answered only from a fixed list baked into the prompt (window time,
+  4-passenger cap, Aadhaar rule, refund rule, TQWL, Premium Tatkal, fare split). It never
+  improvises a rule.
+- **Ask for a trip** (e.g. "Bengaluru to Chennai tomorrow, chair car") → a
+  "Thinking · Searching trains from New Delhi (NDLS) to Prayagraj Jn (ALD)" card, then
+  "Found N trains" with train cards inline in the chat: Top Match plus one backup, class chips,
+  which days the train runs, route & stops, and a **Book Tatkal** button that hands off to the
+  race screen — the assistant itself never books.
+
+**Brain**: Sarvam `sarvam-105b`, one model call per turn driving a single tool (`plan_trains`);
+speech-to-text via Sarvam `saaras:v3`. English, Hindi and Gujarati, including Hinglish typed in
+Latin script answered in kind.
+
+**Guard rails that live in code, not the prompt** — the important line for judges:
+- The journey date is always tomorrow, set by the server clock; no tool accepts a date from the
+  model, and Tatkal opens exactly one day before travel, so tomorrow is the only day that makes
+  sense.
+- Origin and destination must both resolve against the real station list *and* appear in the
+  traveller's own words before any search runs — a "never guess" check that also handles
+  Hindi/Gujarati suffixes and misspellings. Class is optional and picked on the results cards,
+  not asked upfront.
+- The assistant never books, arms or pays — that stays a button the person presses.
+- Every train, time, fare and delay figure on screen comes from the backend; replies are
+  filtered sentence by sentence so no invented train number or off-limits date can slip through.
+
+**Constraint handling, the example worth showing**: "mujhe delhi-prayagraj ki train chahiye jo
+1hr se kam late chalti ho" returns 12310 Rajdhani (≈26 min average delay, 85% on time) as the top
+match and 12394 Sampoorna Kranti (≈33 min) as the backup, in a Hinglish reply — trains over the
+one-hour limit are dropped in code before ranking, not filtered by the model.
+
+**What's real, what's simulated**: the 10 seed trains and their Tatkal seat counts are real;
+delay, punctuality and confirmation-odds figures are synthetic estimates generated from published
+averages and always labelled as estimates, on screen and in replies. The seed uses the old
+station code `ALD` for Prayagraj — a data quirk, not a bug.
+
+**Verification (as of 2026-09-05)**: 158 unit tests, typecheck and lint clean; the planner
+end-to-end spec passes live. The first full live language-eval run scored 46/79 (mostly Gujarati
+script-reply and "other day" cases) — fixes for those failure causes have landed since; a fresh
+run is pending.
+
 ## Showcase (`showcase/`)
 
 A separate, statically-exported Next.js app built purely for hackathon judges — no backend, no
