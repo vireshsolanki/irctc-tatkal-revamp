@@ -21,9 +21,14 @@ describe("mockScenarioFor", () => {
     expect(mockScenarioFor("कल सूरत से पटना स्लीपर ट्रेन खोजें")).toBe("not-found");
   });
 
-  it("picks results for a confirm turn", () => {
-    expect(mockScenarioFor("haan")).toBe("results");
-    expect(mockScenarioFor("search")).toBe("results");
+  it("picks greeting for greeting words", () => {
+    expect(mockScenarioFor("hi")).toBe("greeting");
+    expect(mockScenarioFor("नमस्ते")).toBe("greeting");
+  });
+
+  it("picks chat for question words", () => {
+    expect(mockScenarioFor("How does Tatkal work?")).toBe("chat");
+    expect(mockScenarioFor("तत्काल कैसे काम करता है?")).toBe("chat");
   });
 
   it("picks other-day when another day is mentioned", () => {
@@ -34,8 +39,8 @@ describe("mockScenarioFor", () => {
     expect(mockScenarioFor("Mumbai jaana hai")).toBe("needs-slot");
   });
 
-  it("falls back to confirm-slots once an origin is present", () => {
-    expect(mockScenarioFor("Ahmedabad se Mumbai sleeper")).toBe("confirm-slots");
+  it("falls back to results once an origin is present", () => {
+    expect(mockScenarioFor("Ahmedabad se Mumbai sleeper")).toBe("results");
   });
 
   it("treats a resolved previous origin as present even without 'se'/'from'", () => {
@@ -47,12 +52,12 @@ describe("mockScenarioFor", () => {
         quota: "TQ",
         missing: [],
       }),
-    ).toBe("confirm-slots");
+    ).toBe("results");
   });
 });
 
 describe("writeFixtureParts", () => {
-  it("streams a needs-slot scenario: data-slots with missing from/classCode, zero tool parts", async () => {
+  it("streams a needs-slot scenario: data-slots with missing from/classCode, zero tool parts, status, text, suggestions", async () => {
     const message = await collectFinalMessage("needs-slot");
     expect(message).toBeDefined();
 
@@ -63,12 +68,18 @@ describe("writeFixtureParts", () => {
     const toolParts = message!.parts.filter((p) => p.type.startsWith("tool-"));
     expect(toolParts).toHaveLength(0);
 
+    const statusPart = message!.parts.find((p) => p.type === "data-status");
+    expect(statusPart).toBeDefined();
+
     const textParts = message!.parts.filter((p) => p.type === "text");
     expect(textParts).toHaveLength(1);
     expect((textParts[0] as { text: string }).text).toBe("कहाँ से चलना है?");
+
+    const suggestionsPart = message!.parts.find((p) => p.type === "data-suggestions");
+    expect(suggestionsPart).toBeDefined();
   });
 
-  it("streams the full results scenario with tool parts and a closing text", async () => {
+  it("streams the full results scenario with tool parts, status, closing text, and suggestions", async () => {
     const message = await collectFinalMessage("results");
     expect(message).toBeDefined();
 
@@ -79,7 +90,13 @@ describe("writeFixtureParts", () => {
     expect(proposePart).toBeDefined();
     expect((proposePart as { state: string }).state).toBe("output-available");
 
+    const statusParts = message!.parts.filter((p) => p.type === "data-status");
+    expect(statusParts.length).toBeGreaterThan(0);
+
     const textParts = message!.parts.filter((p) => p.type === "text");
     expect(textParts).toHaveLength(1);
+
+    const suggestionsPart = message!.parts.find((p) => p.type === "data-suggestions");
+    expect(suggestionsPart).toBeDefined();
   });
 });

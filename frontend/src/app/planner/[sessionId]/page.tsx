@@ -29,7 +29,8 @@ export default async function PlannerSessionPage({ params, searchParams }: Plann
 
   // `?state=` (screenshots and e2e mock states) keeps the deterministic fixture
   // host; otherwise this is a real session, wired to the live chat route.
-  if (rawState && (FIXTURE_SCENARIOS as readonly string[]).includes(rawState)) {
+  const isFixtureState = rawState && rawState !== "confirm-slots" && (FIXTURE_SCENARIOS as readonly string[]).includes(rawState);
+  if (isFixtureState) {
     return (
       <Suspense fallback={fallback}>
         <FixturePlannerHost

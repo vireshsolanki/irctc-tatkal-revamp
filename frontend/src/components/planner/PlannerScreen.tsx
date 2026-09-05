@@ -10,7 +10,6 @@ import { PromptBox } from "../PromptBox";
 import { ChatThread } from "./ChatThread";
 import { PlanPanel } from "./PlanPanel";
 import { PlannerLayout } from "./PlannerLayout";
-import { QuickReplies } from "./QuickReplies";
 import { useT } from "@/i18n/use-t";
 import { useServerClock } from "@/lib/session";
 import type { Language } from "@/lib/language";
@@ -18,22 +17,46 @@ import type { PlanProposal, Slots, TrainResult } from "@/agent/schemas";
 import type { PlannerUIMessage } from "@/agent/stream-parts";
 
 export interface PlannerScreenProps {
-  sessionId: string; language: Language; initialEpoch: number;
-  messages: PlannerUIMessage[]; slots: Slots; proposal: PlanProposal | null;
-  trains: Record<string, TrainResult>; pending?: boolean;
+  sessionId: string;
+  language: Language;
+  initialEpoch: number;
+  messages: PlannerUIMessage[];
+  slots: Slots;
+  proposal: PlanProposal | null;
+  trains: Record<string, TrainResult>;
+  classChoice?: Record<string, string>;
+  pending?: boolean;
   error?: { status: number; message: string; recovery: string; retryAfter?: number } | null;
-  saving?: boolean; savedPlanId?: string;
-  onSend: (text: string) => void; onQuickReply?: (text: string) => void;
-  onSearch?: () => void; onChangeSlots?: () => void;
-  onUsePlan?: (trainNumber: string, classCode: string) => void;
+  saving?: boolean;
+  savedPlanId?: string;
+  leadingMessages?: PlannerUIMessage[];
+  onSend: (text: string) => void;
+  onQuickReply?: (text: string) => void;
+  onPickClass?: (trainNumber: string, classCode: string) => void;
+  onBook?: (trainNumber: string, classCode: string) => void;
   onBackup?: (trainNumber: string, classCode: string) => void;
   onSaveArm?: () => void;
 }
 
 export function PlannerScreen({
-  language, initialEpoch, messages, slots, proposal, trains,
-  pending = false, error, saving, savedPlanId,
-  onSend, onQuickReply, onSearch, onChangeSlots, onUsePlan, onBackup, onSaveArm,
+  language,
+  initialEpoch,
+  messages,
+  slots,
+  proposal,
+  trains,
+  classChoice,
+  pending = false,
+  error,
+  saving,
+  savedPlanId,
+  leadingMessages,
+  onSend,
+  onQuickReply,
+  onPickClass,
+  onBook,
+  onBackup,
+  onSaveArm,
 }: PlannerScreenProps) {
   const t = useT();
   const nowEpoch = useServerClock(initialEpoch);
@@ -54,8 +77,6 @@ export function PlannerScreen({
   };
 
   const quickUrl = `/plan/new?from=${slots.from?.code ?? ""}&to=${slots.to?.code ?? ""}&classCode=${slots.classCode ?? ""}&pax=${slots.passengers}&quota=GN`;
-  // The date chip's label already reads "Tomorrow · Sat 5 Sep"; the tag copy also says
-  // "for tomorrow", so strip the redundant leading word before interpolating it in.
   const tagDate = (slots.date?.label ?? "Tomorrow").replace(/^Tomorrow\s*·\s*/i, "");
 
   return (
@@ -102,19 +123,26 @@ export function PlannerScreen({
             </div>
           )}
           <ChatThread
-            messages={messages} slots={slots} trains={trains} proposal={proposal}
-            onUsePlan={onUsePlan} onBackup={onBackup} onSearch={onSearch} onChangeSlots={onChangeSlots}
+            messages={messages}
+            slots={slots}
+            trains={trains}
+            proposal={proposal}
+            classChoice={classChoice}
+            onPickClass={onPickClass}
+            onBook={onBook}
+            onBackup={onBackup}
+            onQuickReply={onQuickReply ?? onSend}
             pending={pending}
+            leadingMessages={leadingMessages}
           />
         </div>
       }
       composer={
         <div className="space-y-3">
-          {proposal?.status === "found" && (
-            <QuickReplies onPick={onQuickReply ?? onSend} disabled={pending} />
-          )}
           <PromptBox
-            value={value} onChange={setValue} onSubmit={handleSubmit}
+            value={value}
+            onChange={setValue}
+            onSubmit={handleSubmit}
             placeholder={t("landing.placeholder")}
             tag={t("landing.tag.tatkalTomorrow", { date: tagDate })}
             disabled={pending}
@@ -126,8 +154,12 @@ export function PlannerScreen({
       plan={
         <div className="space-y-4">
           <PlanPanel
-            proposal={proposal} trains={trains} slots={slots} saving={saving}
-            disabled={!proposal || proposal.status !== "found"} onSaveArm={onSaveArm}
+            proposal={proposal}
+            trains={trains}
+            slots={slots}
+            saving={saving}
+            disabled={!proposal || proposal.status !== "found"}
+            onSaveArm={onSaveArm}
           />
           {savedPlanId && (
             <div className="flex min-h-11 items-center justify-between rounded-xl border border-hairline bg-surface px-4 py-2 text-sm text-ink">

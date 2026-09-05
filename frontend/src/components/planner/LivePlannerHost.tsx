@@ -6,19 +6,19 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { PlannerScreen } from "./PlannerScreen";
 import { isSlotsPart, type PlannerUIMessage } from "@/agent/stream-parts";
-import type { Candidate, PlanProposal, Slots, TrainResult } from "@/agent/schemas";
+import type { Candidate, ClassCode, PlanProposal, Slots, TrainResult } from "@/agent/schemas";
 import { useAuthStore } from "@/lib/auth-store";
 import { createSavedPlan, type PlanCreateRequest } from "@/lib/contract";
 import { useLanguageStore, type Language } from "@/lib/language";
 import { usePlansStore } from "@/lib/plans";
 import { useBookingStore, usePendingIntentResume } from "@/lib/store";
 import { savedPassengers } from "@/fixtures/trains";
+import { useT } from "@/i18n/use-t";
 
 export interface LivePlannerHostProps {
   sessionId: string;
   language: Language;
   initialEpoch: number;
-  /** Dev/demo clock override, same semantics as `?now=` elsewhere; forwarded to the chat route. */
   now?: string;
   initialQuery?: string;
 }
@@ -32,14 +32,6 @@ interface PlannerError {
 
 type Selected = { trainNumber: string; classCode: string };
 
-/**
- * Custom fetch for the chat transport: the server error envelope is
- * `{message, recovery, retryAfter?}` on 404/429/503, but `HttpChatTransport`
- * only ever surfaces `error.message` (the HTTP status itself is dropped). We
- * intercept a non-ok response here and re-throw with the whole envelope
- * (status included) JSON-encoded as the Error message, so the component can
- * parse it back out of `useChat().error`.
- */
 const chatFetch: typeof fetch = async (input, init) => {
   const response = await fetch(input, init);
   if (!response.ok) {
@@ -71,12 +63,11 @@ function parseChatError(error: Error | undefined): PlannerError | null {
       };
     }
   } catch {
-    // Not our JSON envelope (e.g. a network failure) — fall through to a generic one.
+    // generic fallback
   }
   return { status: 500, message: error.message || "The planner could not respond.", recovery: "Try again in a moment." };
 }
 
-/** "Tomorrow" chip + `date.iso`, computed locally before the first `data-slots` part arrives. */
 function tomorrowDateSlot(now: string | undefined, initialEpoch: number): Slots["date"] {
   const parsed = now ? Date.parse(now) : Number.NaN;
   const base = Number.isNaN(parsed) ? initialEpoch : parsed;
@@ -104,7 +95,6 @@ interface DerivedPlannerState {
   trains: Record<string, TrainResult>;
 }
 
-/** Walks every message/part once per render: last `data-slots`, last `tool-propose_plan` output, and every `tool-search_trains` output merged into a lookup map. */
 function deriveFromMessages(messages: PlannerUIMessage[]): DerivedPlannerState {
   let slots: Slots | undefined;
   let proposal: PlanProposal | null = null;
@@ -132,18 +122,20 @@ function deriveFromMessages(messages: PlannerUIMessage[]): DerivedPlannerState {
   return { slots, proposal, trains };
 }
 
-/** When the person picked a backup ("Use this plan" on a non-primary card), reorders so PlanPanel treats it as the primary. */
 function withSelectedPrimary(proposal: PlanProposal, selected: Selected | null): PlanProposal {
   if (!selected) return proposal;
-  const idx = proposal.candidates.findIndex(
-    (c) => c.trainNumber === selected.trainNumber && c.classCode === selected.classCode,
-  );
-  if (idx === -1 || proposal.candidates[idx].role === "primary") return proposal;
+  const idx = proposal.candidates.findIndex((c) => c.trainNumber === selected.trainNumber);
+  if (idx === -1) return proposal;
   const candidates: Candidate[] = proposal.candidates.map((c, i) => {
-    if (i === idx) return { ...c, role: "primary" };
-    if (c.role === "primary") return { ...c, role: "backup" };
+    if (i === idx) {
+      return { ...c, role: "primary", classCode: (selected.classCode as ClassCode) || c.classCode };
+    }
+    if (c.role === "primary") {
+      return { ...c, role: "backup" };
+    }
     return c;
   });
+  candidates.sort((a, b) => (a.role === "primary" ? -1 : b.role === "primary" ? 1 : 0));
   return { ...proposal, candidates };
 }
 
@@ -151,9 +143,8 @@ const FALLBACK_ORDER = ["same-train-class", "other-train", "waitlist"] as const;
 
 export function LivePlannerHost({ sessionId, language, initialEpoch, now, initialQuery }: LivePlannerHostProps) {
   const router = useRouter();
+  const t = useT();
 
-  // Language pill state drives i18n everywhere; the planner session sets it
-  // implicitly (`explicit: false`) so the pill can still auto-detect later.
   useEffect(() => {
     useLanguageStore.getState().setLanguage(language, false);
   }, [language]);
@@ -169,8 +160,6 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
     }),
   });
 
-  // Fire the landing page's first prompt exactly once, as soon as this host
-  // mounts with an empty thread.
   const sentInitialRef = useRef(false);
   useEffect(() => {
     if (sentInitialRef.current || !initialQuery || messages.length > 0) return;
@@ -179,6 +168,7 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
   }, [initialQuery, messages.length, sendMessage]);
 
   const [selected, setSelected] = useState<Selected | null>(null);
+  const [classChoice, setClassChoice] = useState<Record<string, ClassCode>>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<PlannerError | null>(null);
 
@@ -188,13 +178,11 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
       date: tomorrowDateSlot(now, initialEpoch),
       passengers: 1,
       quota: "TQ",
-      missing: ["from", "to", "classCode"],
+      missing: ["from", "to"],
     };
   const proposal = derivedProposal ? withSelectedPrimary(derivedProposal, selected) : null;
 
   const pending = status === "submitted" || status === "streaming";
-  // A save/arm failure is the most recent thing the person did, so it wins
-  // over a stale chat-turn error until they try something else.
   const error = saveError ?? parseChatError(chatErrorRaw);
 
   async function performSave(trainNumber: string, classCode: string, date: string) {
@@ -231,9 +219,6 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
       router.push(`/race/${saved.id}`);
     } catch (err) {
       const candidate = err as Partial<PlannerError> & { message?: string };
-      // A raw browser fetch failure (offline, DNS, a CORS preflight rejection) is a
-      // TypeError with an unhelpful message ("Failed to fetch") — show the friendly
-      // fallback instead; a real backend envelope's `.message` is always more useful.
       const isNetworkFailure = err instanceof TypeError;
       setSaveError({
         status: candidate.status ?? 500,
@@ -246,28 +231,73 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
     }
   }
 
-  // Sign-in may happen mid-flow (Save & arm while signed out): register the
-  // resume so LoginMenu can hand the parked intent back once it succeeds.
   usePendingIntentResume((intent) => {
     if (intent.action !== "save-plan") return;
     void performSave(intent.trainId, intent.classCode, intent.date);
   });
 
-  const handleSaveArm = () => {
-    const primary = proposal?.candidates.find((c) => c.role === "primary");
-    if (!primary) return;
+  const handlePickClass = (trainNumber: string, code: string) => {
+    setClassChoice((prev) => ({ ...prev, [trainNumber]: code as ClassCode }));
+    if (selected?.trainNumber === trainNumber) {
+      setSelected((prev) => (prev ? { ...prev, classCode: code } : null));
+    }
+  };
+
+  const handleBook = (trainNumber: string, code: string) => {
+    setSelected({ trainNumber, classCode: code });
+    const candidate = proposal?.candidates.find((c) => c.trainNumber === trainNumber);
+    const date = candidate?.date ?? slots.date.iso;
+
     if (useAuthStore.getState().status !== "warm") {
       useBookingStore.getState().setIntent({
         action: "save-plan",
-        trainId: primary.trainNumber,
-        classCode: primary.classCode,
-        date: primary.date,
+        trainId: trainNumber,
+        classCode: code,
+        date,
       });
       useBookingStore.getState().openLoginMenu();
       return;
     }
-    void performSave(primary.trainNumber, primary.classCode, primary.date);
+    void performSave(trainNumber, code, date);
   };
+
+  const handleSaveArm = () => {
+    const primary = proposal?.candidates.find((c) => c.role === "primary");
+    if (!primary) return;
+    const classCode = classChoice[primary.trainNumber] ?? primary.classCode;
+    handleBook(primary.trainNumber, classCode);
+  };
+
+  const [greetingEpoch] = useState(() => initialEpoch || Date.now());
+
+  const leadingMessages: PlannerUIMessage[] | undefined =
+    messages.length === 0 && !initialQuery
+      ? [
+          {
+            id: "msg_greeting_local",
+            role: "assistant",
+            metadata: {
+              language,
+              sessionId,
+              at: greetingEpoch,
+            },
+            parts: [
+              {
+                type: "text",
+                text: t("greeting.text"),
+                state: "done",
+              },
+              {
+                type: "data-suggestions",
+                id: "sug_greet",
+                data: {
+                  items: [t("suggest.greet.1"), t("suggest.greet.2"), t("suggest.greet.3")],
+                },
+              },
+            ],
+          },
+        ]
+      : undefined;
 
   return (
     <PlannerScreen
@@ -278,23 +308,22 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
       slots={slots}
       proposal={proposal}
       trains={trains}
+      classChoice={classChoice}
       pending={pending}
       error={error}
       saving={saving}
+      leadingMessages={leadingMessages}
       onSend={(text) => {
         void sendMessage({ text });
       }}
       onQuickReply={(text) => {
         void sendMessage({ text });
       }}
-      onSearch={() => {
-        void sendMessage({ text: "Search" }, { body: { confirm: true } });
+      onPickClass={handlePickClass}
+      onBook={handleBook}
+      onBackup={(trainNumber, classCode) => {
+        setSelected({ trainNumber, classCode });
       }}
-      onChangeSlots={() => {
-        // No dedicated slot editor yet — just return focus to the composer.
-        document.querySelector<HTMLTextAreaElement>("textarea")?.focus();
-      }}
-      onUsePlan={(trainNumber, classCode) => setSelected({ trainNumber, classCode })}
       onSaveArm={handleSaveArm}
     />
   );

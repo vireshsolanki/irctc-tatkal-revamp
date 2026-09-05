@@ -14,11 +14,10 @@ export function SlotChips({ slots, onEdit }: SlotChipsProps) {
 
   const isFromMissing = slots.missing.includes("from");
   const isToMissing = slots.missing.includes("to");
-  const isClassMissing = slots.missing.includes("classCode");
 
   const fromVal = slots.from?.code || slots.from?.query;
   const toVal = slots.to?.code || slots.to?.query;
-  const classVal = slots.classCode ? t(`class.${slots.classCode}`) : undefined;
+  const classVal = slots.classCode ? t(`class.${slots.classCode}`) : t("card.anyClass");
   const passengerVal =
     slots.passengers === 1
       ? t("common.passengers.one", { count: 1 })
@@ -83,7 +82,7 @@ export function SlotChips({ slots, onEdit }: SlotChipsProps) {
         <Lock className="size-3.5 shrink-0 text-muted" aria-hidden="true" />
       </span>
 
-      {renderChip("class", classVal, isClassMissing, "classCode")}
+      {renderChip("class", classVal, false, "classCode")}
       {renderChip("passengers", passengerVal, false, "passengers")}
       {renderChip("quota", "Tatkal", false)}
     </div>

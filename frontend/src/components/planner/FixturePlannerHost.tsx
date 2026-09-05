@@ -13,6 +13,7 @@ import {
 } from "@/fixtures/agent";
 import { useLanguageStore, type Language } from "@/lib/language";
 import type { PlannerUIMessage } from "@/agent/stream-parts";
+import type { Candidate, ClassCode, PlanProposal } from "@/agent/schemas";
 
 export interface FixturePlannerHostProps {
   sessionId: string;
@@ -20,6 +21,23 @@ export interface FixturePlannerHostProps {
   language: Language;
   initialEpoch: number;
   initialQuery?: string;
+}
+
+function withSelectedPrimary(proposal: PlanProposal, selected: { trainNumber: string; classCode: string } | null): PlanProposal {
+  if (!selected) return proposal;
+  const idx = proposal.candidates.findIndex((c) => c.trainNumber === selected.trainNumber);
+  if (idx === -1) return proposal;
+  const candidates: Candidate[] = proposal.candidates.map((c, i) => {
+    if (i === idx) {
+      return { ...c, role: "primary", classCode: (selected.classCode as ClassCode) || c.classCode };
+    }
+    if (c.role === "primary") {
+      return { ...c, role: "backup" };
+    }
+    return c;
+  });
+  candidates.sort((a, b) => (a.role === "primary" ? -1 : b.role === "primary" ? 1 : 0));
+  return { ...proposal, candidates };
 }
 
 export function FixturePlannerHost({
@@ -47,8 +65,12 @@ export function FixturePlannerHost({
     return fixtureMessages(scenario, language);
   });
 
+  const [selected, setSelected] = useState<{ trainNumber: string; classCode: string } | null>(null);
+  const [classChoice, setClassChoice] = useState<Record<string, string>>({});
+
   const slots = slotsFor(scenario);
-  const proposal = proposals[scenario] ?? null;
+  const baseProposal = proposals[scenario] ?? null;
+  const proposal = baseProposal ? withSelectedPrimary(baseProposal, selected) : null;
   const trains = plannerTrains;
   const pending = scenario === "searching";
   const error = fixtureError(scenario);
@@ -62,14 +84,21 @@ export function FixturePlannerHost({
       {
         id: `u${prev.length + 1}`,
         role: "user",
-        metadata: { language, sessionId },
+        metadata: { language, sessionId, at: Date.now() },
         parts: [{ type: "text", text: trimmed, state: "done" }],
       },
     ]);
   };
 
-  const handleQuickReply = (text: string) => {
-    handleSend(text);
+  const handlePickClass = (trainNumber: string, code: string) => {
+    setClassChoice((prev) => ({ ...prev, [trainNumber]: code }));
+    if (selected?.trainNumber === trainNumber) {
+      setSelected((prev) => (prev ? { ...prev, classCode: code } : null));
+    }
+  };
+
+  const handleBook = (trainNumber: string, code: string) => {
+    setSelected({ trainNumber, classCode: code });
   };
 
   return (
@@ -81,16 +110,24 @@ export function FixturePlannerHost({
       slots={slots}
       proposal={proposal}
       trains={trains}
+      classChoice={classChoice}
       pending={pending}
       error={error}
       savedPlanId={savedPlanId}
       onSend={handleSend}
-      onQuickReply={handleQuickReply}
-      onSearch={() => {}}
-      onChangeSlots={() => {}}
-      onUsePlan={() => {}}
-      onBackup={() => {}}
-      onSaveArm={() => {}}
+      onQuickReply={handleSend}
+      onPickClass={handlePickClass}
+      onBook={handleBook}
+      onBackup={(trainNumber, classCode) => {
+        setSelected({ trainNumber, classCode });
+      }}
+      onSaveArm={() => {
+        const primary = proposal?.candidates.find((c) => c.role === "primary");
+        if (primary) {
+          const code = classChoice[primary.trainNumber] ?? primary.classCode;
+          handleBook(primary.trainNumber, code);
+        }
+      }}
     />
   );
 }

@@ -1,6 +1,5 @@
 import {
   DISCLAIMER,
-  type ClassCode,
   type ConfirmationRecord,
   type Language,
   type PlanProposal,
@@ -63,6 +62,16 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 956, tatkalCharge: 400, availability: { state: "AVL", value: "AVL 2", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 18, onTimePct: 84 },
+    runsOn: [0, 1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "ADI", name: "Ahmedabad Junction", time: "22:00", dayOffset: 0 },
+      { code: "ND", name: "Nadiad Junction", time: "22:45", dayOffset: 0 },
+      { code: "ANND", name: "Anand Junction", time: "23:05", dayOffset: 0 },
+      { code: "BRC", name: "Vadodara Junction", time: "23:45", dayOffset: 0 },
+      { code: "ST", name: "Surat", time: "01:50", dayOffset: 1 },
+      { code: "BVI", name: "Borivali", time: "06:05", dayOffset: 1 },
+      { code: "BCT", name: "Mumbai Central", time: "06:45", dayOffset: 1 },
+    ],
   },
   "12010": {
     resultId: "r-12010",
@@ -84,6 +93,16 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "CC", label: "AC Chair Car", fare: 574, tatkalCharge: 172, availability: { state: "AVL", value: "AVL 8", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 6, onTimePct: 94 },
+    runsOn: [1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "ADI", name: "Ahmedabad Junction", time: "14:30", dayOffset: 0 },
+      { code: "ND", name: "Nadiad Junction", time: "15:08", dayOffset: 0 },
+      { code: "ANND", name: "Anand Junction", time: "15:24", dayOffset: 0 },
+      { code: "BRC", name: "Vadodara Junction", time: "16:02", dayOffset: 0 },
+      { code: "ST", name: "Surat", time: "17:52", dayOffset: 0 },
+      { code: "BVI", name: "Borivali", time: "21:05", dayOffset: 0 },
+      { code: "BCT", name: "Mumbai Central", time: "21:35", dayOffset: 0 },
+    ],
   },
   "09562": {
     resultId: "r-09562",
@@ -107,6 +126,15 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 1911, tatkalCharge: 500, availability: { state: "WL", value: "WL 3", confirmChance: 45 } },
     ],
     reliability: { avgDelayMin: 55, onTimePct: 48 },
+    runsOn: [2],
+    stops: [
+      { code: "ADI", name: "Ahmedabad Junction", time: "21:30", dayOffset: 0 },
+      { code: "ANND", name: "Anand Junction", time: "22:30", dayOffset: 0 },
+      { code: "BRC", name: "Vadodara Junction", time: "23:20", dayOffset: 0 },
+      { code: "ST", name: "Surat", time: "01:25", dayOffset: 1 },
+      { code: "BVI", name: "Borivali", time: "04:55", dayOffset: 1 },
+      { code: "BDTS", name: "Bandra Terminus", time: "05:35", dayOffset: 1 },
+    ],
   },
   "12310": {
     resultId: "r-12310",
@@ -129,6 +157,14 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 1952, tatkalCharge: 500, availability: { state: "AVL", value: "AVL 2", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 7, onTimePct: 93 },
+    runsOn: [0, 1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "NDLS", name: "New Delhi", time: "16:55", dayOffset: 0 },
+      { code: "CNB", name: "Kanpur Central", time: "21:35", dayOffset: 0 },
+      { code: "ALD", name: "Prayagraj Jn", time: "23:45", dayOffset: 0 },
+      { code: "MGS", name: "Pt DD Upadhyaya Jn", time: "01:35", dayOffset: 1 },
+      { code: "PNBE", name: "Patna Junction", time: "05:00", dayOffset: 1 },
+    ],
   },
   "12394": {
     resultId: "r-12394",
@@ -152,6 +188,14 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 1952, tatkalCharge: 500, availability: { state: "WL", value: "WL 2", confirmChance: 65 } },
     ],
     reliability: { avgDelayMin: 20, onTimePct: 80 },
+    runsOn: [0, 1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "NDLS", name: "New Delhi", time: "17:30", dayOffset: 0 },
+      { code: "CNB", name: "Kanpur Central", time: "22:20", dayOffset: 0 },
+      { code: "ALD", name: "Prayagraj Jn", time: "00:50", dayOffset: 1 },
+      { code: "MGS", name: "Pt DD Upadhyaya Jn", time: "02:30", dayOffset: 1 },
+      { code: "PNBE", name: "Patna Junction", time: "07:35", dayOffset: 1 },
+    ],
   },
   "22406": {
     resultId: "r-22406",
@@ -174,6 +218,14 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "CC", label: "AC Chair Car", fare: 1411, tatkalCharge: 225, availability: { state: "WL", value: "WL 9", confirmChance: 40 } },
     ],
     reliability: { avgDelayMin: 25, onTimePct: 72 },
+    runsOn: [1, 3, 5],
+    stops: [
+      { code: "ANVT", name: "Anand Vihar Terminal", time: "17:00", dayOffset: 0 },
+      { code: "CNB", name: "Kanpur Central", time: "23:00", dayOffset: 0 },
+      { code: "ALD", name: "Prayagraj Jn", time: "01:30", dayOffset: 1 },
+      { code: "PNBE", name: "Patna Junction", time: "08:10", dayOffset: 1 },
+      { code: "BGP", name: "Bhagalpur Junction", time: "11:30", dayOffset: 1 },
+    ],
   },
   "04202": {
     resultId: "r-04202",
@@ -198,6 +250,13 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 962, tatkalCharge: 400, availability: { state: "AVL", value: "AVL 2", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 60, onTimePct: 45 },
+    runsOn: [1, 4],
+    stops: [
+      { code: "NDLS", name: "New Delhi", time: "23:55", dayOffset: 0 },
+      { code: "MB", name: "Moradabad", time: "03:10", dayOffset: 1 },
+      { code: "BE", name: "Bareilly", time: "04:50", dayOffset: 1 },
+      { code: "LKO", name: "Lucknow Charbagh", time: "09:45", dayOffset: 1 },
+    ],
   },
   "12028": {
     resultId: "r-12028",
@@ -219,6 +278,14 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "CC", label: "AC Chair Car", fare: 455, tatkalCharge: 137, availability: { state: "AVL", value: "AVL 16", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 6, onTimePct: 93 },
+    runsOn: [1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "SBC", name: "KSR Bengaluru", time: "06:00", dayOffset: 0 },
+      { code: "BNC", name: "Bengaluru Cant", time: "06:10", dayOffset: 0 },
+      { code: "KJM", name: "Krishnarajapuram", time: "06:23", dayOffset: 0 },
+      { code: "KPD", name: "Katpadi Junction", time: "08:58", dayOffset: 0 },
+      { code: "MAS", name: "MGR Chennai Central", time: "11:00", dayOffset: 0 },
+    ],
   },
   "12658": {
     resultId: "r-12658",
@@ -242,6 +309,17 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "2A", label: "AC 2 Tier", fare: 845, tatkalCharge: 400, availability: { state: "AVL", value: "AVL 4", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 16, onTimePct: 83 },
+    runsOn: [0, 1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "SBC", name: "KSR Bengaluru", time: "22:45", dayOffset: 0 },
+      { code: "BNC", name: "Bengaluru Cant", time: "22:55", dayOffset: 0 },
+      { code: "KJM", name: "Krishnarajapuram", time: "23:08", dayOffset: 0 },
+      { code: "BWT", name: "Bangarapet", time: "23:55", dayOffset: 0 },
+      { code: "JTJ", name: "Jolarpettai", time: "01:28", dayOffset: 1 },
+      { code: "KPD", name: "Katpadi Junction", time: "02:38", dayOffset: 1 },
+      { code: "AJJ", name: "Arakkonam Junction", time: "03:28", dayOffset: 1 },
+      { code: "MAS", name: "MGR Chennai Central", time: "04:40", dayOffset: 1 },
+    ],
   },
   "12640": {
     resultId: "r-12640",
@@ -263,6 +341,14 @@ export const plannerTrains: Record<string, TrainResult> = {
       { code: "CC", label: "AC Chair Car", fare: 455, tatkalCharge: 137, availability: { state: "AVL", value: "AVL 11", confirmChance: 100 } },
     ],
     reliability: { avgDelayMin: 15, onTimePct: 85 },
+    runsOn: [0, 1, 2, 3, 4, 5, 6],
+    stops: [
+      { code: "SBC", name: "KSR Bengaluru", time: "14:30", dayOffset: 0 },
+      { code: "BNC", name: "Bengaluru Cant", time: "14:40", dayOffset: 0 },
+      { code: "KJM", name: "Krishnarajapuram", time: "14:53", dayOffset: 0 },
+      { code: "KPD", name: "Katpadi Junction", time: "17:48", dayOffset: 0 },
+      { code: "MAS", name: "MGR Chennai Central", time: "20:25", dayOffset: 0 },
+    ],
   },
 };
 
@@ -431,7 +517,8 @@ export function confirmationFor(trainNumber: string, classCode: string): Confirm
   };
 }
 
-export function windowFor(trainNumber: string, _classCode: string): WindowRecord {
+export function windowFor(trainNumber: string, classCode?: string): WindowRecord {
+  void classCode;
   const train = plannerTrains[trainNumber];
   const departure = train ? train.departure : "22:00";
   return {
@@ -445,6 +532,8 @@ export function windowFor(trainNumber: string, _classCode: string): WindowRecord
 
 export const FIXTURE_SCENARIOS = [
   "idle",
+  "greeting",
+  "chat",
   "needs-slot",
   "other-day",
   "confirm-slots",
@@ -463,11 +552,13 @@ export function slotsFor(scenario: FixtureScenario): Slots {
 
   switch (scenario) {
     case "idle":
+    case "greeting":
+    case "chat":
       return {
         date: baseDate,
         passengers: 1,
         quota: "TQ",
-        missing: ["from", "to", "classCode"],
+        missing: ["from", "to"],
       };
 
     case "needs-slot":
@@ -536,6 +627,8 @@ export function slotsFor(scenario: FixtureScenario): Slots {
 
 export const proposals: Record<FixtureScenario, PlanProposal | null> = {
   idle: null,
+  greeting: null,
+  chat: null,
   "confirm-slots": null,
   searching: null,
   "rate-limited": null,
@@ -587,15 +680,6 @@ export const proposals: Record<FixtureScenario, PlanProposal | null> = {
         ],
         warnings: [],
       },
-      {
-        resultId: "r-09562",
-        trainNumber: "09562",
-        classCode: "SL",
-        date: "2026-09-05",
-        role: "backup",
-        reasons: [{ text: "Alternative night option arriving at 05:35", resultId: "r-09562" }],
-        warnings: ["special_train", "long_delay"],
-      },
     ],
     suggestions: [],
     disclaimer: DISCLAIMER,
@@ -630,15 +714,6 @@ export const proposals: Record<FixtureScenario, PlanProposal | null> = {
         reasons: [{ text: "Day train reaching at 21:35", resultId: "r-12010" }],
         warnings: [],
       },
-      {
-        resultId: "r-09562",
-        trainNumber: "09562",
-        classCode: "SL",
-        date: "2026-09-05",
-        role: "backup",
-        reasons: [{ text: "Alternative night option arriving at 05:35", resultId: "r-09562" }],
-        warnings: ["special_train", "long_delay"],
-      },
     ],
     suggestions: [],
     disclaimer: DISCLAIMER,
@@ -653,6 +728,16 @@ proposals["other-day"] = {
 
 export function fixtureParts(scenario: FixtureScenario, language: Language = "en"): PlannerPart[] {
   const textByLang = {
+    greeting: {
+      en: "Hi! 👋 I'm Platform 10 AI, your fair Tatkal train-planning assistant. Tell me where you're going tomorrow and I'll find the best trains.",
+      hi: "नमस्ते! 👋 मैं प्लेटफ़ॉर्म 10 AI हूँ, आपका निष्पक्ष तत्काल ट्रेन-प्लानिंग सहायक। मुझे बताएं कि आप कल कहाँ जा रहे हैं और मैं सबसे अच्छी ट्रेनें खोजूँगा।",
+      gu: "નમસ્તે! 👋 હું પ્લેટફોર્મ 10 AI છું, તમારો યોગ્ય તત્કાલ ટ્રેન પ્લાનિંગ સહાયક. મને કહો કે તમે આવતીકાલે ક્યાં જવાના છો અને હું શ્રેષ્ઠ ટ્રેનો શોધી આપીશ.",
+    },
+    chat: {
+      en: "Tatkal booking opens at 10:00 AM for AC classes and 11:00 AM for non-AC classes, one day prior to departure from the train origin station.",
+      hi: "तत्काल बुकिंग यात्रा से एक दिन पहले ट्रेन के शुरूआती स्टेशन से एसी क्लास के लिए सुबह 10:00 बजे और नॉन-एसी के लिए 11:00 बजे खुलती है।",
+      gu: "તત્કાલ બુકિંગ મુસાફરીના એક દિવસ પહેલાં ટ્રેનના પ્રારંભિક સ્ટેશનથી એસી ક્લાસ માટે સવારે 10:00 વાગ્યે અને નોન-એસી માટે 11:00 વાગ્યે ખૂલે છે.",
+    },
     "needs-slot": {
       en: "Where are you starting from?",
       hi: "कहाँ से चलना है?",
@@ -670,16 +755,58 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
     },
   };
 
+  const suggestionsByLang = {
+    greeting: {
+      en: ["Trains from Delhi to Prayagraj", "Tatkal tips for tomorrow", "Best trains at 10:00 Tatkal"],
+      hi: ["दिल्ली से प्रयागराज की ट्रेनें", "कल के लिए तत्काल टिप्स", "10:00 तत्काल के लिए बेहतरीन ट्रेनें"],
+      gu: ["દિલ્હીથી પ્રયાગરાજની ટ્રેનો", "આવતીકાલ માટે તત્કાલ ટિપ્સ", "10:00 તત્કાલ માટે શ્રેષ્ઠ ટ્રેનો"],
+    },
+    chat: {
+      en: ["Find me a train", "How does Tatkal work?"],
+      hi: ["मेरे लिए एक ट्रेन खोजें", "तत्काल कैसे काम करता है?"],
+      gu: ["મારા માટે ટ્રેન શોધો", "તત્કાલ કેવી રીતે કામ કરે છે?"],
+    },
+    "needs-slot": {
+      en: ["From New Delhi", "From Mumbai"],
+      hi: ["नई दिल्ली से", "मुंबई से"],
+      gu: ["નવી દિલ્હીથી", "મુંબઈથી"],
+    },
+    results: {
+      en: ["Show AC options", "Which one is fastest?", "Show more trains"],
+      hi: ["एसी विकल्प दिखाएँ", "सबसे तेज़ कौन सी है?", "और ट्रेनें दिखाएँ"],
+      gu: ["એસી વિકલ્પો બતાવો", "સૌથી ઝડપી કઈ છે?", "વધુ ટ્રેનો બતાવો"],
+    },
+    "not-found": {
+      en: ["Try a nearby station", "Try another class", "Open Quick mode"],
+      hi: ["पास का स्टेशन आज़माएँ", "दूसरी क्लास आज़माएँ", "क्विक मोड खोलें"],
+      gu: ["નજીકનું સ્ટેશન અજમાવો", "બીજો ક્લાસ અજમાવો", "ક્વિક મોડ ખોલો"],
+    },
+  };
+
   switch (scenario) {
     case "idle":
     case "rate-limited":
     case "agent-down":
       return [];
 
+    case "greeting":
+      return [
+        { type: "text", text: textByLang.greeting[language], state: "done" },
+        { type: "data-suggestions", id: "sug_greet", data: { items: suggestionsByLang.greeting[language] } },
+      ] as PlannerPart[];
+
+    case "chat":
+      return [
+        { type: "text", text: textByLang.chat[language], state: "done" },
+        { type: "data-suggestions", id: "sug_chat", data: { items: suggestionsByLang.chat[language] } },
+      ] as PlannerPart[];
+
     case "needs-slot":
       return [
         { type: "data-slots", id: "slots", data: slotsFor("needs-slot") },
+        { type: "data-status", id: "status_asking", data: { phase: "asking" } },
         { type: "text", text: textByLang["needs-slot"][language], state: "done" },
+        { type: "data-suggestions", id: "sug_needs_slot", data: { items: suggestionsByLang["needs-slot"][language] } },
       ] as PlannerPart[];
 
     case "confirm-slots":
@@ -689,7 +816,23 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
 
     case "searching":
       return [
+        {
+          type: "tool-plan_trains",
+          toolCallId: "call_plan_1",
+          state: "output-available",
+          input: { from: "Ahmedabad", to: "Mumbai", classCode: "SL" },
+          output: { status: "searching" },
+        },
         { type: "data-slots", id: "slots", data: slotsFor("searching") },
+        {
+          type: "data-status",
+          id: "status_searching",
+          data: {
+            phase: "searching",
+            from: { code: "ADI", name: "Ahmedabad Junction" },
+            to: { code: "BCT", name: "Mumbai Central" },
+          },
+        },
         {
           type: "tool-search_stations",
           toolCallId: "call_stations_1",
@@ -714,7 +857,23 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
     case "results":
     case "saved":
       return [
+        {
+          type: "tool-plan_trains",
+          toolCallId: "call_plan_1",
+          state: "output-available",
+          input: { from: "Ahmedabad", to: "Mumbai", classCode: "SL" },
+          output: { status: "found", count: 3 },
+        },
         { type: "data-slots", id: "slots", data: slotsFor("results") },
+        {
+          type: "data-status",
+          id: "status_searching",
+          data: {
+            phase: "searching",
+            from: { code: "ADI", name: "Ahmedabad Junction" },
+            to: { code: "BCT", name: "Mumbai Central" },
+          },
+        },
         {
           type: "tool-search_stations",
           toolCallId: "call_stations_1",
@@ -785,12 +944,38 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
           input: proposals.results!,
           output: proposals.results!,
         },
+        {
+          type: "data-status",
+          id: "status_found",
+          data: { phase: "found", count: 3 },
+        },
         { type: "text", text: textByLang.results[language], state: "done" },
+        {
+          type: "data-suggestions",
+          id: "sug_results",
+          data: { items: suggestionsByLang.results[language] },
+        },
       ] as PlannerPart[];
 
     case "partial-failure":
       return [
+        {
+          type: "tool-plan_trains",
+          toolCallId: "call_plan_pf",
+          state: "output-available",
+          input: { from: "Ahmedabad", to: "Mumbai", classCode: "SL" },
+          output: { status: "found", count: 3 },
+        },
         { type: "data-slots", id: "slots", data: slotsFor("partial-failure") },
+        {
+          type: "data-status",
+          id: "status_searching_pf",
+          data: {
+            phase: "searching",
+            from: { code: "ADI", name: "Ahmedabad Junction" },
+            to: { code: "BCT", name: "Mumbai Central" },
+          },
+        },
         {
           type: "tool-search_stations",
           toolCallId: "call_stations_1",
@@ -861,7 +1046,17 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
           input: proposals["partial-failure"]!,
           output: proposals["partial-failure"]!,
         },
+        {
+          type: "data-status",
+          id: "status_found_pf",
+          data: { phase: "found", count: 3 },
+        },
         { type: "text", text: textByLang.results[language], state: "done" },
+        {
+          type: "data-suggestions",
+          id: "sug_pf",
+          data: { items: suggestionsByLang.results[language] },
+        },
       ] as PlannerPart[];
 
     case "other-day": {
@@ -875,7 +1070,23 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
 
     case "not-found":
       return [
+        {
+          type: "tool-plan_trains",
+          toolCallId: "call_plan_nf",
+          state: "output-available",
+          input: { from: "Surat", to: "Patna", classCode: "SL" },
+          output: { status: "not_found", count: 0 },
+        },
         { type: "data-slots", id: "slots", data: slotsFor("not-found") },
+        {
+          type: "data-status",
+          id: "status_searching_nf",
+          data: {
+            phase: "searching",
+            from: { code: "ST", name: "Surat" },
+            to: { code: "PNBE", name: "Patna Junction" },
+          },
+        },
         {
           type: "tool-search_stations",
           toolCallId: "call_stations_st",
@@ -897,7 +1108,17 @@ export function fixtureParts(scenario: FixtureScenario, language: Language = "en
           input: proposals["not-found"]!,
           output: proposals["not-found"]!,
         },
+        {
+          type: "data-status",
+          id: "status_nf",
+          data: { phase: "not_found", count: 0 },
+        },
         { type: "text", text: textByLang["not-found"][language], state: "done" },
+        {
+          type: "data-suggestions",
+          id: "sug_nf",
+          data: { items: suggestionsByLang["not-found"][language] },
+        },
       ] as PlannerPart[];
   }
 }
@@ -929,22 +1150,24 @@ export function fixtureError(scenario: FixtureScenario): {
 export function fixtureMessages(scenario: FixtureScenario, language: Language = "en"): PlannerUIMessage[] {
   const userPrompts: Record<FixtureScenario, Record<Language, string>> = {
     idle: { en: "Hi", hi: "नमस्ते", gu: "નમસ્તે" },
+    greeting: { en: "Hi", hi: "नमस्ते", gu: "નમસ્તે" },
+    chat: { en: "How does Tatkal work?", hi: "तत्काल कैसे काम करता है?", gu: "તત્કાલ કેવી રીતે કામ કરે છે?" },
     "needs-slot": { en: "I want to go to Mumbai", hi: "मुंबई जाना है", gu: "મુંબઈ જવું છે" },
     "other-day": { en: "Next Monday Ahmedabad to Mumbai sleeper", hi: "अगले सोमवार अहमदाबाद से मुंबई स्लीपर", gu: "આવતા સોમવારે અમદાવાદથી મુંબઈ સ્લીપર" },
     "confirm-slots": { en: "Book 3 tickets Ahmedabad to Mumbai in sleeper", hi: "अहमदाबाद से मुंबई स्लीपर में 3 टिकट बुक करें", gu: "અમદાવાદથી મુંબઈ સ્લીપરમાં 3 ટિકિટ બુક કરો" },
     searching: { en: "Find trains from Ahmedabad to Mumbai in sleeper", hi: "अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "અમદાવાદથી મુંબઈ સ્લીપર ટ્રેન શોધો" },
-    results: { en: "Find trains from Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંબઈ સ્લીપર ટ્રેન શોધો" },
-    "not-found": { en: "Find sleeper train from Surat to Patna tomorrow", hi: "कल सूरत से पटना स्लीपर ट्रेन खोजें", gu: "કાલે સુરતથી પટના સ્લીપર ટ્રેન શોધો" },
-    "partial-failure": { en: "Find trains Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંબઈ स्લીપર ट्रेन खोजें" },
+    results: { en: "Find trains from Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંબઈ સ્लीપર ट्रेन खोजें" },
+    "not-found": { en: "Find sleeper train from Surat to Patna tomorrow", hi: "कल सूरत से पटना स्लीपर ट्रेन खोजें", gu: "કાલે સુરતથી પટના સ્लीपर ट्रेन खोजें" },
+    "partial-failure": { en: "Find trains Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંબઈ સ્લીપર ટ્રેન શોધો" },
     "rate-limited": { en: "Check tickets", hi: "टिकट चेक करें", gu: "ટિકિટ તપાસો" },
     "agent-down": { en: "Check tickets", hi: "टिकट चेक करें", gu: "ટિકિટ તપાસો" },
-    saved: { en: "Find trains from Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંબઈ સ્લીપર ટ્રેન શોધો" },
+    saved: { en: "Find trains from Ahmedabad to Mumbai tomorrow in sleeper", hi: "कल अहमदाबाद से मुंबई स्लीपर ट्रेन खोजें", gu: "કાલે અમદાવાદથી મુંबઈ સ્लीપર ट्रेन खोजें" },
   };
 
   const userMsg: PlannerUIMessage = {
     id: "u1",
     role: "user",
-    metadata: { language, sessionId: "sess_fixture" },
+    metadata: { language, sessionId: "sess_fixture", at: Date.parse(FIXTURE_NOW) - 60000 },
     parts: [{ type: "text", text: userPrompts[scenario][language], state: "done" }],
   };
 
@@ -956,7 +1179,7 @@ export function fixtureMessages(scenario: FixtureScenario, language: Language = 
   const assistantMsg: PlannerUIMessage = {
     id: "a1",
     role: "assistant",
-    metadata: { language, sessionId: "sess_fixture" },
+    metadata: { language, sessionId: "sess_fixture", at: Date.parse(FIXTURE_NOW) },
     parts,
   };
 

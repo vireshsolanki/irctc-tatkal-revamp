@@ -45,18 +45,22 @@ const ORIGIN_WORDS = ["se", "from", "થી", "से"];
 export function mockScenarioFor(text: string, previousSlots?: Slots): FixtureScenario {
   const trimmed = (text ?? "").trim();
 
+  if (classifyTurn(trimmed, null) === "greeting") {
+    return "greeting";
+  }
+
   const mentionsSurat = SURAT_WORDS.some((w) => matchesToken(trimmed, w));
   const mentionsPatna = PATNA_WORDS.some((w) => matchesToken(trimmed, w));
   if (mentionsSurat && mentionsPatna) {
     return "not-found";
   }
 
-  if (classifyTurn(trimmed, null) === "confirm") {
-    return "results";
-  }
-
   if (OTHER_DAY_WORDS.some((w) => matchesToken(trimmed, w))) {
     return "other-day";
+  }
+
+  if (classifyTurn(trimmed, null) === "question") {
+    return "chat";
   }
 
   const hasOrigin = ORIGIN_WORDS.some((w) => matchesToken(trimmed, w)) || Boolean(previousSlots?.from?.code);
@@ -64,7 +68,7 @@ export function mockScenarioFor(text: string, previousSlots?: Slots): FixtureSce
     return "needs-slot";
   }
 
-  return "confirm-slots";
+  return "results";
 }
 
 function delay(ms: number): Promise<void> {
@@ -125,6 +129,16 @@ export async function writeFixtureParts(
 
     if (part.type === "data-notice") {
       writer.write({ type: "data-notice", id: part.id, data: part.data });
+      continue;
+    }
+
+    if (part.type === "data-status") {
+      writer.write({ type: "data-status", id: part.id, data: part.data });
+      continue;
+    }
+
+    if (part.type === "data-suggestions") {
+      writer.write({ type: "data-suggestions", id: part.id, data: part.data });
       continue;
     }
 

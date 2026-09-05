@@ -38,5 +38,7 @@
   { "name": "planner-partial-failure", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=partial-failure" },
   { "name": "planner-rate-limited", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=rate-limited" },
   { "name": "planner-agent-down", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=agent-down" },
-  { "name": "planner-saved", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=saved" }
+  { "name": "planner-saved", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=saved" },
+  { "name": "planner-greeting", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=greeting" },
+  { "name": "planner-chat", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=chat" }
 ]

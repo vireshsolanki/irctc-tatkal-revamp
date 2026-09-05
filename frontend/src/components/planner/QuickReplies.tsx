@@ -1,38 +1,28 @@
-﻿"use client";
+"use client";
 
 import { Chip } from "../Chip";
-import { useT } from "@/i18n/use-t";
 
 export interface QuickRepliesProps {
+  items: string[];
   onPick: (text: string) => void;
   disabled?: boolean;
 }
 
-const QUICK_KEYS = [
-  "quick.backups",
-  "quick.ac",
-  "quick.later",
-  "quick.why",
-] as const;
-
-export function QuickReplies({ onPick, disabled }: QuickRepliesProps) {
-  const t = useT();
+export function QuickReplies({ items, onPick, disabled = false }: QuickRepliesProps) {
+  if (!items || items.length === 0) return null;
 
   return (
     <div className="flex flex-wrap gap-2">
-      {QUICK_KEYS.map((key) => {
-        const text = t(key);
-        return (
-          <Chip
-            key={key}
-            type="button"
-            disabled={disabled}
-            onClick={() => onPick(text)}
-          >
-            {text}
-          </Chip>
-        );
-      })}
+      {items.map((text, idx) => (
+        <Chip
+          key={idx}
+          type="button"
+          disabled={disabled}
+          onClick={() => onPick(text)}
+        >
+          {text}
+        </Chip>
+      ))}
     </div>
   );
 }
