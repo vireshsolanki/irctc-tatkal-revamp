@@ -1,4 +1,5 @@
 import type { AvailabilityState, Train } from "@/lib/contract";
+import { Skeleton } from "./Skeleton";
 
 interface PlanHealthProps {
   train?: Train;
@@ -21,13 +22,14 @@ export function PlanHealth({ train, classCode, date, variant = "badge" }: PlanHe
     return (
       <div
         role="status"
+        aria-label="Checking availability"
         className={
           variant === "strip"
-            ? "flex min-h-11 w-full animate-pulse items-center rounded-xl bg-canvas px-4 py-3"
-            : "inline-flex min-h-7 animate-pulse items-center rounded-full bg-canvas px-3 py-1.5"
+            ? "flex min-h-11 w-full items-center rounded-control border border-hairline bg-surface px-4 py-3"
+            : "inline-flex min-h-7 items-center rounded-full border border-hairline bg-surface px-3 py-1.5"
         }
       >
-        <span className="text-sm font-medium text-muted">Checking availability</span>
+        <Skeleton className={variant === "strip" ? "h-4 w-40" : "h-3.5 w-24"} />
       </div>
     );
   }
@@ -50,7 +52,7 @@ export function PlanHealth({ train, classCode, date, variant = "badge" }: PlanHe
   }
 
   return (
-    <div className={`w-full rounded-xl px-4 py-3 ${tone}`}>
+    <div className={`w-full rounded-control px-4 py-3 ${tone}`}>
       <p className="text-sm font-bold tabular-nums">{label}</p>
       {degraded && <p className="mt-1 text-xs font-medium">{DEGRADED_HINT}</p>}
     </div>

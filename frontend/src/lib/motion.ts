@@ -54,6 +54,49 @@ export const fadeSlideX: Variants = {
   },
 };
 
+export const messageEnter: Variants = {
+  hidden: { opacity: 0, y: 8, scale: 0.98 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT, delay },
+  }),
+};
+
+export const cardEnter: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: (delay: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: EASE_OUT_QUINT, delay },
+  }),
+};
+
+export const sheet: Variants = {
+  hidden: { opacity: 0, y: "100%" },
+  visible: { opacity: 1, y: 0, transition: HOUSE_SPRING },
+  exit: {
+    opacity: 0,
+    y: "100%",
+    transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT },
+  },
+};
+
+export const pill: Variants = {
+  hidden: { opacity: 0, scale: 0.9 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: DURATIONS.instant, ease: EASE_OUT_QUINT },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.9,
+    transition: { duration: DURATIONS.instant },
+  },
+};
+
 export const createStagger = (stagger = 0.07, delay = 0): Variants => ({
   hidden: {},
   visible: {

@@ -20,11 +20,13 @@ export interface PromptBoxProps {
   examples?: PromptExample[];
   passengerCount?: number;
   onPassengerCountChange?: (count: number) => void;
+  sending?: boolean;
 }
 
 export function PromptBox({
   variant = "composer", value, onChange, onSubmit, placeholder, tag, disabled = false,
   children, languageHint, examples, passengerCount, onPassengerCountChange,
+  sending = false,
 }: PromptBoxProps) {
   const t = useT();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -32,6 +34,7 @@ export function PromptBox({
   const [localPassengerCount, setLocalPassengerCount] = useState(1);
   const targetPlaceholder = placeholder || t("landing.placeholder");
   const isHero = variant === "hero";
+  const busy = disabled || sending;
   const count = passengerCount ?? localPassengerCount;
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function PromptBox({
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      if (value.trim() && !disabled) onSubmit();
+      if (value.trim() && !busy) onSubmit();
     }
   }
 
@@ -57,25 +60,30 @@ export function PromptBox({
     <button
       type="button"
       onClick={onSubmit}
-      disabled={disabled || !value.trim()}
+      disabled={busy || !value.trim()}
       aria-label={t("landing.submit")}
       className={
         isHero
           ? "flex size-[52px] items-center justify-center rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash disabled:hover:bg-disabled-ash disabled:hover:shadow-level-1 [&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:translate-x-0.5 disabled:hover:[&_svg]:translate-x-0"
-          : "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash"
+          : "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome shadow-level-1 transition-[background-color,box-shadow,transform] duration-150 ease-out-quint focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash"
       }
     >
-      <ArrowRight size={isHero ? 22 : 20} strokeWidth={1.75} aria-hidden="true" />
+      <ArrowRight
+        size={isHero ? 22 : 20}
+        strokeWidth={1.75}
+        className={isHero && sending ? "translate-x-1 opacity-60" : undefined}
+        aria-hidden="true"
+      />
     </button>
   );
 
   return (
     <section
-      aria-busy={disabled || undefined}
+      aria-busy={busy || undefined}
       className={
         isHero
-          ? "min-h-64 rounded-hero border border-white/70 bg-surface/95 shadow-level-3"
-          : "rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6"
+          ? `min-h-64 rounded-hero border border-white/70 bg-surface/95 shadow-level-3 transition-opacity duration-200 ${sending ? "opacity-80" : ""}`
+          : "rounded-card border border-hairline bg-surface p-4 shadow-level-1 sm:p-6"
       }
     >
       <div className={isHero ? "flex min-h-44 min-w-0 flex-col p-4" : ""}>
@@ -85,7 +93,7 @@ export function PromptBox({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
-          disabled={disabled}
+          disabled={busy}
           aria-label={languageHint ? undefined : targetPlaceholder}
           aria-labelledby={languageHint ? promptLanguageHintId : undefined}
           placeholder={targetPlaceholder}
@@ -109,14 +117,14 @@ export function PromptBox({
               key={example.value}
               type="button"
               onClick={() => onChange(example.value)}
-              disabled={disabled}
+              disabled={busy}
               className="relative inline-flex min-h-11 sm:min-h-0 sm:h-9 shrink-0 items-center rounded-full border border-hairline bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-rail hover:bg-canvas disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron before:absolute before:-inset-y-1 sm:before:-inset-y-1 before:inset-x-0 before:content-['']"
             >
               {example.label}
             </button>
           ))}
           <div className="shrink-0 sm:ml-auto">
-            <PassengerSelector count={count} onCountChange={changePassengers} disabled={disabled} />
+            <PassengerSelector count={count} onCountChange={changePassengers} disabled={busy} />
           </div>
         </footer>
       )}

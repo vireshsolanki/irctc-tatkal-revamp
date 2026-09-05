@@ -1,1 +1,3 @@
-export function Skeleton({ className = "" }: { className?: string }) { return <div aria-hidden="true" className={`animate-pulse rounded bg-hairline ${className}`} />; }
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden="true" className={`motion-safe:animate-pulse rounded-control bg-hairline/70 ${className}`} />;
+}
