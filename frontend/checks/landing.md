@@ -1,23 +1,24 @@
 # Landing Page Checklist
 
-Checklist for Platform 10 landing page (Package F2b).
+Checklist for Platform 10 landing page (Package L4 / v4 design system).
 
-- [x] Hero is compact enough to reveal the next section on common desktop heights
-- [x] The prompt box is the clearest interactive element above the fold
-- [x] Navy, ivory, white, and saffron are used consistently; saffron is reserved for signal and action
-- [x] Geist is the default Latin typeface; native-script fallbacks render Hindi and Gujarati cleanly
-- [x] Headline rendered in the selected language (EN / HI / GU)
-- [x] Tag shows tomorrow's date in IST
-- [x] Lower sections continue the hero system: editorial hierarchy, thin hairlines, and restrained radii
-- [x] Three facts are separated by hairline dividers instead of floating cards
-- [x] How-it-works reads as one coherent rail, not a generic card grid
-- [x] Demand line uses real live-query behavior and a formatted count
-- [x] Language examples rotate across EN / HI / GU without mojibake
-- [x] Gallery is labelled illustrative and uses an asymmetric editorial layout
-- [x] Honesty block distinguishes real vs simulated features in one joined composition
-- [x] Footer carries the same navy chrome and links only to existing routes
-- [x] Logical keyboard navigation order
-- [x] Minimum 44 px touch and click targets
-- [x] Mobile language selection remains available
-- [x] No emojis, purple accents, decorative gradients, or excessive pills
-- [x] Reduced motion supported with animations collapsed
+- [ ] Navigation and hero ≤ 800 px tall at 1280×900 so the trust strip peeks above the fold
+- [ ] Prompt box is the clearest interactive element above the fold (24 px radius, level-3 shadow)
+- [ ] Display type on hero headline with only "10:00." saffron via `{time}` placeholder
+- [ ] Dual hero glow is subtle with no banding, and safe under prefers-reduced-motion
+- [ ] Prompt box submit arrow nudges 2 px on hover
+- [ ] Mic button displays saffron halo pulse (`animate-mic-pulse`) while listening
+- [ ] Trust strip is unboxed with hairline dividers, icons, and text (no card cells)
+- [ ] Language band is one line, rotates every 4 s, pauses on hover, and dots have 44 px hit areas
+- [ ] Language band collapses to static rows under prefers-reduced-motion
+- [ ] How-it-works uses Section/SectionHeader anatomy with vertical hairline rail connector linking steps
+- [ ] Gallery is symmetric 4-up (2-up on tablet, snap-scroll on mobile) with timetable rows (dep, arr, duration, codes, +1 marker)
+- [ ] Live demand pill rendered in the gallery header aside slot
+- [ ] Gallery includes footnote disclaimer clarifying fixture data and non-implied availability
+- [ ] Honesty block distinguishes real vs simulated features in one joined composition
+- [ ] Footer carries navy chrome and links only to existing routes
+- [ ] Every user-facing string is routed via `landing.*` i18n keys with EN, HI, and GU parity
+- [ ] Minimum 44 px touch and click targets maintained across all interactive elements
+- [ ] Mobile: journey chips and gallery cards scroll horizontally; trust items stack vertically
+- [ ] Banned patterns respected: no emojis, purple accents, text gradients, or circular spinners
+- [ ] `data-ready="true"` attribute preserved on the hero `<main>` element

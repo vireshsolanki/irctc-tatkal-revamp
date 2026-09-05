@@ -101,6 +101,8 @@ scheduled one-tap product: `/` (Plans home — create a plan ahead of time), `/r
 and booking are gated together — see `VIDEO_SCRIPT.md` for the seeded demo login
 (`user_000001` / `demo-pass-2026`).
 
+The landing page now carries the v4 design system (shared tokens, `lib/motion.ts` + `Reveal`, `Section`/`SectionHeader` anatomy) that the planner and race screens adopt next.
+
 `API_CONTRACT.md` + `frontend/src/lib/contract.ts` (the law) define the integration; switch
 between mock and live backend via `NEXT_PUBLIC_API_BASE` in `frontend/.env.local`.
 
