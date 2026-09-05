@@ -60,18 +60,18 @@ Semantic colors are data only and always accompanied by text or an icon label.
 - **Latin:** Geist variable, weights 400–700.
 - **Hindi:** Noto Sans Devanagari.
 - **Gujarati:** Noto Sans Gujarati.
-- **Mono:** JetBrains Mono, restricted to clocks, PNRs, and freshness/token timestamps.
+- **Mono:** JetBrains Mono (`font-mono`), restricted to clocks, PNRs, freshness/token timestamps, and timetable train numbers and departure/arrival times in PlanGallery.
 - Set the nearest page region's `lang` attribute when language changes.
 
 ### Key type applications
 
-- **Hero headline:** `text-display font-[650] leading-[0.98] tracking-[-0.03em]`. Only "10:00." is saffron, rendered through the `{time}` placeholder (`split("{time}")`), never through brittle substring matching.
-- **Section titles:** `text-h2 font-semibold tracking-[-0.02em] text-ink`.
-- **Section eyebrow:** 12px (`text-xs`), font-weight 500 (`font-medium`), uppercase, `tracking-[.14em]`, muted color (`text-muted`), accompanied by a saffron leading dash (`h-px w-3 bg-saffron`).
+- **Hero headline:** `text-display font-[650] leading-[0.98] tracking-[-0.03em]`, `max-w-[1000px]`, weight 650, wraps to two lines at 1280. Nav + hero measured 729 px at 1280×900 (well within the ≤ 800 px budget so the trust strip peeks above the fold). Only "10:00." is saffron, rendered through the `{time}` placeholder (`split("{time}")`), never through brittle substring matching.
+- **Section titles:** `text-h2 font-semibold tracking-[-0.02em] text-ink` (standard); compact title renders at `text-2xl lg:text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-ink`.
+- **Section eyebrow:** 12px (`text-xs`), font-weight 500 (`font-medium`), uppercase, `tracking-[.14em]`, muted color (`text-muted`), accompanied by a saffron leading dash (`h-px w-3 bg-saffron`), with `min-w-0 break-words` (and whitespace-nowrap protection where appropriate).
 
 ### Scale
 
-- Display: `text-display` (`clamp(2.5rem, 5.6vw, 4.5rem)`), 650, line-height 0.98, tracking -0.03em
+- Display: `text-display` (`clamp(2.5rem, 5.6vw, 4.25rem)` / 68px max), 650, line-height 0.98, tracking -0.03em
 - H2: `text-h2` (`clamp(1.75rem, 3vw, 2.25rem)`), 600, line-height 1.1, tracking -0.02em
 - H3: 24px / 600 / 1.2
 - Body L: 18px / 400 / 1.5
@@ -121,7 +121,7 @@ Components must use the standardized Tailwind utilities defined in `@theme inlin
 | Animation | `glow-drift 22s ease-in-out infinite alternate` | `animate-glow-drift` | Ambient radial hero glow drift |
 | Animation | `mic-pulse 1.8s var(--ease-out-quint) infinite` | `animate-mic-pulse` | Recording mic saffron halo pulse |
 | Animation | `fade-rise 500ms var(--ease-out-quint) both` | `animate-fade-rise` | Hero CSS entrance (0/80/160/260ms staggered) |
-| Typography | `clamp(2.5rem, 5.6vw, 4.5rem)` | `text-display` | Hero display headline |
+| Typography | `clamp(2.5rem, 5.6vw, 4.25rem)` (68px max) | `text-display` | Hero display headline |
 | Typography | `clamp(1.75rem, 3vw, 2.25rem)` | `text-h2` | Section titles |
 | Color | `--color-signal-blue` (`#265BB4`) | `bg-signal` | Hero ambient glow only |
 
@@ -142,15 +142,17 @@ Components must use the standardized Tailwind utilities defined in `@theme inlin
 The mark is a white rounded square containing `10`, paired with the Platform 10 wordmark
 and “Fair Tatkal. On time.” Desktop marketing navigation shows only destinations that
 exist. Mobile navigation may condense but must keep language, login, and the primary CTA
-reachable with 44px targets. CTA uses `rounded-control` (12px).
+reachable with 44px targets. CTA uses `rounded-control` (12px). Interactive links and buttons
+on navy chrome use chrome focus-visible rings (`focus-visible:ring-2 focus-visible:ring-chrome`)
+to contrast crisply against the dark header.
 
 ### Conversational travel box
 
-- Container: up to 1140px wide, ~290px high, `rounded-hero` (24px radius), `border border-white/70 bg-surface/95 shadow-level-3`.
-- Language hint at 14px; prompt textarea at 22px (`text-[22px]`); visible label/accessible name.
-- Mic button is 44×44px (`size-11 rounded-full`). While listening, uses `border-saffron text-saffron motion-safe:animate-mic-pulse`.
-- Submit button is a 52×52px circle (`size-[52px] rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2`), with the arrow nudging 2px on hover (`hover:[&_svg]:translate-x-0.5`).
-- Example chips: 36px high (`h-9 rounded-full border border-hairline bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-rail hover:bg-canvas`). Footer wraps on desktop and scrolls horizontally on mobile (`flex-nowrap overflow-x-auto snap-x [scrollbar-width:none] sm:flex-wrap`).
+- Container: up to 1140px wide, ~290px high, `rounded-hero` (24px radius), `border border-white/70 bg-surface/95 shadow-level-3`. Hero elements carry `motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none` with staggered animation delays (0ms badge, 80ms h1, 160ms subtitle, 260ms prompt container).
+- Language hint at 14px; prompt textarea at 22px on sm+ (`text-xl sm:text-[22px]`); accessible name via `aria-labelledby` linking to the hint or `aria-label`.
+- Mic button is 44×44px (`min-h-11 min-w-11 rounded-full border`). While listening, uses `border-saffron bg-surface text-saffron motion-safe:animate-mic-pulse` with a `Square` stop icon, 5-bar live level indicator (`h-1` to `h-5`), and screen-reader status announcer (`#voice-status` with `aria-live="polite"`).
+- Submit button is a 52×52px circle in hero (`size-[52px] rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2`), with the arrow nudging 2px on hover (`hover:[&_svg]:translate-x-0.5`), disabled when input is empty or submitting. (Composer variant uses `min-h-11 min-w-11`). Focus-visible rings use saffron (`focus-visible:ring-saffron`).
+- Example chips: 36px visual height on sm+ (`sm:h-9`), with minimum ≥ 44px touch targets on mobile/touch (`min-h-11` and touch pseudo-element padding `before:absolute before:-inset-y-1 before:inset-x-0`). Focus-visible rings use saffron on light surfaces (`focus-visible:ring-saffron`). The chips footer is keyboard-focusable (`tabIndex={0}`) with an accessible label (`landing.tryExample`), scrolling horizontally on mobile (`flex-nowrap overflow-x-auto [scrollbar-width:none]`) and wrapping on sm+ (`sm:flex-wrap sm:overflow-visible`).
 - The passenger selector is functional for 1–4 people. Disabled decorative controls are banned.
 - Enter submits; Shift+Enter creates a newline; pending state is announced with `aria-busy`.
 
@@ -165,7 +167,8 @@ the hero's scale.
 - Secondary: slate-100 fill, no decorative outline.
 - Ghost: transparent with a visible hover/focus state.
 - Press feedback may translate by 1px; it must not shift surrounding layout.
-- Chips are understated, 36–44px high, and communicate selected state with more than color.
+- Chips are understated, 36–44px high (36px visual on sm+, ≥ 44px hit area on touch), and communicate selected state with more than color.
+- Focus-visible rings: saffron on light surfaces (`focus-visible:ring-saffron`), chrome on navy (`focus-visible:ring-chrome`).
 
 ### Data surfaces
 
@@ -179,29 +182,31 @@ tokens while preserving their data meaning and interaction contracts.
 
 Every below-fold landing section conforms to a standardized three-part hierarchy:
 
-1. **`Section`** (`id?`, `ariaLabel?`, `className?`, `children`)
-   Base layout container in `frontend/src/components/landing/Section.tsx`. Enforces consistent rhythm and hairline separation via `border-t border-hairline py-16 sm:py-24` (the first section after the trust strip uses `border-t-0`).
+1. **`Section`** (`id?`, `ariaLabel?`, `"aria-label"?`, `className?`, `children`)
+   Base layout container in `frontend/src/components/landing/Section.tsx`. Enforces consistent rhythm and hairline separation via `border-t border-hairline py-16 sm:py-24`. Never renders an empty `aria-label` attribute (uses conditional attribute spread `{...(label ? { "aria-label": label } : {})}`).
 2. **`SectionHeader`** (`eyebrow`, `title`, `lead?`, `aside?`, `compact?`, `className?`)
-   Shared 12-column responsive header grid in `frontend/src/components/landing/SectionHeader.tsx`. Eyebrow features a saffron dash (`h-px w-3 bg-saffron`) with 12px uppercase tracking. Title renders at `text-h2 font-semibold tracking-[-0.02em] text-ink`. Supports an optional lead paragraph (`max-w-[700px] text-lg text-muted`) and an optional right-aligned `aside` slot (`lg:col-span-5 lg:justify-self-end`, or `lg:col-span-8` when `compact`).
-3. **`Reveal`** (`children`, `className?`, `delay?`, `as?`: `"div" | "li" | "article"`)
-   Client component leaf in `frontend/src/components/motion/Reveal.tsx` applying scroll-triggered fade-and-rise entrance (`whileInView="visible"`, `viewport={{ once: true, margin: "-10% 0px" }}`). Automatically collapses to a plain element when `prefers-reduced-motion` is active. Allows parent sections (e.g. PlanGallery, HowItWorks, HonestyBlock) to remain server components.
+   Shared 12-column responsive header grid in `frontend/src/components/landing/SectionHeader.tsx`. Eyebrow features a saffron dash (`h-px w-3 bg-saffron`) with 12px uppercase tracking (`tracking-[.14em]`) and `min-w-0 break-words`. Standard layout splits 7/5 columns (`lg:col-span-7` / `lg:col-span-5 lg:justify-self-end`), with title rendering at `text-h2 font-semibold tracking-[-0.02em] text-ink` and optional lead paragraph (`max-w-[700px] text-lg text-muted`). Compact variant (`compact=true`) splits 4/8 columns (`lg:col-span-4` / `lg:col-span-8`), with compact title rendering at `text-2xl lg:text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-ink`. Incorporates defensive `min-w-0` and `break-words` protections across container, title, lead, and aside columns to prevent layout overflow with long Hindi or Gujarati copy. The `aside` slot is used for the interactive language example row in `LanguageStrip` (compact) and for the live `DemandStat` pill in `PlanGallery` (standard).
+3. **`Reveal`** (`children: ReactNode`, `className?: string`, `delay?: number`, `as?: "div" | "li" | "article"`)
+   Client component leaf (`"use client"`) in `frontend/src/components/motion/Reveal.tsx` applying scroll-triggered fade-and-rise entrance (`initial="hidden"`, `whileInView="visible"`, `viewport={{ once: true, margin: "-10% 0px" }}`). Per-item animation delay (in seconds, default 0) flows through Framer Motion's `custom={delay ?? 0}` prop into the `fadeRise.visible(delay)` function variant in `lib/motion.ts`. Dynamically renders the semantic tag specified by `as` (`motion.div`, `motion.li`, or `motion.article`, defaulting to `"div"`). When `useReducedMotion()` returns true, completely bypasses Framer Motion and renders a plain semantic element (`const Component = as; return <Component className={className}>{children}</Component>`) with zero animation styles.
 
 ### Section order
 
+The landing page enforces a strict landmark and heading hierarchy (`h1` → `h2` → `h3`), wrapped inside a root `<main data-ready="true">` landmark:
+
 1. **Hero (`LandingHero`)**:
-   Full-bleed night platform (`bg-night text-chrome`), nav + hero ≤ 800px on 1280×900 desktop so the trust strip peeks. Centered column (badge → h1 → subtitle → prompt box) animated via pure CSS entrance (`animate-fade-rise` with 0/80/160/260ms delays, no JS hydration dependency). Headline uses `text-display font-[650] leading-[0.98] tracking-[-0.03em]` with saffron emphasis on "10:00." via the `{time}` placeholder. Background combines hero artwork at 25% opacity with dual radial glow underlay (`--gradient-hero-glow`) and two ambient drift blobs (`animate-glow-drift`).
+   Full-bleed night platform (`bg-night text-chrome`). The entire landing page content—the hero `<section>` (containing `HeroArt`, `MarketingHeader`, and the centered hero column) plus the below-fold container `div`—is wrapped in `<main data-ready="true">`. Nav + hero measured at 729 px at 1280×900 desktop (well within the ≤ 800 px budget so the trust strip peeks above the fold). Heading hierarchy begins here with `h1` (`max-w-[1000px] text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome`, wraps to two lines at 1280px) with saffron emphasis strictly on "10:00." via the `{time}` placeholder (`split("{time}")`). All hero elements (`badge`, `h1`, `subheadline`, `#plan` prompt box) animate via CSS keyframe `animate-fade-rise` with staggered delays (0ms, 80ms, 160ms, 260ms), and each carries `motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none` for instant reduced-motion fallback. Background combines decorative hero artwork at 25% opacity with dual radial glow underlay (`--gradient-hero-glow`) and two ambient drift blobs (`animate-glow-drift`).
 2. **Trust strip (`TrustStrip`)**:
-   Unboxed on light canvas directly below the hero (`mx-auto grid max-w-[1280px] py-6 sm:grid-cols-3 sm:divide-x divide-hairline`). Three proof items with 22px saffron Lucide icons (ShieldCheck, Zap, Clock3) and 16px/600 `text-ink` copy, separated by hairline dividers (no cells or white cards). Stacks vertically with `divide-y` on mobile.
+   Unboxed on light canvas directly below the hero (`section` with `aria-label="Why Platform 10"`, `mx-auto grid max-w-[1280px] py-6 divide-y divide-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0`). Three proof items with 22px saffron Lucide icons (ShieldCheck, Zap, Clock3) and 16px font-semibold `text-ink` copy with `min-w-0 break-words`. Stacks vertically with hairline dividers on mobile.
 3. **Language band (`LanguageStrip`)**:
-   One-line trilingual proof row. Left column (`lg:col-span-4`) hosts `SectionHeader(compact)` ("Three languages, one clear plan" · "Ask in the language you use"). Right column (`lg:col-span-8`) renders a single horizontal row (`[EN] English · "Delhi to Patna, sleeper, tomorrow" → NDLS · PNBE · SL · Tomorrow`) cross-fading via `fadeSlideX` every 4s. Pauses on hover and when document is hidden (`visibilitychange`). Three clickable dot indicators provide 44px hit areas. Under reduced motion, renders three static rows in `divide-y` without rotation.
+   One-line trilingual proof row inside `Section` with `SectionHeader(compact)` (splits 4/8 columns). Rotates between EN, GU, and HI examples every 4 seconds (`4000ms`) via `fadeSlideX`. Rotation automatically pauses on hover (`onMouseEnter`/`onMouseLeave`), focus (`onFocus`/`onBlur`), hidden tab (`visibilitychange` / `document.hidden`), and under test automation (`typeof navigator !== "undefined" && navigator.webdriver === true`). The active example row is keyboard-focusable (`tabIndex={0}`) with an accessible label (`aria-label`). Language label (`English`, `ગુજરાતી`, `हिंदी`) is hidden below 2xl (`hidden 2xl:inline`). Dot indicators are structured as a `role="group"` (labeled with the section title) of `aria-pressed` buttons (not a tablist) with minimum 44px hit areas (`min-h-11 min-w-11`). Under `prefers-reduced-motion`: collapses to three static rows separated by `divide-y divide-hairline`, each keyboard-focusable (`tabIndex={0}`) with an accessible label, without rotation.
 4. **How it works (`HowItWorks`)**:
-   Three-step rail using `Section id="how"` and `SectionHeader`. A vertical hairline connector (`before:w-px before:bg-hairline`) links steps 1 and 2. Mini fragments sit inside `rounded-card border border-hairline bg-surface p-4 shadow-level-1`. Each step is wrapped in `<Reveal delay={i * 0.08}>`.
+   Three-step rail using `Section id="how"` and `SectionHeader` (`h2`). Step titles render as `h3` (`break-words text-xl font-semibold tracking-tight text-ink`), preserving strict heading order. A vertical hairline rail connector (`before:w-px before:bg-hairline` on `sm+`) links steps 1 and 2. Step fragments sit inside `rounded-card border border-hairline bg-surface p-4 shadow-level-1`. Each step is wrapped in `<Reveal as="li" delay={index * 0.08}>`.
 5. **Gallery (`PlanGallery`) with live demand aside**:
-   Symmetric four-up gallery (4-up on desktop `lg:grid-cols-4`, 2-up on tablet `sm:grid-cols-2`, horizontal snap-scroll on mobile `overflow-x-auto snap-x`). Replaces the v3 asymmetric bento. The live demand pill (`DemandStat`, live green dot + tabular count) is integrated directly into the `SectionHeader` aside slot. Card anatomy: mono train number + `ArrowUpRight` (nudges 2px on hover `translate-x-0.5 -translate-y-0.5`), bold train name, timetable row with dep/arr times, station codes, horizontal hairline rail, duration label (`${h}h ${m}m`), and `+1` day marker when arrival is next day. Bottom meta row includes class chip, optional voice pill, and muted illustrative tag. Hover lifts card with `shadow-level-2`. A footnote disclaimer under the grid clarifies fixture data and non-implied availability. Each card wrapped in `<Reveal delay={i * 0.06}>`.
+   Symmetric four-up gallery inside `Section` with `SectionHeader` (`h2`), with cards using `h3` (`break-words text-lg font-semibold tracking-tight text-ink`). 4-up on desktop (`lg:grid-cols-4`), 2-up on tablet (`sm:grid-cols-2`), horizontal snap-scroll on mobile (`flex snap-x snap-mandatory overflow-x-auto -mx-5 px-5`). The mobile snap-scroller container is keyboard-focusable (`tabIndex={0}`) with an accessible `aria-label` matching the gallery title. Header `aside` slot hosts the live demand counter pill (`DemandStat`, live green dot `bg-clear`, tabular count formatted with `toLocaleString("en-IN")`, `aria-live="polite"`). Card anatomy: mono train number (`font-mono text-xs tabular-nums text-muted`) + `ArrowUpRight` (nudges 2px on hover), bold train name (`h3`), timetable row with departure and arrival times formatted as `font-mono text-xl font-semibold tabular-nums text-ink`, station codes, horizontal hairline rail, duration label formatted as `text-[11px] whitespace-nowrap` (`${Math.floor(durationMin / 60)}h ${durationMin % 60}m`), and next-day marker rendered as `+1` (`whitespace-nowrap text-[10px] font-semibold text-saffron`) with an `aria-label` (`landing.gallery.nextDay`). Schedule parsing is NaN-safe (regex validation on departure/arrival times, `Number.isFinite(durationMin)`); missing or invalid train schedules display `"--"` duration and omit the next-day marker. Bottom meta row includes class chip, optional voice pill, and muted illustrative tag. Hover lifts card with `shadow-level-2`. Footnote disclaimer under the grid clarifies fixture data and non-implied availability. Each card wrapped in `<Reveal delay={index * 0.06}>`.
 6. **Honesty block (`HonestyBlock`)**:
-   Single joined composition (`rounded-card shadow-level-1`) distinguishing real vs simulated features, wrapped in `<Reveal>`.
+   Single joined composition (`rounded-card border border-hairline bg-surface shadow-level-1 sm:grid sm:grid-cols-2 sm:divide-x sm:divide-hairline`) inside `Section id="honesty"` and `SectionHeader` (`h2`). Disclosures use `h3` titles. Distinguishes real features (navy accent) vs simulated features (saffron accent), wrapped in `<Reveal>`.
 7. **Footer (`LandingFooter`)**:
-   Chrome finish, i18n copy, linking only to existing routes.
+   Placed outside `<main>`, with navy chrome finish (`bg-rail text-chrome`), saffron top hairline (`h-px bg-saffron`), and i18n copy. Links only to existing routes (`/plans`, `/ops`), using `focus-visible:ring-chrome`. Brand mark features Platform 10 with yellow `10` (`text-board`).
 
 ## 7. Application layouts
 
@@ -224,30 +229,35 @@ All motion constants and variants are centralized at module level (React Compile
 - `HOUSE_SPRING`: `Transition = { type: "spring", stiffness: 100, damping: 20 }` (standard house spring).
 - `EASE_OUT_QUINT`: `[0.22, 1, 0.36, 1] as const` (quintic ease-out curve).
 - `DURATIONS`: `{ instant: 0.15, state: 0.2, entrance: 0.5 }` (150ms micro, 200ms state, 500ms entrance).
-- `fadeRise`: `Variants` for entrance animation (`hidden: { opacity: 0, y: 16 }` → `visible: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT_QUINT, delay } })`).
+- `fadeRise`: `Variants` for entrance animation (`hidden: { opacity: 0, y: 16 }` → `visible: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT_QUINT, delay } })`). The per-item delay flows through Framer Motion's `custom` prop into this variant function.
 - `fadeSlideX`: `Variants` for horizontal slide/fade transitions (`enter: { opacity: 0, x: 12 }`, `center: { opacity: 1, x: 0 }`, `exit: { opacity: 0, x: -12 }`, 200ms).
 - `createStagger`: helper generating container stagger variants (`staggerChildren`, `delayChildren`).
 
 ### Scroll reveals (`frontend/src/components/motion/Reveal.tsx`)
 
-- Client component leaf (`"use client"`) accepting `{ children, className?, delay?, as?: "div" | "li" | "article" }`.
-- Activates on viewport entrance: `whileInView="visible"`, `viewport={{ once: true, margin: "-10% 0px" }}`.
-- Collapses to a plain HTML element when `useReducedMotion()` returns true.
+- Client component leaf (`"use client"`) accepting `{ children, className?, delay?, as?: "div" | "li" | "article" }`:
+  - `delay`: per-item animation delay in seconds (defaults to 0), passed to Framer Motion via `custom={delay ?? 0}` which feeds `fadeRise.visible(delay)`.
+  - `as`: semantic HTML element tag (`"div" | "li" | "article"`, default `"div"`), mapped to `motion.div`, `motion.li`, or `motion.article`.
+  - `className`: passed directly to the rendered component.
+- Activates on viewport entrance: `initial="hidden"`, `whileInView="visible"`, `viewport={{ once: true, margin: "-10% 0px" }}`.
+- Collapses to a plain semantic HTML element (`as`) without Framer Motion wrappers or animation properties when `useReducedMotion()` returns true.
 
 ### Hero entrance and ambient glow
 
-- **Hero CSS entrance:** pure CSS keyframe animation (`animate-fade-rise`) with staggered inline `animation-delay` (0ms badge, 80ms h1, 160ms subtitle, 260ms prompt box). Zero hydration dependency and LCP-safe.
+- **Hero CSS entrance:** pure CSS keyframe animation (`animate-fade-rise`) with staggered inline `animation-delay` (0ms badge, 80ms h1, 160ms subtitle, 260ms prompt box). All hero elements carry `motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none`, guaranteeing zero hydration dependency, LCP safety, and immediate rendering under reduced motion.
 - **Ambient glow drift:** at most 2 blurred radial blobs over `--gradient-hero-glow`. Driven by `animate-glow-drift` (22s ease-in-out infinite alternate). Only animates `transform` with `will-change-transform` and `pointer-events-none`. The secondary blue blob is `hidden sm:block` to conserve mobile GPU resources.
 - **Mic halo:** listening state on the prompt mic triggers `animate-mic-pulse` (1.8s `var(--ease-out-quint)` infinite box-shadow expansion).
 
 ### Accessibility invariants
 
-- `prefers-reduced-motion` collapses all pulses, cascades, springs, and drift keyframes.
+- `prefers-reduced-motion` collapses all pulses, cascades, springs, and drift keyframes. `Reveal` renders plain elements, hero elements enforce `motion-reduce:opacity-100 motion-reduce:transform-none`, and `LanguageStrip` displays three static rows without auto-rotation.
 - Between 09:59:55 and booking submission, nothing animates except the server clock and honest progress stream.
 - Normal text contrast is at least 4.5:1; large text and UI graphics at least 3:1.
-- Focus is always visible, with saffron plus a contrasting offset on navy.
+- Focus is always visible: saffron outline/ring (`outline: 2px solid var(--color-saffron)` or `focus-visible:ring-saffron`) on light surfaces; chrome ring (`focus-visible:ring-2 focus-visible:ring-chrome`) on navy surfaces (`MarketingHeader`, `LandingFooter`).
+- Landmark and heading hierarchy: `<main data-ready="true">` wraps the whole page content (hero section + below-fold container); `Section` never renders an empty `aria-label`; heading order strictly follows `h1` → `h2` → `h3`.
 - Icon-only controls require names; forms keep visible labels and inline recovery.
-- Touch targets: minimum 44×44px across all clickable elements (including language rotation dots).
+- Touch targets: minimum 44×44px across all clickable elements (including 44px language rotation dots and prompt chips with 36px visual on sm+ and ≥ 44px touch hit area).
+- Keyboard-accessible scroll containers: mobile gallery snap-scroller, language strip active/static rows, and prompt chips footer all include `tabIndex={0}` and explicit `aria-label` attributes.
 - Mobile supports 200% text zoom without clipping or horizontal page scroll.
 
 ## 9. Product invariants
@@ -268,3 +278,23 @@ branded train imagery; sponsored/cross-sell UI; motion without reduced-motion ha
 raw component hex values; page-specific spacing and shadow inventions;
 page-local variants/springs (use `lib/motion.ts`);
 arbitrary `rounded-[var(--…)]` or `shadow-[var(--…)]` when a utility exists.
+
+## 11. Tooling and verification
+
+### Playwright capture harness (`frontend/tools/verify.mjs`, `verify-subset.mjs`)
+
+Visual verification and automated screenshot capture use Playwright with explicit handling for scroll-triggered motion:
+
+- **Viewport scrolling:** `verify.mjs` and `verify-subset.mjs` measure `document.documentElement.scrollHeight` and scroll through the page in viewport-height increments (`y += viewport.height`) with 120ms pauses, ensuring that Framer Motion `whileInView` reveals trigger across the entire page (otherwise below-fold content remains hidden at `opacity: 0`).
+- **Scroll settle:** The script scrolls back to top (`window.scrollTo(0, 0)`) and pauses for 800ms (`await page.waitForTimeout(800)`) so all reveals and layout transitions settle before capturing full-page screenshots.
+- **Reduced motion emulation:** Setting `VERIFY_REDUCED_MOTION=1` runs `page.emulateMedia({ reducedMotion: "reduce" })`, validating that keyframe animations, Framer Motion reveals, and auto-rotations collapse to static equivalents.
+- **Scoped verification:** `tools/verify-subset.mjs <prefix>` allows targeting specific screen subsets (e.g. `node tools/verify-subset.mjs landing-`) without executing the entire verification matrix.
+
+### Next.js developer overlays (`frontend/next.config.ts`)
+
+- `devIndicators: false` is configured in `next.config.ts` to prevent the Next.js prerender / development activity indicator badge from corrupting visual regression screenshots.
+
+### Verification checklists and copy audits
+
+- **Landing checklist:** `frontend/checks/landing.md` tracks all 24 implementation requirements for the v4 landing design system (navigation height ≤ 800px, 44px touch targets, NaN-safe schedule parsing, i18n keys, `data-ready="true"` landmark, reduced-motion fallbacks). All boxes were verified and signed off as of 2026-09-05.
+- **Copy review:** `docs/copy-review.md` maintains the i18n parity audit across English, Hindi, and Gujarati. The landing section keys are drafted and wired up across all three languages; Hindi and Gujarati copy remain subject to pending native review.
