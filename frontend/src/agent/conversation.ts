@@ -35,6 +35,22 @@ export interface ConverseResult {
   failed?: boolean;
 }
 
+const INDIC_SCRIPT_RE = /[ऀ-ॿ઀-૿]/;
+
+/** True when text contains Devanagari (Hindi) or Gujarati script characters. */
+export function hasIndicScript(text: string): boolean {
+  return INDIC_SCRIPT_RE.test(text);
+}
+
+function lastUserMessageText(messages: PlannerUIMessage[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    if (msg.role !== "user") continue;
+    return msg.parts.filter(isTextPart).map((p) => p.text).join(" ");
+  }
+  return "";
+}
+
 /** Splits on EN/HI/GU sentence-ending punctuation, keeping the punctuation. A period followed by a digit is not a terminator. */
 export function splitSentences(text: string): string[] {
   const matches = text.match(/(?:(?:\.\d)|[^.!?।])+(?:(?:\.(?!\d))|[!?।])*/g);
@@ -142,6 +158,7 @@ export async function converse(input: ConverseInput): Promise<ConverseResult> {
 
   try {
     const abortSignal = AbortSignal.timeout(20_000);
+    const effort = hasIndicScript(lastUserMessageText(messages)) ? "medium" : "low";
 
     const result = streamText({
       model,
@@ -149,14 +166,15 @@ export async function converse(input: ConverseInput): Promise<ConverseResult> {
       messages: history,
       tools: {
         plan_trains: tool({
-          description: "Find tomorrow's Tatkal trains once origin or destination is mentioned",
+          description:
+            "Find tomorrow's Tatkal trains once origin and destination are known. from/to may be in Devanagari, Gujarati or Latin script, copied from the traveller's words.",
           inputSchema: PlanTrainsToolSchema,
         }),
       },
       stopWhen: isStepCount(1),
       maxOutputTokens: 4096,
       temperature: 0.3,
-      providerOptions: reasoningOptions("low"),
+      providerOptions: reasoningOptions(effort),
       abortSignal,
     });
 

@@ -220,6 +220,47 @@ describe("conversation - converse", () => {
     expect(combinedText).toContain("85.3% on time.");
     expect(combinedText).not.toContain("85. 3%");
   });
+
+  it("raises reasoning effort to medium for Devanagari/Gujarati input, keeps low for Latin input", async () => {
+    const model = new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream({
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
+          ],
+        }),
+      }),
+    });
+
+    async function runConverse(text: string, language: "en" | "hi"): Promise<void> {
+      const stream = createUIMessageStream<PlannerUIMessage>({
+        execute: async ({ writer }) => {
+          await converse({
+            model,
+            language,
+            now: NOW,
+            session: fakeSession(),
+            messages: [userMsg(text)],
+            writer,
+            textId: "turn-text-script",
+            allowedTrainNumbers: new Set(),
+          });
+        },
+      });
+      for await (const item of readUIMessageStream<PlannerUIMessage>({ stream })) {
+        void item;
+      }
+    }
+
+    await runConverse("नई दिल्ली से हावड़ा कल थ्री एसी में टिकट चाहिए", "hi");
+    await runConverse("Delhi to Patna tomorrow in sleeper", "en");
+
+    expect(model.doStreamCalls).toHaveLength(2);
+    const [devanagariCall, latinCall] = model.doStreamCalls;
+    expect(devanagariCall.providerOptions?.sarvam?.reasoningEffort).toBe("medium");
+    expect(latinCall.providerOptions?.sarvam?.reasoningEffort).toBe("low");
+  });
 });
 
 describe("splitSentences", () => {
