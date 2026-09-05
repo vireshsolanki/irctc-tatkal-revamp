@@ -7,8 +7,9 @@ await mkdir(new URL("../screens/", import.meta.url), { recursive: true });
 const base = process.env.VERIFY_BASE_URL ?? "http://127.0.0.1:3000";
 const browser = await chromium.launch({ headless: true });
 for (const state of states) {
-  for (const viewport of state.mobile ? [{ width: 1280, height: 900, suffix: "desktop" }, { width: 390, height: 844, suffix: "mobile" }] : [{ width: 1280, height: 900, suffix: "desktop" }]) {
+  for (const viewport of state.mobile ? [{ width: 1280, height: 900, suffix: "desktop" }, { width: 390, height: 844, suffix: "mobile" }] : [{ width: 1280, height: state.height ?? 900, suffix: "desktop" }]) {
     const page = await browser.newPage({ viewport });
+    if (!state.mobile && state.height) await page.setViewportSize({ width: 1280, height: state.height });
     if (process.env.VERIFY_REDUCED_MOTION === "1") {
       await page.emulateMedia({ reducedMotion: "reduce" });
     }
@@ -29,6 +30,13 @@ for (const state of states) {
         await new Promise((r) => setTimeout(r, 450));
       }
     });
+    const scrolledThread = await page.evaluate(() => {
+      const el = document.querySelector("[role='log']");
+      if (!(el instanceof HTMLElement)) return false;
+      el.scrollTop = el.scrollHeight;
+      return true;
+    });
+    if (scrolledThread) await page.waitForTimeout(300);
     await page.screenshot({ path: resolve("screens", `${state.name}-${viewport.suffix}.png`), fullPage: true });
     await page.close();
     console.log(`${state.name}-${viewport.suffix}: captured`);

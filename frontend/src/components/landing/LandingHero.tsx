@@ -130,7 +130,7 @@ export function LandingHero({
               className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
               style={{ animationDelay: "260ms" }}
             >
-              <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}
+              <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting} sending={submitting}
                 tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
                 languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
                 passengerCount={passengerCount} onPassengerCountChange={setPassengerCount}>

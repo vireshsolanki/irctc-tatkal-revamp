@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { FixturePlannerHost } from "@/components/planner/FixturePlannerHost";
 import { LivePlannerHost } from "@/components/planner/LivePlannerHost";
+import { PlannerShellFallback } from "@/components/planner/PlannerShellFallback";
 import { FIXTURE_SCENARIOS, type FixtureScenario } from "@/fixtures/agent";
+import { t as serverT } from "@/i18n";
 import { isLanguage, type Language } from "@/lib/language";
 import { resolveInitialEpoch } from "@/lib/window";
 
@@ -25,7 +27,13 @@ export default async function PlannerSessionPage({ params, searchParams }: Plann
   const rawNow = typeof sp.now === "string" ? sp.now : undefined;
   const { initialEpoch } = resolveInitialEpoch(rawNow);
 
-  const fallback = <main data-ready="true" className="min-h-[100dvh] bg-canvas" />;
+  const fallback = (
+    <PlannerShellFallback
+      initialEpoch={initialEpoch}
+      query={initialQuery}
+      subtitle={serverT(language, "planner.subtitle")}
+    />
+  );
 
   // `?state=` (screenshots and e2e mock states) keeps the deterministic fixture
   // host; otherwise this is a real session, wired to the live chat route.

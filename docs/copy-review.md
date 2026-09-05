@@ -220,3 +220,18 @@ src/components/planner/PlannerScreen.tsx:118: >Plan saved.<
 | `landing.footer.plans` | आपकी योजनाएँ | તમારા પ્લાન | Footer navigation link |
 | `landing.footer.ops` | रेस ऑप्स | રેસ ઑપ્સ | Footer navigation link |
 | `landing.footer.github` | गिटहब रिपॉजिटरी जल्द आ रही है | GitHub રિપોઝિટરી ટૂંક સમયમાં આવી રહી છે | Footer repository notice |
+
+### planner (v4 shell, 2026-09-06)
+
+| Key | English | Hindi | Gujarati |
+| :--- | :--- | :--- | :--- |
+| `planner.back` | Home | होम | હોમ |
+| `planner.threadLabel` | Conversation | बातचीत | વાતચીત |
+| `planner.jumpToLatest` | Jump to latest | नवीनतम पर जाएँ | નવીનતમ પર જાઓ |
+| `planner.yourPlan` | Your plan | आपका प्लान | તમારો પ્લાન |
+| `planner.noPlanYet` | No train picked yet | अभी कोई ट्रेन नहीं चुनी | હજી કોઈ ટ્રેન પસંદ નથી |
+| `planner.closeSheet` | Close | बंद करें | બંધ કરો |
+| `planner.saved` | Plan saved | प्लान सेव हुआ | પ્લાન સેવ થયો |
+| `planner.openRace` | Open the race screen | रेस स्क्रीन खोलें | રેસ સ્ક્રીન ખોલો |
+| `errors.quickMode` | Open Quick mode | क्विक मोड खोलें | ક્વિક મોડ ખોલો |
+| `assistant.online` | Online | ऑनलाइन | ઑનલાઇન |

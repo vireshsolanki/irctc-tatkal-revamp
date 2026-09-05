@@ -6,6 +6,14 @@ import type { AreaDictionaries } from "./index";
 export const planner: AreaDictionaries = {
   en: {
     "planner.subtitle": "Plan tomorrow's Tatkal",
+    "planner.back": "Home",
+    "planner.threadLabel": "Conversation",
+    "planner.jumpToLatest": "Jump to latest",
+    "planner.yourPlan": "Your plan",
+    "planner.noPlanYet": "No train picked yet",
+    "planner.closeSheet": "Close",
+    "planner.saved": "Plan saved",
+    "planner.openRace": "Open the race screen",
     "ask.from": "Where are you starting from?",
     "ask.to": "Where are you going?",
     "ask.classCode": "Which class — Sleeper or AC?",
@@ -64,6 +72,7 @@ export const planner: AreaDictionaries = {
     "summary.suggestQuick": "Open Quick mode",
     "assistant.name": "Platform 10 AI",
     "assistant.role": "AI travel assistant",
+    "assistant.online": "Online",
     "thread.today": "Today",
     "thinking.label": "Thinking",
     "thinking.searching": "Searching trains from {from} to {to}",
@@ -111,9 +120,18 @@ export const planner: AreaDictionaries = {
     "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).",
     "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.",
     "ask.unknownStation": "I couldn't find a station called {query} in this demo. Try a nearby major station.",
+    "errors.quickMode": "Open Quick mode",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
+    "planner.back": "होम", // review
+    "planner.threadLabel": "बातचीत", // review
+    "planner.jumpToLatest": "नवीनतम पर जाएँ", // review
+    "planner.yourPlan": "आपका प्लान", // review
+    "planner.noPlanYet": "अभी कोई ट्रेन नहीं चुनी", // review
+    "planner.closeSheet": "बंद करें", // review
+    "planner.saved": "प्लान सेव हुआ", // review
+    "planner.openRace": "रेस स्क्रीन खोलें", // review
     "ask.from": "कहाँ से चलना है?",
     "ask.to": "कहाँ जाना है?",
     "ask.classCode": "कौन-सी क्लास — स्लीपर या एसी?",
@@ -171,6 +189,7 @@ export const planner: AreaDictionaries = {
     "summary.suggestQuick": "क्विक मोड खोलें", // review
     "assistant.name": "प्लेटफ़ॉर्म 10 AI", // review
     "assistant.role": "AI यात्रा सहायक", // review
+    "assistant.online": "ऑनलाइन", // review
     "thread.today": "आज", // review
     "thinking.label": "सोच रहे हैं", // review
     "thinking.searching": "{from} से {to} के लिए ट्रेनें खोज रहे हैं", // review
@@ -227,10 +246,19 @@ export const planner: AreaDictionaries = {
     "greeting.text.latin":
       "Namaste! 👋 Main Platform 10 AI hoon, aapka tatkal train-planning sahayak. Mujhe batayein ki aap kal kahan ja rahe hain aur main sabse acchha train dhoondhunga.", // review
     "ask.unknownStation": "मुझे इस डेमो में {query} नाम का स्टेशन नहीं मिला। पास का कोई बड़ा स्टेशन आज़माएँ।", // review
+    "errors.quickMode": "क्विक मोड खोलें", // review
     "ask.unknownStation.latin": "Mujhe is demo mein {query} naam ka station nahi mila. Paas ka koi bada station aazmaayein.", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
+    "planner.back": "હોમ", // review
+    "planner.threadLabel": "વાતચીત", // review
+    "planner.jumpToLatest": "નવીનતમ પર જાઓ", // review
+    "planner.yourPlan": "તમારો પ્લાન", // review
+    "planner.noPlanYet": "હજી કોઈ ટ્રેન પસંદ નથી", // review
+    "planner.closeSheet": "બંધ કરો", // review
+    "planner.saved": "પ્લાન સેવ થયો", // review
+    "planner.openRace": "રેસ સ્ક્રીન ખોલો", // review
     "ask.from": "ક્યાંથી નીકળવું છે?",
     "ask.to": "ક્યાં જવું છે?",
     "ask.classCode": "કયો ક્લાસ — સ્લીપર કે એસી?", // applied from pre-review
@@ -288,6 +316,7 @@ export const planner: AreaDictionaries = {
     "summary.suggestQuick": "ક્વિક મોડ ખોલો", // review
     "assistant.name": "પ્લેટફોર્મ 10 AI", // review
     "assistant.role": "AI મુસાફરી સહાયક", // review
+    "assistant.online": "ઑનલાઇન", // review
     "thread.today": "આજે", // review
     "thinking.label": "વિચારી રહ્યા છીએ", // review
     "thinking.searching": "{from}થી {to} માટે ટ્રેનો શોધી રહ્યા છીએ", // review
@@ -344,6 +373,7 @@ export const planner: AreaDictionaries = {
     "greeting.text.latin":
       "Namaste! 👋 Hu Platform 10 AI chhu, tamaro tatkal train planning sahayak. Mane kaho ke tame aavtikale kyan javana chho ane hu shreshth traino sodhi aapish.", // review
     "ask.unknownStation": "મને આ ડેમોમાં {query} નામનું સ્ટેશન મળ્યું નહીં. નજીકનું કોઈ મોટું સ્ટેશન અજમાવો.", // review
+    "errors.quickMode": "ક્વિક મોડ ખોલો", // review
     "ask.unknownStation.latin": "Mane aa demo ma {query} naam nu station malyu nahi. Najiknu koi motu station ajmavo.", // review
   },
 };

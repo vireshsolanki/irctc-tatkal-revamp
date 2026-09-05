@@ -271,8 +271,21 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
   const [greetingEpoch] = useState(() => initialEpoch || Date.now());
 
   const leadingMessages: PlannerUIMessage[] | undefined =
-    messages.length === 0 && !initialQuery
-      ? [
+    messages.length === 0
+      ? initialQuery
+        ? [
+            {
+              id: "msg_initial_local",
+              role: "user",
+              metadata: {
+                language,
+                sessionId,
+                at: greetingEpoch,
+              },
+              parts: [{ type: "text", text: initialQuery, state: "done" }],
+            },
+          ]
+        : [
           {
             id: "msg_greeting_local",
             role: "assistant",
@@ -309,7 +322,7 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
       proposal={proposal}
       trains={trains}
       classChoice={classChoice}
-      pending={pending}
+      pending={pending || (Boolean(initialQuery) && messages.length === 0)}
       error={error}
       saving={saving}
       leadingMessages={leadingMessages}
