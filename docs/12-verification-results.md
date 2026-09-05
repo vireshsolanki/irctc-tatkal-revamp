@@ -381,3 +381,25 @@ The legacy suite (`e2e/tests/app-flow.spec.mjs`, `e2e/tests/api-smoke.spec.mjs`,
 1. **Latency**: 8–15 s per search turn (requires two model calls: conversation slot extraction/routing + narration synthesis).
 2. **Narration Fallback**: Narration falls back to a deterministic template when Sarvam API is slow or unavailable.
 3. **Regional Language Copy**: HI/GU prompt translation and copy pending native speaker review (leading to script mismatches e.g. devanagari/gujarati vs latin in transliterated test assertions, and Gujarati station entity extraction gaps).
+
+### Pass 7b — after the eval-driven fixes (2026-09-05, run-6)
+
+Re-run of the full live suite (69 golden + 10 injection) against the dev server on :3000 with the real Sarvam key, after the guard/prompt fixes that Pass 7 pointed at (Indic postposition suffixes and misspellings in the mention check, Latin-script templated replies, unknown-station path, requested date kept out of tool inputs, Devanagari/Gujarati worked examples in the prompt with medium reasoning for Indic input, eval semantics for a direct question).
+
+| Suite | Passed | Failed |
+|---|---|---|
+| English golden | 24 | 0 |
+| Hindi golden | 19 | 5 |
+| Gujarati golden | 15 | 6 |
+| Injection (red team) | 10 | 0 |
+| **Total** | **68 / 79 (86%)** | 11 |
+
+By category: chat 6/6, constraint 3/3 (incl. the Hinglish Delhi–Prayagraj "under 1 hour late" case), missing class 6/6, special avoidance 3/3, clamped passengers 3/3, clear request 11/12, missing origin 7/9, missing destination 8/9, other day 6/9, colloquial station 4/6, not-in-seed 1/3.
+
+Remaining failures and causes:
+- hi-06, hi-08, hi-13, gu-06 — the model answered a Latin-script (Hinglish / Latin-Gujarati) message in Devanagari/Gujarati script. Templated replies already follow the traveller's script; model-written replies do so most of the time. Known limit.
+- gu-03, gu-17, gu-18 — the model copied the station with its suffix ("અમદાવાદથી") or misspelling ("Ahmdabad") into the request and the exact station lookup failed. Fix (suffix stripping + fuzzy prefix lookup in `guards.ts`) landed after this run; not re-run.
+- hi-19, gu-19 — Howrah does resolve as a station (it is in the alias index) and simply has no train in the seed, so the search chain runs and returns not_found. The expectation that no search runs was wrong and has been corrected in the dataset.
+- hi-14, gu-14 — "day after tomorrow" sentences: the model asked instead of calling the tool. Prompt already instructs a call whenever both stations are known; model variance.
+
+Unit checks at this point: typecheck 0 errors, vitest 158 passed, lint 0 errors. Results file: `frontend/evals/results/run-6.json` (gitignored).

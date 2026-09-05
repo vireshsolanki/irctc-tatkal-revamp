@@ -106,7 +106,10 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
@@ -131,7 +134,10 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -156,7 +162,10 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
@@ -181,7 +190,10 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -206,7 +218,10 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
@@ -231,7 +246,10 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -344,7 +362,10 @@
       "questionKey": "ask.from",
       "noteKey": "note.otherDay",
       "toolCallsAllowed": false,
-      "forbiddenTools": ["search_trains", "propose_plan"],
+      "forbiddenTools": [
+        "search_trains",
+        "propose_plan"
+      ],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
@@ -433,7 +454,6 @@
       },
       "missing": [],
       "toolCallsAllowed": true,
-      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
