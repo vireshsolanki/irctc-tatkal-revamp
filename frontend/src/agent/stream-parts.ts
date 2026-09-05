@@ -6,10 +6,14 @@ import type {
   ConfirmationRecord,
   Language,
   PlanProposal,
+  PlanRequest,
   Quota,
   ReliabilityRecord,
+  RequiredSlot,
   Slots,
   StationHit,
+  StatusData,
+  SuggestionsData,
   TrainResult,
   WindowRecord,
 } from "./schemas";
@@ -18,10 +22,20 @@ import type {
 export type PlannerData = {
   slots: Slots;
   notice: { key: string; params?: Record<string, string> };
+  status: StatusData;
+  suggestions: SuggestionsData;
 };
 
 /** Tool input/output shapes. No tool accepts a date: the service injects tomorrow (PRD D12). */
 export type PlannerTools = {
+  plan_trains: {
+    input: PlanRequest;
+    output: {
+      status: "asking" | "searching" | "not_found" | "found";
+      count?: number;
+      missing?: RequiredSlot[];
+    };
+  };
   search_stations: { input: { q: string; limit?: number }; output: StationHit[] };
   search_trains: {
     input: {
@@ -48,6 +62,8 @@ export type PlannerMetadata = {
   language: Language;
   sessionId: string;
   turnId?: string;
+  /** Epoch ms the assistant turn started; UI shows HH:mm. */
+  at?: number;
 };
 
 export type PlannerUIMessage = UIMessage<PlannerMetadata, PlannerData, PlannerTools>;
@@ -55,7 +71,10 @@ export type PlannerPart = UIMessagePart<PlannerData, PlannerTools>;
 
 export const PART_SLOTS = "data-slots" as const;
 export const PART_NOTICE = "data-notice" as const;
+export const PART_STATUS = "data-status" as const;
+export const PART_SUGGESTIONS = "data-suggestions" as const;
 export const TOOL_PART_NAMES = [
+  "tool-plan_trains",
   "tool-search_stations",
   "tool-search_trains",
   "tool-get_train_reliability",
@@ -73,6 +92,14 @@ export function isSlotsPart(part: PlannerPart): part is Extract<PlannerPart, { t
 
 export function isNoticePart(part: PlannerPart): part is Extract<PlannerPart, { type: "data-notice" }> {
   return part.type === PART_NOTICE;
+}
+
+export function isStatusPart(part: PlannerPart): part is Extract<PlannerPart, { type: "data-status" }> {
+  return part.type === PART_STATUS;
+}
+
+export function isSuggestionsPart(part: PlannerPart): part is Extract<PlannerPart, { type: "data-suggestions" }> {
+  return part.type === PART_SUGGESTIONS;
 }
 
 export function isToolPart(part: PlannerPart): part is Extract<PlannerPart, { type: ToolPartName }> {

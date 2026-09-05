@@ -2,7 +2,8 @@
 // Source of truth: PRD.md §6.2 and docs/10-planner-build-notes.md §5.
 // Rules encoded here (PRD D12/D13): the journey date is always tomorrow and is
 // set by server code (`locked: true`); the model never chooses it. Required
-// slots are from, to, classCode — when any is missing the gate asks, no tool runs.
+// slots are origin + destination; class is optional — when any required slot
+// is missing the gate asks, no tool runs.
 import { z } from "zod";
 
 export const LANGUAGES = ["en", "hi", "gu"] as const;
@@ -17,8 +18,8 @@ export type ClassCode = z.infer<typeof ClassCodeSchema>;
 export const QuotaSchema = z.enum(["TQ", "PT"]);
 export type Quota = z.infer<typeof QuotaSchema>;
 
-export const REQUIRED_SLOTS = ["from", "to", "classCode"] as const;
-export const RequiredSlotSchema = z.enum(REQUIRED_SLOTS);
+export const REQUIRED_SLOTS = ["from", "to"] as const;
+export const RequiredSlotSchema = z.enum(["from", "to", "classCode"]);
 export type RequiredSlot = z.infer<typeof RequiredSlotSchema>;
 
 const ClockSchema = z.string().regex(/^\d{2}:\d{2}$/, "HH:mm");
@@ -83,6 +84,23 @@ export const ExtractionSchema = z.object({
 });
 export type Extraction = z.infer<typeof ExtractionSchema>;
 
+/**
+ * This is the ONLY tool the model sees; no date field by design (PRD D12).
+ */
+export const PlanRequestSchema = z.object({
+  from: z.string().min(1).describe("Origin station, city or code exactly as the traveller said it"),
+  to: z.string().min(1).describe("Destination station, city or code exactly as the traveller said it"),
+  classCode: ClassCodeSchema.optional().describe("Only if the traveller named a class"),
+  passengers: z.number().int().min(1).max(4).optional(),
+  quota: QuotaSchema.optional(),
+  departAfter: ClockSchema.optional().describe("HH:mm earliest departure, e.g. 'raat ko' → 20:00"),
+  departBefore: ClockSchema.optional().describe("HH:mm latest departure, e.g. 'subah ki' → 12:00"),
+  maxDelayMin: z.number().int().min(0).max(600).optional().describe("Max average lateness in minutes the traveller accepts, e.g. '1hr se kam late' → 60"),
+  avoidSpecial: z.boolean().optional(),
+  dateText: z.string().optional().describe("The traveller's own words for a day/date if they mentioned one; never a computed date"),
+});
+export type PlanRequest = z.infer<typeof PlanRequestSchema>;
+
 export const WARNINGS = [
   "special_train",
   "low_confirm_chance",
@@ -117,8 +135,25 @@ export const PlanProposalSchema = z.object({
   question: z.string().optional(),
   suggestions: z.array(z.string()).max(3),
   disclaimer: z.literal(DISCLAIMER),
+  constraintUnmet: z.array(z.enum(["maxDelayMin", "avoidSpecial", "departAfter", "departBefore"])).optional(),
 });
 export type PlanProposal = z.infer<typeof PlanProposalSchema>;
+
+export const StatusPhaseSchema = z.enum(["thinking", "asking", "searching", "found", "not_found"]);
+export type StatusPhase = z.infer<typeof StatusPhaseSchema>;
+
+export const StatusDataSchema = z.object({
+  phase: StatusPhaseSchema,
+  from: z.object({ code: z.string(), name: z.string() }).optional(),
+  to: z.object({ code: z.string(), name: z.string() }).optional(),
+  count: z.number().int().optional(),
+});
+export type StatusData = z.infer<typeof StatusDataSchema>;
+
+export const SuggestionsDataSchema = z.object({
+  items: z.array(z.string()).max(4),
+});
+export type SuggestionsData = z.infer<typeof SuggestionsDataSchema>;
 
 // ---- Tool outputs (compact shapes the planner returns to the model and UI) ----
 
@@ -143,6 +178,14 @@ export const ReliabilitySummarySchema = z.object({
   onTimePct: z.number(),
 });
 export type ReliabilitySummary = z.infer<typeof ReliabilitySummarySchema>;
+
+export const StopSchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  time: z.string(),
+  dayOffset: z.number().int(),
+});
+export type Stop = z.infer<typeof StopSchema>;
 
 export const TrainResultSchema = z.object({
   resultId: z.string(),
@@ -171,6 +214,9 @@ export const TrainResultSchema = z.object({
     }),
   ),
   reliability: ReliabilitySummarySchema.optional(),
+  /** Weekday indexes the train runs on (0=Sunday … 6=Saturday, exactly as the gateway sends). */
+  runsOn: z.array(z.number().int().min(0).max(6)).optional(),
+  stops: z.array(StopSchema).optional(),
 });
 export type TrainResult = z.infer<typeof TrainResultSchema>;
 
@@ -211,7 +257,54 @@ export const WindowRecordSchema = z.object({
 });
 export type WindowRecord = z.infer<typeof WindowRecordSchema>;
 
+export const DigestCandidateSchema = z.object({
+  role: z.enum(["primary", "backup"]),
+  trainNumber: z.string(),
+  name: z.string(),
+  departure: z.string(),
+  arrival: z.string(),
+  durationMin: z.number().int(),
+  classCode: ClassCodeSchema,
+  fare: z.number().int(),
+  availability: z.string(),
+  avgDelayMin: z.number().optional(),
+  onTimePct: z.number().optional(),
+  confirmProbability: z.number().optional(),
+  warnings: z.array(WarningSchema),
+});
+export type DigestCandidate = z.infer<typeof DigestCandidateSchema>;
+
+export const ResultDigestSchema = z.object({
+  journeyDate: IsoDateSchema,
+  from: z.object({ code: z.string(), name: z.string() }),
+  to: z.object({ code: z.string(), name: z.string() }),
+  constraints: PreferencesSchema.optional(),
+  candidates: z.array(DigestCandidateSchema),
+  others: z.array(
+    z.object({
+      trainNumber: z.string(),
+      name: z.string(),
+      departure: z.string(),
+      arrival: z.string(),
+      avgDelayMin: z.number().optional(),
+    }),
+  ),
+  constraintUnmet: z.array(z.string()).optional(),
+});
+export type ResultDigest = z.infer<typeof ResultDigestSchema>;
+
+/**
+ * The digest is the compact, already-validated summary of the last search
+ * that the conversation prompt gets instead of raw tool JSON.
+ */
+export interface SessionContext {
+  slots?: Slots;
+  digest?: ResultDigest;
+  updatedAt: number;
+}
+
 export const TOOL_NAMES = [
+  "plan_trains",
   "search_stations",
   "search_trains",
   "get_train_reliability",

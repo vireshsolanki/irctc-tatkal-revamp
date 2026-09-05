@@ -62,6 +62,44 @@ export const planner: AreaDictionaries = {
     "summary.suggestNearby": "Try a nearby station",
     "summary.suggestClass": "Try another class",
     "summary.suggestQuick": "Open Quick mode",
+    "assistant.name": "Platform 10 AI",
+    "assistant.role": "AI travel assistant",
+    "thread.today": "Today",
+    "thinking.label": "Thinking",
+    "thinking.searching": "Searching trains from {from} to {to}",
+    "thinking.wait": "This may take a few seconds…",
+    "thinking.found": "Found {count} trains",
+    "thinking.notFound": "No trains found",
+    "thinking.asking": "Need one more detail",
+    "thinking.details": "What I checked",
+    "results.intro": "Here are the best Tatkal options",
+    "card.topMatch": "Top Match",
+    "card.tatkalAvailable": "Tatkal Available",
+    "card.waitlist": "Waitlist {value}",
+    "card.rac": "RAC {value}",
+    "card.tomorrow": "Tomorrow, {date}",
+    "card.route": "View route & stops",
+    "card.book": "Book Tatkal",
+    "card.pickClass": "Pick a class",
+    "card.anyClass": "Any class",
+    "card.showMore": "Show {count} more trains",
+    "card.showLess": "Show fewer",
+    "card.nextDay": "+1 day",
+    "tools.plan_trains": "Understanding your trip",
+    "reason.delay": "Usually {minutes} min late · {pct}% on time",
+    "summary.constraintUnmet": "No train met that limit, so these are the closest.",
+    "greeting.text":
+      "Hi! 👋 I'm Platform 10 AI, your fair Tatkal train-planning assistant. Tell me where you're going tomorrow and I'll find the best trains.",
+    "suggest.greet.1": "Trains from Delhi to Prayagraj",
+    "suggest.greet.2": "Tatkal tips for tomorrow",
+    "suggest.greet.3": "Best trains at 10:00 Tatkal",
+    "suggest.results.1": "Show AC options",
+    "suggest.results.2": "Which one is fastest?",
+    "suggest.results.3": "Show more trains",
+    "suggest.ask.1": "From New Delhi",
+    "suggest.ask.2": "From Mumbai",
+    "suggest.chat.1": "Find me a train",
+    "suggest.chat.2": "How does Tatkal work?",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -120,6 +158,44 @@ export const planner: AreaDictionaries = {
     "summary.suggestNearby": "पास का स्टेशन आज़माएँ", // review
     "summary.suggestClass": "दूसरी क्लास आज़माएँ", // review
     "summary.suggestQuick": "क्विक मोड खोलें", // review
+    "assistant.name": "प्लेटफ़ॉर्म 10 AI", // review
+    "assistant.role": "AI यात्रा सहायक", // review
+    "thread.today": "आज", // review
+    "thinking.label": "सोच रहे हैं", // review
+    "thinking.searching": "{from} से {to} के लिए ट्रेनें खोज रहे हैं", // review
+    "thinking.wait": "इसमें कुछ सेकंड लग सकते हैं…", // review
+    "thinking.found": "{count} ट्रेनें मिलीं", // review
+    "thinking.notFound": "कोई ट्रेन नहीं मिली", // review
+    "thinking.asking": "एक और जानकारी चाहिए", // review
+    "thinking.details": "हमने क्या जाँचा", // review
+    "results.intro": "ये रहे सबसे अच्छे तत्काल विकल्प", // review
+    "card.topMatch": "सबसे बेहतरीन विकल्प", // review
+    "card.tatkalAvailable": "तत्काल उपलब्ध", // review
+    "card.waitlist": "वेटलिस्ट {value}", // review
+    "card.rac": "RAC {value}", // review
+    "card.tomorrow": "कल, {date}", // review
+    "card.route": "रूट और स्टॉप देखें", // review
+    "card.book": "तत्काल बुक करें", // review
+    "card.pickClass": "क्लास चुनें", // review
+    "card.anyClass": "कोई भी क्लास", // review
+    "card.showMore": "{count} और ट्रेनें दिखाएँ", // review
+    "card.showLess": "कम दिखाएँ", // review
+    "card.nextDay": "+1 दिन", // review
+    "tools.plan_trains": "आपकी यात्रा समझ रहे हैं", // review
+    "reason.delay": "आमतौर पर {minutes} मिनट लेट · {pct}% समय पर", // review
+    "summary.constraintUnmet": "उस सीमा में कोई ट्रेन नहीं मिली, इसलिए ये सबसे करीबी विकल्प हैं।", // review
+    "greeting.text":
+      "नमस्ते! 👋 मैं प्लेटफ़ॉर्म 10 AI हूँ, आपका निष्पक्ष तत्काल ट्रेन-प्लानिंग सहायक। मुझे बताएं कि आप कल कहाँ जा रहे हैं और मैं सबसे अच्छी ट्रेनें खोजूँगा।", // review
+    "suggest.greet.1": "दिल्ली से प्रयागराज की ट्रेनें", // review
+    "suggest.greet.2": "कल के लिए तत्काल टिप्स", // review
+    "suggest.greet.3": "10:00 तत्काल के लिए बेहतरीन ट्रेनें", // review
+    "suggest.results.1": "एसी विकल्प दिखाएँ", // review
+    "suggest.results.2": "सबसे तेज़ कौन सी है?", // review
+    "suggest.results.3": "और ट्रेनें दिखाएँ", // review
+    "suggest.ask.1": "नई दिल्ली से", // review
+    "suggest.ask.2": "मुंबई से", // review
+    "suggest.chat.1": "मेरे लिए एक ट्रेन खोजें", // review
+    "suggest.chat.2": "तत्काल कैसे काम करता है?", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -178,5 +254,43 @@ export const planner: AreaDictionaries = {
     "summary.suggestNearby": "નજીકનું સ્ટેશન અજમાવો", // review
     "summary.suggestClass": "બીજો ક્લાસ અજમાવો", // review
     "summary.suggestQuick": "ક્વિક મોડ ખોલો", // review
+    "assistant.name": "પ્લેટફોર્મ 10 AI", // review
+    "assistant.role": "AI મુસાફરી સહાયક", // review
+    "thread.today": "આજે", // review
+    "thinking.label": "વિચારી રહ્યા છીએ", // review
+    "thinking.searching": "{from}થી {to} માટે ટ્રેનો શોધી રહ્યા છીએ", // review
+    "thinking.wait": "આમાં થોડી સેકન્ડ લાગી શકે છે…", // review
+    "thinking.found": "{count} ટ્રેન મળી", // review
+    "thinking.notFound": "કોઈ ટ્રેન મળી નહીં", // review
+    "thinking.asking": "હજી એક વિગત જોઈએ છે", // review
+    "thinking.details": "અમે શું તપાસ્યું", // review
+    "results.intro": "આ રહ્યા શ્રેષ્ઠ તત્કાલ વિકલ્પો", // review
+    "card.topMatch": "શ્રેષ્ઠ મેળ", // review
+    "card.tatkalAvailable": "તત્કાલ ઉપલબ્ધ", // review
+    "card.waitlist": "વેઇટલિસ્ટ {value}", // review
+    "card.rac": "RAC {value}", // review
+    "card.tomorrow": "આવતીકાલે, {date}", // review
+    "card.route": "રૂટ અને સ્ટોપ જુઓ", // review
+    "card.book": "તત્કાલ બુક કરો", // review
+    "card.pickClass": "ક્લાસ પસંદ કરો", // review
+    "card.anyClass": "કોઈપણ ક્લાસ", // review
+    "card.showMore": "બીજી {count} ટ્રેન બતાવો", // review
+    "card.showLess": "ઓછી બતાવો", // review
+    "card.nextDay": "+1 દિવસ", // review
+    "tools.plan_trains": "તમારી મુસાફરી સમજી રહ્યા છીએ", // review
+    "reason.delay": "સામાન્ય રીતે {minutes} મિનિટ મોડી · {pct}% સમયસર", // review
+    "summary.constraintUnmet": "તે મર્યાદામાં કોઈ ટ્રેન ન મળી, તેથી આ સૌથી નજીકના વિકલ્પો છે.", // review
+    "greeting.text":
+      "નમસ્તે! 👋 હું પ્લેટફોર્મ 10 AI છું, તમારો યોગ્ય તત્કાલ ટ્રેન પ્લાનિંગ સહાયક. મને કહો કે તમે આવતીકાલે ક્યાં જવાના છો અને હું શ્રેષ્ઠ ટ્રેનો શોધી આપીશ.", // review
+    "suggest.greet.1": "દિલ્હીથી પ્રયાગરાજની ટ્રેનો", // review
+    "suggest.greet.2": "આવતીકાલ માટે તત્કાલ ટિપ્સ", // review
+    "suggest.greet.3": "10:00 તત્કાલ માટે શ્રેષ્ઠ ટ્રેનો", // review
+    "suggest.results.1": "એસી વિકલ્પો બતાવો", // review
+    "suggest.results.2": "સૌથી ઝડપી કઈ છે?", // review
+    "suggest.results.3": "વધુ ટ્રેનો બતાવો", // review
+    "suggest.ask.1": "નવી દિલ્હીથી", // review
+    "suggest.ask.2": "મુંબઈથી", // review
+    "suggest.chat.1": "મારા માટે ટ્રેન શોધો", // review
+    "suggest.chat.2": "તત્કાલ કેવી રીતે કામ કરે છે?", // review
   },
 };

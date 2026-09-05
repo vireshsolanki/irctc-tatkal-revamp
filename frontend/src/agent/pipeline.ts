@@ -516,7 +516,7 @@ export async function runTurn(input: RunTurnInput, writer: UIMessageStreamWriter
         messages: modelMessages,
         tools,
         stopWhen: isStepCount(8),
-        activeTools: TOOL_NAMES,
+        activeTools: TOOL_NAMES.filter((name): name is keyof typeof tools => name in tools),
         // Step budget exhaustion (build notes §3 step 5): force the final step to
         // only call propose_plan, so an 8-step run still ends with a clean proposal.
         prepareStep: ({ stepNumber }) => (stepNumber >= 7 ? { activeTools: ["propose_plan"] as const } : undefined),

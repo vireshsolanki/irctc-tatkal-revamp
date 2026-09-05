@@ -216,7 +216,7 @@ describe("runTurn", () => {
     expect(model.doStreamCalls).toHaveLength(1);
 
     const exposedTools = (model.doStreamCalls[0].tools ?? []).map((tool) => tool.name).sort();
-    expect(exposedTools).toEqual([...TOOL_NAMES].sort());
+    expect(exposedTools).toEqual(TOOL_NAMES.filter((t) => t !== "plan_trains").sort());
 
     const slotsPart = final!.parts.find(isSlotsPart);
     expect(slotsPart?.data.needsConfirm).toBe(false);

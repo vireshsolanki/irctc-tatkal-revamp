@@ -58,6 +58,8 @@ interface RawBackendTrain {
   seats?: number;
   classes?: RawBackendClass[];
   reliability?: { avgDelayMin?: number; onTimePct?: number };
+  runsOn?: number[];
+  schedule?: Array<{ code?: string; name?: string; time?: string; dayOffset?: number }>;
 }
 
 export interface ToolTrace {
@@ -397,6 +399,13 @@ export function createPlannerTools(ctx: ToolContext) {
                   onTimePct: bt.reliability.onTimePct ?? 0,
                 }
               : undefined,
+            runsOn: Array.isArray(bt.runsOn) ? bt.runsOn.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6) : undefined,
+            stops: bt.schedule?.map((s) => ({
+              code: s.code ?? "",
+              name: s.name ?? "",
+              time: s.time ?? "",
+              dayOffset: s.dayOffset ?? 0,
+            })),
           };
         });
 
