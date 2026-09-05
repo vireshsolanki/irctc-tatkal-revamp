@@ -191,6 +191,80 @@ export function mentionedByUser(query: string, hits: StationHit[], userTexts: st
   return false;
 }
 
+const GUJARATI_POSTPOSITIONS = ["સુધી", "થીી", "થી", "નું", "માં", "ના", "ની", "ને"];
+const HINDI_POSTPOSITIONS = ["से", "में", "तक", "को", "का", "की", "के"];
+
+function stripAttachedPostposition(word: string, suffixes: string[]): string | undefined {
+  const bySizeDesc = [...suffixes].sort((a, b) => b.length - a.length);
+  for (const suffix of bySizeDesc) {
+    if (word.length > suffix.length && word.endsWith(suffix)) {
+      const stem = word.slice(0, word.length - suffix.length);
+      if (stem.length >= 2) return stem;
+    }
+  }
+  return undefined;
+}
+
+function stripLatinTranslitToken(word: string): string | undefined {
+  const match = word.match(/^(.+?)\s+(thi|se|mein|ma|sudhi)$/i);
+  if (!match) return undefined;
+  const stem = match[1].trim();
+  return stem.length >= 2 ? stem : undefined;
+}
+
+export interface StationQueryCandidate {
+  query: string;
+  /**
+   * True only for the last-resort short Latin prefix probe. Its hits are not trusted outright
+   * (a 3-letter prefix matches too many stations) — the caller must additionally verify the
+   * candidate hit's name/aliases are within edit distance of the ORIGINAL query.
+   */
+  isProbe: boolean;
+}
+
+/**
+ * Builds an ordered list of station-name variants to try against `resolveStation` when the
+ * literal query (as spoken/typed by the model) fails to resolve. Covers three failure modes
+ * seen from `plan_trains`: a Gujarati/Hindi postposition glued onto the station name
+ * ("અમદાવાદથી", "બેંગલુરુથી"), a Latinized postposition ("Ahmdabad thi"), and plain
+ * misspellings ("Ahmdabad", "Banglore") — handled via a short prefix probe whose hits still
+ * need distance-verification against the original query before being trusted.
+ */
+export function normalizeStationQuery(query: string): StationQueryCandidate[] {
+  const q = (query ?? "").trim();
+  if (!q) return [];
+
+  const candidates: StationQueryCandidate[] = [{ query: q, isProbe: false }];
+  const seen = new Set<string>([q]);
+  const push = (value: string | undefined, isProbe: boolean) => {
+    if (!value || seen.has(value)) return;
+    seen.add(value);
+    candidates.push({ query: value, isProbe });
+  };
+
+  push(stripAttachedPostposition(q, GUJARATI_POSTPOSITIONS), false);
+  push(stripAttachedPostposition(q, HINDI_POSTPOSITIONS), false);
+  push(stripLatinTranslitToken(q), false);
+
+  // Last resort: a short Latin prefix probe, accepted only after distance-verification below.
+  // A plain 4-letter prefix of a misspelling like "Ahmdabad" ("Ahmd") does not itself
+  // prefix-match "Ahmedabad" on the backend, so 3 letters is used instead.
+  if (/^[a-zA-Z]+$/.test(q) && q.length >= 6) {
+    push(q.slice(0, 3), true);
+  }
+
+  return candidates;
+}
+
+function stationHitWithinDistance(hit: StationHit, original: string, maxDistance: number): boolean {
+  const target = original.normalize("NFC").toLowerCase();
+  const fields = [hit.name, hit.nameHi, hit.nameGu, hit.city, ...(hit.aliases ?? [])];
+  return fields.some((field) => {
+    if (!field) return false;
+    return levenshteinDistance(field.normalize("NFC").toLowerCase(), target) <= maxDistance;
+  });
+}
+
 interface ResolvedStationResult {
   slot: StationSlot;
   hit?: StationHit;
@@ -215,7 +289,20 @@ async function resolveStationSlot(
   }
 
   const q = query.trim();
-  const hits = await resolveStation(q);
+
+  let hits: StationHit[] = [];
+  for (const candidate of normalizeStationQuery(q)) {
+    const result = await resolveStation(candidate.query);
+    if (result.length === 0) continue;
+    if (candidate.isProbe) {
+      const verified = result.filter((hit) => stationHitWithinDistance(hit, q, 2));
+      if (verified.length === 0) continue;
+      hits = verified;
+    } else {
+      hits = result;
+    }
+    break;
+  }
 
   if (hits.length === 0) {
     return {
