@@ -61,7 +61,7 @@ export function LanguageStrip() {
   const activeExample = examples[index];
 
   return (
-    <Section ariaLabel={t("landing.language.title")}>
+    <Section>
       <SectionHeader
         compact
         eyebrow={t("landing.language.eyebrow")}
@@ -73,7 +73,9 @@ export function LanguageStrip() {
               {examples.map((item) => (
                 <div
                   key={item.tag}
-                  className="flex items-center gap-2 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-3 sm:py-3.5"
+                  tabIndex={0}
+                  aria-label={`${item.label}: ${item.text}`}
+                  className="flex min-w-0 items-center gap-2 whitespace-nowrap overflow-x-auto py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:py-3.5"
                 >
                   <span className="flex h-9 shrink-0 items-center justify-center rounded-control bg-rail px-3 text-xs font-semibold text-chrome">
                     {item.tag}
@@ -98,9 +100,11 @@ export function LanguageStrip() {
             </div>
           ) : (
             <div
-              className="overflow-hidden"
+              className="min-w-0 overflow-hidden"
               onMouseEnter={() => setIsHovered(true)}
               onMouseLeave={() => setIsHovered(false)}
+              onFocus={() => setIsHovered(true)}
+              onBlur={() => setIsHovered(false)}
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
                 <div className="relative min-w-0 flex-1 overflow-hidden">
@@ -111,7 +115,9 @@ export function LanguageStrip() {
                       initial="enter"
                       animate="center"
                       exit="exit"
-                      className="flex items-center gap-2 whitespace-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
+                      tabIndex={0}
+                      aria-label={`${activeExample.label}: ${activeExample.text}`}
+                      className="flex min-w-0 items-center gap-2 whitespace-nowrap overflow-x-auto py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                     >
                       <span className="flex h-9 shrink-0 items-center justify-center rounded-control bg-rail px-3 text-xs font-semibold text-chrome">
                         {activeExample.tag}
@@ -138,19 +144,14 @@ export function LanguageStrip() {
                   </AnimatePresence>
                 </div>
 
-                <div
-                  className="flex items-center shrink-0"
-                  role="tablist"
-                  aria-label={t("landing.language.title")}
-                >
+                <div className="flex shrink-0 items-center" role="group" aria-label={t("landing.language.title")}>
                   {examples.map((item, i) => (
                     <button
                       key={item.tag}
                       type="button"
-                      role="tab"
                       onClick={() => setIndex(i)}
                       aria-label={item.label}
-                      aria-selected={index === i}
+                      aria-pressed={index === i}
                       className="inline-flex min-h-11 min-w-11 items-center justify-center p-3 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
                     >
                       <span

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { PassengerSelector } from "./PassengerSelector";
 import { useT } from "@/i18n/use-t";
@@ -28,6 +28,7 @@ export function PromptBox({
 }: PromptBoxProps) {
   const t = useT();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const promptLanguageHintId = useId();
   const [localPassengerCount, setLocalPassengerCount] = useState(1);
   const targetPlaceholder = placeholder || t("landing.placeholder");
   const isHero = variant === "hero";
@@ -77,19 +78,19 @@ export function PromptBox({
           : "rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6"
       }
     >
-      <div className={isHero ? "flex min-h-44 flex-col p-4" : ""}>
-        {isHero && languageHint && <p id="prompt-language-hint" className="mb-2 text-sm text-muted">{languageHint}</p>}
+      <div className={isHero ? "flex min-h-44 min-w-0 flex-col p-4" : ""}>
+        {isHero && languageHint && <p id={promptLanguageHintId} className="mb-2 break-words text-sm text-muted">{languageHint}</p>}
         <textarea
           ref={textareaRef}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          aria-label={targetPlaceholder}
-          aria-describedby={languageHint ? "prompt-language-hint" : undefined}
+          aria-label={languageHint ? undefined : targetPlaceholder}
+          aria-labelledby={languageHint ? promptLanguageHintId : undefined}
           placeholder={targetPlaceholder}
           rows={2}
-          className={`w-full resize-none bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed ${
+          className={`w-full resize-none bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:cursor-not-allowed ${
             isHero ? "min-h-16 text-xl sm:text-[22px]" : "text-base sm:text-lg"
           }`}
         />
@@ -101,7 +102,7 @@ export function PromptBox({
         </div>
       </div>
       {isHero && (
-        <footer className="flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:px-5">
+        <footer tabIndex={0} aria-label={t("landing.tryExample")} className="flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto border-t border-hairline px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:px-5">
           {examples?.length ? <span className="mr-1 shrink-0 text-sm font-medium text-muted">{t("landing.tryExample")}</span> : null}
           {examples?.map((example) => (
             <button

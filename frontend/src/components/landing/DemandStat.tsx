@@ -22,12 +22,13 @@ export function DemandStat() {
 
   return (
     <div
-      className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-2 text-sm text-ink tabular-nums"
+      className="inline-flex min-w-[12rem] max-w-full items-center justify-center gap-2 rounded-full border border-hairline bg-surface px-3.5 py-2 text-center text-sm text-ink tabular-nums"
       aria-live="polite"
+      aria-atomic="true"
     >
       <span className="sr-only">{t("landing.demand.label")}</span>
       <span className="size-2 rounded-full bg-clear" aria-hidden="true" />
-      <span>{t("landing.demand", { count })}</span>
+      <span className="min-w-0 break-words">{t("landing.demand", { count })}</span>
     </div>
   );
 }

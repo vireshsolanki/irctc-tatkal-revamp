@@ -19,7 +19,7 @@ export function Section({
   const classes = `border-t border-hairline py-16 sm:py-24 ${className}`.trim();
 
   return (
-    <section id={id} aria-label={label} className={classes}>
+    <section id={id} {...(label ? { "aria-label": label } : {})} className={classes}>
       {children}
     </section>
   );

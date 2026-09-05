@@ -22,16 +22,20 @@ const cards: PlanCard[] = [
   { number: "12658", title: "Chennai Mail", classCode: "SL" },
 ];
 
-function parseMinutes(timeStr: string): number {
-  const [hours, minutes] = timeStr.split(":").map(Number);
-  return (hours || 0) * 60 + (minutes || 0);
+function parseMinutes(timeStr: string): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(timeStr);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
 }
 
 export function PlanGallery() {
   const t = useT();
 
   return (
-    <Section ariaLabel={t("landing.gallery.title")}>
+    <Section>
       <SectionHeader
         eyebrow={t("landing.gallery.eyebrow")}
         title={t("landing.gallery.title")}
@@ -39,16 +43,31 @@ export function PlanGallery() {
         aside={<DemandStat />}
       />
 
-      <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto -mx-5 px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
+      <div
+        tabIndex={0}
+        aria-label={t("landing.gallery.title")}
+        className="mt-8 flex min-w-0 snap-x snap-mandatory gap-4 overflow-x-auto -mx-5 px-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron [scrollbar-width:none] sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4"
+      >
         {cards.map((card, index) => {
           const train = plannerTrains[card.number];
           const departure = train?.departure ?? "--:--";
           const arrival = train?.arrival ?? "--:--";
-          const durationMin = train?.durationMin ?? 0;
+          const durationMin = train?.durationMin;
           const fromCode = train?.fromCode ?? "";
           const toCode = train?.toCode ?? "";
-          const durationLabel = `${Math.floor(durationMin / 60)}h ${durationMin % 60}m`;
-          const isNextDay = parseMinutes(departure) + durationMin >= 1440;
+          const departureMinutes = parseMinutes(departure);
+          const arrivalMinutes = parseMinutes(arrival);
+          const validDuration =
+            typeof durationMin === "number" && Number.isFinite(durationMin) && durationMin >= 0;
+          const hasSchedule =
+            departureMinutes !== null &&
+            arrivalMinutes !== null &&
+            validDuration;
+          const durationLabel = hasSchedule && durationMin !== undefined
+            ? `${Math.floor(durationMin / 60)}h ${durationMin % 60}m`
+            : "--";
+          const isNextDay =
+            hasSchedule && durationMin !== undefined && departureMinutes + durationMin >= 1440;
           const classCode =
             train?.classes.find((entry) => entry.code === card.classCode)?.code ?? card.classCode;
 
@@ -70,7 +89,7 @@ export function PlanGallery() {
                   />
                 </div>
 
-                <h3 className="mt-1 text-lg font-semibold tracking-tight text-ink">
+                <h3 className="mt-1 break-words text-lg font-semibold tracking-tight text-ink">
                   {card.title}
                 </h3>
 

@@ -46,7 +46,7 @@ export function HowItWorks() {
   const t = useT();
 
   return (
-    <Section id="how" ariaLabel={t("landing.how.title")}>
+    <Section id="how">
       <SectionHeader
         eyebrow={t("landing.how.eyebrow")}
         title={t("landing.how.title")}
@@ -73,15 +73,15 @@ export function HowItWorks() {
                   0{index + 1}
                 </p>
               </div>
-              <div>
-                <h3 className="text-xl font-semibold tracking-tight text-ink">
+              <div className="min-w-0">
+                <h3 className="break-words text-xl font-semibold tracking-tight text-ink">
                   {t(`landing.how.${index + 1}.title`)}
                 </h3>
-                <p className="mt-2 max-w-lg text-base leading-relaxed text-muted">
+                <p className="mt-2 max-w-lg break-words text-base leading-relaxed text-muted">
                   {t(`landing.how.${index + 1}.desc`)}
                 </p>
               </div>
-              <div className="rounded-card border border-hairline bg-surface p-4 shadow-level-1">
+              <div className="min-w-0 rounded-card border border-hairline bg-surface p-4 shadow-level-1">
                 {fragment}
               </div>
             </Reveal>

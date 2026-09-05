@@ -6,7 +6,7 @@ Checklist for Platform 10 landing page (Package L4 / v4 design system).
 - [x] Prompt box is the clearest interactive element above the fold (24 px radius, level-3 shadow)
 - [x] Display type on hero headline with only "10:00." saffron via `{time}` placeholder
 - [x] Dual hero glow is subtle with no banding, and safe under prefers-reduced-motion
-- [ ] Prompt box submit arrow nudges 2 px on hover
+- [x] Prompt box submit arrow nudges 2 px on hover
 - [x] Mic button displays saffron halo pulse (`animate-mic-pulse`) while listening
 - [x] Trust strip is unboxed with hairline dividers, icons, and text (no card cells)
 - [x] Language band is one line, rotates every 4 s, pauses on hover, and dots have 44 px hit areas

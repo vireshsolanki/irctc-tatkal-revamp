@@ -28,16 +28,16 @@ function Disclosure({
         <span className={`grid size-11 place-items-center rounded-xl ${iconSurface}`}>
           <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-medium text-muted">{kicker}</p>
-          <h3 className="mt-1 text-xl font-semibold tracking-tight text-ink">{title}</h3>
+          <h3 className="mt-1 break-words text-xl font-semibold tracking-tight text-ink">{title}</h3>
         </div>
       </div>
       <ul className="mt-7 space-y-4 text-sm leading-relaxed text-muted">
         {items.map((item) => (
           <li key={item} className="flex gap-3">
             <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${marker}`} aria-hidden="true" />
-            <span>{item}</span>
+            <span className="min-w-0 break-words">{item}</span>
           </li>
         ))}
       </ul>
@@ -62,7 +62,7 @@ export function HonestyBlock() {
   ];
 
   return (
-    <Section id="honesty" ariaLabel={t("landing.honesty.title")}>
+    <Section id="honesty">
       <SectionHeader
         eyebrow={t("landing.honesty.eyebrow")}
         title={t("landing.honesty.title")}

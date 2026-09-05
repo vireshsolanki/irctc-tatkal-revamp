@@ -87,55 +87,66 @@ export function LandingHero({
 
   const examples = [t("landing.example.1"), t("landing.example.2"), t("landing.example.3")].map((value) => ({ label: value, value }));
 
-  const [headlinePrefix, headlineSuffix = ""] = t("landing.headline").split("{time}");
+  const headline = t("landing.headline");
+  const [headlinePrefix, headlineSuffix] = headline.split("{time}");
+  const hasTimePlaceholder = headlineSuffix !== undefined;
+  const headlineAfterTime = headlineSuffix ?? "";
 
   return (
     <div lang={language} className="min-h-[100dvh] bg-canvas">
-      <section className="relative overflow-hidden bg-night text-chrome">
-        <HeroArt />
-        <MarketingHeader epoch={nowEpoch} />
-        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
-          <div className="mx-auto max-w-5xl text-center">
-            <p
-              className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
-              style={{ animationDelay: "0ms" }}
+      <main data-ready="true">
+        <section className="relative overflow-hidden bg-night text-chrome">
+          <HeroArt />
+          <MarketingHeader epoch={nowEpoch} />
+          <div className="relative z-10 mx-auto max-w-[1280px] px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
+            <div className="mx-auto max-w-5xl min-w-0 text-center">
+              <p
+                className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
+                style={{ animationDelay: "0ms" }}
+              >
+                {t("landing.badge")}
+              </p>
+              <h1
+                className="mx-auto mt-5 max-w-[1000px] break-words text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
+                style={{ animationDelay: "80ms" }}
+              >
+                {hasTimePlaceholder ? (
+                  <>
+                    {headlinePrefix}
+                    <span className="text-saffron">10:00{headlineAfterTime.startsWith(".") ? "." : ""}</span>
+                    {headlineAfterTime.startsWith(".") ? headlineAfterTime.slice(1) : headlineAfterTime}
+                  </>
+                ) : headlinePrefix}
+              </h1>
+              <p
+                className="mx-auto mt-4 max-w-[700px] text-lg text-chrome-muted motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
+                style={{ animationDelay: "160ms" }}
+              >
+                {t("landing.subheadline")}
+              </p>
+            </div>
+            <div
+              id="plan"
+              className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
+              style={{ animationDelay: "260ms" }}
             >
-              {t("landing.badge")}
-            </p>
-            <h1
-              className="mx-auto mt-5 max-w-[1000px] text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
-              style={{ animationDelay: "80ms" }}
-            >
-              {headlinePrefix}<span className="text-saffron">10:00{headlineSuffix.startsWith(".") ? "." : ""}</span>{headlineSuffix.startsWith(".") ? headlineSuffix.slice(1) : headlineSuffix}
-            </h1>
-            <p
-              className="mx-auto mt-4 max-w-[700px] text-lg text-chrome-muted motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
-              style={{ animationDelay: "160ms" }}
-            >
-              {t("landing.subheadline")}
-            </p>
+              <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}
+                tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
+                languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
+                passengerCount={passengerCount} onPassengerCountChange={setPassengerCount}>
+                <MicButton language={language} disabled={submitting} visualState={micState} onTranscript={(transcript) => setPrompt((prev) => (prev ? `${prev} ${transcript}` : transcript))} />
+              </PromptBox>
+            </div>
           </div>
-          <div
-            id="plan"
-            className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
-            style={{ animationDelay: "260ms" }}
-          >
-            <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}
-              tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
-              languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
-              passengerCount={passengerCount} onPassengerCountChange={setPassengerCount}>
-              <MicButton language={language} disabled={submitting} visualState={micState} onTranscript={(transcript) => setPrompt((prev) => (prev ? `${prev} ${transcript}` : transcript))} />
-            </PromptBox>
-          </div>
-        </main>
-      </section>
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
-        <TrustStrip />
-        <LanguageStrip />
-        <HowItWorks />
-        <PlanGallery />
-        <HonestyBlock />
-      </div>
+        </section>
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
+          <TrustStrip />
+          <LanguageStrip />
+          <HowItWorks />
+          <PlanGallery />
+          <HonestyBlock />
+        </div>
+      </main>
       <LandingFooter />
     </div>
   );
