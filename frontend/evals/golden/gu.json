@@ -431,10 +431,11 @@
       },
       "missing": [],
       "toolCallsAllowed": true,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "gujarati"
     },
-    "notes": "Route ADI to HWH not in the 10-train demo seed; returns not_found honestly"
+    "notes": "Route ADI to HWH not in the 10-train demo seed; pipeline now reports not_found with zero search tool calls"
   },
   {
     "id": "gu-20",

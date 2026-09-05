@@ -195,8 +195,11 @@ function validateGoldenCase(c, lang, filePath) {
     if (!Array.isArray(exp.forbiddenTools) || exp.forbiddenTools.some((t) => typeof t !== "string")) {
       logError(filePath, id, "'forbiddenTools' must be an array of tool name strings");
     }
-    if (exp.status !== "needs_slot") {
-      logError(filePath, id, "'forbiddenTools' is only meaningful on 'needs_slot' cases (plan_trains runs but the search chain must not)");
+    // needs_slot: plan_trains runs but the search chain must not.
+    // not_found (an unknown/unseeded station): the pipeline now short-circuits before ever
+    // calling a search tool, so forbiddenTools also documents that zero-search behaviour there.
+    if (exp.status !== "needs_slot" && exp.status !== "not_found") {
+      logError(filePath, id, "'forbiddenTools' is only meaningful on 'needs_slot' or 'not_found' cases (the search chain must not run)");
     }
   }
 

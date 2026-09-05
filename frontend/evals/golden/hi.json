@@ -433,10 +433,11 @@
       },
       "missing": [],
       "toolCallsAllowed": true,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "devanagari"
     },
-    "notes": "Valid route NDLS to HWH not in the 10-train seed; search returns not_found honestly"
+    "notes": "Valid route NDLS to HWH not in the 10-train seed; pipeline now reports not_found with zero search tool calls"
   },
   {
     "id": "hi-20",
@@ -519,7 +520,7 @@
     "category": "constraint",
     "language": "hi",
     "script": "latin",
-    "input": "subah ki train Delhi se Patna",
+    "input": "shaam ki train Delhi se Patna",
     "expect": {
       "status": "found",
       "slots": {
@@ -528,12 +529,12 @@
       },
       "missing": [],
       "preferences": {
-        "departBefore": "12:00"
+        "departAfter": "16:00"
       },
       "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
-    "notes": "Hinglish 'subah ki train' (morning train) mapped to preferences.departBefore 12:00"
+    "notes": "Hinglish 'shaam ki train' (evening train) mapped to preferences.departAfter 16:00; both NDLS-PNBE seed trains (12310 Rajdhani 17:10, 12394 Sampoorna Kranti 17:30) depart after 16:00 so status is found"
   }
 ]
