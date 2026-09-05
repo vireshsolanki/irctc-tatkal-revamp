@@ -101,6 +101,15 @@ export const planner: AreaDictionaries = {
     "suggest.chat.1": "Find me a train",
     "suggest.chat.2": "How does Tatkal work?",
     "card.showMoreOne": "Show 1 more train",
+    "summary.foundDelay":
+      "Here are the best Tatkal options. {primaryName} ({number}) usually runs {minutes} min late ({pct}% on time), within your {limit}-minute limit.",
+    "summary.backupDelay": "Backup: {backupName} ({backupNumber}), about {backupMinutes} min late.",
+    "summary.foundDelayLatin":
+      "Yeh kal ke best Tatkal vikalp hain. {primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time), aapki {limit}-minute limit ke andar.",
+    "summary.backupDelayLatin": "Backup: {backupName} ({backupNumber}), lagbhag {backupMinutes} min late.",
+    "summary.primaryDelay": "{primaryName} ({number}) usually runs {minutes} min late ({pct}% on time).",
+    "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).",
+    "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -198,6 +207,15 @@ export const planner: AreaDictionaries = {
     "suggest.chat.1": "मेरे लिए एक ट्रेन खोजें", // review
     "suggest.chat.2": "तत्काल कैसे काम करता है?", // review
     "card.showMoreOne": "1 और ट्रेन दिखाएँ", // review
+    "summary.foundDelay":
+      "ये रहे सबसे अच्छे तत्काल विकल्प। {primaryName} ({number}) आमतौर पर {minutes} मिनट लेट चलती है ({pct}% समय पर), आपकी {limit}-मिनट की सीमा के अंदर।", // review
+    "summary.backupDelay": "बैकअप: {backupName} ({backupNumber}), लगभग {backupMinutes} मिनट लेट।", // review
+    "summary.foundDelayLatin":
+      "Yeh kal ke best Tatkal vikalp hain. {primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time), aapki {limit}-minute limit ke andar.", // review
+    "summary.backupDelayLatin": "Backup: {backupName} ({backupNumber}), lagbhag {backupMinutes} min late.", // review
+    "summary.primaryDelay": "{primaryName} ({number}) आमतौर पर {minutes} मिनट लेट चलती है ({pct}% समय पर)।", // review
+    "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).", // review
+    "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -295,5 +313,14 @@ export const planner: AreaDictionaries = {
     "suggest.chat.1": "મારા માટે ટ્રેન શોધો", // review
     "suggest.chat.2": "તત્કાલ કેવી રીતે કામ કરે છે?", // review
     "card.showMoreOne": "વધુ 1 ટ્રેન બતાવો", // review
+    "summary.foundDelay":
+      "આ રહ્યા શ્રેષ્ઠ તત્કાલ વિકલ્પો. {primaryName} ({number}) સામાન્ય રીતે {minutes} મિનિટ મોડી ચાલે છે ({pct}% સમયસર), તમારી {limit}-મિનિટની મર્યાદામાં.", // review
+    "summary.backupDelay": "બેકઅપ: {backupName} ({backupNumber}), લગભગ {backupMinutes} મિનિટ મોડી.", // review
+    "summary.foundDelayLatin":
+      "Yeh kal ke best Tatkal vikalp hain. {primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time), aapki {limit}-minute limit ke andar.", // review
+    "summary.backupDelayLatin": "Backup: {backupName} ({backupNumber}), lagbhag {backupMinutes} min late.", // review
+    "summary.primaryDelay": "{primaryName} ({number}) સામાન્ય રીતે {minutes} મિનિટ મોડી ચાલે છે ({pct}% સમયસર).", // review
+    "summary.primaryDelayLatin": "{primaryName} ({number}) aam taur par {minutes} min late chalti hai ({pct}% on time).", // review
+    "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.", // review
   },
 };

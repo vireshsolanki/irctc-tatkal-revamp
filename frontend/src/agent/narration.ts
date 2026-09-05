@@ -28,10 +28,18 @@ export interface NarrateProposalInput {
   maxTokens?: number;
 }
 
+export type NarrationFallbackReason =
+  | `http_${number}`
+  | "timeout"
+  | "empty"
+  | "sanitised_empty"
+  | "error";
+
 export interface NarrationResult {
   usedModel: boolean;
   text: string;
   usage?: { inputTokens?: number; outputTokens?: number };
+  reason?: NarrationFallbackReason;
 }
 
 const LANGUAGE_LABEL: Record<Language, string> = {
@@ -40,7 +48,7 @@ const LANGUAGE_LABEL: Record<Language, string> = {
   gu: "Gujarati, Gujarati script",
 };
 
-const NARRATION_TIMEOUT_MS = 25_000;
+const NARRATION_TIMEOUT_MS = 20_000;
 const NARRATION_MAX_OUTPUT_TOKENS = 4096;
 
 const TAG_RE = /<[^>]*>/g;
@@ -73,6 +81,18 @@ export function sanitizeNarration(
     return true;
   });
   return kept.join(" ").replace(/\s+/g, " ").trim();
+}
+
+function isTimeoutError(err: unknown): boolean {
+  if (!err) return false;
+  if (err instanceof Error) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") return true;
+    if (/timeout/i.test(err.message)) return true;
+  }
+  if (typeof DOMException !== "undefined" && err instanceof DOMException) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") return true;
+  }
+  return false;
 }
 
 function buildFallbackDigest(
@@ -145,37 +165,112 @@ function buildTemplatedSummary(
   language: Language,
   replyHint?: "latin-hindi" | "default",
 ): string {
-  if (language === "hi" && replyHint === "latin-hindi") {
-    if (proposal.status !== "found" || proposal.candidates.length === 0) {
-      return "Koyi train nahi mili.";
+  const isLatinHindi = language === "hi" && replyHint === "latin-hindi";
+
+  if (proposal.status !== "found" || proposal.candidates.length === 0) {
+    return isLatinHindi ? "Koyi train nahi mili." : t(language, "summary.notFound");
+  }
+
+  const primaryProposal = proposal.candidates.find((c) => c.role === "primary") ?? proposal.candidates[0];
+  const primaryDigest = digest.candidates.find((c) => c.role === "primary") ?? digest.candidates[0];
+  const primaryNumber = primaryDigest?.trainNumber ?? primaryProposal.trainNumber;
+  const train = trains.find((tr) => tr.trainNumber === primaryNumber);
+  const primaryName = primaryDigest?.name ?? train?.name ?? primaryNumber;
+
+  const backupDigest =
+    digest.candidates.find((c) => c.role === "backup") ??
+    (digest.candidates.length > 1 && digest.candidates[1].trainNumber !== primaryNumber ? digest.candidates[1] : undefined);
+  const backupProposal =
+    proposal.candidates.find((c) => c.role === "backup") ??
+    (proposal.candidates.length > 1 && proposal.candidates[1].trainNumber !== primaryNumber ? proposal.candidates[1] : undefined);
+  const backupNumber = backupDigest?.trainNumber ?? backupProposal?.trainNumber;
+  const backupTrain = backupNumber ? trains.find((tr) => tr.trainNumber === backupNumber) : undefined;
+  const backupName = backupDigest?.name ?? backupTrain?.name ?? backupNumber;
+
+  const maxDelayMin = digest.constraints?.maxDelayMin ?? proposal.slots.preferences?.maxDelayMin;
+  const hasUnmetDelay = Boolean(
+    digest.constraintUnmet?.includes("maxDelayMin") ||
+    proposal.constraintUnmet?.includes("maxDelayMin"),
+  );
+
+  // Case 1: when the digest has constraints.maxDelayMin
+  if (maxDelayMin != null) {
+    const limit = maxDelayMin;
+    const minutes = primaryDigest?.avgDelayMin ?? train?.reliability?.avgDelayMin ?? 0;
+    const pct = primaryDigest?.onTimePct ?? train?.reliability?.onTimePct ?? 0;
+
+    const foundKey = isLatinHindi ? "summary.foundDelayLatin" : "summary.foundDelay";
+    const foundDelayText = t(isLatinHindi ? "hi" : language, foundKey, {
+      primaryName,
+      number: primaryNumber,
+      minutes,
+      pct,
+      limit,
+    });
+
+    let backupDelayText: string | undefined;
+    if (backupNumber && backupName) {
+      const backupKey = isLatinHindi ? "summary.backupDelayLatin" : "summary.backupDelay";
+      const backupMinutes = backupDigest?.avgDelayMin ?? backupTrain?.reliability?.avgDelayMin ?? 0;
+      backupDelayText = t(isLatinHindi ? "hi" : language, backupKey, {
+        backupName,
+        backupNumber,
+        backupMinutes,
+      });
     }
-    const primary = proposal.candidates.find((c) => c.role === "primary") ?? proposal.candidates[0];
-    const train = trains.find((tr) => tr.trainNumber === primary.trainNumber);
-    const primaryName = train?.name ?? digest.candidates.find((c) => c.trainNumber === primary.trainNumber)?.name ?? primary.trainNumber;
-    let text = `Kal ke liye Tatkal vikalp: ${primaryName} (${primary.trainNumber}) sabse behtar vikalp hai.`;
-    if (proposal.constraintUnmet && proposal.constraintUnmet.length > 0) {
-      text += " Koyi train limit ke andar nahi mili, yeh sabse paas hain.";
+
+    let text = foundDelayText;
+    if (backupDelayText) {
+      text += ` ${backupDelayText}`;
     }
+
+    if (hasUnmetDelay) {
+      const unmetPrefix = isLatinHindi
+        ? t("hi", "summary.constraintUnmetLatin")
+        : t(language, "summary.constraintUnmet");
+      text = `${unmetPrefix} ${text}`;
+    }
+
     return text.trim();
   }
 
-  if (proposal.status !== "found" || proposal.candidates.length === 0) {
-    return t(language, "summary.notFound");
+  // Case 2: without a delay constraint, keep today's fallback but append primary delay/on-time sentence when figures exist
+  const hasFigures = primaryDigest?.avgDelayMin != null && primaryDigest?.onTimePct != null;
+
+  if (isLatinHindi) {
+    let text = `Kal ke liye Tatkal vikalp: ${primaryName} (${primaryNumber}) sabse behtar vikalp hai.`;
+    if (proposal.constraintUnmet && proposal.constraintUnmet.length > 0) {
+      text += " Koyi train limit ke andar nahi mili, yeh sabse paas hain.";
+    }
+    if (hasFigures) {
+      text += ` ${t("hi", "summary.primaryDelayLatin", {
+        primaryName,
+        number: primaryNumber,
+        minutes: primaryDigest.avgDelayMin!,
+        pct: primaryDigest.onTimePct!,
+      })}`;
+    }
+    return text.trim();
   }
-  const primary = proposal.candidates.find((c) => c.role === "primary") ?? proposal.candidates[0];
-  const train = trains.find((tr) => tr.trainNumber === primary.trainNumber);
-  const primaryName = train?.name ?? digest.candidates.find((c) => c.trainNumber === primary.trainNumber)?.name ?? primary.trainNumber;
 
   const intro = t(language, "results.intro");
   const found = t(language, "summary.found", {
     count: proposal.candidates.length,
     primary: primaryName,
-    number: primary.trainNumber,
+    number: primaryNumber,
   });
 
   let text = `${intro} ${found}`;
   if (proposal.constraintUnmet && proposal.constraintUnmet.length > 0) {
     text += ` ${t(language, "summary.constraintUnmet")}`;
+  }
+  if (hasFigures) {
+    text += ` ${t(language, "summary.primaryDelay", {
+      primaryName,
+      number: primaryNumber,
+      minutes: primaryDigest.avgDelayMin!,
+      pct: primaryDigest.onTimePct!,
+    })}`;
   }
   return text.trim();
 }
@@ -195,11 +290,14 @@ export async function narrateProposal(
   const journeyIso = journeyDate(now);
 
   const digest = input.digest ?? buildFallbackDigest(proposal, trains, input.reliability, input.confirmations);
+  const startMs = Date.now();
 
-  const fallback = (): NarrationResult => {
+  const fallback = (reason: NarrationFallbackReason): NarrationResult => {
+    const ms = Date.now() - startMs;
+    console.warn("narration fallback", { reason, ms });
     const templated = buildTemplatedSummary(proposal, digest, trains, language, input.replyHint);
     writeTextPart(writer, textId, templated);
-    return { usedModel: false, text: templated };
+    return { usedModel: false, text: templated, reason };
   };
 
   if (proposal.status !== "found" || proposal.candidates.length === 0) {
@@ -248,9 +346,7 @@ export async function narrateProposal(
     });
 
     if (!res.ok) {
-      const errText = await res.text();
-      console.error("narrateProposal res not ok:", res.status, errText);
-      return fallback();
+      return fallback(`http_${res.status}`);
     }
 
     let rawText = "";
@@ -309,14 +405,12 @@ export async function narrateProposal(
     }
 
     if (!rawText) {
-      console.error("narrateProposal empty rawText");
-      return fallback();
+      return fallback("empty");
     }
 
     const sanitized = sanitizeNarration(rawText, allowedTrainNumbers, journeyIso);
     if (!sanitized) {
-      console.error("narrateProposal sanitized is empty from rawText:", rawText);
-      return fallback();
+      return fallback("sanitised_empty");
     }
 
     writeTextPart(writer, textId, sanitized);
@@ -329,7 +423,7 @@ export async function narrateProposal(
       },
     };
   } catch (err) {
-    console.error("narrateProposal catch:", err);
-    return fallback();
+    const reason = isTimeoutError(err) ? "timeout" : "error";
+    return fallback(reason);
   }
 }

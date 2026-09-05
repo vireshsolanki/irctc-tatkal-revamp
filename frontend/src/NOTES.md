@@ -46,4 +46,11 @@ Chat spike: GO (runs=Hi #1:PASS(4564ms), Hi #2:PASS(1109ms), Hi #3:PASS(1128ms),
   - Integer rounding: rounded `onTimePct` and `avgDelayMin` to integers when constructing `ResultDigest` in `chain.ts` (and in fallback digest in `narration.ts`).
   - Plan request slot gating: `conversation.ts` uses `PlanTrainsToolSchema` allowing optional `from`/`to`, and prompt instructs model to call `plan_trains` when destination or origin is named, handing off to `applyGate` to detect missing slots and ask questions while preventing premature searches.
   - Verification: `npm run typecheck` (0 errors), `npm run test` (24 files, 148 passed), `npm run lint` (0 errors, 2 warnings on unused parameters in untouched files). All 6 live checks verified against `POST /api/agent/eval`.
+- Job G1b — narration hardening for Platform 10 planner:
+  - Constraint-aware templated fallback: added `summary.foundDelay` and `summary.backupDelay` in EN/HI/GU, along with Latin-script variants `summary.foundDelayLatin` / `summary.backupDelayLatin` for Hinglish (`replyHint === "latin-hindi"`). When `constraints.maxDelayMin` is present in the digest, fallback incorporates the primary train's average delay minutes and on-time percentage within the requested limit, plus backup delay figures.
+  - Constraint unmet precedence: when `constraintUnmet` contains `maxDelayMin`, `summary.constraintUnmet` (or `summary.constraintUnmetLatin`) is prepended first.
+  - Unconstrained fallback: preserved existing fallback phrasing while appending `summary.primaryDelay` / `summary.primaryDelayLatin` when delay figures are available.
+  - Fallback diagnosis & telemetry: added `NarrationFallbackReason` (`http_<status>`, `timeout`, `empty`, `sanitised_empty`, `error`) returned on `NarrationResult.reason` and emitted via `console.warn("narration fallback", { reason, ms })` without exposing prompts, keys, or replies. Raised narration timeout default to 20 s.
+  - Unit tests & validation: added tests for delay constraint fallback (EN + Hinglish), constraintUnmet precedence, and reason reporting for timeout, empty, http status, and sanitised_empty in `narration.test.ts`. Verified `npm run typecheck` (clean), `npm run test` (152/152 passed), `npm run lint` (clean), and live checks on `POST /api/agent/eval`.
+
 
