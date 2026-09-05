@@ -5,6 +5,10 @@ import type { AreaDictionaries } from "./index";
 export const landing: AreaDictionaries = {
   en: {
     "landing.headline": "Say where you're going. We'll have it ready for 10:00.",
+    "landing.badge": "Tomorrow-only Tatkal",
+    "landing.subheadline": "AI travel discovery and fair Tatkal planning, ready before the rush.",
+    "landing.languageHint": "Type or speak in English, Hindi, or Gujarati",
+    "landing.tryExample": "Try an example:",
     "landing.placeholder": "Delhi to Patna tomorrow, sleeper, 3 people",
     "landing.helper": "We'll search trains, check delays and Tatkal odds, and show you a plan. Sign in only when you want to save it.",
     "landing.tag.tatkalTomorrow": "Tatkal · for tomorrow, {date}",
@@ -31,6 +35,10 @@ export const landing: AreaDictionaries = {
   },
   hi: {
     "landing.headline": "बताइए कहाँ जाना है। 10:00 बजे के लिए सब तैयार मिलेगा।",
+    "landing.badge": "सिर्फ़ कल का तत्काल",
+    "landing.subheadline": "यात्रा खोज और निष्पक्ष तत्काल योजना—भीड़ शुरू होने से पहले तैयार।",
+    "landing.languageHint": "हिंदी, अंग्रेज़ी या गुजराती में लिखें या बोलें",
+    "landing.tryExample": "एक उदाहरण चुनें:",
     "landing.placeholder": "कल दिल्ली से पटना, स्लीपर, 3 लोग",
     "landing.helper": "हम ट्रेनें खोजेंगे, देरी और तत्काल की संभावना जाँचेंगे, और आपको प्लान दिखाएँगे। साइन इन तभी जब आप सेव करना चाहें।",
     "landing.tag.tatkalTomorrow": "तत्काल · कल के लिए, {date}",
@@ -57,6 +65,10 @@ export const landing: AreaDictionaries = {
   },
   gu: {
     "landing.headline": "કહો ક્યાં જવું છે. 10:00 માટે બધું તૈયાર હશે.",
+    "landing.badge": "ફક્ત આવતીકાલનું તત્કાલ",
+    "landing.subheadline": "મુસાફરી શોધ અને ન્યાયી તત્કાલ આયોજન—ભીડ પહેલાં તૈયાર.",
+    "landing.languageHint": "ગુજરાતી, હિન્દી અથવા અંગ્રેજીમાં લખો કે બોલો",
+    "landing.tryExample": "ઉદાહરણ પસંદ કરો:",
     "landing.placeholder": "આવતીકાલે અમદાવાદથી મુંબઈ, સ્લીપર, 3 જણ",
     "landing.helper": "અમે ટ્રેનો શોધીશું, મોડું થવાની અને તત્કાલની શક્યતા તપાસીશું, અને તમને પ્લાન બતાવીશું. સેવ કરવું હોય ત્યારે જ સાઇન ઇન.",
     "landing.tag.tatkalTomorrow": "તત્કાલ · આવતીકાલ માટે, {date}",

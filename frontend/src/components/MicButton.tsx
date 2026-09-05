@@ -1,238 +1,115 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Mic, Square } from "lucide-react";
 import { useT } from "@/i18n/use-t";
+
+export type MicVisualState = "idle" | "listening" | "processing" | "unavailable" | "error";
 
 export interface MicButtonProps {
   language: string;
   onTranscript: (text: string) => void;
   disabled?: boolean;
+  visualState?: MicVisualState;
 }
 
 const subscribeNoop = () => () => {};
+const idleLevels = ["h-1", "h-2", "h-3", "h-2", "h-1"];
+const listeningLevels = ["h-3", "h-5", "h-4", "h-5", "h-3"];
 
-export function MicButton({ language, onTranscript, disabled = false }: MicButtonProps) {
+export function MicButton({ language, onTranscript, disabled = false, visualState }: MicButtonProps) {
   const t = useT();
-  const [requestFailed, setRequestFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [levels, setLevels] = useState<number[]>([0.2, 0.2, 0.2, 0.2, 0.2]);
+  const [processing, setProcessing] = useState(false);
+  const [levels, setLevels] = useState(idleLevels);
+  const recorder = useRef<MediaRecorder | null>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
+  const frame = useRef<number | null>(null);
+  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startedAt = useRef(0);
+  const stopping = useRef(false);
+  const recordingRef = useRef(false);
+  const mediaSupported = useSyncExternalStore(subscribeNoop, () => Boolean(navigator.mediaDevices?.getUserMedia), () => true);
+  const unavailable = process.env.NEXT_PUBLIC_STT_DISABLED === "1" || !mediaSupported;
+  const state: MicVisualState = visualState ?? (failed ? "error" : unavailable ? "unavailable" : processing ? "processing" : recording ? "listening" : "idle");
 
-  const isMediaSupported = useSyncExternalStore(
-    subscribeNoop,
-    () => typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia),
-    () => true
-  );
-
-  const unavailable =
-    process.env.NEXT_PUBLIC_STT_DISABLED === "1" ||
-    !isMediaSupported ||
-    requestFailed;
-
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const animFrameRef = useRef<number | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const pointerDownTimeRef = useRef<number>(0);
-  const streamRef = useRef<MediaStream | null>(null);
-  const isStoppingRef = useRef<boolean>(false);
-
-  const cleanupAudio = () => {
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-    if (audioContextRef.current && audioContextRef.current.state !== "closed") {
-      void audioContextRef.current.close().catch(() => undefined);
-      audioContextRef.current = null;
-    }
-    setLevels([0.2, 0.2, 0.2, 0.2, 0.2]);
-  };
-
-  useEffect(() => {
-    return () => {
-      cleanupAudio();
-    };
-  }, []);
-
-  const stopRecording = () => {
-    if (!recording || isStoppingRef.current) return;
-    isStoppingRef.current = true;
-    setRecording(false);
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      mediaRecorderRef.current.stop();
-    }
-    cleanupAudio();
-  };
-
-  const startRecording = async () => {
-    if (disabled || unavailable || recording) return;
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setRequestFailed(true);
-        return;
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const audioCtx = new AudioCtx();
-      audioContextRef.current = audioCtx;
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 32;
-      const source = audioCtx.createMediaStreamSource(stream);
-      source.connect(analyser);
-
-      const dataArray = new Uint8Array(analyser.frequencyBinCount);
-      const updateMeters = () => {
-        analyser.getByteFrequencyData(dataArray);
-        const step = Math.floor(dataArray.length / 5);
-        const nextLevels = [0, 1, 2, 3, 4].map((i) => {
-          const val = dataArray[i * step] || 0;
-          return Math.min(1, Math.max(0.15, val / 200));
-        });
-        setLevels(nextLevels);
-        animFrameRef.current = requestAnimationFrame(updateMeters);
-      };
-      animFrameRef.current = requestAnimationFrame(updateMeters);
-
-      const mimeType = typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : undefined;
-
-      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      mediaRecorderRef.current = recorder;
-      const chunks: Blob[] = [];
-
-      recorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          chunks.push(event.data);
-        }
-      };
-
-      recorder.onstop = async () => {
-        const audioBlob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-        try {
-          const formData = new FormData();
-          formData.append("audio", audioBlob, "recording.webm");
-          formData.append("language", language);
-
-          const res = await fetch("/api/stt/transcribe", {
-            method: "POST",
-            body: formData,
-          });
-
-          if (!res.ok) {
-            setRequestFailed(true);
-            return;
-          }
-
-          const result = await res.json();
-          if (result && typeof result.transcript === "string") {
-            onTranscript(result.transcript);
-          }
-        } catch {
-          setRequestFailed(true);
-        } finally {
-          isStoppingRef.current = false;
-        }
-      };
-
-      isStoppingRef.current = false;
-      setRecording(true);
-      setElapsed(0);
-      recorder.start();
-
-      let currentElapsed = 0;
-      timerRef.current = setInterval(() => {
-        currentElapsed += 1;
-        setElapsed(currentElapsed);
-        if (currentElapsed >= 30) {
-          stopRecording();
-        }
-      }, 1000);
-    } catch {
-      cleanupAudio();
-      setRequestFailed(true);
-    }
-  };
-
-  if (unavailable) {
-    return (
-      <span role="alert" className="text-xs text-muted">
-        {t("landing.mic.unavailable")}
-      </span>
-    );
+  function cleanup() {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = null;
+    if (timeout.current) clearTimeout(timeout.current);
+    timeout.current = null;
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+    if (audioContext.current?.state !== "closed") void audioContext.current?.close();
+    audioContext.current = null;
+    setLevels(idleLevels);
   }
 
-  const handlePointerDown = () => {
-    if (disabled) return;
-    if (recording) {
-      stopRecording();
-    } else {
-      pointerDownTimeRef.current = Date.now();
-      void startRecording();
-    }
-  };
+  useEffect(() => cleanup, []);
 
-  const handlePointerUp = () => {
-    if (disabled || !recording) return;
-    const duration = Date.now() - pointerDownTimeRef.current;
-    if (duration > 400) {
-      stopRecording();
-    }
-  };
+  function stop() {
+    if (!recordingRef.current || stopping.current) return;
+    stopping.current = true;
+    recordingRef.current = false;
+    setRecording(false);
+    setProcessing(true);
+    recorder.current?.stop();
+    cleanup();
+  }
 
-  const countdownSeconds = 30 - elapsed;
-  const showCountdown = recording && elapsed >= 25;
+  async function start() {
+    if (disabled || unavailable || recordingRef.current || processing) return;
+    try {
+      const activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.current = activeStream;
+      const Context = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const context = new Context();
+      audioContext.current = context;
+      const analyser = context.createAnalyser(); analyser.fftSize = 32;
+      context.createMediaStreamSource(activeStream).connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const draw = () => { analyser.getByteFrequencyData(data); setLevels(Array.from(data.slice(0, 5), (value, index) => value > 90 ? listeningLevels[index] : idleLevels[index])); frame.current = requestAnimationFrame(draw); };
+      frame.current = requestAnimationFrame(draw);
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : undefined;
+      const nextRecorder = mimeType ? new MediaRecorder(activeStream, { mimeType }) : new MediaRecorder(activeStream);
+      const chunks: Blob[] = [];
+      nextRecorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+      nextRecorder.onstop = async () => {
+        try {
+          const form = new FormData(); form.append("audio", new Blob(chunks, { type: nextRecorder.mimeType || "audio/webm" }), "recording.webm"); form.append("language", language);
+          const response = await fetch("/api/stt/transcribe", { method: "POST", body: form });
+          const result = await response.json();
+          if (!response.ok || typeof result.transcript !== "string") throw new Error("Transcription failed");
+          onTranscript(result.transcript);
+        } catch { setFailed(true); } finally { stopping.current = false; setProcessing(false); }
+      };
+      recorder.current = nextRecorder; stopping.current = false; recordingRef.current = true; setRecording(true); startedAt.current = Date.now(); nextRecorder.start();
+      timeout.current = setTimeout(stop, 30000);
+    } catch { cleanup(); setFailed(true); }
+  }
+
+  function onPointerDown() { if (recordingRef.current) stop(); else void start(); }
+  function onPointerUp() { if (recordingRef.current && Date.now() - startedAt.current > 400) stop(); }
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (recordingRef.current) stop(); else void start();
+  }
+  const label = state === "listening" ? "Listening. Release or tap to stop recording" : state === "processing" ? "Transcribing your request" : state === "unavailable" ? t("landing.mic.unavailable") : state === "error" ? "Voice input is unavailable" : t("landing.mic.start");
+  const isListening = state === "listening";
 
   return (
     <div className="flex items-center gap-2">
-      <button
-        type="button"
-        disabled={disabled}
-        onPointerDown={handlePointerDown}
-        onPointerUp={handlePointerUp}
-        aria-label={recording ? t("landing.mic.stop") : t("landing.mic.start")}
-        className={`flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-rail ${
-          recording
-            ? "bg-rail text-chrome"
-            : "border border-hairline bg-canvas text-ink hover:bg-hairline"
-        }`}
-      >
-        {recording ? <Square size={16} className="fill-current" /> : <Mic size={18} />}
+      <button type="button" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onKeyDown={onKeyDown} disabled={disabled || unavailable || state === "unavailable" || state === "error"}
+        aria-label={label} aria-pressed={isListening} aria-describedby="voice-status"
+        className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed ${isListening ? "border-saffron bg-surface text-saffron ring-2 ring-saffron/30 motion-safe:animate-pulse" : "border-hairline bg-surface text-ink hover:bg-canvas"}`}>
+        {isListening ? <Square size={16} className="fill-current" aria-hidden="true" /> : <Mic size={19} aria-hidden="true" />}
       </button>
-
-      {recording && (
-        <div className="flex items-center gap-2">
-          <div className="flex h-5 items-center gap-0.5" aria-hidden="true">
-            {levels.map((lvl, index) => (
-              <span
-                key={index}
-                className="w-1 rounded-full bg-rail"
-                style={{
-                  height: `${Math.max(4, Math.round(lvl * 18))}px`,
-                  opacity: Math.max(0.3, lvl),
-                }}
-              />
-            ))}
-          </div>
-          {showCountdown && (
-            <span className="text-xs font-semibold tabular-nums text-muted">
-              {countdownSeconds}s
-            </span>
-          )}
-        </div>
-      )}
+      <span id="voice-status" aria-live="polite" className="sr-only">{label}</span>
+      {(state === "unavailable" || state === "error") && <span className="text-xs text-muted">{label}</span>}
+      {(isListening || state === "processing") && <div className="flex h-5 items-center gap-0.5" aria-hidden="true">{levels.map((height, index) => <span key={index} className={`w-1 rounded-full bg-saffron ${state === "processing" ? idleLevels[index] : height}`} />)}</div>}
     </div>
   );
 }

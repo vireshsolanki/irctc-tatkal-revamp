@@ -1,128 +1,68 @@
 "use client";
 
+import { ArrowRight, CheckCircle2, Mic, Sparkles } from "lucide-react";
 import { useT } from "@/i18n/use-t";
+
+const steps = [
+  {
+    Icon: Mic,
+    fallbackTitle: "Say your trip",
+    fallbackDescription: "Speak or type where you want to go.",
+    fragment: <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink"><span className="rounded-full bg-canvas px-3 py-2">NDLS</span><ArrowRight className="h-3.5 w-3.5 text-muted" /><span className="rounded-full bg-canvas px-3 py-2">PNBE</span><span className="rounded-full bg-canvas px-3 py-2 text-muted">Tomorrow · 3A</span></div>,
+  },
+  {
+    Icon: Sparkles,
+    fallbackTitle: "See honest options",
+    fallbackDescription: "Review realistic timing and confirmation estimates.",
+    fragment: <div className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-xs"><span className="font-semibold text-ink">12310 Rajdhani</span><span className="font-semibold text-clear">91% on time</span><span className="text-muted">Timing and confirmation estimates</span><span className="text-muted">Estimate</span></div>,
+  },
+  {
+    Icon: CheckCircle2,
+    fallbackTitle: "Tap once at 10:00",
+    fallbackDescription: "Confirm your payment handoff when the window opens.",
+    fragment: <div className="flex items-center justify-between gap-3 text-xs"><span className="font-semibold text-ink">Plan prepared before the window</span><span className="inline-flex items-center gap-1.5 font-semibold text-clear"><CheckCircle2 className="h-4 w-4" /> Ready</span></div>,
+  },
+] as const;
 
 export function HowItWorks() {
   const t = useT();
-
   const tr = (key: string, fallback: string) => {
-    const res = t(key);
-    return res === key ? fallback : res;
+    const value = t(key);
+    return value === key ? fallback : value;
   };
 
   return (
-    <section id="how" aria-label="How it works" className="my-16 scroll-mt-12">
-      <h2 className="mb-10 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-        {tr("landing.how.title", "How it works")}
-      </h2>
-
-      <div className="relative ml-4 space-y-12 border-l border-hairline pl-8 sm:ml-6 sm:pl-10">
-        {/* Step 1 */}
-        <div className="relative">
-          <div
-            className="absolute -left-[45px] flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-xs font-semibold tabular-nums text-ink sm:-left-[49px]"
-            aria-hidden="true"
-          >
-            1
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-ink sm:text-lg">
-              {tr("landing.how.1.title", "Say your trip")}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {tr(
-                "landing.how.1.desc",
-                "Speak or type where you want to go. We capture stations, date, and passenger class."
-              )}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-ink">
-                NDLS
-              </span>
-              <span className="text-xs text-muted">→</span>
-              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-ink">
-                PNBE
-              </span>
-              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-muted">
-                Tomorrow
-              </span>
-              <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3 text-xs font-medium text-muted">
-                3A
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Step 2 */}
-        <div className="relative">
-          <div
-            className="absolute -left-[45px] flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-xs font-semibold tabular-nums text-ink sm:-left-[49px]"
-            aria-hidden="true"
-          >
-            2
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-ink sm:text-lg">
-              {tr("landing.how.2.title", "See honest options")}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {tr(
-                "landing.how.2.desc",
-                "Review realistic timing and confirmation estimates before deciding."
-              )}
-            </p>
-            <div className="mt-4 max-w-sm rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)]">
-              <div className="flex items-center justify-between text-xs font-medium text-ink">
-                <span>12310 Rajdhani</span>
-                <span className="text-clear">91% on time</span>
-              </div>
-              <p className="mt-1 text-xs text-muted">Usually 8 min late · 91% on time</p>
-              <div className="mt-3">
-                <div className="flex justify-between text-[11px] text-muted">
-                  <span>Demand</span>
-                  <span className="tabular-nums">High</span>
-                </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded bg-canvas">
-                  <div className="h-full w-3/4 bg-rail" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Step 3 */}
-        <div className="relative">
-          <div
-            className="absolute -left-[45px] flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface text-xs font-semibold tabular-nums text-ink sm:-left-[49px]"
-            aria-hidden="true"
-          >
-            3
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-ink sm:text-lg">
-              {tr("landing.how.3.title", "Tap once at 10:00")}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {tr(
-                "landing.how.3.desc",
-                "When the Tatkal window opens, confirm your payment handoff with a single tap."
-              )}
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              <div className="flex min-h-11 items-center rounded-full bg-canvas px-4 text-sm font-semibold tabular-nums text-ink">
-                00:00:05
-              </div>
-              <button
-                type="button"
-                disabled
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rail px-6 text-sm font-bold text-chrome opacity-50"
-              >
-                Pay
-              </button>
-            </div>
-          </div>
-        </div>
+    <section id="how" aria-label="How it works" className="my-20 scroll-mt-12 sm:my-24">
+      <div className="max-w-2xl border-l-2 border-saffron pl-4">
+        <p className="text-sm font-semibold text-muted">A quieter way to get ready</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          {tr("landing.how.title", "How it works")}
+        </h2>
       </div>
+      <ol className="mt-10 border-y border-hairline">
+        {steps.map(({ Icon, fallbackTitle, fallbackDescription, fragment }, index) => (
+          <li
+            key={fallbackTitle}
+            className="grid gap-5 border-b border-hairline py-7 last:border-b-0 sm:grid-cols-[auto_minmax(0,1fr)_minmax(17rem,0.78fr)] sm:items-center sm:gap-8 sm:py-9"
+          >
+            <div className="flex items-center gap-3 sm:block">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rail text-chrome">
+                <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <p className="mt-0 text-sm font-semibold tabular-nums text-saffron sm:mt-3">0{index + 1}</p>
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold tracking-tight text-ink">
+                {tr(`landing.how.${index + 1}.title`, fallbackTitle)}
+              </h3>
+              <p className="mt-2 max-w-lg text-base leading-relaxed text-muted">
+                {tr(`landing.how.${index + 1}.desc`, fallbackDescription)}
+              </p>
+            </div>
+            <div className="rounded-xl bg-canvas px-4 py-4 sm:px-5">{fragment}</div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

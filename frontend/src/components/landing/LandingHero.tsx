@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock } from "@/components/Clock";
-import { LanguagePill } from "@/components/LanguagePill";
-import { LoginMenu } from "@/components/LoginMenu";
-import { MicButton } from "@/components/MicButton";
+import { MicButton, type MicVisualState } from "@/components/MicButton";
 import { PromptBox } from "@/components/PromptBox";
+import { MarketingHeader } from "@/components/brand/MarketingHeader";
 import { useLanguageStore } from "@/lib/language";
 import { useServerClock } from "@/lib/session";
 import { useT } from "@/i18n/use-t";
@@ -18,6 +15,7 @@ import { LanguageStrip } from "./LanguageStrip";
 import { PlanGallery } from "./PlanGallery";
 import { HonestyBlock } from "./HonestyBlock";
 import { LandingFooter } from "./LandingFooter";
+import { HeroArt } from "./HeroArt";
 
 function generateFallbackSessionId(): string {
   const bytes = new Uint8Array(6);
@@ -29,14 +27,20 @@ function generateFallbackSessionId(): string {
   return "sess_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function queryWithPassengers(text: string, count: number, passengerLabel: string) {
+  return count > 1 ? `${text}, ${passengerLabel}` : text;
+}
+
 export function LandingHero({
   initialEpoch,
   tomorrowDate,
   lang,
+  micState,
 }: {
   initialEpoch: number;
   tomorrowDate: string;
   lang?: "en" | "hi" | "gu";
+  micState?: MicVisualState;
 }) {
   const router = useRouter();
   const t = useT();
@@ -44,6 +48,7 @@ export function LandingHero({
   const nowEpoch = useServerClock(initialEpoch);
   const [prompt, setPrompt] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [passengerCount, setPassengerCount] = useState(1);
 
   useEffect(() => {
     if (lang && (lang === "en" || lang === "hi" || lang === "gu")) {
@@ -77,101 +82,47 @@ export function LandingHero({
       sessionId = generateFallbackSessionId();
     }
 
-    router.push(`/planner/${sessionId}?q=${encodeURIComponent(text)}&lang=${language}`);
+    const query = queryWithPassengers(text, passengerCount, t("common.passengers.many", { count: passengerCount }));
+    router.push(`/planner/${sessionId}?q=${encodeURIComponent(query)}&lang=${language}`);
   };
 
-  const examples = [
-    t("landing.example.1"),
-    t("landing.example.2"),
-    t("landing.example.3"),
-  ];
+  const examples = [t("landing.example.1"), t("landing.example.2"), t("landing.example.3")].map((value) => ({ label: value, value }));
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-canvas">
-      {/* Header bar matching PlansHome */}
-      <header className="bg-rail text-chrome">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-6">
-            <Link
-              href="/"
-              className="flex items-center rounded focus:outline-none focus:ring-2 focus:ring-chrome"
-            >
-              <p className="text-sm font-bold tracking-wide">
-                Platform <span className="text-board">10</span>
-              </p>
-            </Link>
-            <nav className="flex items-center gap-4 text-xs font-medium text-chrome-muted">
-              <a
-                href="#how"
-                className="flex min-h-11 items-center rounded transition-colors hover:text-chrome focus:outline-none focus:ring-2 focus:ring-chrome"
-              >
-                {t("nav.howItWorks")}
-              </a>
-              <Link
-                href="/showcase"
-                className="flex min-h-11 items-center rounded transition-colors hover:text-chrome focus:outline-none focus:ring-2 focus:ring-chrome"
-              >
-                {t("nav.forJudges")}
-              </Link>
-            </nav>
+    <div lang={language} className="min-h-[100dvh] bg-canvas">
+      <section className="relative overflow-hidden bg-rail text-chrome">
+        <HeroArt />
+        <MarketingHeader epoch={nowEpoch} />
+        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12">
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron">
+              {t("landing.badge")}
+            </p>
+            <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-chrome sm:text-5xl lg:text-6xl">
+              {t("landing.headline").split("10:00")[0]}<span className="text-saffron">10:00</span>{t("landing.headline").split("10:00")[1]}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-chrome-muted sm:text-lg">
+              {t("landing.subheadline")}
+            </p>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <LanguagePill />
-            <Clock epoch={nowEpoch} />
-            <LoginMenu />
+          <div id="plan" className="mx-auto mt-7 max-w-[1140px] scroll-mt-24">
+            <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}
+              tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
+              languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
+              passengerCount={passengerCount} onPassengerCountChange={setPassengerCount}>
+              <MicButton language={language} disabled={submitting} visualState={micState} onTranscript={(transcript) => setPrompt((prev) => (prev ? `${prev} ${transcript}` : transcript))} />
+            </PromptBox>
           </div>
-        </div>
-      </header>
-
-      {/* Hero section */}
-      <main data-ready="true" className="mx-auto w-full max-w-3xl flex-1 px-5 py-10 sm:px-8 sm:py-16">
-        <div className="space-y-8">
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            {t("landing.headline")}
-          </h1>
-
-          <PromptBox
-            value={prompt}
-            onChange={setPrompt}
-            onSubmit={handleSubmit}
-            disabled={submitting}
-            tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
-          >
-            <MicButton
-              language={language}
-              disabled={submitting}
-              onTranscript={(transcript) =>
-                setPrompt((prev) => (prev ? `${prev} ${transcript}` : transcript))
-              }
-            />
-          </PromptBox>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {examples.map((example, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setPrompt(example)}
-                className="inline-flex min-h-11 items-center rounded-full bg-canvas px-4 text-xs font-medium text-ink transition-colors hover:bg-hairline focus:outline-none focus:ring-2 focus:ring-rail"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-
-          <p className="text-sm leading-relaxed text-muted">
-            {t("landing.helper")}
-          </p>
-        </div>
-
+        </main>
+      </section>
+      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8">
         <FactsStrip />
         <HowItWorks />
         <DemandLine />
         <LanguageStrip />
         <PlanGallery />
         <HonestyBlock />
-      </main>
-
+      </div>
       <LandingFooter />
     </div>
   );

@@ -1,32 +1,24 @@
+import Link from "next/link";
+
 export function LandingFooter() {
   return (
-    <footer className="mt-16 border-t border-hairline bg-canvas py-10">
-      <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-6 px-5 sm:flex-row sm:px-8">
-        <div className="text-center sm:text-left">
-          <p className="text-xs font-semibold text-ink">
-            Platform 10 · a hackathon prototype
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            Tatkal opens at 10:00 IST one day before travel.
+    <footer className="relative mt-24 overflow-hidden bg-rail text-chrome">
+      <div className="absolute inset-x-0 top-0 h-px bg-saffron" aria-hidden="true" />
+      <div className="mx-auto grid max-w-[1280px] gap-8 px-5 py-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:px-8 sm:py-12">
+        <div>
+          <p className="text-xl font-semibold tracking-tight text-chrome">Platform <span className="text-board">10</span></p>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-chrome-muted">
+            A hackathon prototype for a calmer, fairer Tatkal experience. Tatkal opens at 10:00 IST one day before travel.
           </p>
         </div>
-
-        <nav
-          aria-label="Footer navigation"
-          className="flex items-center gap-6 text-xs text-muted"
-        >
-          <a
-            href="/docs"
-            className="flex min-h-11 items-center rounded transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-rail"
-          >
-            Docs
-          </a>
-          <a
-            href="#"
-            className="flex min-h-11 items-center rounded transition-colors hover:text-ink focus:outline-none focus:ring-2 focus:ring-rail"
-          >
-            GitHub
-          </a>
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <Link href="/plans" className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus:ring-2 focus:ring-saffron">
+            Your plans
+          </Link>
+          <Link href="/ops" className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus:ring-2 focus:ring-saffron">
+            Race ops
+          </Link>
+          <span className="inline-flex min-h-11 items-center text-chrome-muted">GitHub repository coming soon</span>
         </nav>
       </div>
     </footer>

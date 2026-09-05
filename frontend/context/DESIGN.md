@@ -1,190 +1,186 @@
-# Design System v2: Platform 10 — Tatkal Booking, Rebuilt
+# Design System v3: Platform 10 — Calm Before the Rush
 
-> Single source of truth. Agents reference tokens by name, never raw hex.
-> v2 direction: "night departure board" — dark navy chrome anchoring a light, data-dense
-> content area. Inspired by Skyscanner's confidence; grounded in Indian Railways material.
-> This file is FROZEN during a build phase. Agents may not "improve" it mid-screen.
+> Frozen visual source of truth. This version replaces the v2 visual direction after
+> human approval on 2026-09-04. `DESIGN_new.md` and `image copy 2.png` are inspiration;
+> this file is the implementation contract. Product and race invariants remain unchanged.
 
-## 1. Visual Theme & Atmosphere
+## 1. Brand foundation
 
-A branded booking console with two zones:
-- **The Chrome** — a deep rail-navy band (header + search summary) that holds identity,
-  the clock, and the search context. Feels like a station departure board at night.
-- **The Floor** — cool light canvas below, white rows, big mono numbers, semantic
-  availability colors. Feels like the platform in daylight: bright, legible, fast.
+Platform 10 is fast, precise, calm, and trustworthy: a modern AI travel product with
+Indian railway context expressed through small details rather than an IRCTC imitation.
 
-Density 7 · Variance 4 · Motion 3. Light content, dark chrome. Motion is feedback only
-and never runs during the race window (see §7).
+The experience has two connected zones:
 
-## 2. Color Palette & Roles
+- **Night platform:** deep navy marketing hero and application chrome.
+- **Daylight floor:** cool light canvas, white surfaces, clear travel data.
 
-Three-tier law: every color belongs to one tier. Never mix tiers.
+Saffron is controlled signal light, not wallpaper. Railway details are restrained:
+parallel track lines, timetable rhythm, route arrows, and compact train identity plates.
 
-**Tier 1 — Neutrals (cool slate family only; never mix warm grays in)**
-- **Midnight Rail** `#0B1E33` — chrome band background, primary buttons, selected
-  strip cell / outcome tab fill. This is a *dark neutral*, not an accent.
-- **Chrome Text** `#F8FAFC` — text on Midnight Rail
-- **Chrome Muted** `rgba(248,250,252,0.64)` — secondary text on Midnight Rail
-- **Canvas** `#F2F5F8` — page background below the chrome
-- **Surface** `#FFFFFF` — rows, cards, docks
-- **Ink** `#0F172A` — primary text on light (Slate-900; pure black banned)
-- **Muted Steel** `#64748B` — secondary text, metadata (Slate-500)
-- **Hairline** `#E2E8F0` — 1px borders, dividers (Slate-200)
-- **Disabled Ash** `#94A3B8` — disabled only
+## 2. Color roles
 
-**Tier 2 — Accent (exactly one): Signal Saffron `#C05621`**
-Escalation logic — saffron means *the race*, nothing else:
-- The T-0 fire button and "armed" indicators in the Ready Room
-- Active tab underline, selected filter chip border, focus rings
-- The availability-check progress stream
-Ordinary actions (Select, Add, Search, secondary CTAs) use **Midnight Rail fill** —
-calm navy for routine, saffron only when seconds matter. Never use saffron for status
-or decoration.
+All component colors come through semantic tokens in `globals.css`; raw hex is forbidden
+outside the token file.
 
-**Tier 3 — Signature material: Board Yellow `#EFC93D`**
-Only inside the station-board train header (§4A) and the wordmark's "10".
-Pops hardest on Midnight Rail. Never on buttons, backgrounds, or states.
+### Neutrals
 
-**Tier 4 — Semantic availability colors (data only, always paired with a text label)**
-- **Clear** `#15803D` — AVL
-- **Caution** `#A16207` — RAC (yellow-amber, deliberately separated in hue from Saffron)
-- **Held** `#B91C1C` — WL
-- **Closed** `#94A3B8` — not open / not running
+- `navy-950` `#061326` — hero and deepest chrome
+- `navy-900` `#0A1B35` — application chrome and dark surfaces
+- `navy-800` `#102744` — dark controls and selected states
+- `navy-700` `#1A365D` — secondary dark controls
+- `slate-900` `#182338` — primary copy on light surfaces
+- `slate-600` `#59677D` — secondary copy
+- `slate-400` `#96A1B3` — tertiary and placeholder copy
+- `slate-200` `#DDE3EC` — hairlines and dividers
+- `slate-100` `#F4F7FA` — canvas and subtle controls
+- `white` `#FFFFFF` — primary surfaces
 
-## 3. Typography Rules
+### Accent
 
-- **Primary (everything):** `Plus Jakarta Sans` — a warm, rounded grotesque in the same
-  family as Skyscanner Relative. Weights 400 / 500 / 700 / 800. Sentence case everywhere.
-- **Numbers are typographic moments, not terminal output.** Big values (outcome tabs,
-  departure times, fares, WL counts) are set in the SAME warm face at 700–800 weight,
-  22–26px, with `font-variant-numeric: tabular-nums`. This is how Skyscanner makes
-  ₹8,002 feel confident instead of robotic.
-- **Mono (`JetBrains Mono`) is restricted to exactly three places:** the Clock,
-  PNR numbers, and freshness timestamps. Nowhere else. Mono sprawl is banned —
-  it is the single biggest "robot console" tell.
-- **Labels:** sentence case, 12.5–13px, Muted, weight 500. Uppercase + letterspacing
-  is banned everywhere EXCEPT inside the Station Board — uppercase is what a station
-  board is.
-- **Scale:** 12 / 13 / 14 (base) / 16 / 20 / 26.
-- **Banned:** Inter, Geist, serifs, default stacks.
-- **Fallback:** `'Plus Jakarta Sans', 'Instrument Sans', system-ui, sans-serif`.
+- `saffron-500` `#FF7A00` — `10:00`, focus, recording, marketing CTA, race action
+- `saffron-400` `#FF941F` — hover and glow
+- `saffron-100` `#FFF0DF` — selected/accent tint
 
-## 4. Signature Elements
+Bright saffron uses navy foreground for normal-size interactive labels; white is permitted
+only where measured contrast and text size pass WCAG. On product screens, routine actions
+remain navy. During the race, the payable action is the sole saffron surface.
 
-**A. The Station Board.** Train identity chip styled as an Indian station name board:
-Board Yellow fill, Ink uppercase lettering (+6% tracking), 2px Ink border, 4px corners.
-`GANDHIDHAM EXP · 20686`. The one aesthetic risk; keep surroundings quiet.
+### Semantic data
 
-**B. The Signal Strip (7 running days).** ONE joined white container (16px radius,
-soft shadow, no outer border) divided into 7 segments by internal hairlines —
-Skyscanner's date-strip construction, not seven separate outlined boxes. Each segment:
-date (sentence case, Muted), availability value in bold warm sans colored by semantic,
-3px semantic bar at the segment's base. **Selected segment becomes a full-height
-Midnight Rail block with Chrome Text; its semantic bar stays visible.** Segments ARE
-the date navigation — Prev/Next buttons do not exist. Shows the next 7 *running* days.
+- `clear` `#15803D` — available, confirmed, healthy
+- `caution` `#A16207` — RAC, expiring, partial confidence
+- `held` `#B91C1C` — waitlisted, failed, destructive
+- `closed` `#94A3B8` — disabled or unavailable
 
-**C. The Clock.** Persistent chrome chip: mono digits (one of mono's three permitted
-homes), hairline border in Chrome Muted, colon pulses at 1Hz (the app's only perpetual
-loop). Server-offset time only. At T-60s the border turns Saffron.
+Semantic colors are data only and always accompanied by text or an icon label.
 
-**D. Outcome Tabs (adopted from Skyscanner's Best/Cheapest/Fastest).** One joined
-container with internal dividers. Each segment: label in sentence case (Muted, 500),
-headline value at 24px / weight 800 in the warm sans:
-- **Best chance** — highest confirmation likelihood (`AVL 24` or `~62%`)
-- **Earliest** — first departure after now (`00:03`)
-- **Cheapest** — lowest fare (`₹680`)
-Selected segment: Midnight Rail block, Chrome Text. Sorting by outcome is the product
-point: users don't want "sort by departure ascending", they want the train most
-likely to get them home.
+## 3. Typography
 
-## 5. Component Stylings
+- **Latin:** Geist variable, weights 400–700.
+- **Hindi:** Noto Sans Devanagari.
+- **Gujarati:** Noto Sans Gujarati.
+- **Mono:** JetBrains Mono, restricted to clocks, PNRs, and freshness/token timestamps.
+- Set the nearest page region's `lang` attribute when language changes.
 
-**Elevation over outlines (the de-robotizing law).** Surfaces are borderless white
-with a soft cool shadow (`0 4px 14px rgba(11,30,51,.08)`), sitting on the Canvas —
-Skyscanner's construction. Hairlines exist only as *internal* dividers inside joined
-containers. Outlining every element is banned; it reads as wireframe.
+Scale:
 
-**Radii:** containers 16px · buttons 12px · chips full pill · Station Board stays 4px
-(its hard edge is deliberate — the one hard element on the page).
+- Display XL: `clamp(3.5rem, 5vw, 4.5rem)`, 650, line-height .98
+- Display L: `clamp(2.5rem, 4vw, 3.75rem)`, 650, line-height 1.02
+- H1: `clamp(2.25rem, 3.4vw, 3rem)`, 650, line-height 1.05
+- H2: `clamp(1.75rem, 2.4vw, 2.25rem)`, 600, line-height 1.1
+- H3: 24px / 600 / 1.2
+- Body L: 18px / 400 / 1.5
+- Body: 16px / 400 / 1.5
+- Body S: 14px / 450 / 1.45
+- Caption: 12px / 500 / 1.4
 
-- **Buttons:** chunky — 12px radius, 12–14px vertical padding, weight 700, label may
-  carry a trailing → (Skyscanner's "Select →"). Primary = Midnight Rail fill.
-  Race actions only = Saffron fill. Secondary = Canvas-gray filled pill, no border.
-  Tactile 1px down-translate on press. One primary per view. Dead controls banned.
-- **Filter chips (consequence-carrying):** Canvas-gray filled pills, NO border, Ink
-  text: `Night 18–24 · 2 trains`, `AC 3-Tier · from WL 12`. ON = Midnight Rail fill,
-  white text, ×. Default OFF. Count badge + "Clear" appear only when ≥1 on; zero on →
-  caption "Showing all departure times". Never preselect. Saffron stays reserved for
-  the race — filter selection is routine, so it inverts to navy.
-- **Availability badge:** `[dot] WL 65 · ~62% confirms` inline — value in bold warm
-  sans colored by semantic, estimate in Muted, 32px meter. No estimate →
-  `est. unavailable`. Never a button.
-- **Progress stream (honest loading):** 2px Saffron bar under the Chrome with
-  `Checking availability · day 5 of 7` (sentence case, Chrome Muted). No spinners.
-- **Freshness label:** `live · 4s ago` — timestamp in small mono (permitted home #3);
-  >30s flips to Caution color.
-- **Inputs:** label above, error below in plain words. Focus ring 2px Saffron.
-  14px radius fields, generous 12px padding — soft, not clinical.
-- **Armed state:** the Ready Room's armed card gets a 2px Saffron border on a warm
-  tint — the same treatment Skyscanner gives its highlighted deal card, repurposed
-  for the only thing we highlight: readiness.
-- **Skeletons:** exact-layout shimmer. Circular spinners banned.
-- **Empty/error copy:** state what happened + what to do, interface voice, no
-  apology, never vague, never destroys work.
+Use tabular numerals for times, fares, positions, counters, and availability. Avoid
+uppercase letterspaced microlabels except inside a compact train identity plate.
 
-## 6. Layout Principles
+## 4. Grid, spacing, and shape
 
-- Chrome band full-bleed; content max-width 1280px centered.
-- Desktop: results column (fluid) + Ready Room dock (320px, sticky right).
-  <768px: dock becomes a bottom sheet with a persistent summary bar.
-- Filters: one horizontal chip row. No left rail (rails invite preselection and
-  eat mobile width).
-- CSS Grid for structure; flex inside components. `min-h-[100dvh]` never `h-screen`.
-- Touch targets ≥44px. Signal Strip scroll-snaps per cell on mobile — the only
-  permitted horizontal scroll.
-- No overlaps. No sponsored slots, no cross-sell cards, no wishlist hearts — every
-  pixel serves the race.
+- Base spacing: 8px, with 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 80 / 96 / 128.
+- Desktop container: 1280px, 32px gutters, 12 columns, 24px gaps.
+- Tablet gutters: 24px. Mobile gutters: 20px.
+- Navigation: 80px desktop, 64px mobile.
+- Touch targets: at least 44×44px.
+- Button radius: 12px; input: 16px; card: 20px; hero surface: 24px; chip: pill.
+- Level 1: white surface, subtle hairline when separation is otherwise unclear.
+- Level 2: `0 10px 30px rgba(6,19,38,.10)`.
+- Level 3: `0 24px 72px rgba(0,0,0,.18)` for the conversational hero only.
 
-## 7. Motion & Interaction
+Prefer whitespace and joined surfaces over many floating cards. Hairlines are internal
+dividers, not outlines around every datum.
 
-- Springs (`stiffness 100, damping 20`) for dock/sheet; 120–160ms ease-out
-  opacity/transform elsewhere. Transform + opacity only.
-- List cascade (40ms) on first load only, never on refetch.
-- `prefers-reduced-motion`: colon stops, cascades off, progress bar becomes static fill.
-- Race rule: between 09:59:55 and booking submission, nothing animates except the
-  Clock and the progress stream.
+## 5. Core components
 
-**v2 motion update (human-approved scope change):** framer-motion (v13) is now an
-allowed dependency for fluid motion in v2 (the scheduled one-tap flow) — spring
-transitions (stiffness ~100, damping ~20) for the digit-roll countdown, the staged
-pay stream, the ticket reveal, the suggester card cascade, and the shared-layout
-plan→race transition are expected, not banned. This supersedes the old minimal
-120–160ms-transitions rule above for those surfaces; it does not relax anything
-else. The T-0 quiet-zone rule still holds (nothing animates between T-5s and
-submission except the clock and the progress stream), design tokens/Saffron law/
-text-labelled states still apply, and `prefers-reduced-motion` must collapse all
-springs to instant swaps (via framer-motion's `useReducedMotion`).
+### Brand and navigation
 
-## 8. Anti-Patterns (Banned)
+The mark is a white rounded square containing `10`, paired with the Platform 10 wordmark
+and “Fair Tatkal. On time.” Desktop marketing navigation shows only destinations that
+exist. Mobile navigation may condense but must keep language, login, and the primary CTA
+reachable with 44px targets.
 
-Design: Inter/Geist/serifs · pure black · purple or neon anything · gradient text ·
-second interactive accent · semantic colors as decoration · 3-equal-card grids ·
-floating cards for list rows · emojis in UI · circular spinners · custom cursors ·
-warm-gray/cool-gray mixing · fabricated metrics (fixtures carry `illustrative: true`).
+### Conversational travel box
 
-The three robotic tells (v2 post-mortem — permanently banned):
-- **Mono sprawl** — monospace outside its three homes (Clock, PNR, timestamps)
-- **Uppercase letterspaced microlabels** — anywhere except inside the Station Board
-- **Outline-everything** — borders around cells/cards/chips instead of joined
-  containers, internal dividers, and soft elevation
+- Hero width up to 1140px, approximately 290px tall, white at high opacity.
+- 24px radius and Level 3 shadow.
+- Language hint at 14px; prompt at 20–22px; visible label/accessible name.
+- Mic is 44px. Listening uses a saffron ring and restrained pulse.
+- Submit is a 52px navy circle with a white arrow and 2px hover translation.
+- Example journeys and the passenger selector live in an internally divided footer.
+- The passenger selector is functional for 1–4 people. Disabled decorative controls are banned.
+- Enter submits; Shift+Enter creates a newline; pending state is announced with `aria-busy`.
 
-Product (documented IRCTC failures — never reproduce):
-- Dead controls · availability behind a manual Refresh · preselected filters ·
-  Prev/Next paging where a data strip fits · login that drops intent ·
-  device-clock countdowns · any input requested after 10:00:00 that could have been
-  collected before.
+The composer variant is compact and shares behavior, focus, and feedback without copying
+the hero's scale.
 
-From Skyscanner, adopted: dark chrome anchor · data-per-cell date strip with inverted
-selection · outcome tabs · consequence-carrying filters · honest progress stream.
-From Skyscanner, rejected: sponsored banner slot · cross-sell cards · preselected
-filter checkboxes · wishlist chrome.
+### Buttons and chips
+
+- Marketing primary: saffron fill with accessible navy foreground.
+- Product primary: navy fill with white foreground.
+- Race primary: saffron fill, one per view.
+- Secondary: slate-100 fill, no decorative outline.
+- Ghost: transparent with a visible hover/focus state.
+- Press feedback may translate by 1px; it must not shift surrounding layout.
+- Chips are understated, 36–44px high, and communicate selected state with more than color.
+
+### Data surfaces
+
+Retain outcome tabs, the seven-day Signal Strip, honest progress streams, freshness labels,
+availability labels, armed state, and the reservation chart. Restyle them with the v3
+tokens while preserving their data meaning and interaction contracts.
+
+## 6. Landing composition
+
+- Full-bleed night hero, approximately 640–700px on desktop; mobile remains content-driven.
+- Original unbranded train/rail-light artwork occupies the lower-left; center and upper
+  regions remain calm for copy. Never bake text or UI into the image.
+- Tomorrow-only badge, display headline, assistant summary, and AI box form one hierarchy.
+- The light content floor rises under the AI box; the trust strip supports rather than
+  competes with it.
+- Below the fold: editorial How it works, live demand, multilingual proof, asymmetric
+  sample journeys, honesty disclosure, and a compact footer.
+- No invented metrics or dead marketing links.
+
+## 7. Application layouts
+
+- Planner: 8/4 desktop grid for conversation/results and sticky plan; collapsible plan bar
+  above the composer on mobile.
+- Plans and Quick mode: wide route-first cards and one primary action per surface.
+- Race: focused center column; no data entry; saffron is reserved for the T-0 payment action.
+- PNR/waitlist: strong route and status hierarchy, readable on narrow screens.
+- Ops: 1280px dense grid, joined metric boards, no marketing illustration.
+
+All key screens are deep-linkable. Back navigation preserves URL state, prompt state, and
+the current plan.
+
+## 8. Motion and accessibility
+
+- Hover/press: 150ms. Surface changes: 200–300ms. Page entrance: at most 500ms.
+- Animate transform and opacity only. Motion must explain state or hierarchy.
+- The hero glow may move almost imperceptibly; do not animate large bouncing blobs.
+- `prefers-reduced-motion` collapses pulses, cascades, springs, and type-on effects.
+- Between 09:59:55 and booking submission, nothing animates except the server clock and
+  honest progress stream.
+- Normal text contrast is at least 4.5:1; large text and UI graphics at least 3:1.
+- Focus is always visible, with saffron plus a contrasting offset on navy.
+- Icon-only controls require names; forms keep visible labels and inline recovery.
+- Mobile supports 200% text zoom without clipping or horizontal page scroll.
+
+## 9. Product invariants
+
+- The planner is read-only: it cannot book, arm, pay, save, or touch the wallet.
+- Tomorrow-only and ask-never-guess remain enforced in code.
+- The Sarvam key stays server-only; the booking path never depends on AI or speech.
+- Server time is authoritative. Intent survives authentication.
+- Availability is automatic; filters start off; controls must work or not render.
+- No real passenger PII, Aadhaar number, UIDAI call, or real payment gateway.
+
+## 10. Banned patterns
+
+Pure black; purple/neon/rainbow gradients; gradient text; emoji icons; mixed icon families;
+mono sprawl; excessive uppercase labels; outline-everything; circular spinners; dead controls;
+preselected filters; decorative semantic colors; fabricated metrics; copied IRCTC artwork;
+branded train imagery; sponsored/cross-sell UI; motion without reduced-motion handling;
+raw component hex values; page-specific spacing and shadow inventions.

@@ -1,140 +1,111 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
+import { PassengerSelector } from "./PassengerSelector";
 import { useT } from "@/i18n/use-t";
 
+type PromptExample = { label: string; value: string };
+
 export interface PromptBoxProps {
+  variant?: "hero" | "composer";
   value: string;
   onChange: (value: string) => void;
   onSubmit: () => void;
   placeholder?: string;
   tag?: string;
   disabled?: boolean;
-  children?: React.ReactNode;
+  children?: ReactNode;
+  languageHint?: ReactNode;
+  examples?: PromptExample[];
+  passengerCount?: number;
+  onPassengerCountChange?: (count: number) => void;
 }
 
 export function PromptBox({
-  value,
-  onChange,
-  onSubmit,
-  placeholder,
-  tag,
-  disabled = false,
-  children,
+  variant = "composer", value, onChange, onSubmit, placeholder, tag, disabled = false,
+  children, languageHint, examples, passengerCount, onPassengerCountChange,
 }: PromptBoxProps) {
   const t = useT();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const reducedMotion = useReducedMotion();
-  const [isFocused, setIsFocused] = useState(false);
-  // Starts at 1 (not 0) so the box never renders with a blank placeholder on
-  // first paint, before the type-on effect below has had a chance to tick.
-  const [charIndex, setCharIndex] = useState(1);
-
-  const defaultPlaceholder = t("landing.placeholder");
-  const targetPlaceholder = placeholder || defaultPlaceholder;
+  const [localPassengerCount, setLocalPassengerCount] = useState(1);
+  const targetPlaceholder = placeholder || t("landing.placeholder");
+  const isHero = variant === "hero";
+  const count = passengerCount ?? localPassengerCount;
 
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${Math.max(72, textareaRef.current.scrollHeight)}px`;
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.max(isHero ? 96 : 72, textarea.scrollHeight)}px`;
+  }, [isHero, value]);
+
+  function changePassengers(nextCount: number) {
+    setLocalPassengerCount(nextCount);
+    onPassengerCountChange?.(nextCount);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      if (value.trim() && !disabled) onSubmit();
     }
-  }, [value]);
+  }
 
-  useEffect(() => {
-    if (reducedMotion || isFocused || value.length > 0) {
-      return;
-    }
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = (next: number) => {
-      if (cancelled) return;
-      setCharIndex(next);
-      if (next < targetPlaceholder.length) {
-        timer = setTimeout(() => tick(next + 1), 65);
-      }
-    };
-    // First character lands immediately; the rest type in at 65ms/char and
-    // hold at the full string (no reset-to-blank loop).
-    tick(1);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [reducedMotion, isFocused, value, targetPlaceholder]);
-
-  const displayedPlaceholder =
-    reducedMotion || isFocused || value.length > 0
-      ? targetPlaceholder
-      : targetPlaceholder.slice(0, Math.min(charIndex, targetPlaceholder.length));
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      if (value.trim() && !disabled) {
-        onSubmit();
-      }
-    }
-  };
-
-  const hasValue = value.trim().length > 0;
+  const submitButton = (
+    <button
+        type="button"
+        onClick={onSubmit}
+        disabled={disabled || !value.trim()}
+        aria-label={t("landing.submit")}
+        className={`flex items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform hover:opacity-90 active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash ${
+          isHero ? "min-h-[52px] min-w-[52px]" : "min-h-11 min-w-11"
+        }`}
+      >
+        <ArrowRight size={isHero ? 24 : 20} aria-hidden="true" />
+    </button>
+  );
 
   return (
-    <div className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-surface)] sm:p-6">
-      <textarea
-        ref={textareaRef}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        disabled={disabled}
-        aria-label={targetPlaceholder}
-        placeholder={displayedPlaceholder}
-        rows={2}
-        className="w-full resize-none bg-transparent text-base leading-relaxed text-ink placeholder:text-muted focus:outline-none sm:text-lg"
-      />
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline/60 pt-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled
-            aria-label="Saved passengers"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-full border border-hairline bg-canvas text-muted opacity-50 cursor-not-allowed"
-          >
-            <Plus size={18} />
-          </button>
-          {children}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {tag && (
-            <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3.5 text-xs font-medium text-muted select-none">
-              {tag}
-            </span>
+    <section
+      aria-busy={disabled || undefined}
+      className={`bg-surface ${isHero ? "min-h-64 rounded-3xl shadow-[var(--shadow-hero)]" : "rounded-2xl p-4 shadow-[var(--shadow-surface)] sm:p-6"}`}
+    >
+      <div className={isHero ? "flex min-h-44 flex-col p-4" : ""}>
+        {isHero && languageHint && <p id="prompt-language-hint" className="mb-2 text-sm text-muted">{languageHint}</p>}
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          aria-label={targetPlaceholder}
+          aria-describedby={languageHint ? "prompt-language-hint" : undefined}
+          placeholder={targetPlaceholder}
+          rows={2}
+          className={`w-full resize-none bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed ${
+            isHero ? "min-h-16 text-xl sm:text-[22px]" : "text-base sm:text-lg"
+          }`}
+        />
+        <div className={`flex flex-wrap items-center justify-between gap-3 ${isHero ? "mt-auto pt-2" : "mt-4 border-t border-hairline/60 pt-3"}`}>
+          <div>{isHero ? tag && <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3.5 text-xs font-medium text-muted">{tag}</span> : children}</div>
+          {isHero ? <div className="flex items-center gap-2">{children && <div className="flex min-h-11 min-w-11 items-center justify-center">{children}</div>}{submitButton}</div> : (
+            <div className="flex items-center gap-3">{tag && <span className="inline-flex min-h-11 items-center rounded-full bg-canvas px-3.5 text-xs font-medium text-muted">{tag}</span>}{value.trim() ? submitButton : null}</div>
           )}
-
-          <AnimatePresence>
-            {hasValue && (
-              <motion.button
-                type="button"
-                onClick={onSubmit}
-                disabled={disabled}
-                initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={reducedMotion ? undefined : { opacity: 0, scale: 0.8 }}
-                transition={reducedMotion ? { duration: 0 } : { duration: 0.15 }}
-                aria-label={t("landing.submit")}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome transition-transform hover:opacity-90 active:translate-y-px focus:outline-none focus:ring-2 focus:ring-rail"
-              >
-                <ArrowUp size={20} />
-              </motion.button>
-            )}
-          </AnimatePresence>
         </div>
       </div>
-    </div>
+      {isHero && (
+        <footer className="flex flex-wrap items-center gap-2 border-t border-hairline px-4 py-3 sm:px-5">
+          {examples?.length ? <span className="mr-1 text-sm font-medium text-muted">{t("landing.tryExample")}</span> : null}
+          {examples?.map((example) => (
+            <button key={example.value} type="button" onClick={() => onChange(example.value)} disabled={disabled}
+              className="min-h-11 rounded-full bg-canvas px-3 text-sm font-medium text-ink transition-colors hover:bg-hairline disabled:cursor-not-allowed">
+              {example.label}
+            </button>
+          ))}
+          <PassengerSelector count={count} onCountChange={changePassengers} disabled={disabled} />
+        </footer>
+      )}
+    </section>
   );
 }

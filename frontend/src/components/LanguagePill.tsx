@@ -11,7 +11,7 @@ import {
   type Language,
 } from "@/lib/language";
 
-export function LanguagePill({ className = "" }: { className?: string }) {
+export function LanguagePill({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const language = useLanguageStore((state) => state.language);
   const explicit = useLanguageStore((state) => state.explicit);
   const setLanguage = useLanguageStore((state) => state.setLanguage);
@@ -26,6 +26,21 @@ export function LanguagePill({ className = "" }: { className?: string }) {
       setLanguage(detected, false);
     }
   }, [explicit, setLanguage, searchParams]);
+
+  if (compact) {
+    const currentIndex = LANGUAGES.indexOf(language);
+    const nextLanguage = LANGUAGES[(currentIndex + 1) % LANGUAGES.length];
+    return (
+      <button
+        type="button"
+        onClick={() => setLanguage(nextLanguage, true)}
+        aria-label={`Language: ${LANGUAGE_SHORT[language]}. Switch to ${LANGUAGE_SHORT[nextLanguage]}`}
+        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-chrome/20 bg-rail/60 px-2 text-xs font-bold text-chrome focus:outline-none focus:ring-2 focus:ring-chrome ${className}`}
+      >
+        {LANGUAGE_SHORT[language]}
+      </button>
+    );
+  }
 
   return (
     <div

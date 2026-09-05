@@ -1,25 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --color-midnight-rail: #0B1E33;
+  --color-navy-950: #061326;
+  --color-navy-900: #0A1B35;
+  --color-navy-800: #102744;
+  --color-navy-700: #1A365D;
+  --color-midnight-rail: var(--color-navy-900);
   --color-chrome-text: #F8FAFC;
-  --color-chrome-muted: rgba(248, 250, 252, 0.64);
-  --color-canvas: #F2F5F8;
+  --color-chrome-muted: rgba(248, 250, 252, 0.68);
+  --color-canvas: #F4F7FA;
   --color-surface: #FFFFFF;
-  --color-ink: #0F172A;
-  --color-muted-steel: #64748B;
-  --color-hairline: #E2E8F0;
-  --color-disabled-ash: #94A3B8;
-  --color-saffron: #C05621;
-  --color-board-yellow: #EFC93D;
+  --color-ink: #182338;
+  --color-muted-steel: #59677D;
+  --color-hairline: #DDE3EC;
+  --color-disabled-ash: #96A1B3;
+  --color-saffron: #FF7A00;
+  --color-saffron-hover: #FF941F;
+  --color-saffron-soft: #FFF0DF;
+  --color-board-yellow: #FF7A00;
   --color-clear: #15803D;
   --color-caution: #A16207;
   --color-held: #B91C1C;
-  --shadow-surface: 0 4px 14px rgba(11, 30, 51, .08);
+  --shadow-surface: 0 10px 30px rgba(6, 19, 38, .10);
+  --shadow-hero: 0 24px 72px rgba(0, 0, 0, .18);
+  --radius-control: 12px;
+  --radius-input: 16px;
+  --radius-card: 20px;
+  --radius-hero: 24px;
+  --content-max: 80rem;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
 @theme inline {
   --color-rail: var(--color-midnight-rail);
+  --color-night: var(--color-navy-950);
+  --color-night-surface: var(--color-navy-900);
+  --color-rail-control: var(--color-navy-800);
+  --color-rail-muted: var(--color-navy-700);
   --color-chrome: var(--color-chrome-text);
   --color-chrome-muted: var(--color-chrome-muted);
   --color-canvas: var(--color-canvas);
@@ -29,17 +46,26 @@
   --color-hairline: var(--color-hairline);
   --color-disabled-ash: var(--color-disabled-ash);
   --color-saffron: var(--color-saffron);
+  --color-saffron-hover: var(--color-saffron-hover);
+  --color-saffron-soft: var(--color-saffron-soft);
   --color-board: var(--color-board-yellow);
   --color-clear: var(--color-clear);
   --color-caution: var(--color-caution);
   --color-held: var(--color-held);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-geist);
   --font-mono: var(--font-mono);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-jakarta), "Instrument Sans", system-ui, sans-serif; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-geist), system-ui, sans-serif; }
+:lang(hi) { font-family: var(--font-devanagari), var(--font-geist), system-ui, sans-serif; }
+:lang(gu) { font-family: var(--font-gujarati), var(--font-geist), system-ui, sans-serif; }
 button, input { font: inherit; }
 button { touch-action: manipulation; }
-:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 3px; }
+::selection { background: var(--color-saffron-soft); color: var(--color-ink); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}

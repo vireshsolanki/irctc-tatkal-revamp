@@ -1,6 +1,6 @@
 [
   { "name": "plans-home-default", "path": "/plans?now=2026-08-28T09:40:00%2B05:30", "mobile": true },
-  { "name": "plans-home-empty", "path": "/?state=empty&now=2026-08-28T09:40:00%2B05:30" },
+  { "name": "plans-home-empty", "path": "/plans?state=empty&now=2026-08-28T09:40:00%2B05:30" },
   { "name": "plan-new-search", "path": "/plan/new?now=2026-08-28T10:00:00%2B05:30", "mobile": true },
   { "name": "plan-new-results", "path": "/plan/new?from=YPR&to=ST&now=2026-08-28T10:00:00%2B05:30", "mobile": true },
   { "name": "plan-new-upcoming", "path": "/plan/new?from=YPR&to=ST&now=2026-08-28T09:40:00%2B05:30" },
@@ -23,7 +23,9 @@
   { "name": "landing-default", "path": "/?now=2026-09-04T21:00:00%2B05:30", "mobile": true },
   { "name": "landing-hi", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=hi" },
   { "name": "landing-gu", "path": "/?now=2026-09-04T21:00:00%2B05:30&lang=gu" },
-  { "name": "landing-listening", "path": "/?now=2026-09-04T21:00:00%2B05:30" },
+  { "name": "landing-listening", "path": "/?now=2026-09-04T21:00:00%2B05:30&state=listening" },
+  { "name": "landing-processing", "path": "/?now=2026-09-04T21:00:00%2B05:30&state=processing" },
+  { "name": "landing-voice-error", "path": "/?now=2026-09-04T21:00:00%2B05:30&state=error" },
   { "name": "planner-idle", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=idle" },
   { "name": "planner-needs-slot", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=needs-slot" },
   { "name": "planner-other-day", "path": "/planner/sess_fixture?now=2026-09-04T21:00:00%2B05:30&state=other-day" },
