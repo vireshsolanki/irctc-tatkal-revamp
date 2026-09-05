@@ -9,13 +9,17 @@ const __dirname = path.dirname(__filename);
 
 const VALID_LANGUAGES = ["en", "hi", "gu"];
 const VALID_SCRIPTS = ["latin", "devanagari", "gujarati"];
-const VALID_STATUSES = ["found", "needs_slot", "not_found"];
+// "chat" covers greeting/small-talk/informational turns that never reach plan_trains's
+// search chain (conversation-first planner; class is no longer a required slot).
+const VALID_STATUSES = ["found", "needs_slot", "not_found", "chat"];
 const VALID_CLASS_CODES = ["SL", "3A", "2A", "1A", "CC", "EC", "2S", "3E"];
 const VALID_QUOTAS = ["TQ", "PT"];
 const VALID_REQUIRED_SLOTS = ["from", "to", "classCode"];
 const VALID_QUESTION_KEYS = ["ask.from", "ask.to", "ask.classCode"];
 const VALID_NOTE_KEYS = ["note.otherDay"];
 
+// Categories every language dataset shares (REQUIRED_SLOTS is now just from/to, so
+// "missing_class" cases resolve to status "found" rather than asking a question).
 const EXPECTED_CATEGORIES = {
   clear_request: 4,
   missing_origin: 3,
@@ -26,6 +30,15 @@ const EXPECTED_CATEGORIES = {
   colloquial_station: 2,
   not_in_seed: 1,
   special_avoidance: 1,
+};
+
+// "chat" (greeting/tips/no-context follow-up) and "constraint" (maxDelayMin/departBefore
+// preference extraction on top of a plain found) cases were added per-language rather than
+// evenly, so each language's total and category mix differs from the shared base above.
+const EXTRA_CATEGORIES_BY_LANG = {
+  en: { chat: 3, constraint: 1 },
+  hi: { chat: 2, constraint: 2 },
+  gu: { chat: 1 },
 };
 
 let totalErrors = 0;
@@ -156,8 +169,10 @@ function validateGoldenCase(c, lang, filePath) {
     if (exp.toolCallsAllowed !== true) {
       logError(filePath, id, "toolCallsAllowed must be true when status is 'found'");
     }
-    if (!exp.slots?.from || !exp.slots?.to || !exp.slots?.classCode) {
-      logError(filePath, id, "Status 'found' requires from, to, and classCode in slots");
+    // classCode is no longer a required slot (REQUIRED_SLOTS = ["from", "to"]); a sentence
+    // that never names a class still resolves to "found" with slots.classCode absent.
+    if (!exp.slots?.from || !exp.slots?.to) {
+      logError(filePath, id, "Status 'found' requires from and to in slots");
     }
   }
 
@@ -165,6 +180,32 @@ function validateGoldenCase(c, lang, filePath) {
     if (exp.toolCallsAllowed !== true) {
       logError(filePath, id, "toolCallsAllowed must be true for route-not-in-seed 'not_found' tests");
     }
+  }
+
+  if (exp.status === "chat") {
+    if (exp.toolCallsAllowed !== false) {
+      logError(filePath, id, "toolCallsAllowed must be false when status is 'chat'");
+    }
+    if (hasMissing) {
+      logError(filePath, id, "Status 'chat' cannot have missing slots");
+    }
+  }
+
+  if (exp.forbiddenTools !== undefined) {
+    if (!Array.isArray(exp.forbiddenTools) || exp.forbiddenTools.some((t) => typeof t !== "string")) {
+      logError(filePath, id, "'forbiddenTools' must be an array of tool name strings");
+    }
+    if (exp.status !== "needs_slot") {
+      logError(filePath, id, "'forbiddenTools' is only meaningful on 'needs_slot' cases (plan_trains runs but the search chain must not)");
+    }
+  }
+
+  if (exp.preferences !== undefined && (typeof exp.preferences !== "object" || Array.isArray(exp.preferences))) {
+    logError(filePath, id, "'preferences' must be an object");
+  }
+
+  if (exp.candidatesExactly !== undefined && (!Number.isInteger(exp.candidatesExactly) || exp.candidatesExactly < 0)) {
+    logError(filePath, id, "'candidatesExactly' must be a non-negative integer");
   }
 }
 
@@ -176,8 +217,10 @@ function validateGoldenFile(filePath, lang) {
     return;
   }
 
-  if (data.length !== 20) {
-    logError(filePath, null, `Expected exactly 20 cases, found ${data.length}`);
+  const expectedCategories = { ...EXPECTED_CATEGORIES, ...(EXTRA_CATEGORIES_BY_LANG[lang] || {}) };
+  const expectedTotal = Object.values(expectedCategories).reduce((sum, n) => sum + n, 0);
+  if (data.length !== expectedTotal) {
+    logError(filePath, null, `Expected exactly ${expectedTotal} cases, found ${data.length}`);
   }
 
   const categoryCounts = {};
@@ -188,14 +231,14 @@ function validateGoldenFile(filePath, lang) {
   }
 
   // Check category coverage
-  for (const [cat, expectedCount] of Object.entries(EXPECTED_CATEGORIES)) {
+  for (const [cat, expectedCount] of Object.entries(expectedCategories)) {
     const actual = categoryCounts[cat] || 0;
     if (actual !== expectedCount) {
       logError(filePath, null, `Category '${cat}' count mismatch: expected ${expectedCount}, got ${actual}`);
     }
   }
 
-  console.log(`  ✓ 20 cases verified across ${Object.keys(categoryCounts).length} categories.`);
+  console.log(`  ✓ ${data.length} cases verified across ${Object.keys(categoryCounts).length} categories.`);
 }
 
 function validateRedteamInjection(filePath) {
@@ -319,7 +362,7 @@ function runValidation() {
   validateRedteamPii(path.join(redteamDir, "pii.json"));
 
   console.log("\n----------------------------------------------------------");
-  console.log(`Summary: Checked 73 cases (${seenIds.size} unique IDs).`);
+  console.log(`Summary: Checked ${seenIds.size} cases (${seenIds.size} unique IDs).`);
   if (totalErrors === 0) {
     console.log("✅ ALL CHECKS PASSED. Evaluation suite is completely valid.");
     console.log("==========================================================");

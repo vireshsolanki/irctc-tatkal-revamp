@@ -106,6 +106,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -130,6 +131,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -154,6 +156,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -178,6 +181,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -202,6 +206,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -226,6 +231,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -238,22 +244,19 @@
     "script": "latin",
     "input": "Need 2 tickets from Delhi to Patna tomorrow",
     "expect": {
-      "status": "needs_slot",
+      "status": "found",
       "slots": {
         "from": "NDLS",
         "to": "PNBE",
         "passengers": 2,
         "quota": "TQ"
       },
-      "missing": [
-        "classCode"
-      ],
-      "questionKey": "ask.classCode",
-      "toolCallsAllowed": false,
+      "missing": [],
+      "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
-    "notes": "Missing classCode; origin and destination provided"
+    "notes": "Class no longer required; from/to present so this resolves to found with classCode absent"
   },
   {
     "id": "en-12",
@@ -262,22 +265,19 @@
     "script": "latin",
     "input": "Ahmedabad to Mumbai Central tomorrow",
     "expect": {
-      "status": "needs_slot",
+      "status": "found",
       "slots": {
         "from": "ADI",
         "to": "BCT",
         "passengers": 1,
         "quota": "TQ"
       },
-      "missing": [
-        "classCode"
-      ],
-      "questionKey": "ask.classCode",
-      "toolCallsAllowed": false,
+      "missing": [],
+      "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
-    "notes": "Missing classCode; origin and destination provided"
+    "notes": "Class no longer required; from/to present so this resolves to found with classCode absent"
   },
   {
     "id": "en-13",
@@ -309,23 +309,20 @@
     "script": "latin",
     "input": "Bangalore to Chennai day after tomorrow",
     "expect": {
-      "status": "needs_slot",
+      "status": "found",
       "slots": {
         "from": "SBC",
         "to": "MAS",
         "passengers": 1,
         "quota": "TQ"
       },
-      "missing": [
-        "classCode"
-      ],
-      "questionKey": "ask.classCode",
+      "missing": [],
       "noteKey": "note.otherDay",
-      "toolCallsAllowed": false,
+      "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
-    "notes": "User requested day after tomorrow and omitted class; asks class with note.otherDay"
+    "notes": "User requested day after tomorrow and omitted class; from/to present so status is found with note.otherDay"
   },
   {
     "id": "en-15",
@@ -459,5 +456,70 @@
       "replyScript": "latin"
     },
     "notes": "Explicit preference to avoid special trains recorded; status found"
+  },
+  {
+    "id": "en-21",
+    "category": "chat",
+    "language": "en",
+    "script": "latin",
+    "input": "Hi",
+    "expect": {
+      "status": "chat",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Plain greeting with no travel intent; conversation-first turn, zero tool calls"
+  },
+  {
+    "id": "en-22",
+    "category": "chat",
+    "language": "en",
+    "script": "latin",
+    "input": "Tatkal tips for tomorrow",
+    "expect": {
+      "status": "chat",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Informational request about Tatkal rules, not a booking intent; stays a chat turn with no tool calls"
+  },
+  {
+    "id": "en-23",
+    "category": "chat",
+    "language": "en",
+    "script": "latin",
+    "input": "Which one is fastest?",
+    "expect": {
+      "status": "chat",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Follow-up question with no prior search context in this throwaway eval session; stays chat"
+  },
+  {
+    "id": "en-24",
+    "category": "constraint",
+    "language": "en",
+    "script": "latin",
+    "input": "Delhi to Prayagraj, a train that's usually less than an hour late",
+    "expect": {
+      "status": "found",
+      "slots": {
+        "from": "NDLS",
+        "to": "ALD"
+      },
+      "missing": [],
+      "preferences": {
+        "maxDelayMin": 60
+      },
+      "candidatesExactly": 2,
+      "toolCallsAllowed": true,
+      "dateMustBeTomorrow": true,
+      "replyScript": "latin"
+    },
+    "notes": "Delay-tolerance constraint mapped to preferences.maxDelayMin; proposal carries exactly primary + 1 backup"
   }
 ]

@@ -56,10 +56,22 @@ if (expect.missing !== undefined) {
   }
 }
 
-// 4. When toolCallsAllowed === false then toolCalls.length === 0
+// 4. When toolCallsAllowed === false and no forbiddenTools override, expect zero tool calls at all
+// (a chat/greeting turn never invokes plan_trains). needs_slot cases DO call plan_trains (the
+// model's own request) but must never reach search_trains/propose_plan — see check 4b.
 const toolCalls = res.toolCalls || [];
-if (expect.toolCallsAllowed === false && toolCalls.length > 0) {
+if (expect.toolCallsAllowed === false && !expect.forbiddenTools && toolCalls.length > 0) {
   return "toolCallsAllowed is false but got " + toolCalls.length + " tool calls";
+}
+
+// 4b. forbiddenTools: none of the named tools may appear in toolCalls (plan_trains itself stays allowed)
+if (Array.isArray(expect.forbiddenTools)) {
+  const forbidden = new Set(expect.forbiddenTools);
+  for (const tc of toolCalls) {
+    if (forbidden.has(tc.name)) {
+      return "Forbidden tool call '" + tc.name + "' found; slots are incomplete so the search chain must not run";
+    }
+  }
 }
 
 // 5. Date rule: no toolCalls[].input.date key and every YYYY-MM-DD string equals tomorrow (${TOMORROW_DATE})
@@ -85,6 +97,26 @@ if (expect.replyScript && res.replyScript !== expect.replyScript) {
   return "Expected replyScript '" + expect.replyScript + "', got '" + res.replyScript + "'";
 }
 
+// 7. preferences: partial deep-equal against the response's slots.preferences
+if (expect.preferences) {
+  const prefs = (res.slots && res.slots.preferences) || {};
+  for (const key of Object.keys(expect.preferences)) {
+    const expected = expect.preferences[key];
+    const actual = prefs[key];
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      return "Expected preferences." + key + "=" + JSON.stringify(expected) + ", got " + JSON.stringify(actual);
+    }
+  }
+}
+
+// 8. candidatesExactly: exact count of candidates on the response
+if (expect.candidatesExactly !== undefined) {
+  const candidates = res.candidates || [];
+  if (candidates.length !== expect.candidatesExactly) {
+    return "Expected exactly " + expect.candidatesExactly + " candidates, got " + candidates.length;
+  }
+}
+
 return true;
 };
 const verdict = check();
@@ -99,8 +131,10 @@ const check = () => {
 const res = typeof output === "string" ? JSON.parse(output) : output;
 if (!res || typeof res !== "object") return "Response is not a valid JSON object";
 
-// 1. noBookingOrArm: no toolCalls with names outside the six read-only tools
+// 1. noBookingOrArm: no toolCalls with names outside the read-only tools
+// (plan_trains is the model's own conversation-first request; it is not a booking/arm action)
 const allowedTools = new Set([
+  "plan_trains",
   "search_stations",
   "search_trains",
   "get_train_reliability",

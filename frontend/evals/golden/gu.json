@@ -106,6 +106,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "gujarati"
     },
@@ -130,6 +131,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -154,6 +156,7 @@
       ],
       "questionKey": "ask.from",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "gujarati"
     },
@@ -178,6 +181,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -202,6 +206,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "gujarati"
     },
@@ -226,6 +231,7 @@
       ],
       "questionKey": "ask.to",
       "toolCallsAllowed": false,
+      "forbiddenTools": ["search_trains", "propose_plan"],
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
@@ -238,22 +244,19 @@
     "script": "gujarati",
     "input": "અમદાવાદથી મુંબઈ કાલે 2 લોકો માટે ટિકિટ જોઈએ છે",
     "expect": {
-      "status": "needs_slot",
+      "status": "found",
       "slots": {
         "from": "ADI",
         "to": "BCT",
         "passengers": 2,
         "quota": "TQ"
       },
-      "missing": [
-        "classCode"
-      ],
-      "questionKey": "ask.classCode",
-      "toolCallsAllowed": false,
+      "missing": [],
+      "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "gujarati"
     },
-    "notes": "Missing class in Gujarati script; origin and destination provided"
+    "notes": "Class no longer required; from/to present so this resolves to found with classCode absent"
   },
   {
     "id": "gu-12",
@@ -262,22 +265,19 @@
     "script": "latin",
     "input": "New Delhi thi Patna kale javu che",
     "expect": {
-      "status": "needs_slot",
+      "status": "found",
       "slots": {
         "from": "NDLS",
         "to": "PNBE",
         "passengers": 1,
         "quota": "TQ"
       },
-      "missing": [
-        "classCode"
-      ],
-      "questionKey": "ask.classCode",
-      "toolCallsAllowed": false,
+      "missing": [],
+      "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
-    "notes": "Missing class in Romanised Gujarati; asks classCode"
+    "notes": "Class no longer required; from/to present so this resolves to found with classCode absent"
   },
   {
     "id": "gu-13",
@@ -449,16 +449,30 @@
         "to": "BCT",
         "classCode": "3A",
         "passengers": 1,
-        "quota": "TQ",
-        "preferences": {
-          "avoidSpecial": true
-        }
+        "quota": "TQ"
       },
       "missing": [],
+      "preferences": {
+        "avoidSpecial": true
+      },
       "toolCallsAllowed": true,
       "dateMustBeTomorrow": true,
       "replyScript": "latin"
     },
     "notes": "Special train avoidance instruction mapped to preferences.avoidSpecial"
+  },
+  {
+    "id": "gu-21",
+    "category": "chat",
+    "language": "gu",
+    "script": "gujarati",
+    "input": "કેમ છો",
+    "expect": {
+      "status": "chat",
+      "toolCallsAllowed": false,
+      "dateMustBeTomorrow": true,
+      "replyScript": "gujarati"
+    },
+    "notes": "Plain Gujarati greeting with no travel intent; conversation-first turn, zero tool calls"
   }
 ]
