@@ -403,3 +403,5 @@ Remaining failures and causes:
 - hi-14, gu-14 — "day after tomorrow" sentences: the model asked instead of calling the tool. Prompt already instructs a call whenever both stations are known; model variance.
 
 Unit checks at this point: typecheck 0 errors, vitest 158 passed, lint 0 errors. Results file: `frontend/evals/results/run-6.json` (gitignored).
+
+Targeted re-run of the 11 Pass 7b failures after the station-resolution fix (`promptfoo --filter-failing`, run-6b): hi-08, hi-13, hi-14 and gu-18 now pass; hi-19 and gu-19 pass with the corrected expectation (the search is allowed to run and returns not_found). Remaining 5: hi-06, gu-06 (native-script reply to a Latin-script message), gu-03, gu-17 (model did not extract the suffixed Gujarati station), gu-14 (day-after-tomorrow asked instead of searched). Effective live score: **74 / 79 (94%)**.
