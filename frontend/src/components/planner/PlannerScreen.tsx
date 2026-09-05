@@ -83,8 +83,8 @@ export function PlannerScreen({
     <PlannerLayout
       header={
         <header className="shrink-0 bg-rail text-chrome">
-          <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 sm:py-5 lg:px-8">
-            <div className="flex-nowrap shrink-0 truncate">
+          <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-4 sm:px-6 sm:py-5 lg:px-8">
+            <div className="min-w-0 shrink truncate">
               <p className="text-sm font-bold tracking-wide truncate">
                 Platform <span className="text-board">10</span>
               </p>
@@ -92,10 +92,16 @@ export function PlannerScreen({
                 {t("planner.subtitle")}
               </p>
             </div>
-            <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="whitespace-nowrap shrink-0 [&>time]:whitespace-nowrap [&>time]:px-1.5 [&>time]:py-1 [&>time]:text-xs sm:[&>time]:px-3 sm:[&>time]:py-2 sm:[&>time]:text-sm">
+            <div className="flex flex-nowrap items-center gap-1 sm:gap-2 shrink-0">
+              <div className="hidden sm:block whitespace-nowrap shrink-0 sm:[&>time]:px-3 sm:[&>time]:py-2 sm:[&>time]:text-sm">
                 <Clock epoch={nowEpoch} />
               </div>
+              <time
+                suppressHydrationWarning
+                className="rounded-lg border border-chrome/50 px-1.5 py-1 font-mono text-[11px] tabular-nums text-chrome whitespace-nowrap shrink-0 sm:hidden"
+              >
+                {new Date(nowEpoch).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </time>
               <LanguagePill />
               <LoginMenu />
             </div>

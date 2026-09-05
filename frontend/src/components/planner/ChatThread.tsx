@@ -52,6 +52,7 @@ interface AssistantBubbleProps {
   message: PlannerUIMessage;
   isLastAssistant: boolean;
   slots?: Slots;
+  showSlots?: boolean;
   trains?: Record<string, TrainResult>;
   proposal?: PlanProposal | null;
   classChoice?: Record<string, string>;
@@ -66,6 +67,7 @@ function AssistantBubble({
   message,
   isLastAssistant,
   slots,
+  showSlots = true,
   trains,
   proposal,
   classChoice,
@@ -122,7 +124,7 @@ function AssistantBubble({
         </div>
       </div>
 
-      {activeSlots && <SlotChips slots={activeSlots} />}
+      {showSlots && activeSlots && <SlotChips slots={activeSlots} />}
 
       {message.parts.filter(isNoticePart).map((p, pIdx) => (
         <p key={pIdx} className="text-xs text-muted">{t(p.data.key, p.data.params)}</p>
@@ -184,7 +186,11 @@ function AssistantBubble({
                 onClick={() => setShowMore(!showMore)}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-hairline bg-canvas px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-surface focus-visible:outline-saffron"
               >
-                {showMore ? t("card.showLess") : t("card.showMore", { count: remainingTrains.length })}
+                {showMore
+                  ? t("card.showLess")
+                  : remainingTrains.length === 1
+                    ? t("card.showMoreOne")
+                    : t("card.showMore", { count: remainingTrains.length })}
               </button>
 
               {showMore && (
@@ -284,12 +290,15 @@ export function ChatThread({
             );
           }
 
+          const showSlots = displayMessages.slice(0, idx + 1).some((m) => m.parts.some(isSlotsPart));
+
           return (
             <li key={message.id ?? idx} className="flex justify-start">
               <AssistantBubble
                 message={message}
                 isLastAssistant={idx === lastAssistantIdx}
                 slots={slots}
+                showSlots={showSlots}
                 trains={trains}
                 proposal={proposal}
                 classChoice={classChoice}

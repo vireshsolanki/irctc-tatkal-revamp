@@ -100,6 +100,7 @@ export const planner: AreaDictionaries = {
     "suggest.ask.2": "From Mumbai",
     "suggest.chat.1": "Find me a train",
     "suggest.chat.2": "How does Tatkal work?",
+    "card.showMoreOne": "Show 1 more train",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -196,6 +197,7 @@ export const planner: AreaDictionaries = {
     "suggest.ask.2": "मुंबई से", // review
     "suggest.chat.1": "मेरे लिए एक ट्रेन खोजें", // review
     "suggest.chat.2": "तत्काल कैसे काम करता है?", // review
+    "card.showMoreOne": "1 और ट्रेन दिखाएँ", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -292,5 +294,6 @@ export const planner: AreaDictionaries = {
     "suggest.ask.2": "મુંબઈથી", // review
     "suggest.chat.1": "મારા માટે ટ્રેન શોધો", // review
     "suggest.chat.2": "તત્કાલ કેવી રીતે કામ કરે છે?", // review
+    "card.showMoreOne": "વધુ 1 ટ્રેન બતાવો", // review
   },
 };
