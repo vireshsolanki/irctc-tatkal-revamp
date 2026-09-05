@@ -2,10 +2,6 @@
 // (frontend/evals/promptfooconfig.yaml). Runs one turn of the exact same
 // pipeline chat/route.ts uses, against a throwaway in-memory session, and
 // waits for the fully reconciled assistant message instead of streaming SSE.
-// `confirm: true` is always passed to runTurn so a single golden-set sentence
-// resolves straight through to a final status (found/needs_slot/not_found)
-// without needing a separate read-back turn — evals grade the pipeline's
-// extraction/gating/grounding, not the read-back UX step.
 import { z } from "zod";
 import { createUIMessageStream, readUIMessageStream, type LanguageModel } from "ai";
 import { LanguageSchema } from "@/agent/schemas";
@@ -71,7 +67,6 @@ export async function handleEval(request: Request, deps: EvalRouteDeps = {}): Pr
           messages: [userMessage],
           language,
           now,
-          confirm: true,
           ip: "eval",
           // Evals fire dozens of calls in a short window; they are a trusted
           // harness, not user traffic, so the turn/IP rate limiter is bypassed.
@@ -112,8 +107,11 @@ export async function handleEval(request: Request, deps: EvalRouteDeps = {}): Pr
         part.type === "tool-propose_plan" && part.state === "output-available",
     );
 
-  const status: "found" | "needs_slot" | "not_found" =
-    slotsPart && slotsPart.data.missing.length > 0
+  const hasPlanTrains = toolParts.some((part) => part.type === "tool-plan_trains");
+
+  const status: "found" | "needs_slot" | "not_found" | "chat" = !hasPlanTrains
+    ? "chat"
+    : slotsPart && slotsPart.data.missing.length > 0
       ? "needs_slot"
       : (proposePlanPart?.output.status ?? "not_found");
 
@@ -121,6 +119,8 @@ export async function handleEval(request: Request, deps: EvalRouteDeps = {}): Pr
     slots: slotsPart?.data,
     status,
     toolCalls,
+    candidates: proposePlanPart?.output.candidates,
+    preferences: slotsPart?.data.preferences,
     reply,
     replyScript: detectReplyScript(reply),
   });

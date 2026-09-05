@@ -1,33 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createUIMessageStream, readUIMessageStream, type UIMessageStreamWriterWithOutcome } from "ai";
 import { t } from "@/i18n";
-import { narrateProposal, sanitizeNarration } from "./narration";
+import { narrateProposal, sanitizeNarration, splitSentences } from "./narration";
 import { journeyDate } from "./journey-date";
-import { DISCLAIMER, type PlanProposal, type TrainResult } from "./schemas";
+import { DISCLAIMER, type PlanProposal, type ResultDigest } from "./schemas";
 import { isTextPart, type PlannerUIMessage } from "./stream-parts";
 
 const NOW = Date.parse("2026-09-03T10:00:00+05:30");
 const JOURNEY_DATE = journeyDate(NOW); // "2026-09-04"
-
-const trainA: TrainResult = {
-  resultId: "r-12902",
-  trainNumber: "12902",
-  name: "Gujarat Mail",
-  from: "Ahmedabad Junction",
-  to: "Mumbai Central",
-  fromCode: "ADI",
-  toCode: "BCT",
-  date: JOURNEY_DATE,
-  departure: "22:00",
-  arrival: "06:45",
-  durationMin: 525,
-  category: "superfast",
-  isSpecial: false,
-  plannedCount: 48,
-  seats: 70,
-  classes: [{ code: "SL", label: "Sleeper", fare: 254, tatkalCharge: 100, availability: { state: "AVL", value: "AVL 12", confirmChance: 92 } }],
-  reliability: { avgDelayMin: 18, onTimePct: 84 },
-};
 
 const foundProposal: PlanProposal = {
   status: "found",
@@ -45,6 +25,30 @@ const foundProposal: PlanProposal = {
   ],
   suggestions: [],
   disclaimer: DISCLAIMER,
+};
+
+const sampleDigest: ResultDigest = {
+  journeyDate: JOURNEY_DATE,
+  from: { code: "ADI", name: "Ahmedabad Junction" },
+  to: { code: "BCT", name: "Mumbai Central" },
+  candidates: [
+    {
+      role: "primary",
+      trainNumber: "12902",
+      name: "Gujarat Mail",
+      departure: "22:00",
+      arrival: "06:45",
+      durationMin: 525,
+      classCode: "SL",
+      availability: "AVL 12",
+      confirmProbability: 0.92,
+      fare: 254,
+      avgDelayMin: 18,
+      onTimePct: 84,
+      warnings: [],
+    },
+  ],
+  others: [],
 };
 
 function mockFetchJson(
@@ -108,6 +112,13 @@ describe("sanitizeNarration", () => {
   });
 });
 
+describe("splitSentences", () => {
+  it("splits '85.3% on time. Next sentence.' into two sentences with first intact", () => {
+    const sentences = splitSentences("85.3% on time. Next sentence.");
+    expect(sentences).toEqual(["85.3% on time.", "Next sentence."]);
+  });
+});
+
 describe("narrateProposal", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -119,7 +130,7 @@ describe("narrateProposal", () => {
     let narrationOutcome: { usedModel: boolean; usage?: { inputTokens?: number; outputTokens?: number } } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
@@ -134,13 +145,13 @@ describe("narrateProposal", () => {
     expect(textParts[0].text).toBe("Gujarat Mail (12902) is the best pick, departing 22:00.");
   });
 
-  it("empty content → template fallback", async () => {
+  it("empty content → template fallback with intro and found summary", async () => {
     const fetchImpl = mockFetchJson("");
 
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
@@ -149,7 +160,8 @@ describe("narrateProposal", () => {
     expect(narrationOutcome?.usedModel).toBe(false);
     const textParts = final!.parts.filter(isTextPart);
     expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+    const expected = `${t("en", "results.intro")} ${t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" })}`;
+    expect(textParts[0].text).toBe(expected);
   });
 
   it("fetch rejects/timeouts → template fallback", async () => {
@@ -160,7 +172,7 @@ describe("narrateProposal", () => {
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
@@ -169,7 +181,8 @@ describe("narrateProposal", () => {
     expect(narrationOutcome?.usedModel).toBe(false);
     const textParts = final!.parts.filter(isTextPart);
     expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+    const expected = `${t("en", "results.intro")} ${t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" })}`;
+    expect(textParts[0].text).toBe(expected);
   });
 
   it("a sentence naming an unknown train is dropped", async () => {
@@ -180,7 +193,7 @@ describe("narrateProposal", () => {
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
@@ -199,7 +212,7 @@ describe("narrateProposal", () => {
     let narrationOutcome: { usedModel: boolean } | undefined;
     const final = await runAndCollect(async (writer) => {
       narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
@@ -208,10 +221,11 @@ describe("narrateProposal", () => {
     expect(narrationOutcome?.usedModel).toBe(false);
     const textParts = final!.parts.filter(isTextPart);
     expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" }));
+    const expected = `${t("en", "results.intro")} ${t("en", "summary.found", { count: 1, primary: "Gujarat Mail", number: "12902" })}`;
+    expect(textParts[0].text).toBe(expected);
   });
 
-  it("uses summary.notFound and never calls fetch when the proposal status is not_found", async () => {
+  it("skips fetch when the proposal status is not found", async () => {
     const fetchImpl = vi.fn(async () => {
       throw new Error("narration must not call fetch on a not_found proposal");
     }) as unknown as typeof fetch;
@@ -219,39 +233,18 @@ describe("narrateProposal", () => {
 
     const final = await runAndCollect(async (writer) => {
       await narrateProposal(
-        { proposal: notFound, trains: [], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+        { proposal: notFound, digest: { ...sampleDigest, candidates: [] }, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
         writer,
         "t1",
       );
     });
 
     expect(fetchImpl).not.toHaveBeenCalled();
-    const textParts = final!.parts.filter(isTextPart);
-    expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("en", "summary.notFound"));
+    const textParts = final?.parts.filter(isTextPart) ?? [];
+    expect(textParts).toHaveLength(0);
   });
 
-  it("supports global fetch stubbing via vi.stubGlobal", async () => {
-    const globalFetch = mockFetchJson("Gujarat Mail (12902) is ready.");
-    vi.stubGlobal("fetch", globalFetch);
-
-    let narrationOutcome: { usedModel: boolean } | undefined;
-    const final = await runAndCollect(async (writer) => {
-      narrationOutcome = await narrateProposal(
-        { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW },
-        writer,
-        "t1",
-      );
-    });
-
-    expect(narrationOutcome?.usedModel).toBe(true);
-    expect(globalFetch).toHaveBeenCalledOnce();
-    const textParts = final!.parts.filter(isTextPart);
-    expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe("Gujarat Mail (12902) is ready.");
-  });
-
-  it("never ends a turn without a text part, in every branch", async () => {
+  it("never ends a found turn without a text part, in every branch", async () => {
     const cases: Array<typeof fetch> = [
       mockFetchJson("Gujarat Mail (12902) is ready."),
       vi.fn(async () => {
@@ -265,7 +258,7 @@ describe("narrateProposal", () => {
     for (const fetchImpl of cases) {
       const final = await runAndCollect(async (writer) => {
         await narrateProposal(
-          { proposal: foundProposal, trains: [trainA], reliability: new Map(), confirmations: new Map(), language: "en", now: NOW, fetchImpl },
+          { proposal: foundProposal, digest: sampleDigest, language: "en", now: NOW, fetchImpl, apiKey: "test-key" },
           writer,
           "t1",
         );

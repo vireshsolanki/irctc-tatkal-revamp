@@ -40,7 +40,6 @@ const ChatBodySchema = z.object({
   language: LanguageSchema,
   /** Dev/demo clock override (ISO), same semantics as `?now=` elsewhere. */
   now: z.string().optional(),
-  confirm: z.boolean().optional(),
   messages: z.array(MessageSchema).min(1),
 });
 
@@ -118,7 +117,6 @@ export async function handleChat(request: Request, deps: ChatRouteDeps = {}): Pr
           messages,
           language: body.language,
           now,
-          confirm: body.confirm,
           ip,
           deps: {
             // Already checked above, synchronously, before this stream opened.

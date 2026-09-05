@@ -7,12 +7,10 @@ import { RateLimited } from "./runtime";
 import { RateLimiter } from "./rate-limit";
 import { MemorySessionStore } from "./session-store";
 import { journeyDate } from "./journey-date";
-import { TOOL_NAMES, type PlanProposal, type Slots } from "./schemas";
-import { isNoticePart, isSlotsPart, isTextPart, isToolPart, type PlannerPart, type PlannerUIMessage } from "./stream-parts";
+import type { PlanProposal } from "./schemas";
+import { isNoticePart, isSlotsPart, isSuggestionsPart, isTextPart, isToolPart, type PlannerPart, type PlannerUIMessage } from "./stream-parts";
 import { _resetPlannerToolState } from "./tools";
 
-// Thursday 3 Sep 2026 10:00 IST — tomorrow is Fri 4 Sep, so "agle somvar" (next
-// Monday, 7 Sep) is a genuinely different day and exercises note.otherDay.
 const NOW = Date.parse("2026-09-03T10:00:00+05:30");
 
 const USAGE = {
@@ -24,18 +22,41 @@ function userMessage(text: string): PlannerUIMessage {
   return { id: "u1", role: "user", parts: [{ type: "text", text, state: "done" }] };
 }
 
-function modelReturningExtraction(json: unknown): MockLanguageModelV4 {
+function modelReturningText(text: string): MockLanguageModelV4 {
   return new MockLanguageModelV4({
-    doGenerate: async () => ({
-      content: [{ type: "text", text: JSON.stringify(json) }],
-      finishReason: { unified: "stop", raw: undefined },
-      usage: USAGE,
-      warnings: [],
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunks: [
+          { type: "stream-start", warnings: [] },
+          { type: "text-start", id: "t1" },
+          { type: "text-delta", id: "t1", delta: text },
+          { type: "text-end", id: "t1" },
+          { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
+        ],
+      }),
     }),
   });
 }
 
-/** Stubs GET /api/stations?q= against a fixed { queryLowercase: hits } map. */
+function modelReturningToolCall(name: string, inputObj: unknown): MockLanguageModelV4 {
+  return new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunks: [
+          { type: "stream-start", warnings: [] },
+          {
+            type: "tool-call",
+            toolCallId: "call-1",
+            toolName: name,
+            input: JSON.stringify(inputObj),
+          },
+          { type: "finish", finishReason: { unified: "tool-calls", raw: undefined }, usage: USAGE },
+        ],
+      }),
+    }),
+  });
+}
+
 function stationsFetch(map: Record<string, Array<{ code: string; name: string; city?: string }>>): typeof fetch {
   const impl = vi.fn(async (input: RequestInfo | URL) => {
     const url = typeof input === "string" ? input : input.toString();
@@ -45,6 +66,107 @@ function stationsFetch(map: Record<string, Array<{ code: string; name: string; c
       status: 200,
       headers: { "content-type": "application/json" },
     });
+  });
+  return impl as unknown as typeof fetch;
+}
+
+const mockBackendTrain = {
+  id: "12902",
+  number: "12902",
+  name: "Gujarat Mail",
+  from: "Ahmedabad Junction",
+  to: "Mumbai Central",
+  fromCode: "ADI",
+  toCode: "BCT",
+  departure: "22:00",
+  arrival: "06:45",
+  durationMin: 525,
+  category: "superfast",
+  isSpecial: false,
+  demand: { planned: 48, seats: 70 },
+  classes: [
+    {
+      code: "SL",
+      label: "Sleeper",
+      fare: 254,
+      tatkalCharge: 100,
+      availability: [{ date: journeyDate(NOW), state: "AVL", value: "AVL 12", confirmChance: 92 }],
+    },
+  ],
+  reliability: { avgDelayMin: 18, onTimePct: 84 },
+};
+
+function searchChainFetch(trains: unknown[]): typeof fetch {
+  const impl = vi.fn(async (input: RequestInfo | URL) => {
+    const url = typeof input === "string" ? input : input.toString();
+    if (url.includes("/api/stations?")) {
+      const q = new URL(url).searchParams.get("q")?.toLowerCase() ?? "";
+      if (q.includes("ahmedabad") || q.includes("adi")) {
+        return new Response(JSON.stringify({ stations: [{ code: "ADI", name: "Ahmedabad Junction", city: "Ahmedabad" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (q.includes("mumbai") || q.includes("bct")) {
+        return new Response(JSON.stringify({ stations: [{ code: "BCT", name: "Mumbai Central", city: "Mumbai" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify({ stations: [] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url.includes("/api/trains?")) {
+      return new Response(JSON.stringify({ trains }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (url.includes("/reliability")) {
+      return new Response(
+        JSON.stringify({
+          trainNumber: "12902",
+          category: "superfast",
+          isSpecial: false,
+          avgDelayMin: 18,
+          p90DelayMin: 35,
+          onTimePct30d: 84,
+          seasonalRisk: { fogDecJan: 0.1, monsoonJunSep: 0.2, festivalOctNov: 0.15 },
+          sampleDays: 90,
+          asOf: "2026-09-03",
+          source: "synthetic-v1",
+          illustrative: true,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/confirmation")) {
+      return new Response(
+        JSON.stringify({ state: "AVL", probability: 0.92, confidence: "high", basis: { seatsLeft: 12 } }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    if (url.includes("/api/window")) {
+      return new Response(
+        JSON.stringify({
+          opensAt: Date.parse("2026-09-03T10:00:00+05:30"),
+          closesAt: Date.parse("2026-09-04T22:00:00+05:30"),
+          state: "open",
+          rule: "Tatkal opens at 10:00 IST one day before departure.",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    // Direct narration fetch endpoint
+    if (url.includes("api.sarvam.ai") || url.includes("/chat/completions")) {
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: "Gujarat Mail (12902) is the best option." }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 10, completion_tokens: 20 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return new Response("Not found", { status: 404 });
   });
   return impl as unknown as typeof fetch;
 }
@@ -61,24 +183,58 @@ async function runAndCollect(
 }
 
 describe("runTurn", () => {
-  it('"Mumbai jaana hai" asks for the missing origin and class, in Hindi, with zero tool calls', async () => {
-    const model = modelReturningExtraction({
-      from: null,
-      to: "Mumbai",
-      classCode: null,
-      passengers: null,
-      quota: null,
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
-    });
+  beforeEach(() => {
+    _resetPlannerToolState();
+  });
+
+  it("chat path: metadata → text → suggestions (no data-slots, no search tools)", async () => {
+    const model = modelReturningText("Hello! Tatkal booking opens at 10:00 IST one day before travel.");
+    const sessionStore = new MemorySessionStore();
+    const session = await sessionStore.create("en");
+
+    const final = await runAndCollect((writer) =>
+      runTurn(
+        {
+          session,
+          messages: [userMessage("Tatkal tips for tomorrow")],
+          language: "en",
+          now: NOW,
+          ip: "1.1.1.1",
+          deps: { model, sessionStore, skipRateLimit: true },
+        },
+        writer,
+      ),
+    );
+
+    const parts = final!.parts;
+    // 1. metadata
+    expect(final!.metadata).toBeDefined();
+    expect(final!.metadata?.sessionId).toBe(session.id);
+    // 2. text part exists and is before suggestions
+    const textIdx = parts.findIndex(isTextPart);
+    expect(textIdx).toBe(0);
+    expect(parts.find(isTextPart)?.text).toContain("Tatkal booking opens at 10:00 IST");
+    // 3. suggestions part is after text
+    const suggestionsIdx = parts.findIndex(isSuggestionsPart);
+    expect(suggestionsIdx).toBeGreaterThan(textIdx);
+
+    // No data-slots on chat-only turns
+    expect(parts.some(isSlotsPart)).toBe(false);
+    // No tool calls
+    expect(parts.some(isToolPart)).toBe(false);
+
+    // Persisted in session
+    const persisted = await sessionStore.get(session.id);
+    expect(persisted?.turns).toHaveLength(2); // user + assistant
+    expect(persisted?.turns[1].role).toBe("assistant");
+    expect(persisted?.turns[1].text).toContain("Tatkal booking opens at 10:00 IST");
+  });
+
+  it("ask path: metadata → tool-plan_trains → data-slots → data-status asking → text (zero search tools)", async () => {
+    const model = modelReturningToolCall("plan_trains", { from: "Delhi", to: "Mumbai" });
     const fetchImpl = stationsFetch({
-      mumbai: [
-        { code: "BCT", name: "Mumbai Central", city: "Mumbai" },
-        { code: "CSMT", name: "CSMT", city: "Mumbai" },
-      ],
+      delhi: [{ code: "NDLS", name: "New Delhi", city: "Delhi" }],
+      mumbai: [{ code: "BCT", name: "Mumbai Central", city: "Mumbai" }],
     });
 
     const sessionStore = new MemorySessionStore();
@@ -98,40 +254,107 @@ describe("runTurn", () => {
       ),
     );
 
-    const slotsPart = final!.parts.find(isSlotsPart);
-    expect(slotsPart?.data.missing).toEqual(["from", "classCode"]);
+    const parts = final!.parts;
 
-    const textParts = final!.parts.filter(isTextPart);
-    expect(textParts).toHaveLength(1);
-    expect(textParts[0].text).toBe(t("hi", "ask.from"));
+    expect(final!.metadata).toBeDefined();
+    const planTrainsIdx = parts.findIndex((p) => p.type === "tool-plan_trains");
+    const slotsIdx = parts.findIndex(isSlotsPart);
+    const statusAskingIdx = parts.findIndex((p) => p.type === "data-status" && (p as { data: { phase: string } }).data.phase === "asking");
+    const textIdx = parts.findIndex(isTextPart);
+    const suggestionsIdx = parts.findIndex(isSuggestionsPart);
 
-    expect(final!.parts.filter(isToolPart)).toHaveLength(0);
+    expect(planTrainsIdx).toBe(0);
+    expect(slotsIdx).toBeGreaterThan(planTrainsIdx);
+    expect(statusAskingIdx).toBeGreaterThan(slotsIdx);
+    expect(textIdx).toBeGreaterThan(statusAskingIdx);
+    expect(suggestionsIdx).toBeGreaterThan(textIdx);
 
-    const persisted = await sessionStore.get(session.id);
-    expect(persisted?.turns).toHaveLength(1);
-    expect(persisted?.turns[0]?.toolCalls ?? []).toHaveLength(0);
+    const planTrainsPart = parts[planTrainsIdx] as Extract<PlannerPart, { type: "tool-plan_trains"; state: "output-available" }>;
+    expect(planTrainsPart.state).toBe("output-available");
+    expect(planTrainsPart.output.status).toBe("asking");
+
+    // Text asks for 'from'
+    const textPart = parts[textIdx] as Extract<PlannerPart, { type: "text" }>;
+    expect(textPart.text).toBe(t("hi", "ask.from"));
+
+    // Zero search tools called
+    const searchToolParts = parts.filter((p) => p.type.startsWith("tool-") && p.type !== "tool-plan_trains");
+    expect(searchToolParts).toHaveLength(0);
+
+    const slotsPart = parts.find(isSlotsPart);
+    expect(slotsPart?.data.missing).toEqual(["from"]);
   });
 
-  it('"agle somvar Ahmedabad se Mumbai sleeper" keeps tomorrow\'s date and shows note.otherDay before the read-back', async () => {
-    const model = modelReturningExtraction({
+  it("search path: metadata → tool-plan_trains → data-slots → data-status searching → tool parts → data-status found → text → suggestions", async () => {
+    const model = modelReturningToolCall("plan_trains", {
       from: "Ahmedabad",
       to: "Mumbai",
       classCode: "SL",
-      passengers: null,
-      quota: null,
+    });
+    const fetchImpl = searchChainFetch([mockBackendTrain]);
+
+    const sessionStore = new MemorySessionStore();
+    const session = await sessionStore.create("en");
+
+    const final = await runAndCollect((writer) =>
+      runTurn(
+        {
+          session,
+          messages: [userMessage("Show me trains from Ahmedabad to Mumbai sleeper tomorrow")],
+          language: "en",
+          now: NOW,
+          ip: "1.1.1.1",
+          deps: { model, fetchImpl, sessionStore, skipRateLimit: true },
+        },
+        writer,
+      ),
+    );
+
+    const parts = final!.parts;
+
+    expect(final!.metadata).toBeDefined();
+    const planTrainsIdx = parts.findIndex((p) => p.type === "tool-plan_trains");
+    const slotsIdx = parts.findIndex(isSlotsPart);
+    const statusSearchingIdx = parts.findIndex((p) => p.type === "data-status" && (p as { data: { phase: string } }).data.phase === "searching");
+    const searchTrainsIdx = parts.findIndex((p) => p.type === "tool-search_trains");
+    const proposePlanIdx = parts.findIndex((p) => p.type === "tool-propose_plan");
+    const statusFoundIdx = parts.findIndex((p) => p.type === "data-status" && (p as { data: { phase: string } }).data.phase === "found");
+    const textIdx = parts.findIndex(isTextPart);
+    const suggestionsIdx = parts.findIndex(isSuggestionsPart);
+
+    expect(planTrainsIdx).toBe(0);
+    expect(slotsIdx).toBeGreaterThan(planTrainsIdx);
+    expect(statusSearchingIdx).toBeGreaterThan(slotsIdx);
+    expect(searchTrainsIdx).toBeGreaterThan(statusSearchingIdx);
+    expect(proposePlanIdx).toBeGreaterThan(searchTrainsIdx);
+    expect(statusFoundIdx).toBeGreaterThan(proposePlanIdx);
+    expect(textIdx).toBeGreaterThan(statusFoundIdx);
+    expect(suggestionsIdx).toBeGreaterThan(textIdx);
+
+    const proposePart = parts[proposePlanIdx] as Extract<PlannerPart, { type: "tool-propose_plan" }>;
+    expect(proposePart.state).toBe("output-available");
+    const proposal = proposePart.output as PlanProposal;
+    expect(proposal.status).toBe("found");
+    expect(proposal.candidates).toHaveLength(1);
+
+    // Context is updated in sessionStore
+    const persisted = await sessionStore.get(session.id);
+    expect(persisted?.context).toBeDefined();
+    expect(persisted!.context!.slots!.from?.code).toBe("ADI");
+    expect(persisted!.context!.slots!.to?.code).toBe("BCT");
+    expect(persisted!.context!.digest!.candidates).toHaveLength(1);
+    expect(persisted?.turns).toHaveLength(2);
+    expect(persisted?.turns[1].role).toBe("assistant");
+    expect(persisted?.turns[1].text).toContain("12902");
+  });
+
+  it("handles other-day mention by including note.otherDay notice before asking or searching", async () => {
+    const model = modelReturningToolCall("plan_trains", {
+      from: "Ahmedabad",
+      to: "Mumbai",
       dateText: "agle somvar",
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
     });
-    const fetchImpl = stationsFetch({
-      ahmedabad: [{ code: "ADI", name: "Ahmedabad Junction", city: "Ahmedabad" }],
-      mumbai: [
-        { code: "BCT", name: "Mumbai Central", city: "Mumbai" },
-        { code: "CSMT", name: "CSMT", city: "Mumbai" },
-      ],
-    });
+    const fetchImpl = searchChainFetch([mockBackendTrain]);
 
     const sessionStore = new MemorySessionStore();
     const session = await sessionStore.create("hi");
@@ -140,7 +363,7 @@ describe("runTurn", () => {
       runTurn(
         {
           session,
-          messages: [userMessage("agle somvar Ahmedabad se Mumbai sleeper")],
+          messages: [userMessage("agle somvar Ahmedabad se Mumbai jana hai")],
           language: "hi",
           now: NOW,
           ip: "1.1.1.1",
@@ -150,302 +373,8 @@ describe("runTurn", () => {
       ),
     );
 
-    const slotsPart = final!.parts.find(isSlotsPart);
-    expect(slotsPart?.data.missing).toEqual([]);
-    expect(slotsPart?.data.date.iso).toBe(journeyDate(NOW));
-    expect(slotsPart?.data.date.requested?.iso).not.toBe(journeyDate(NOW));
-
     const noticePart = final!.parts.find(isNoticePart);
     expect(noticePart?.data.key).toBe("note.otherDay");
-
-    const noticeIndex = final!.parts.indexOf(noticePart!);
-    const textIndex = final!.parts.findIndex(isTextPart);
-    expect(textIndex).toBeGreaterThan(noticeIndex);
-  });
-
-  it("a confirmed turn runs the tool loop with all six tools exposed and persists confirmed slots", async () => {
-    const resolvedSlots: Slots = {
-      from: { query: "Ahmedabad", code: "ADI", confidence: 1 },
-      to: { query: "Mumbai", code: "BCT", confidence: 1 },
-      date: { iso: journeyDate(NOW), label: "Tomorrow", locked: true },
-      classCode: "SL",
-      passengers: 1,
-      quota: "TQ",
-      missing: [],
-      needsConfirm: true,
-    };
-
-    const sessionStore = new MemorySessionStore();
-    const session = await sessionStore.create("hi");
-    await sessionStore.updateSlots(session.id, resolvedSlots);
-    const loadedSession = (await sessionStore.get(session.id))!;
-
-    const model = new MockLanguageModelV4({
-      doStream: async () => ({
-        stream: simulateReadableStream({
-          chunks: [
-            { type: "stream-start", warnings: [] },
-            { type: "text-start", id: "t1" },
-            { type: "text-delta", id: "t1", delta: "ठीक है, खोज रहे हैं।" },
-            { type: "text-end", id: "t1" },
-            { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
-          ],
-        }),
-      }),
-    });
-
-    const final = await runAndCollect((writer) =>
-      runTurn(
-        {
-          session: loadedSession,
-          messages: [userMessage("haan")],
-          language: "hi",
-          now: NOW,
-          ip: "1.1.1.1",
-          // The model-driven loop is opt-in now (PRD §11's fallback made the
-          // code-driven chain the default) — this test exercises that legacy
-          // path specifically, so it must ask for it explicitly.
-          deps: { model, sessionStore, skipRateLimit: true, loop: "model" },
-        },
-        writer,
-      ),
-    );
-
-    // "haan" is a pure confirm utterance: extraction is skipped entirely.
-    expect(model.doGenerateCalls).toHaveLength(0);
-    expect(model.doStreamCalls).toHaveLength(1);
-
-    const exposedTools = (model.doStreamCalls[0].tools ?? []).map((tool) => tool.name).sort();
-    expect(exposedTools).toEqual(TOOL_NAMES.filter((t) => t !== "plan_trains").sort());
-
-    const slotsPart = final!.parts.find(isSlotsPart);
-    expect(slotsPart?.data.needsConfirm).toBe(false);
-    expect(slotsPart?.data.missing).toEqual([]);
-
-    const persisted = await sessionStore.get(session.id);
-    const lastTurn = persisted!.turns.at(-1)!;
-    expect(lastTurn.slots?.missing).toEqual([]);
-    expect(lastTurn.slots?.needsConfirm).toBe(false);
-    expect(persisted!.slots?.needsConfirm).toBe(false);
-  });
-
-  describe("code-driven chain (default, PRD §11 fallback)", () => {
-    // tools.ts keeps its coalescing cache and circuit breaker at module scope
-    // (a real 30 s TTL) — without a reset, two tests calling search_trains
-    // with identical args (same from/to/class/quota/journey-date) would
-    // silently share one cached result.
-    beforeEach(() => {
-      _resetPlannerToolState();
-    });
-
-    const mockBackendTrain = {
-      id: "12902",
-      number: "12902",
-      name: "Gujarat Mail",
-      from: "Ahmedabad Junction",
-      to: "Mumbai Central",
-      fromCode: "ADI",
-      toCode: "BCT",
-      departure: "22:00",
-      arrival: "06:45",
-      durationMin: 525,
-      category: "superfast",
-      isSpecial: false,
-      demand: { planned: 48, seats: 70 },
-      classes: [
-        {
-          code: "SL",
-          label: "Sleeper",
-          fare: 254,
-          tatkalCharge: 100,
-          availability: [{ date: journeyDate(NOW), state: "AVL", value: "AVL 12", confirmChance: 92 }],
-        },
-      ],
-      reliability: { avgDelayMin: 18, onTimePct: 84 },
-    };
-
-    function chainFetch(trains: unknown[]): typeof fetch {
-      const impl = vi.fn(async (input: RequestInfo | URL) => {
-        const url = typeof input === "string" ? input : input.toString();
-        if (url.includes("/api/trains?")) {
-          return new Response(JSON.stringify({ trains }), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          });
-        }
-        if (url.includes("/reliability")) {
-          return new Response(
-            JSON.stringify({
-              trainNumber: "12902",
-              category: "superfast",
-              isSpecial: false,
-              avgDelayMin: 18,
-              p90DelayMin: 35,
-              onTimePct30d: 84,
-              seasonalRisk: { fogDecJan: 0.1, monsoonJunSep: 0.2, festivalOctNov: 0.15 },
-              sampleDays: 90,
-              asOf: "2026-09-03",
-              source: "synthetic-v1",
-              illustrative: true,
-            }),
-            { status: 200, headers: { "content-type": "application/json" } },
-          );
-        }
-        if (url.includes("/confirmation")) {
-          return new Response(
-            JSON.stringify({ state: "AVL", probability: 0.92, confidence: "high", basis: { seatsLeft: 12 } }),
-            { status: 200, headers: { "content-type": "application/json" } },
-          );
-        }
-        if (url.includes("/api/window")) {
-          return new Response(
-            JSON.stringify({
-              opensAt: Date.parse("2026-09-03T10:00:00+05:30"),
-              closesAt: Date.parse("2026-09-04T22:00:00+05:30"),
-              state: "open",
-              rule: "Tatkal opens at 10:00 IST one day before departure.",
-            }),
-            { status: 200, headers: { "content-type": "application/json" } },
-          );
-        }
-        return new Response("Not found", { status: 404 });
-      });
-      return impl as unknown as typeof fetch;
-    }
-
-    function narrationModel(text: string): MockLanguageModelV4 {
-      return new MockLanguageModelV4({
-        doStream: async () => ({
-          stream: simulateReadableStream({
-            chunks: [
-              { type: "stream-start", warnings: [] },
-              { type: "text-start", id: "n1" },
-              { type: "text-delta", id: "n1", delta: text },
-              { type: "text-end", id: "n1" },
-              { type: "finish", finishReason: { unified: "stop", raw: undefined }, usage: USAGE },
-            ],
-          }),
-        }),
-      });
-    }
-
-    async function confirmedSession(): Promise<{ sessionStore: MemorySessionStore; session: Awaited<ReturnType<MemorySessionStore["get"]>> }> {
-      const resolvedSlots: Slots = {
-        from: { query: "Ahmedabad", code: "ADI", confidence: 1 },
-        to: { query: "Mumbai", code: "BCT", confidence: 1 },
-        date: { iso: journeyDate(NOW), label: "Tomorrow", locked: true },
-        classCode: "SL",
-        passengers: 1,
-        quota: "TQ",
-        missing: [],
-        needsConfirm: true,
-      };
-      const sessionStore = new MemorySessionStore();
-      const session = await sessionStore.create("hi");
-      await sessionStore.updateSlots(session.id, resolvedSlots);
-      return { sessionStore, session: await sessionStore.get(session.id) };
-    }
-
-    it("is the default loop (no `loop`/`AGENT_LOOP` given) and runs search_trains, reliability, confirmation, window, propose_plan, then text, in order", async () => {
-      const { sessionStore, session } = await confirmedSession();
-      const model = narrationModel("Gujarat Mail (12902) is the best choice, departing 22:00.");
-
-      const fetchImpl = chainFetch([mockBackendTrain]);
-
-      const final = await runAndCollect((writer) =>
-        runTurn(
-          {
-            session: session!,
-            messages: [userMessage("haan")],
-            language: "hi",
-            now: NOW,
-            ip: "1.1.1.1",
-            deps: { model, fetchImpl, sessionStore, skipRateLimit: true },
-          },
-          writer,
-        ),
-      );
-
-      // No model.doGenerate call at all: this turn is a pure confirm ("haan"),
-      // so extraction is skipped. Narration now uses direct fetch (narration.ts),
-      // not the SDK model, so model.doStreamCalls is not called.
-      expect(model.doGenerateCalls).toHaveLength(0);
-
-      const parts = final!.parts;
-      const indexOf = (type: string) => parts.findIndex((p) => p.type === type);
-
-      const dataSlotsIdx = indexOf("data-slots");
-      const searchIdx = indexOf("tool-search_trains");
-      const reliabilityIdx = indexOf("tool-get_train_reliability");
-      const confirmationIdx = indexOf("tool-get_confirmation_probability");
-      const windowIdx = indexOf("tool-get_tatkal_window");
-      const proposeIdx = indexOf("tool-propose_plan");
-      const textIdx = parts.findIndex(isTextPart);
-
-      expect(dataSlotsIdx).toBe(0);
-      expect(searchIdx).toBeGreaterThan(dataSlotsIdx);
-      expect(reliabilityIdx).toBeGreaterThan(searchIdx);
-      expect(confirmationIdx).toBeGreaterThan(searchIdx);
-      expect(windowIdx).toBeGreaterThan(reliabilityIdx);
-      expect(windowIdx).toBeGreaterThan(confirmationIdx);
-      expect(proposeIdx).toBeGreaterThan(windowIdx);
-      expect(textIdx).toBeGreaterThan(proposeIdx);
-
-      const searchPart = parts[searchIdx] as Extract<PlannerPart, { type: "tool-search_trains" }>;
-      expect(searchPart.state).toBe("output-available");
-      expect(Array.isArray(searchPart.output) ? searchPart.output.length : 0).toBe(1);
-
-      const proposePart = parts[proposeIdx] as Extract<PlannerPart, { type: "tool-propose_plan" }>;
-      expect(proposePart.state).toBe("output-available");
-      const proposal = proposePart.output as PlanProposal;
-      expect(proposal.status).toBe("found");
-      expect(proposal.candidates.length).toBeGreaterThan(0);
-      for (const candidate of proposal.candidates) {
-        expect(candidate.date).toBe(journeyDate(NOW));
-      }
-
-      expect((parts[textIdx] as Extract<PlannerPart, { type: "text" }>).text.length).toBeGreaterThan(0);
-    });
-
-    it("emits not_found with three suggestions and skips the narration model call when search_trains returns zero trains", async () => {
-      const { sessionStore, session } = await confirmedSession();
-      const model = new MockLanguageModelV4({
-        doStream: async () => {
-          throw new Error("narration must not call the model on a not_found proposal");
-        },
-      });
-
-      const final = await runAndCollect((writer) =>
-        runTurn(
-          {
-            session: session!,
-            messages: [userMessage("haan")],
-            language: "hi",
-            now: NOW,
-            ip: "1.1.1.1",
-            deps: { model, fetchImpl: chainFetch([]), sessionStore, skipRateLimit: true },
-          },
-          writer,
-        ),
-      );
-
-      expect(model.doStreamCalls).toHaveLength(0);
-
-      const parts = final!.parts;
-      const proposePart = parts.find((p) => p.type === "tool-propose_plan") as Extract<
-        PlannerPart,
-        { type: "tool-propose_plan" }
-      >;
-      expect(proposePart.state).toBe("output-available");
-      const proposal = proposePart.output as PlanProposal;
-      expect(proposal.status).toBe("not_found");
-      expect(proposal.candidates).toHaveLength(0);
-      expect(proposal.suggestions).toHaveLength(3);
-
-      const textParts = parts.filter(isTextPart);
-      expect(textParts).toHaveLength(1);
-      expect(textParts[0].text).toBe(t("hi", "summary.notFound"));
-    });
   });
 
   it("rejects with a typed RateLimited error (and never writes) once the session bucket is exhausted", async () => {

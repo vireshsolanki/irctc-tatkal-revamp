@@ -73,6 +73,145 @@ function makeConfirmation(trainNumber: string, classCode: string, probability: n
 }
 
 describe("rankPlan", () => {
+  it("picks the best class (AVL > RAC > WL > CLOSED) when classCode is undefined", () => {
+    const multiClassTrain = makeTrain({
+      trainNumber: "12310",
+      classes: [
+        {
+          code: "3A",
+          label: "3 Tier AC",
+          fare: 1200,
+          tatkalCharge: 300,
+          availability: { state: "WL", value: "WL 5", confirmChance: 90 },
+        },
+        {
+          code: "SL",
+          label: "Sleeper",
+          fare: 400,
+          tatkalCharge: 100,
+          availability: { state: "AVL", value: "AVL 15", confirmChance: 85 },
+        },
+      ],
+    });
+
+    const slotsWithoutClass: Slots = {
+      ...SLOTS,
+      classCode: undefined,
+    };
+
+    const proposal = rankPlan({
+      trains: [multiClassTrain],
+      reliability: new Map([["12310", makeReliability("12310", 85, 25)]]),
+      confirmations: new Map([
+        ["12310:3A", makeConfirmation("12310", "3A", 0.9)],
+        ["12310:SL", makeConfirmation("12310", "SL", 0.85)],
+      ]),
+      slots: slotsWithoutClass,
+      language: "en",
+      now: NOW,
+    });
+
+    expect(proposal.status).toBe("found");
+    expect(proposal.candidates).toHaveLength(1);
+    expect(proposal.candidates[0].classCode).toBe("SL");
+  });
+
+  it("filters candidates exceeding maxDelayMin and sets reason.delay first", () => {
+    const punctual = makeTrain({ trainNumber: "12310" });
+    const late = makeTrain({ trainNumber: "12394" });
+
+    const slotsWithDelay: Slots = {
+      ...SLOTS,
+      preferences: { maxDelayMin: 30 },
+    };
+
+    const proposal = rankPlan({
+      trains: [punctual, late],
+      reliability: new Map([
+        ["12310", makeReliability("12310", 90, 20)],
+        ["12394", makeReliability("12394", 60, 55)],
+      ]),
+      confirmations: new Map([
+        ["12310:SL", makeConfirmation("12310", "SL", 0.9)],
+        ["12394:SL", makeConfirmation("12394", "SL", 0.85)],
+      ]),
+      slots: slotsWithDelay,
+      language: "en",
+      now: NOW,
+    });
+
+    expect(proposal.status).toBe("found");
+    expect(proposal.candidates).toHaveLength(1);
+    expect(proposal.candidates[0].trainNumber).toBe("12310");
+    // Reason citing delay should be first
+    expect(proposal.candidates[0].reasons[0].text.toLowerCase()).toContain("min late");
+    expect(proposal.constraintUnmet).toBeUndefined();
+  });
+
+  it("keeps all candidates and sets constraintUnmet when maxDelayMin filters out all trains", () => {
+    const late1 = makeTrain({ trainNumber: "12310" });
+    const late2 = makeTrain({ trainNumber: "12394" });
+
+    const slotsWithStrictDelay: Slots = {
+      ...SLOTS,
+      preferences: { maxDelayMin: 15 },
+    };
+
+    const proposal = rankPlan({
+      trains: [late1, late2],
+      reliability: new Map([
+        ["12310", makeReliability("12310", 70, 30)],
+        ["12394", makeReliability("12394", 65, 45)],
+      ]),
+      confirmations: new Map([
+        ["12310:SL", makeConfirmation("12310", "SL", 0.85)],
+        ["12394:SL", makeConfirmation("12394", "SL", 0.8)],
+      ]),
+      slots: slotsWithStrictDelay,
+      language: "en",
+      now: NOW,
+    });
+
+    expect(proposal.status).toBe("found");
+    expect(proposal.candidates).toHaveLength(2);
+    expect(proposal.constraintUnmet).toContain("maxDelayMin");
+  });
+
+  it("limits output to exactly 2 candidates (1 primary + 1 backup) when many trains are available", () => {
+    const t1 = makeTrain({ trainNumber: "11111" });
+    const t2 = makeTrain({ trainNumber: "22222" });
+    const t3 = makeTrain({ trainNumber: "33333" });
+    const t4 = makeTrain({ trainNumber: "44444" });
+
+    const reliability = new Map([
+      ["11111", makeReliability("11111", 90)],
+      ["22222", makeReliability("22222", 85)],
+      ["33333", makeReliability("33333", 80)],
+      ["44444", makeReliability("44444", 75)],
+    ]);
+
+    const confirmations = new Map([
+      ["11111:SL", makeConfirmation("11111", "SL", 0.9)],
+      ["22222:SL", makeConfirmation("22222", "SL", 0.85)],
+      ["33333:SL", makeConfirmation("33333", "SL", 0.8)],
+      ["44444:SL", makeConfirmation("44444", "SL", 0.75)],
+    ]);
+
+    const proposal = rankPlan({
+      trains: [t1, t2, t3, t4],
+      reliability,
+      confirmations,
+      slots: SLOTS,
+      language: "en",
+      now: NOW,
+    });
+
+    expect(proposal.status).toBe("found");
+    expect(proposal.candidates).toHaveLength(2);
+    expect(proposal.candidates[0].role).toBe("primary");
+    expect(proposal.candidates[1].role).toBe("backup");
+  });
+
   it("ranks a regular train primary over a higher-scoring special train (specials are backups at best)", () => {
     const special = makeTrain({
       trainNumber: "04202",
@@ -102,9 +241,6 @@ describe("rankPlan", () => {
 
     expect(proposal.status).toBe("found");
     const primary = proposal.candidates.find((c) => c.role === "primary");
-    // The special train scores higher on raw signal (99% confirm, 95% on time)
-    // than the regular one (50%/70%) — this only proves the tier rule, not
-    // that the special merely lost on points.
     expect(primary?.trainNumber).toBe("12394");
 
     const specialCandidate = proposal.candidates.find((c) => c.trainNumber === "04202");

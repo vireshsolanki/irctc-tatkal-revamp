@@ -9,14 +9,15 @@ import type { Language } from "@/lib/language";
 import { common } from "./common";
 import { landing } from "./landing";
 import { planner } from "./planner";
+import { agent } from "./agent";
 
 export type Dictionary = Record<string, string>;
 export type AreaDictionaries = Record<Language, Dictionary>;
 
 const dictionaries: AreaDictionaries = {
-  en: { ...common.en, ...landing.en, ...planner.en },
-  hi: { ...common.hi, ...landing.hi, ...planner.hi },
-  gu: { ...common.gu, ...landing.gu, ...planner.gu },
+  en: { ...common.en, ...landing.en, ...planner.en, ...agent.en },
+  hi: { ...common.hi, ...landing.hi, ...planner.hi, ...agent.hi },
+  gu: { ...common.gu, ...landing.gu, ...planner.gu, ...agent.gu },
 };
 
 export type TranslateParams = Record<string, string | number>;

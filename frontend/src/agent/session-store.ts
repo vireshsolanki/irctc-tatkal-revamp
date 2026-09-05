@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import type { Language, Slots } from "./schemas";
+import type { Language, SessionContext, Slots } from "./schemas";
 
 export interface TurnRecord {
   turnId: string;
@@ -30,6 +30,7 @@ export interface SessionRecord {
   language: Language;
   createdAt: number;
   slots?: Slots;
+  context?: SessionContext;
   turns: TurnRecord[];
 }
 
@@ -38,6 +39,7 @@ export interface SessionStore {
   get(id: string): Promise<SessionRecord | null>;
   appendTurn(id: string, turn: TurnRecord): Promise<void>;
   updateSlots(id: string, slots: Slots): Promise<void>;
+  updateContext(id: string, context: SessionContext): Promise<void>;
   list(): Promise<SessionRecord[]>;
 }
 
@@ -76,6 +78,12 @@ export class MemorySessionStore implements SessionStore {
     const s = this.sessions.get(id);
     if (!s) throw new Error(`Session ${id} not found`);
     s.slots = slots;
+  }
+
+  async updateContext(id: string, context: SessionContext): Promise<void> {
+    const s = this.sessions.get(id);
+    if (!s) throw new Error(`Session ${id} not found`);
+    s.context = context;
   }
 
   async list(): Promise<SessionRecord[]> {
@@ -140,6 +148,7 @@ export class JsonlSessionStore implements SessionStore {
       language: first.language,
       createdAt: first.createdAt,
       slots: first.slots,
+      context: first.context,
       turns: [],
     };
 
@@ -149,6 +158,8 @@ export class JsonlSessionStore implements SessionStore {
         session.turns.push(parsed.turn ?? parsed);
       } else if (parsed.type === "slots" || parsed.slots) {
         session.slots = parsed.slots ?? parsed;
+      } else if (parsed.type === "context" || parsed.context) {
+        session.context = parsed.context ?? parsed;
       }
     }
 
@@ -170,6 +181,15 @@ export class JsonlSessionStore implements SessionStore {
       throw new Error(`Session ${id} not found`);
     }
     const line = JSON.stringify({ type: "slots", slots }) + "\n";
+    await fs.promises.appendFile(filePath, line, "utf-8");
+  }
+
+  async updateContext(id: string, context: SessionContext): Promise<void> {
+    const filePath = this.getFilePath(id);
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Session ${id} not found`);
+    }
+    const line = JSON.stringify({ type: "context", context }) + "\n";
     await fs.promises.appendFile(filePath, line, "utf-8");
   }
 

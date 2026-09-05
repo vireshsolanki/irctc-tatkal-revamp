@@ -1,13 +1,3 @@
-// Code-driven ranking (PRD §11 fallback, build notes §3/§4): once search_trains,
-// get_train_reliability and get_confirmation_probability results are in hand,
-// this module — not the model — scores each train/class pair and builds the
-// PlanProposal candidates. pipeline.ts passes the result through
-// tools.propose_plan.execute (grounding.ts's validateProposal), so every
-// resultId cited here must be one already recorded in ctx.results: the train's
-// own `r-<trainNumber>` (search_trains) or its `rel-<trainNumber>`
-// (get_train_reliability) — both are always present for every scored
-// candidate, since pipeline.ts only reaches rankPlan with trains it just
-// fetched reliability for.
 import { t } from "@/i18n";
 import { journeyDate } from "./journey-date";
 import {
@@ -58,7 +48,6 @@ function toMinutes(hhmm: string): number {
   return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
 }
 
-/** PRD §5.2's "late arrival" warning band: arrives after 23:30 or before 04:30. */
 function isLateArrival(arrival: string): boolean {
   const mins = toMinutes(arrival);
   return mins >= LATE_NIGHT_START_MIN || mins < EARLY_MORNING_END_MIN;
@@ -68,10 +57,6 @@ function isDayTrain(train: TrainResult): boolean {
   return train.durationMin <= DAY_TRAIN_MAX_DURATION_MIN && !isLateArrival(train.arrival);
 }
 
-/**
- * 1 = departure matches every stated preference, 0.6 = no preference stated
- * (neutral, not a penalty), down to 0 = misses every stated bound.
- */
 function departureFit(departure: string, prefs: Preferences | undefined): number {
   if (!prefs?.departAfter && !prefs?.departBefore) return 0.6;
   const mins = toMinutes(departure);
@@ -95,10 +80,6 @@ function avgDelayMinOf(c: Pick<ScoredCandidate, "reliability" | "train">): numbe
   return c.reliability?.avgDelayMin ?? c.train.reliability?.avgDelayMin;
 }
 
-/**
- * Score weights per the build spec: confirmation probability 50, on-time 20,
- * departure fit 10, special −25, oversubscribed −20, late/early arrival −10.
- */
 function scoreCandidate(c: ScoredCandidate, prefs: Preferences | undefined): number {
   let score = confirmProbabilityOf(c) * 50 + (onTimePctOf(c) / 100) * 20 + departureFit(c.train.departure, prefs) * 10;
   if (c.isSpecial) score -= 25;
@@ -125,16 +106,45 @@ function notFoundProposal(slots: Slots, language: Language): PlanProposal {
   };
 }
 
+const STATE_PRIORITY: Record<string, number> = {
+  AVL: 4,
+  RAC: 3,
+  WL: 2,
+  CLOSED: 1,
+};
+
+function pickBestClass(classes: TrainResult["classes"]): TrainResult["classes"][0] | undefined {
+  if (!classes || classes.length === 0) return undefined;
+  return [...classes].sort((a, b) => {
+    const prioA = STATE_PRIORITY[a.availability.state] ?? 0;
+    const prioB = STATE_PRIORITY[b.availability.state] ?? 0;
+    if (prioA !== prioB) return prioB - prioA;
+    const confA = a.availability.confirmChance ?? -1;
+    const confB = b.availability.confirmChance ?? -1;
+    if (confA !== confB) return confB - confA;
+    return a.fare - b.fare;
+  })[0];
+}
+
 function buildReasons(
   c: ScoredCandidate,
   language: Language,
   earliestArrival: ScoredCandidate | undefined,
   cheapest: ScoredCandidate | undefined,
+  maxDelayGiven?: boolean,
 ): Candidate["reasons"] {
   const reasons: Candidate["reasons"] = [];
   const trainResultId = c.train.resultId;
 
-  if (c.reliability) {
+  if (maxDelayGiven) {
+    const avg = avgDelayMinOf(c) ?? 0;
+    const onTime = onTimePctOf(c);
+    const citeId = c.reliability?.resultId ?? trainResultId;
+    reasons.push({
+      text: t(language, "reason.delay", { minutes: Math.round(avg), pct: Math.round(onTime) }),
+      resultId: citeId,
+    });
+  } else if (c.reliability) {
     reasons.push({
       text: t(language, "reason.onTime", { pct: Math.round(onTimePctOf(c)) }),
       resultId: c.reliability.resultId,
@@ -177,6 +187,7 @@ function buildCandidate(
   journeyIso: string,
   earliestArrival: ScoredCandidate | undefined,
   cheapest: ScoredCandidate | undefined,
+  maxDelayGiven?: boolean,
 ): Candidate {
   return {
     resultId: c.train.resultId,
@@ -184,26 +195,21 @@ function buildCandidate(
     classCode: c.classCode,
     date: journeyIso,
     role,
-    reasons: buildReasons(c, language, earliestArrival, cheapest),
+    reasons: buildReasons(c, language, earliestArrival, cheapest, maxDelayGiven),
     warnings: buildWarnings(c),
   };
 }
 
-/**
- * Ranks train/class pairs in code (PRD §11's fallback path) and returns a
- * grounded-shape PlanProposal. Callers still pass this through
- * tools.propose_plan.execute so grounding.ts validates every citation.
- */
 export function rankPlan(input: RankPlanInput): PlanProposal {
   const { trains, reliability, confirmations, slots, language, now } = input;
   const journeyIso = journeyDate(now);
   const classCode = slots.classCode;
 
-  const scored: ScoredCandidate[] = [];
+  let candidatesPool: ScoredCandidate[] = [];
   for (const train of trains) {
-    const cls = (classCode ? train.classes.find((c) => c.code === classCode) : train.classes[0]) ?? train.classes[0];
+    const cls = classCode ? train.classes.find((c) => c.code === classCode) : pickBestClass(train.classes);
     if (!cls) continue;
-    scored.push({
+    candidatesPool.push({
       train,
       classCode: cls.code,
       fare: cls.fare,
@@ -218,29 +224,53 @@ export function rankPlan(input: RankPlanInput): PlanProposal {
     });
   }
 
-  if (scored.length === 0) {
+  if (candidatesPool.length === 0) {
     return notFoundProposal(slots, language);
   }
 
-  for (const c of scored) c.score = scoreCandidate(c, slots.preferences);
+  const constraintUnmet: Array<"maxDelayMin" | "avoidSpecial" | "departAfter" | "departBefore"> = [];
 
-  // Specials and oversubscribed trains are backups at best: they are only
-  // eligible for the primary slot when no regular alternative exists at all.
-  const eligible = [...scored].filter((c) => !c.isSpecial && !c.oversubscribed).sort(byScoreDesc);
-  const constrained = [...scored].filter((c) => c.isSpecial || c.oversubscribed).sort(byScoreDesc);
+  // Constraints before scoring:
+  if (slots.preferences?.maxDelayMin != null) {
+    const limit = slots.preferences.maxDelayMin;
+    const filtered = candidatesPool.filter((c) => {
+      const avg = avgDelayMinOf(c);
+      return avg != null && avg <= limit;
+    });
+    if (filtered.length > 0) {
+      candidatesPool = filtered;
+    } else {
+      constraintUnmet.push("maxDelayMin");
+    }
+  }
+
+  if (slots.preferences?.avoidSpecial) {
+    const filtered = candidatesPool.filter((c) => !c.isSpecial);
+    if (filtered.length > 0) {
+      candidatesPool = filtered;
+    } else {
+      constraintUnmet.push("avoidSpecial");
+    }
+  }
+
+  for (const c of candidatesPool) c.score = scoreCandidate(c, slots.preferences);
+
+  const eligible = [...candidatesPool].filter((c) => !c.isSpecial && !c.oversubscribed).sort(byScoreDesc);
+  const constrained = [...candidatesPool].filter((c) => c.isSpecial || c.oversubscribed).sort(byScoreDesc);
 
   const primary = eligible[0] ?? constrained[0];
-  const backups = scored
+  const backups = candidatesPool
     .filter((c) => c !== primary)
     .sort(byScoreDesc)
-    .slice(0, 2);
+    .slice(0, 1);
 
-  const earliestArrival = [...scored].sort((a, b) => toMinutes(a.train.arrival) - toMinutes(b.train.arrival))[0];
-  const cheapest = [...scored].sort((a, b) => a.fare - b.fare)[0];
+  const earliestArrival = [...candidatesPool].sort((a, b) => toMinutes(a.train.arrival) - toMinutes(b.train.arrival))[0];
+  const cheapest = [...candidatesPool].sort((a, b) => a.fare - b.fare)[0];
+  const maxDelayGiven = slots.preferences?.maxDelayMin != null;
 
   const candidates: Candidate[] = [
-    buildCandidate(primary, "primary", language, journeyIso, earliestArrival, cheapest),
-    ...backups.map((b) => buildCandidate(b, "backup", language, journeyIso, earliestArrival, cheapest)),
+    buildCandidate(primary, "primary", language, journeyIso, earliestArrival, cheapest, maxDelayGiven),
+    ...backups.map((b) => buildCandidate(b, "backup", language, journeyIso, earliestArrival, cheapest, maxDelayGiven)),
   ];
 
   return {
@@ -249,5 +279,6 @@ export function rankPlan(input: RankPlanInput): PlanProposal {
     candidates,
     suggestions: [],
     disclaimer: DISCLAIMER,
+    ...(constraintUnmet.length > 0 ? { constraintUnmet } : {}),
   };
 }

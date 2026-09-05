@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applyGate, confirmSlots } from "./guards";
+import { applyGate, mentionedByUser } from "./guards";
 import { resolveStation } from "./testing/stations";
-import type { Extraction } from "./schemas";
+import type { PlanRequest, StationHit } from "./schemas";
 
 describe("guards - slot gate", () => {
   const now = Date.parse("2026-09-03T10:00:00+05:30");
@@ -9,92 +9,76 @@ describe("guards - slot gate", () => {
     now,
     language: "hi" as const,
     resolveStation,
+    userTexts: ["delhi se patna jana hai"],
   };
 
   it("'Mumbai jaana hai' (from missing) → action ask, questionKey ask.from, no code invented", async () => {
-    const extracted: Extraction = {
-      from: null,
+    const request: Partial<PlanRequest> = {
       to: "Mumbai",
-      classCode: null,
-      passengers: null,
-      quota: null,
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
     };
 
-    const result = await applyGate(extracted, undefined, deps);
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      userTexts: ["Mumbai jaana hai"],
+    });
 
     expect(result.action).toBe("ask");
     expect(result.questionKey).toBe("ask.from");
     expect(result.slots.from).toBeUndefined();
     expect(result.slots.to?.code).toBeDefined(); // Mumbai resolved to a station
-    expect(result.slots.missing).toEqual(["from", "classCode"]);
+    expect(result.slots.missing).toEqual(["from"]);
   });
 
-  it("'Delhi se Patna, sleeper, 3 log' → search-ready after confirm with codes resolved and passengers 3", async () => {
-    const extracted: Extraction = {
+  it("'Delhi se Patna, sleeper, 3 log' → immediately ready to search (never confirm) with codes resolved", async () => {
+    const request: PlanRequest = {
       from: "Delhi",
       to: "Patna",
       classCode: "SL",
       passengers: 3,
-      quota: "TQ",
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
     };
 
-    // First pass: slots require confirmation
-    const gateResult1 = await applyGate(extracted, undefined, deps);
-    expect(gateResult1.action).toBe("confirm");
-    expect(gateResult1.slots.needsConfirm).toBe(true);
-    expect(gateResult1.slots.from?.code).toBe("NDLS");
-    expect(gateResult1.slots.to?.code).toBe("PNBE");
-    expect(gateResult1.slots.classCode).toBe("SL");
-    expect(gateResult1.slots.passengers).toBe(3);
-    expect(gateResult1.slots.missing).toEqual([]);
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      userTexts: ["Delhi se Patna, sleeper, 3 log"],
+    });
 
-    // User confirms slots
-    const confirmed = confirmSlots(gateResult1.slots);
-    expect(confirmed.needsConfirm).toBe(false);
-
-    // Second pass: after confirm with no slot changes, ready to search
-    const noNewExtraction: Extraction = {
-      from: null,
-      to: null,
-      classCode: null,
-      passengers: null,
-      quota: null,
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
-    };
-    const gateResult2 = await applyGate(noNewExtraction, confirmed, deps);
-    expect(gateResult2.action).toBe("search");
-    expect(gateResult2.slots.needsConfirm).toBe(false);
+    expect(result.action).toBe("search");
+    expect(result.slots.from?.code).toBe("NDLS");
+    expect(result.slots.to?.code).toBe("PNBE");
+    expect(result.slots.classCode).toBe("SL");
+    expect(result.slots.passengers).toBe(3);
+    expect(result.slots.missing).toEqual([]);
+    expect(result.stations.from?.code).toBe("NDLS");
+    expect(result.stations.to?.code).toBe("PNBE");
   });
 
-  it("'agle somvar Delhi se Patna' → date stays tomorrow, date.requested set, noteKey note.otherDay", async () => {
-    const extracted: Extraction = {
+  it("class absent is not missing → ready to search", async () => {
+    const request: PlanRequest = {
       from: "Delhi",
       to: "Patna",
-      classCode: null,
-      passengers: null,
-      quota: null,
-      dateText: "agle somvar",
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "hi",
     };
 
-    const result = await applyGate(extracted, undefined, deps);
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      userTexts: ["Delhi se Patna"],
+    });
+
+    expect(result.action).toBe("search");
+    expect(result.slots.classCode).toBeUndefined();
+    expect(result.slots.missing).toEqual([]);
+  });
+
+  it("'agle somvar Delhi se Patna' → date stays tomorrow, date.requested set, noteKey note.otherDay, ready to search", async () => {
+    const request: PlanRequest = {
+      from: "Delhi",
+      to: "Patna",
+      dateText: "agle somvar",
+    };
+
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      userTexts: ["agle somvar Delhi se Patna"],
+    });
 
     // Tomorrow is 2026-09-04
     expect(result.slots.date.iso).toBe("2026-09-04");
@@ -107,50 +91,47 @@ describe("guards - slot gate", () => {
 
     // noteKey is set
     expect(result.noteKey).toBe("note.otherDay");
-
-    // classCode is missing
-    expect(result.action).toBe("ask");
-    expect(result.questionKey).toBe("ask.classCode");
+    expect(result.action).toBe("search");
+    expect(result.slots.missing).toEqual([]);
   });
 
   it("clamps >4 passengers to 4 and <1 to 1", async () => {
-    const extractedOver: Extraction = {
+    const requestOver: PlanRequest = {
       from: "NDLS",
       to: "PNBE",
       classCode: "3A",
       passengers: 8,
-      quota: null,
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "en",
     };
-    const resultOver = await applyGate(extractedOver, undefined, { ...deps, language: "en" });
+    const resultOver = await applyGate(requestOver, undefined, {
+      ...deps,
+      language: "en",
+      userTexts: ["NDLS to PNBE 8 passengers"],
+    });
     expect(resultOver.slots.passengers).toBe(4);
 
-    const extractedUnder: Extraction = {
-      ...extractedOver,
+    const requestUnder: PlanRequest = {
+      ...requestOver,
       passengers: 0,
     };
-    const resultUnder = await applyGate(extractedUnder, undefined, { ...deps, language: "en" });
+    const resultUnder = await applyGate(requestUnder, undefined, {
+      ...deps,
+      language: "en",
+      userTexts: ["NDLS to PNBE 0 passengers"],
+    });
     expect(resultUnder.slots.passengers).toBe(1);
   });
 
   it("never invents a station code for an unmatched query", async () => {
-    const extracted: Extraction = {
+    const request: PlanRequest = {
       from: "xyzunknownplace",
       to: "PNBE",
       classCode: "SL",
-      passengers: 1,
-      quota: null,
-      dateText: null,
-      departAfter: null,
-      departBefore: null,
-      avoidSpecial: null,
-      language: "en",
     };
-    const result = await applyGate(extracted, undefined, { ...deps, language: "en" });
+    const result = await applyGate(request, undefined, {
+      ...deps,
+      language: "en",
+      userTexts: ["from xyzunknownplace to PNBE"],
+    });
     expect(result.slots.from?.code).toBeUndefined();
     expect(result.slots.from?.confidence).toBe(0);
     expect(result.slots.missing).toContain("from");
@@ -158,21 +139,44 @@ describe("guards - slot gate", () => {
     expect(result.questionKey).toBe("ask.from");
   });
 
+  describe("mentionedByUser", () => {
+    const delhiHit: StationHit = {
+      code: "NDLS",
+      name: "New Delhi",
+      nameHi: "नई दिल्ली",
+      aliases: ["दिल्ली", "delhi", "dilli"],
+      city: "Delhi",
+    };
+    const prayagrajHit: StationHit = {
+      code: "ALD",
+      name: "Prayagraj Junction",
+      city: "Prayagraj",
+      aliases: ["Allahabad", "Prayag"],
+    };
+
+    it('user "Mumbai jaana hai" + from "Delhi" → false (missing from)', () => {
+      expect(mentionedByUser("Delhi", [delhiHit], ["Mumbai jaana hai"])).toBe(false);
+    });
+
+    it('user "दिल्ली से पटना" + from "New Delhi" with hit aliases containing "दिल्ली" → true', () => {
+      expect(mentionedByUser("New Delhi", [delhiHit], ["दिल्ली से पटना"])).toBe(true);
+    });
+
+    it('user "delhi-prayagraj" + to "Prayagraj" → true', () => {
+      expect(mentionedByUser("Prayagraj", [prayagrajHit], ["delhi-prayagraj"])).toBe(true);
+    });
+  });
+
   describe("station resolution order", () => {
     it("'Mumbai' → BCT with candidates", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "Mumbai",
         to: "PNBE",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "en",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["Mumbai to PNBE"],
+      });
       expect(result.slots.from?.code).toBe("BCT");
       expect(result.slots.from?.confidence).toBe(0.9);
       expect(result.slots.from?.candidates).toBeDefined();
@@ -181,92 +185,67 @@ describe("guards - slot gate", () => {
     });
 
     it("'Bombay' → BCT", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "Bombay",
         to: "PNBE",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "en",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["Bombay to PNBE"],
+      });
       expect(result.slots.from?.code).toBe("BCT");
       expect(result.slots.from?.confidence).toBe(0.9);
     });
 
     it("'मुंबई' → BCT", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "मुंबई",
         to: "PNBE",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "hi",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["मुंबई से PNBE"],
+      });
       expect(result.slots.from?.code).toBe("BCT");
       expect(result.slots.from?.confidence).toBe(0.9);
     });
 
     it("'Ahmdabad' → ADI", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "Ahmdabad",
         to: "BCT",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "en",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["Ahmdabad to BCT"],
+      });
       expect(result.slots.from?.code).toBe("ADI");
       expect(result.slots.from?.confidence).toBe(0.9);
     });
 
     it("an exact 'BDTS' stays BDTS", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "BDTS",
         to: "ADI",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "en",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["BDTS to ADI"],
+      });
       expect(result.slots.from?.code).toBe("BDTS");
       expect(result.slots.from?.confidence).toBe(1);
       expect(result.slots.from?.candidates).toEqual(["BDTS"]);
     });
 
     it("'Xanadu' stays unresolved", async () => {
-      const extracted: Extraction = {
+      const request: PlanRequest = {
         from: "Xanadu",
         to: "ADI",
-        classCode: "SL",
-        passengers: 1,
-        quota: null,
-        dateText: null,
-        departAfter: null,
-        departBefore: null,
-        avoidSpecial: null,
-        language: "en",
       };
-      const result = await applyGate(extracted, undefined, deps);
+      const result = await applyGate(request, undefined, {
+        ...deps,
+        userTexts: ["Xanadu to ADI"],
+      });
       expect(result.slots.from?.code).toBeUndefined();
       expect(result.slots.missing).toContain("from");
     });
