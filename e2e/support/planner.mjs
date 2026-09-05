@@ -44,23 +44,26 @@ export function dateChip(page) {
   return page.locator('[aria-label="Locked to tomorrow"]');
 }
 
-/** `ReadBackBar`'s Search button — appears once from/to/class are all resolved and the turn needs a read-back confirm before any tool runs. */
-export function readBackSearchButton(page) {
-  return page.getByRole("button", { name: /^(search|खोजें|શોધો)$/i });
+/** Thinking card displayed while the planner is searching/thinking. */
+export function thinkingCard(page) {
+  return page.getByText(/thinking|सोच रहे हैं|વિચારી રહ્યા છીએ/i).first();
 }
 
-/** `PlanPanel`'s "Save & arm for 10:00" button. */
+/** Primary "Book Tatkal" button on a train card (regex on Book Tatkal / its HI/GU strings from i18n). */
+export function bookTatkalButton(page) {
+  return page.getByRole("button", { name: /book tatkal|तत्काल बुक करें|તત્કાલ બુક કરો/i });
+}
+
+/** Waits for the first "Book Tatkal" button (timeout 30 s). */
+export async function waitForResults(page) {
+  const button = bookTatkalButton(page).first();
+  await expect(button).toBeVisible({ timeout: 30_000 });
+  return button;
+}
+
+/** `PlanPanel`'s "Save & arm for 10:00" button (retained for backward compatibility). */
 export function saveArmButton(page) {
   return page.getByRole("button", { name: /save\s*&?\s*arm|सेव करें|સેવ કરો/i });
-}
-
-/** Clicks the read-back bar's Search button and waits for a train card (Tatkal fare line) plus an enabled Save & arm button. */
-export async function clickSearchAndWaitForResults(page) {
-  const button = readBackSearchButton(page);
-  await expect(button).toBeVisible({ timeout: 20_000 });
-  await button.click();
-  await expect(page.getByText(/Tatkal/i).first()).toBeVisible({ timeout: 20_000 });
-  await expect(saveArmButton(page)).toBeEnabled({ timeout: 20_000 });
 }
 
 /**

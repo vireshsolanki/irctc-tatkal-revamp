@@ -2,56 +2,33 @@ import { expect, test } from "../playwright.mjs";
 import { runtimeConfig } from "../support/config.mjs";
 import { signInThroughUI } from "../support/ui.mjs";
 import {
-  clickSearchAndWaitForResults,
-  dateChip,
-  openPlannerSession,
-  saveArmButton,
+  bookTatkalButton,
   submitPlannerPrompt,
+  waitForResults,
 } from "../support/planner.mjs";
 
-// Exercises the live planner route end to end against AGENT_MOCK's deterministic
-// fixture streams (src/fixtures/agent.ts) — not a real Sarvam call. Run it with:
-//
-//   cd frontend && AGENT_MOCK=1 npm run dev
-//
-// then, from the repo root, in a second terminal:
-//
-//   E2E_SKIP_STACK_RESET=1 npm run e2e:test
-//
-// (`AGENT_MOCK=1` makes `/api/agent/chat` stream pre-recorded parts instead of
-// calling Sarvam — see docs/11-demo-runbook.md. The Go backend must still be up
-// on the configured E2E_API_BASE_URL for the real sign-in + POST /api/plans.)
+// Exercises the live planner route end to end:
+// Landing page prompt -> planner chat thread -> wait for results ->
+// assert Top Match card -> click Book Tatkal on first card -> sign in -> race screen.
 
 const config = runtimeConfig();
 // "tomorrow" from this instant is 2026-09-05, matching src/fixtures/agent.ts's
 // FIXTURE_JOURNEY_DATE ("Tomorrow · Sat 5 Sep") that the mock scenarios assume.
 const NOW = "2026-09-04T21:00:00+05:30";
-const PROMPT = "Ahmedabad se Mumbai kal, sleeper, 2 log";
+const PROMPT = "Trains from Ahmedabad to Mumbai tomorrow, sleeper, 2 passengers";
 
 test.describe("live planner", () => {
-  test("prompt to plan: read-back, search, sign in, save & arm to the race screen", async ({ page, request }) => {
+  test("prompt to plan: landing, results, top match, book tatkal, sign in, to race screen", async ({ page, request }) => {
+    test.setTimeout(60_000);
     const sessionId = await submitPlannerPrompt(page, config, { now: NOW, prompt: PROMPT });
     await expect(page).toHaveURL(new RegExp(`/planner/${sessionId}`));
 
-    // The date chip always reads "Tomorrow · <day>" — the mock's "confirm-slots"
-    // scenario fires for this sentence (from+to+class all resolved, quantity
-    // stated), so a read-back with a Search button follows.
-    await expect(dateChip(page)).toContainText(/tomorrow/i, { timeout: 20_000 });
-    await expect(page.getByRole("button", { name: /^search$/i })).toBeVisible({ timeout: 20_000 });
+    await waitForResults(page);
+    await expect(page.getByText(/top match|सबसे बेहतरीन विकल्प|શ્રેષ્ઠ મેળ/i).first()).toBeVisible({ timeout: 20_000 });
 
-    await clickSearchAndWaitForResults(page);
-
-    // Sign-in runs through the shared UI helper (its own trip via the home
-    // page); the browser keeps the resulting session for the rest of this test.
+    await bookTatkalButton(page).first().click();
     await signInThroughUI(page, request, config);
 
-    // Re-open the same session now that the browser is signed in, and redo
-    // the (idempotent, mock-driven) search so there is a candidate to save.
-    await openPlannerSession(page, config, sessionId, { q: PROMPT, now: NOW });
-    await clickSearchAndWaitForResults(page);
-    await expect(page.getByRole("button", { name: /session ready/i })).toBeVisible({ timeout: 20_000 });
-
-    await saveArmButton(page).click();
-    await expect(page).toHaveURL(/\/race\//, { timeout: 20_000 });
+    await expect(page).toHaveURL(/\/race\//, { timeout: 30_000 });
   });
 });
