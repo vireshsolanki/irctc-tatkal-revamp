@@ -104,8 +104,8 @@ export function MicButton({ language, onTranscript, disabled = false, visualStat
     <div className="flex items-center gap-2">
       <button type="button" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onKeyDown={onKeyDown} disabled={disabled || unavailable || state === "unavailable" || state === "error"}
         aria-label={label} aria-pressed={isListening} aria-describedby="voice-status"
-        className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed ${isListening ? "border-saffron bg-surface text-saffron motion-safe:animate-mic-pulse" : "border-hairline bg-surface text-ink hover:bg-canvas"}`}>
-        {isListening ? <Square size={16} className="fill-current" aria-hidden="true" /> : <Mic size={19} aria-hidden="true" />}
+        className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:cursor-not-allowed ${isListening ? "border-saffron bg-surface text-saffron motion-safe:animate-mic-pulse" : "border-hairline bg-surface text-ink hover:bg-canvas"}`}>
+        {isListening ? <Square size={16} strokeWidth={1.75} className="fill-current" aria-hidden="true" /> : <Mic size={20} strokeWidth={1.75} aria-hidden="true" />}
       </button>
       <span id="voice-status" aria-live="polite" className="sr-only">{label}</span>
       {(state === "unavailable" || state === "error") && <span className="text-xs text-muted">{label}</span>}

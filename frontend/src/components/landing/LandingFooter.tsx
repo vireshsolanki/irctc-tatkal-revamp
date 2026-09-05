@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useT } from "@/i18n/use-t";
-import { t as serverT } from "@/i18n";
-import type { Language } from "@/lib/language";
 
-export function LandingFooter({ lang }: { lang?: Language } = {}) {
-  const clientT = useT();
-  const t = lang ? (key: string) => serverT(lang, key) : clientT;
+export function LandingFooter() {
+  const t = useT();
 
   return (
     <footer className="relative mt-24 overflow-hidden bg-rail text-chrome">
@@ -24,13 +21,13 @@ export function LandingFooter({ lang }: { lang?: Language } = {}) {
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <Link
             href="/plans"
-            className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus:ring-2 focus:ring-saffron"
+            className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus-visible:ring-2 focus-visible:ring-chrome"
           >
             {t("landing.footer.plans")}
           </Link>
           <Link
             href="/ops"
-            className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus:ring-2 focus:ring-saffron"
+            className="inline-flex min-h-11 items-center font-medium text-chrome transition-colors hover:text-board focus:outline-none focus-visible:ring-2 focus-visible:ring-chrome"
           >
             {t("landing.footer.ops")}
           </Link>

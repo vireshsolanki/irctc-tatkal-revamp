@@ -94,22 +94,22 @@ export function LandingHero({
       <section className="relative overflow-hidden bg-night text-chrome">
         <HeroArt />
         <MarketingHeader epoch={nowEpoch} />
-        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16">
+        <main data-ready="true" className="relative z-10 mx-auto max-w-[1280px] px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-14">
           <div className="mx-auto max-w-5xl text-center">
             <p
-              className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron motion-safe:animate-fade-rise"
+              className="mx-auto inline-flex min-h-10 items-center rounded-full border border-saffron/30 bg-saffron/10 px-4 text-sm font-bold text-saffron motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
               style={{ animationDelay: "0ms" }}
             >
               {t("landing.badge")}
             </p>
             <h1
-              className="mx-auto mt-5 max-w-[900px] text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome motion-safe:animate-fade-rise"
+              className="mx-auto mt-5 max-w-[1000px] text-display font-[650] leading-[0.98] tracking-[-0.03em] text-chrome motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
               style={{ animationDelay: "80ms" }}
             >
-              {headlinePrefix}<span className="text-saffron">10:00</span>{headlineSuffix}
+              {headlinePrefix}<span className="text-saffron">10:00{headlineSuffix.startsWith(".") ? "." : ""}</span>{headlineSuffix.startsWith(".") ? headlineSuffix.slice(1) : headlineSuffix}
             </h1>
             <p
-              className="mx-auto mt-4 max-w-[700px] text-lg text-chrome-muted motion-safe:animate-fade-rise"
+              className="mx-auto mt-4 max-w-[700px] text-lg text-chrome-muted motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
               style={{ animationDelay: "160ms" }}
             >
               {t("landing.subheadline")}
@@ -117,7 +117,7 @@ export function LandingHero({
           </div>
           <div
             id="plan"
-            className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise"
+            className="mx-auto mt-7 max-w-[1140px] scroll-mt-24 motion-safe:animate-fade-rise motion-reduce:opacity-100 motion-reduce:transform-none"
             style={{ animationDelay: "260ms" }}
           >
             <PromptBox variant="hero" value={prompt} onChange={setPrompt} onSubmit={handleSubmit} disabled={submitting}

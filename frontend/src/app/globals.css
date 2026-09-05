@@ -88,7 +88,7 @@
   --animate-mic-pulse: mic-pulse 1.8s var(--ease-out-quint) infinite;
   --animate-fade-rise: fade-rise 500ms var(--ease-out-quint) both;
 
-  --text-display: clamp(2.5rem, 5.6vw, 4.5rem);
+  --text-display: clamp(2.5rem, 5.6vw, 4.25rem);
   --text-h2: clamp(1.75rem, 3vw, 2.25rem);
 }
 

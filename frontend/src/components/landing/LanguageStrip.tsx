@@ -83,7 +83,7 @@ export function LanguageStrip() {
                   <span className="shrink-0 text-lg font-semibold text-ink sm:text-xl" lang={item.lang}>
                     {item.text}
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
                   {item.chips.map((chip) => (
                     <span
                       key={chip}
@@ -103,7 +103,7 @@ export function LanguageStrip() {
             >
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
                 <div className="min-w-0 flex-1 overflow-hidden">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={index}
                       variants={fadeSlideX}
@@ -124,7 +124,7 @@ export function LanguageStrip() {
                       >
                         {activeExample.text}
                       </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.75} aria-hidden="true" />
                       {activeExample.chips.map((chip) => (
                         <span
                           key={chip}
@@ -146,6 +146,7 @@ export function LanguageStrip() {
                     <button
                       key={item.tag}
                       type="button"
+                      role="tab"
                       onClick={() => setIndex(i)}
                       aria-label={item.label}
                       aria-selected={index === i}

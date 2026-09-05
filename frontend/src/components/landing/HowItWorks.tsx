@@ -12,7 +12,7 @@ const steps = [
     fragment: (
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink">
         <span className="rounded-full bg-canvas px-3 py-2">NDLS</span>
-        <ArrowRight className="h-3.5 w-3.5 text-muted" />
+        <ArrowRight className="h-4 w-4 text-muted" strokeWidth={1.75} aria-hidden="true" />
         <span className="rounded-full bg-canvas px-3 py-2">PNBE</span>
         <span className="rounded-full bg-canvas px-3 py-2 text-muted">Tomorrow · 3A</span>
       </div>
@@ -35,7 +35,7 @@ const steps = [
       <div className="flex items-center justify-between gap-3 text-xs">
         <span className="font-semibold text-ink">Plan prepared before the window</span>
         <span className="inline-flex items-center gap-1.5 font-semibold text-clear">
-          <CheckCircle2 className="h-4 w-4" /> Ready
+          <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> Ready
         </span>
       </div>
     ),

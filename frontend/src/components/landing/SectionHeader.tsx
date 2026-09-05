@@ -19,7 +19,7 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <header className={`grid gap-6 lg:grid-cols-12 lg:items-end ${className}`.trim()}>
-      <div className={compact ? "lg:col-span-4" : "lg:col-span-7"}>
+      <div className={compact ? "lg:col-span-5" : "lg:col-span-7"}>
         <p className="flex items-center gap-3 text-xs font-medium uppercase tracking-[.14em] text-muted">
           <span className="h-px w-3 bg-saffron" aria-hidden="true" />
           <span>{eyebrow}</span>
@@ -32,7 +32,7 @@ export function SectionHeader({
         ) : null}
       </div>
       {aside ? (
-        <div className={compact ? "lg:col-span-8" : "lg:col-span-5 lg:justify-self-end"}>
+        <div className={compact ? "lg:col-span-7" : "lg:col-span-5 lg:justify-self-end"}>
           {aside}
         </div>
       ) : null}

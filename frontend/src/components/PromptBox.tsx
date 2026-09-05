@@ -60,11 +60,11 @@ export function PromptBox({
       aria-label={t("landing.submit")}
       className={
         isHero
-          ? "flex size-[52px] items-center justify-center rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2 active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash disabled:hover:bg-disabled-ash disabled:hover:shadow-level-1 [&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:translate-x-0.5 disabled:hover:[&_svg]:translate-x-0"
-          : "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash"
+          ? "flex size-[52px] items-center justify-center rounded-full bg-rail text-chrome shadow-level-1 transition-[transform,box-shadow,background-color] duration-150 ease-out-quint hover:bg-rail-control hover:shadow-level-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash disabled:hover:bg-disabled-ash disabled:hover:shadow-level-1 [&_svg]:transition-transform [&_svg]:duration-150 hover:[&_svg]:translate-x-0.5 disabled:hover:[&_svg]:translate-x-0"
+          : "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-rail text-chrome shadow-sm transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron active:translate-y-px disabled:cursor-not-allowed disabled:bg-disabled-ash"
       }
     >
-      <ArrowRight size={isHero ? 24 : 20} aria-hidden="true" />
+      <ArrowRight size={isHero ? 22 : 20} strokeWidth={1.75} aria-hidden="true" />
     </button>
   );
 
@@ -109,7 +109,7 @@ export function PromptBox({
               type="button"
               onClick={() => onChange(example.value)}
               disabled={disabled}
-              className="h-9 shrink-0 rounded-full border border-hairline bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-rail hover:bg-canvas disabled:cursor-not-allowed"
+              className="relative inline-flex min-h-11 sm:min-h-0 sm:h-9 shrink-0 items-center rounded-full border border-hairline bg-surface px-3.5 text-sm font-medium text-ink transition-colors duration-150 hover:border-rail hover:bg-canvas disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron before:absolute before:-inset-y-1 sm:before:-inset-y-1 before:inset-x-0 before:content-['']"
             >
               {example.label}
             </button>

@@ -3,8 +3,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { plannerTrains } from "@/fixtures/agent";
 import { useT } from "@/i18n/use-t";
-import { t as serverT } from "@/i18n";
-import type { Language } from "@/lib/language";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "./Section";
 import { SectionHeader } from "./SectionHeader";
@@ -29,11 +27,8 @@ function parseMinutes(timeStr: string): number {
   return (hours || 0) * 60 + (minutes || 0);
 }
 
-export function PlanGallery({ lang }: { lang?: Language } = {}) {
-  const clientT = useT();
-  const t = lang
-    ? (key: string, params?: Record<string, string | number>) => serverT(lang, key, params)
-    : clientT;
+export function PlanGallery() {
+  const t = useT();
 
   return (
     <Section ariaLabel={t("landing.gallery.title")}>
@@ -69,6 +64,7 @@ export function PlanGallery({ lang }: { lang?: Language } = {}) {
                     {train?.trainNumber ?? card.number}
                   </span>
                   <ArrowUpRight
+                    strokeWidth={1.75}
                     className="h-4 w-4 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
