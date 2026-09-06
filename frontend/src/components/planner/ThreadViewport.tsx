@@ -22,7 +22,7 @@ function JumpPill({ onClick }: { onClick: () => void }) {
       exit="exit"
       type="button"
       onClick={onClick}
-      className="sticky bottom-3 left-1/2 z-10 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-ink shadow-level-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+      className="pointer-events-auto z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-surface px-4 text-sm font-medium text-ink shadow-level-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
     >
       <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
       {t("planner.jumpToLatest")}
@@ -81,7 +81,11 @@ export function ThreadViewport({ children, followKey }: ThreadViewportProps) {
     >
       <div className="mx-auto w-full">{children}</div>
       <AnimatePresence>
-        {showJump && <JumpPill onClick={jump} />}
+        {showJump && (
+          <div className="sticky bottom-3 flex justify-center pointer-events-none">
+            <JumpPill onClick={jump} />
+          </div>
+        )}
       </AnimatePresence>
     </div>
   );

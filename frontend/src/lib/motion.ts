@@ -14,6 +14,12 @@ export const DURATIONS = {
   entrance: 0.5,
 } as const;
 
+export const fade: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: DURATIONS.instant } },
+  exit: { opacity: 0, transition: { duration: DURATIONS.instant } },
+};
+
 /** Fade-and-rise entrance. Pass a per-item delay (seconds) through the `custom` prop. */
 export const fadeRise: Variants = {
   hidden: {

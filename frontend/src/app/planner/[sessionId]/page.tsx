@@ -14,6 +14,11 @@ type PlannerPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+function fallbackLabel(language: Language, key: string, english: string) {
+  const value = serverT(language, key);
+  return value === key ? english : value;
+}
+
 export default async function PlannerSessionPage({ params, searchParams }: PlannerPageProps) {
   const { sessionId } = await params;
   const sp = await searchParams;
@@ -32,6 +37,13 @@ export default async function PlannerSessionPage({ params, searchParams }: Plann
       initialEpoch={initialEpoch}
       query={initialQuery}
       subtitle={serverT(language, "planner.subtitle")}
+      labels={{
+        today: fallbackLabel(language, "thread.today", "Today"),
+        back: fallbackLabel(language, "planner.back", "Home"),
+        yourPlan: fallbackLabel(language, "planner.yourPlan", "Your plan"),
+        noPlanYet: fallbackLabel(language, "planner.noPlanYet", "No train picked yet"),
+        placeholder: fallbackLabel(language, "landing.placeholder", "Tell me where you’re going tomorrow"),
+      }}
     />
   );
 

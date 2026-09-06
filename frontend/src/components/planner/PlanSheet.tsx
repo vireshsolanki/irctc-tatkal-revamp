@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
 import { Button } from "../Button";
 import { useT } from "@/i18n/use-t";
-import { sheet } from "@/lib/motion";
+import { fade, sheet } from "@/lib/motion";
 
 export interface PlanSheetProps {
   open: boolean;
@@ -56,10 +56,10 @@ export function PlanSheet({ open, onClose, title, children }: PlanSheetProps) {
         <>
           <motion.div
             aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            variants={fade}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={onClose}
             className="fixed inset-0 z-40 bg-night/40"
           />
