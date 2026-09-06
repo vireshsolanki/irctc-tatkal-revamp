@@ -5,14 +5,14 @@ confirmed / suggester / waitlisted. framer-motion drives the motion (v4 rollout)
 
 ## v4 Rollout Checklist
 
-- [ ] AppHeader (back link, clock, login)
-- [ ] Shared `max-w-[1280px]` left edge (content column `max-w-3xl`)
-- [ ] `SectionHeader` eyebrow + `text-h2` title
-- [ ] Surfaces on `rounded-card` / `shadow-level-1`
-- [ ] Motion via `lib/motion.ts` only
-- [ ] Suspense fallback is the skeleton shell with `data-ready="true"`
-- [ ] Pay button full-width saffron with arrow nudge
-- [ ] Outcome swap animates
+- [x] AppHeader (back link, clock, login)
+- [x] Shared `max-w-[1280px]` left edge (content column `max-w-3xl`)
+- [x] `SectionHeader` eyebrow + `text-h2` title
+- [x] Surfaces on `rounded-card` / `shadow-level-1`
+- [x] Motion via `lib/motion.ts` only
+- [x] Suspense fallback is the skeleton shell with `data-ready="true"`
+- [x] Pay button full-width saffron with arrow nudge
+- [x] Outcome swap animates
 
 ## State machine (each forceable via `?state=` for the harness)
 

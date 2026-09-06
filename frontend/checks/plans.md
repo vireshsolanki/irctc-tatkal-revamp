@@ -6,13 +6,13 @@ screenshot.
 
 ## v4 Rollout Checklist
 
-- [ ] AppHeader (clock, login, "Plan a journey" button)
-- [ ] Shared `max-w-[1280px]` left edge (content column `max-w-2xl`)
-- [ ] `SectionHeader` eyebrow + `text-h2` title
-- [ ] Surfaces on `rounded-card` / `shadow-level-1`
-- [ ] Motion via `lib/motion.ts` only
-- [ ] Suspense fallback is the skeleton shell with `data-ready="true"`
-- [ ] Cards stagger in
+- [x] AppHeader (clock, login, "Plan a journey" button)
+- [x] Shared `max-w-[1280px]` left edge (content column `max-w-2xl`)
+- [x] `SectionHeader` eyebrow + `text-h2` title
+- [x] Surfaces on `rounded-card` / `shadow-level-1`
+- [x] Motion via `lib/motion.ts` only
+- [x] Suspense fallback is the skeleton shell with `data-ready="true"`
+- [x] Cards stagger in
 
 ## Observable
 
