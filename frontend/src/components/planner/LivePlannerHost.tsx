@@ -14,6 +14,7 @@ import { usePlansStore } from "@/lib/plans";
 import { useBookingStore, usePendingIntentResume } from "@/lib/store";
 import { savedPassengers } from "@/fixtures/trains";
 import { useT } from "@/i18n/use-t";
+import { raceHref } from "@/lib/tatkal";
 
 export interface LivePlannerHostProps {
   sessionId: string;
@@ -216,7 +217,7 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
         farePerPassenger,
         fallbackOrder: [...FALLBACK_ORDER],
       });
-      router.push(`/race/${saved.id}`);
+      router.push(raceHref(saved.id));
     } catch (err) {
       const candidate = err as Partial<PlannerError> & { message?: string };
       if (candidate.status === 401) {

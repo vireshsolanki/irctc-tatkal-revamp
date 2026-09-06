@@ -9,12 +9,14 @@ import { PromptBox } from "../PromptBox";
 import { AppHeader } from "../brand/AppHeader";
 import { ChatThread } from "./ChatThread";
 import { PlanPanel } from "./PlanPanel";
+import { TravellerCard } from "./TravellerCard";
 import { PlanSheet } from "./PlanSheet";
 import { PlannerLayout } from "./PlannerLayout";
 import { useT } from "@/i18n/use-t";
 import { cardEnter } from "@/lib/motion";
 import { useEnter } from "@/lib/use-enter";
 import { useServerClock } from "@/lib/session";
+import { raceHref } from "@/lib/tatkal";
 import type { Language } from "@/lib/language";
 import type { PlanProposal, Slots, TrainResult } from "@/agent/schemas";
 import type { PlannerUIMessage } from "@/agent/stream-parts";
@@ -95,10 +97,13 @@ export function PlannerScreen({
   const primaryClass = primary ? classChoice?.[primary.trainNumber] ?? primary.classCode : undefined;
   const planContent = (
     <div className="space-y-4">
+      <TravellerCard passengerCount={slots.passengers} />
       <PlanPanel
         proposal={proposal}
         trains={trains}
         slots={slots}
+        aadhaarVerified
+        walletOk
         saving={saving}
         disabled={!proposal || proposal.status !== "found"}
         onSaveArm={onSaveArm}
@@ -110,7 +115,7 @@ export function PlannerScreen({
         >
           <span>{t("planner.saved")}</span>
           <Link
-            href={`/race/${savedPlanId}`}
+            href={raceHref(savedPlanId)}
             className="inline-flex min-h-9 items-center rounded-control border border-hairline bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-canvas"
           >
             {t("planner.openRace")}

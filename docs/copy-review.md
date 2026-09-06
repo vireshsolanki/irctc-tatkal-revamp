@@ -235,3 +235,18 @@ src/components/planner/PlannerScreen.tsx:118: >Plan saved.<
 | `planner.openRace` | Open the race screen | रेस स्क्रीन खोलें | રેસ સ્ક્રીન ખોલો |
 | `errors.quickMode` | Open Quick mode | क्विक मोड खोलें | ક્વિક મોડ ખોલો |
 | `assistant.online` | Online | ऑनलाइन | ઑનલાઇન |
+
+### traveller (Job T, 2026-09-06)
+
+| Key | English | Hindi | Gujarati |
+| :--- | :--- | :--- | :--- |
+| `traveller.title` | Traveller | यात्री | મુસાફર |
+| `traveller.aadhaarLinked` | Aadhaar linked | आधार लिंक्ड | આધાર લિંક્ડ |
+| `traveller.wallet` | RailwayCoins | रेलवे कॉइन्स | રેલવે કોઈન્સ |
+| `traveller.demoBalance` | demo balance | डेमो बैलेंस | ડેમો બેલેન્સ |
+| `traveller.held` | held | होल्ड | હોલ્ડ |
+| `traveller.age` | Age | उम्र | ઉંમર |
+| `traveller.mobile` | Mobile | मोबाइल | મોબાઇલ |
+| `traveller.email` | Email | ईमेल | ઈમેલ |
+| `traveller.berthPref` | Berth preference | बर्थ प्राथमिकता | બર્થ પસંદગી |
+| `traveller.with` | Travelling with | साथी यात्री | સાથી મુસાફર |

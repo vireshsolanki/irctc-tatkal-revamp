@@ -121,6 +121,16 @@ export const planner: AreaDictionaries = {
     "summary.constraintUnmetLatin": "Koyi train limit ke andar nahi mili, yeh sabse paas hain.",
     "ask.unknownStation": "I couldn't find a station called {query} in this demo. Try a nearby major station.",
     "errors.quickMode": "Open Quick mode",
+    "traveller.title": "Traveller",
+    "traveller.aadhaarLinked": "Aadhaar linked",
+    "traveller.wallet": "RailwayCoins",
+    "traveller.demoBalance": "demo balance",
+    "traveller.held": "held",
+    "traveller.age": "Age",
+    "traveller.mobile": "Mobile",
+    "traveller.email": "Email",
+    "traveller.berthPref": "Berth preference",
+    "traveller.with": "Travelling with",
   },
   hi: {
     "planner.subtitle": "कल की तत्काल प्लान करें", // review
@@ -248,6 +258,16 @@ export const planner: AreaDictionaries = {
     "ask.unknownStation": "मुझे इस डेमो में {query} नाम का स्टेशन नहीं मिला। पास का कोई बड़ा स्टेशन आज़माएँ।", // review
     "errors.quickMode": "क्विक मोड खोलें", // review
     "ask.unknownStation.latin": "Mujhe is demo mein {query} naam ka station nahi mila. Paas ka koi bada station aazmaayein.", // review
+    "traveller.title": "यात्री", // review
+    "traveller.aadhaarLinked": "आधार लिंक्ड", // review
+    "traveller.wallet": "रेलवे कॉइन्स", // review
+    "traveller.demoBalance": "डेमो बैलेंस", // review
+    "traveller.held": "होल्ड", // review
+    "traveller.age": "उम्र", // review
+    "traveller.mobile": "मोबाइल", // review
+    "traveller.email": "ईमेल", // review
+    "traveller.berthPref": "बर्थ प्राथमिकता", // review
+    "traveller.with": "साथी यात्री", // review
   },
   gu: {
     "planner.subtitle": "આવતીકાલની તત્કાલ પ્લાન કરો", // review
@@ -375,5 +395,15 @@ export const planner: AreaDictionaries = {
     "ask.unknownStation": "મને આ ડેમોમાં {query} નામનું સ્ટેશન મળ્યું નહીં. નજીકનું કોઈ મોટું સ્ટેશન અજમાવો.", // review
     "errors.quickMode": "ક્વિક મોડ ખોલો", // review
     "ask.unknownStation.latin": "Mane aa demo ma {query} naam nu station malyu nahi. Najiknu koi motu station ajmavo.", // review
+    "traveller.title": "મુસાફર", // review
+    "traveller.aadhaarLinked": "આધાર લિંક્ડ", // review
+    "traveller.wallet": "રેલવે કોઈન્સ", // review
+    "traveller.demoBalance": "ડેમો બેલેન્સ", // review
+    "traveller.held": "હોલ્ડ", // review
+    "traveller.age": "ઉંમર", // review
+    "traveller.mobile": "મોબાઇલ", // review
+    "traveller.email": "ઈમેલ", // review
+    "traveller.berthPref": "બર્થ પસંદગી", // review
+    "traveller.with": "સાથી મુસાફર", // review
   },
 };
