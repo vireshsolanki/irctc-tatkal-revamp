@@ -1,13 +1,15 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { BookingPassengers } from "./BookingPassengers";
 import { Button } from "./Button";
 import { PlanSetupPickers } from "./PlanSetupPickers";
 import type { Train } from "@/lib/contract";
 import { paymentMethods, savedPassengers } from "@/fixtures/trains";
+import { cardEnter } from "@/lib/motion";
 import { usePlansStore } from "@/lib/plans";
+import { useEnter } from "@/lib/use-enter";
 import { deriveWindow, formatOpensAt } from "@/lib/window";
 
 interface PlanSetupProps {
@@ -18,7 +20,7 @@ interface PlanSetupProps {
 }
 
 export function PlanSetup({ trains, nowEpoch, onCreate, onCancel }: PlanSetupProps) {
-  const reduceMotion = useReducedMotion();
+  const enter = useEnter(cardEnter);
   const createPlan = usePlansStore((state) => state.createPlan);
   const [trainId, setTrainId] = useState(trains[0]?.id ?? "");
   const [classCode, setClassCode] = useState(trains[0]?.classes[0]?.code ?? "");
@@ -59,18 +61,16 @@ export function PlanSetup({ trains, nowEpoch, onCreate, onCancel }: PlanSetupPro
 
   return (
     <motion.section
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 100, damping: 20 }}
-      className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-surface)] sm:p-6"
+      {...enter}
+      className="rounded-card border border-hairline bg-surface p-5 shadow-level-1 sm:p-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold">{onCancel ? "New plan" : "Create your Tatkal plan"}</h2>
+          <h2 className="text-base font-semibold text-ink">{onCancel ? "New plan" : "Create your Tatkal plan"}</h2>
           <p className="mt-1 text-sm text-muted">Set train, class, date, and passengers now — book with one tap when the window opens.</p>
         </div>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="min-h-11 rounded-lg px-2 text-sm font-bold text-muted">
+          <button type="button" onClick={onCancel} className="min-h-11 rounded-control px-2 text-sm font-bold text-muted transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron">
             Cancel
           </button>
         )}
@@ -99,7 +99,7 @@ export function PlanSetup({ trains, nowEpoch, onCreate, onCancel }: PlanSetupPro
         />
       </div>
 
-      <div className="mt-5 flex min-h-11 items-center justify-between rounded-xl bg-canvas px-4 py-3 text-sm">
+      <div className="mt-5 flex min-h-11 items-center justify-between rounded-control border border-hairline bg-canvas px-4 py-3 text-sm">
         <span className="font-bold text-ink">RailWallet ready</span>
         <span className="text-muted">{wallet.label} · {wallet.detail}</span>
       </div>

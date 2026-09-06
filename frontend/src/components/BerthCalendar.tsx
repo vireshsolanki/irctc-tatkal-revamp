@@ -5,10 +5,10 @@ export function BerthCalendar({ data }: { data: FragmentationResponse }) {
   const coaches = Array.from(new Set(data.rows.map((row) => row.coach)));
 
   return (
-    <section className="rounded-2xl bg-surface shadow-[var(--shadow-surface)]">
+    <section className="overflow-hidden rounded-card border border-hairline bg-surface shadow-level-1">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-4">
         <div>
-          <p className="text-sm font-bold text-ink">Berth fragmentation</p>
+          <h2 className="text-base font-semibold text-ink">Berth fragmentation</h2>
           <p className="mt-1 text-xs text-muted">{data.rows.length} berths · {data.legs.length} legs · illustrative</p>
         </div>
         <p className="flex items-center gap-2 text-xs text-muted">

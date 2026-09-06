@@ -7,5 +7,5 @@ export function FreshnessLabel({ generatedAt }: { generatedAt: number }) {
     return () => window.clearInterval(timer);
   }, [generatedAt]);
   const seconds = Math.max(0, Math.floor((now - generatedAt) / 1000));
-  return <span className={`font-mono text-xs ${seconds > 30 ? "text-caution" : "text-muted"}`}>live · {seconds}s ago</span>;
+  return <span className={`font-mono text-xs tabular-nums ${seconds > 30 ? "text-caution" : "text-muted"}`}>live · {seconds}s ago</span>;
 }

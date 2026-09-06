@@ -40,7 +40,7 @@ export function OpsMetricsBoard({ metrics, ledger }: { metrics: OpsMetrics; ledg
   const recent = [...ledger].slice(-8).reverse();
 
   return (
-    <section className="overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-surface)]">
+    <section className="overflow-hidden rounded-card border border-hairline bg-surface shadow-level-1">
       <div className="grid grid-cols-1 sm:grid-cols-3">
         {cells.map((cell, index) => (
           <div key={cell.label} className={`px-5 py-5 ${cellBorder(index)}`}>

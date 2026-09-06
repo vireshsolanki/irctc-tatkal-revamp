@@ -1,13 +1,17 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AppHeader } from "./brand/AppHeader";
 import { Button } from "./Button";
 import { FreshnessLabel } from "./FreshnessLabel";
+import { SectionHeader } from "./landing/SectionHeader";
+import { Reveal } from "./motion/Reveal";
 import { Skeleton } from "./Skeleton";
 import { fetchTrains, fetchWaitlist, findClass, findTrain } from "@/lib/contract";
 import type { WaitlistEntry, WaitlistStatus } from "@/lib/contract";
+import { trains as fixtureTrains } from "@/fixtures/trains";
+import { useServerClock } from "@/lib/session";
 
 const DEFAULT_TRAIN = "20686";
 const DEFAULT_CLASS = "SL";
@@ -54,15 +58,16 @@ function RowSkeleton({ first }: { first: boolean }) {
   );
 }
 
-export function WaitlistBoard({ frozenNow }: { frozenNow?: string }) {
+export function WaitlistBoard({ initialEpoch, frozenNow }: { initialEpoch: number; frozenNow?: string }) {
   const router = useRouter();
   const params = useSearchParams();
+  const nowEpoch = useServerClock(initialEpoch, frozenNow);
   const trainId = params.get("train") ?? DEFAULT_TRAIN;
   const classCode = params.get("class") ?? DEFAULT_CLASS;
 
   const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrains() });
   const trains = trainsQuery.data?.trains ?? [];
-  const train = findTrain(trains, trainId);
+  const train = findTrain(trains, trainId) ?? findTrain(fixtureTrains, trainId);
   const activeClass = train ? findClass(train, classCode) : undefined;
   const date = params.get("date") ?? activeClass?.availability[0]?.date ?? DEFAULT_DATE;
 
@@ -73,58 +78,57 @@ export function WaitlistBoard({ frozenNow }: { frozenNow?: string }) {
   });
 
   const dateLabel = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-  const trainLabel = train ? `${train.name} · ${train.number}` : trainId;
   const classLabel = activeClass?.label ?? classCode;
 
   return (
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
-      <header className="bg-rail text-chrome">
-        <div className="mx-auto flex max-w-4xl items-center gap-3 px-5 py-5 sm:px-8">
-          <button aria-label="Back to plan builder" onClick={() => router.push("/plan/new")} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-chrome-muted transition hover:bg-chrome/10">
-            <ChevronLeft size={22} />
-          </button>
-          <div>
-            <p className="text-sm font-bold tracking-wide">Platform <span className="text-board">10</span></p>
-            <p className="text-xs text-chrome-muted">Waitlist</p>
-          </div>
+      <AppHeader epoch={nowEpoch} backHref="/plans" backLabel="Your plans" subtitle="Waitlist" />
+
+      <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
+        <div className="max-w-3xl space-y-6">
+          <SectionHeader
+            compact
+            eyebrow="Waitlist"
+            title={train ? train.name : "Your waitlist"}
+            aside={
+              <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
+                <p className="text-sm font-medium text-muted">{train ? `${train.number} · ` : `${trainId} · `}{classLabel} · {dateLabel}</p>
+                {waitlistQuery.data && <FreshnessLabel generatedAt={waitlistQuery.data.generatedAt} />}
+              </div>
+            }
+          />
+
+          {waitlistQuery.isLoading && (
+            <div className="overflow-hidden rounded-card border border-hairline bg-surface shadow-level-1">
+              {[0, 1, 2, 3].map((index) => <RowSkeleton key={index} first={index === 0} />)}
+            </div>
+          )}
+
+          {waitlistQuery.isError && (
+            <div className="rounded-card border border-hairline bg-surface p-6 shadow-level-1">
+              <p className="font-bold">{waitlistQuery.error instanceof Error ? waitlistQuery.error.message : "The waitlist could not be loaded."}</p>
+              <Button tone="primary" className="mt-4" onClick={() => waitlistQuery.refetch()}>Try again</Button>
+            </div>
+          )}
+
+          {waitlistQuery.data && waitlistQuery.data.entries.length === 0 && (
+            <div className="rounded-card border border-hairline bg-surface p-6 shadow-level-1">
+              <p className="font-bold">Nobody is waiting for this train yet.</p>
+              <p className="mt-1 text-sm text-muted">Seats may still be open. Head back to check current availability.</p>
+              <Button tone="secondary" className="mt-4" onClick={() => router.push("/plan/new")}>Back to plan builder</Button>
+            </div>
+          )}
+
+          {waitlistQuery.data && waitlistQuery.data.entries.length > 0 && (
+            <div className="overflow-hidden rounded-card border border-hairline bg-surface shadow-level-1">
+              {waitlistQuery.data.entries.map((entry, index) => (
+                <Reveal key={entry.position} delay={index * 0.05} as="div">
+                  <EntryRow entry={entry} first={index === 0} />
+                </Reveal>
+              ))}
+            </div>
+          )}
         </div>
-      </header>
-
-      <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">{trainLabel}</h1>
-            <p className="mt-1 text-sm text-muted">{classLabel} · {dateLabel}</p>
-          </div>
-          {waitlistQuery.data && <FreshnessLabel generatedAt={waitlistQuery.data.generatedAt} />}
-        </div>
-
-        {waitlistQuery.isLoading && (
-          <div className="overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-surface)]">
-            {[0, 1, 2, 3].map((index) => <RowSkeleton key={index} first={index === 0} />)}
-          </div>
-        )}
-
-        {waitlistQuery.isError && (
-          <div className="rounded-2xl bg-surface p-6 shadow-[var(--shadow-surface)]">
-            <p className="font-bold">{waitlistQuery.error instanceof Error ? waitlistQuery.error.message : "The waitlist could not be loaded."}</p>
-            <Button className="mt-4" onClick={() => waitlistQuery.refetch()}>Try again</Button>
-          </div>
-        )}
-
-        {waitlistQuery.data && waitlistQuery.data.entries.length === 0 && (
-          <div className="rounded-2xl bg-surface p-6 shadow-[var(--shadow-surface)]">
-            <p className="font-bold">Nobody is waiting for this train yet.</p>
-            <p className="mt-1 text-sm text-muted">Seats may still be open. Head back to check current availability.</p>
-            <Button tone="secondary" className="mt-4" onClick={() => router.push("/plan/new")}>Back to plan builder</Button>
-          </div>
-        )}
-
-        {waitlistQuery.data && waitlistQuery.data.entries.length > 0 && (
-          <div className="overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-surface)]">
-            {waitlistQuery.data.entries.map((entry, index) => <EntryRow key={entry.position} entry={entry} first={index === 0} />)}
-          </div>
-        )}
       </div>
     </main>
   );
