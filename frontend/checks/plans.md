@@ -1,8 +1,18 @@
-# Checks — `/` Plans home (v2)
+# Checks — `/` Plans home (v4)
 
 The home screen is now the scheduled-plans hub. Two states: with plans (pre-seeded demo
 plan present) and empty (setup card only). Observable statements — each verifiable from a
 screenshot.
+
+## v4 Rollout Checklist
+
+- [ ] AppHeader (clock, login, "Plan a journey" button)
+- [ ] Shared `max-w-[1280px]` left edge (content column `max-w-2xl`)
+- [ ] `SectionHeader` eyebrow + `text-h2` title
+- [ ] Surfaces on `rounded-card` / `shadow-level-1`
+- [ ] Motion via `lib/motion.ts` only
+- [ ] Suspense fallback is the skeleton shell with `data-ready="true"`
+- [ ] Cards stagger in
 
 ## Observable
 

@@ -1,7 +1,18 @@
-# Checks — `/race/[planId]` (v2)
+# Checks — `/race/[planId]` (v4)
 
 The race screen: countdown → verified-armed → one-tap pay (staged progress stream) →
-confirmed / suggester / waitlisted. framer-motion drives the motion (v2 rule).
+confirmed / suggester / waitlisted. framer-motion drives the motion (v4 rollout).
+
+## v4 Rollout Checklist
+
+- [ ] AppHeader (back link, clock, login)
+- [ ] Shared `max-w-[1280px]` left edge (content column `max-w-3xl`)
+- [ ] `SectionHeader` eyebrow + `text-h2` title
+- [ ] Surfaces on `rounded-card` / `shadow-level-1`
+- [ ] Motion via `lib/motion.ts` only
+- [ ] Suspense fallback is the skeleton shell with `data-ready="true"`
+- [ ] Pay button full-width saffron with arrow nudge
+- [ ] Outcome swap animates
 
 ## State machine (each forceable via `?state=` for the harness)
 

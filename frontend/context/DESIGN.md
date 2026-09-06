@@ -1,7 +1,7 @@
-# Design System v4 — Calm Before the Rush, hero-led
+# Design System v4.1 — rolled out to every screen (2026-09-06)
 
-> Visual source of truth, dated 2026-09-05. The landing page is the reference implementation;
-> the planner and race screens adopt it next. `DESIGN_new.md` is inspiration;
+> Visual source of truth, dated 2026-09-06. The design system is now rolled out across all screens:
+> landing, planner, race, plans, PNR, quick mode, ops, and waitlist. `DESIGN_new.md` is inspiration;
 > this file is the implementation contract. Product and race invariants remain unchanged.
 
 ## 1. Brand foundation
@@ -137,14 +137,29 @@ Components must use the standardized Tailwind utilities defined in `@theme inlin
 
 ## 5. Core components
 
-### Brand and navigation
+### Chrome and navigation
 
 The mark is a white rounded square containing `10`, paired with the Platform 10 wordmark
-and “Fair Tatkal. On time.” Desktop marketing navigation shows only destinations that
-exist. Mobile navigation may condense but must keep language, login, and the primary CTA
-reachable with 44px targets. CTA uses `rounded-control` (12px). Interactive links and buttons
-on navy chrome use chrome focus-visible rings (`focus-visible:ring-2 focus-visible:ring-chrome`)
-to contrast crisply against the dark header.
+and “Fair Tatkal. On time.” Header navigation splits into two distinct components:
+
+- **`MarketingHeader`** (landing only): Transparent, hero-integrated nav over night platform artwork. Houses brand mark, language selector, and navigation CTAs.
+- **`AppHeader`** (all application screens): Solid navy chrome (`bg-rail text-chrome border-b border-chrome/10 shrink-0 z-20`) enforcing standard 64px height (`min-h-16`).
+  - Props:
+    - `epoch: number` — authoritative server timestamp fed to `<Clock>` (desktop) and compact `<time>` (mobile).
+    - `backHref?: string` — optional route for the back affordance (44×44px hit target, `rounded-control`, `text-chrome-muted hover:bg-rail-control hover:text-chrome focus-visible:ring-chrome`). Passed as `"/"` on the planner screen, `"/plans"` on race and PNR screens; omitted on the plans home (`/plans`).
+    - `backLabel?: string` — accessible `aria-label` for the back link (defaults to `"Back"`).
+    - `subtitle?: string` — contextual breadcrumb/subtitle (e.g. `"Platform 10 AI"`, train name) shown on `sm+` with a hairline separator (`border-l border-chrome/15 pl-4 text-xs font-medium text-chrome-muted`).
+    - `showLanguage?: boolean` — when `true`, renders `<LanguagePill>` (passed on conversational screens like `/planner/[sessionId]`; omitted on race/plans/PNR).
+    - `rightSlot?: ReactNode` — custom action slot placed to the left of the language pill/clock/login (e.g. the saffron "Plan a journey" button on `/plans`).
+
+#### Container and content column rules
+
+- **Global container rule:** Every screen centers its content in a shared max-width wrapper: `mx-auto w-full max-w-[1280px] px-5 sm:px-8`.
+- **Content column widths per screen:**
+  - **Planner (`/planner/[sessionId]`):** 7/5 responsive grid (`lg:grid lg:grid-cols-12 lg:gap-8` — 7 columns for conversation thread and pinned composer, 5 columns for desktop sticky plan aside).
+  - **Race (`/race/[planId]`) & PNR (`/pnr/[id]`):** Centered single column `max-w-3xl`.
+  - **Plans (`/plans`):** Centered single column `max-w-2xl`.
+  - **Ops (`/ops`):** Full-width 1280px grid (`max-w-[1280px]` dense dashboard).
 
 ### Conversational travel box
 
@@ -159,16 +174,28 @@ to contrast crisply against the dark header.
 The composer variant is compact and shares behavior, focus, and feedback without copying
 the hero's scale.
 
-### Buttons and chips
+### Primitives: Buttons, chips, and skeletons
 
-- Marketing primary: saffron fill with accessible navy foreground.
-- Product primary: navy fill with white foreground.
-- Race primary: saffron fill, one per view.
-- Secondary: slate-100 fill, no decorative outline.
-- Ghost: transparent with a visible hover/focus state.
-- Press feedback may translate by 1px; it must not shift surrounding layout.
-- Chips are understated, 36–44px high (36px visual on sm+, ≥ 44px hit area on touch), and communicate selected state with more than color.
-- Focus-visible rings: saffron on light surfaces (`focus-visible:ring-saffron`), chrome on navy (`focus-visible:ring-chrome`).
+- **`Button` (`components/Button.tsx`):**
+  - **Tones:**
+    - `primary`: Navy fill with white text (`bg-rail text-chrome hover:bg-rail-control shadow-level-1`). Used for routine product actions.
+    - `race`: Saffron fill with navy text (`bg-saffron text-rail hover:bg-saffron-hover shadow-level-1`). Strictly reserved for the single T-0 payment action on `/race` and `Save & arm` in `PlanPanel`.
+    - `secondary`: Light border and surface (`border border-hairline bg-surface text-ink hover:border-rail hover:bg-canvas`).
+  - **Sizes:**
+    - `sm`: `min-h-9 px-3.5 py-1.5 text-xs` (sub-actions, "Backup", "+ New plan").
+    - `md` (default): `min-h-11 px-5 py-3 text-sm` (standard 44px touch target).
+    - `lg`: `min-h-12 px-6 py-3.5 text-base`.
+  - **`pill?: boolean` prop:** Standardizes pill geometry (`rounded-full`) vs default control geometry (`rounded-control`, 12px). Eliminates arbitrary `!rounded-full` Tailwind overrides across cards (e.g. "Book Tatkal" and "Backup" pills in `TrainCard`).
+  - Interactive states: `active:translate-y-px` press feedback, `focus-visible:ring-2 focus-visible:ring-saffron` (chrome on dark), `disabled:cursor-not-allowed disabled:opacity-50`.
+
+- **`Chip` (`components/Chip.tsx`):**
+  - Guaranteed 44px hit area on touch devices (`min-h-11` with `before:absolute before:inset-x-0 before:-inset-y-1` touch pseudo-element), compact `sm:min-h-0 sm:h-9` on desktop.
+  - Selected state: `border-rail bg-rail text-chrome shadow-level-1` with explicit `×` dismissal marker (`aria-pressed={true}`).
+  - Unselected state: `border-hairline bg-surface text-ink hover:border-rail hover:bg-canvas`.
+
+- **`Skeleton` (`components/Skeleton.tsx`):**
+  - Universal layout placeholder: `motion-safe:animate-pulse rounded-control bg-hairline/70`.
+  - Automatically collapses to a static placeholder under `prefers-reduced-motion` via `motion-safe:`. Bare `animate-pulse` is forbidden.
 
 ### Data surfaces
 
@@ -208,17 +235,59 @@ The landing page enforces a strict landmark and heading hierarchy (`h1` → `h2`
 7. **Footer (`LandingFooter`)**:
    Placed outside `<main>`, with navy chrome finish (`bg-rail text-chrome`), saffron top hairline (`h-px bg-saffron`), and i18n copy. Links only to existing routes (`/plans`, `/ops`), using `focus-visible:ring-chrome`. Brand mark features Platform 10 with yellow `10` (`text-board`).
 
-## 7. Application layouts
+## 7. App shell and application layouts
 
-- Planner: 8/4 desktop grid for conversation/results and sticky plan; collapsible plan bar
-  above the composer on mobile.
-- Plans and Quick mode: wide route-first cards and one primary action per surface.
-- Race: focused center column; no data entry; saffron is reserved for the T-0 payment action.
-- PNR/waitlist: strong route and status hierarchy, readable on narrow screens.
-- Ops: 1280px dense grid, joined metric boards, no marketing illustration.
+### App shell (`components/planner/PlannerLayout.tsx`)
 
-All key screens are deep-linkable. Back navigation preserves URL state, prompt state, and
-the current plan.
+The planner implements a strict viewport-height flex chain that locks window scrolling and isolates overflow to designated regions:
+
+- **Flex chain hierarchy:**
+  - Root: `<main data-ready="true" className="flex h-[100dvh] min-h-0 flex-col bg-canvas">`.
+  - Chrome: `AppHeader` sits pinned as the top flex item (`shrink-0 z-20`).
+  - Body container: `mx-auto flex w-full max-w-[1280px] flex-1 min-h-0 flex-col px-5 sm:px-8 lg:grid lg:grid-cols-12 lg:gap-8` animated with 200ms `fadeRise`.
+  - Primary conversation column (`lg:col-span-7`): `flex min-h-0 flex-1 flex-col`. Houses the `ThreadViewport`, mobile plan summary bar, and pinned composer.
+  - Pinned composer: `<div className="shrink-0 pt-3 pb-4">{composer}</div>` renders as a fixed sibling at the base of the conversation column, never pushed out of the viewport.
+  - Desktop plan aside (`lg:col-span-5`): `<aside className="hidden min-h-0 lg:col-span-5 lg:block lg:overflow-y-auto lg:py-6">{plan}</aside>` with independent vertical scrolling.
+
+### Thread viewport contract (`components/planner/ThreadViewport.tsx`)
+
+- **Container accessibility:** Root scroller renders with `role="log"`, `aria-label={t("planner.threadLabel")}`, and `[scrollbar-gutter:stable]`.
+- **Stick-to-bottom logic:**
+  - Measures `scrollHeight - scrollTop - clientHeight < 96` (96 px threshold).
+  - Auto-follow activates whenever new tokens or parts stream in (tracked via `followKey = "${messages.length}:${parts.length}:${pending}"`).
+  - When stuck, automatically scrolls to bottom: uses `behavior: "smooth"` under standard motion, and `behavior: "auto"` under `prefers-reduced-motion`.
+  - On initial mount, immediately executes `scrollTo({ top: scrollHeight, behavior: "auto" })`.
+- **Jump to latest pill (`JumpPill`):**
+  - When the user scrolls up past 96 px (`stuck === false`), auto-follow suspends and the floating "Jump to latest" button appears at `sticky bottom-3 left-1/2 -translate-x-1/2 z-10`.
+  - Animated with the `pill` motion variants (`useEnter(pill)`).
+  - Clicking the pill restores `stuck = true`, hides the pill, and scrolls smoothly (or instantly if reduced motion is enabled) to the latest message.
+
+### Mobile plan summary bar and sheet (`components/planner/PlanSheet.tsx`)
+
+- **Summary bar:** Collapsible bar rendered on mobile (`<div className="shrink-0 pt-2 lg:hidden">`) above the composer. Features a 44px touch target (`min-h-11 rounded-card border border-hairline bg-surface px-4 shadow-level-1`), displaying the active train/class proposal or "No train picked yet", with a `ChevronUp` affordance.
+- **`PlanSheet` modal contract:**
+  - Bottom sheet dialog rendered within `<AnimatePresence initial={reduced ? false : undefined}>`.
+  - Animated with the `sheet` motion variants: slides from `y: "100%"` to `0` with `HOUSE_SPRING`, and exits with `y: "100%"` over 200ms `EASE_OUT_QUINT`.
+  - Backdrop: `fixed inset-0 z-40 bg-night/40` with 150ms opacity fade, clicking outside triggers dismiss.
+  - Dialog container: `fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-hero bg-surface p-5 shadow-level-3` with `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`.
+  - Body scroll lock: Sets `document.body.style.overflow = "hidden"` on open, restoring previous overflow style upon unmount.
+  - Focus return and keyboard trap: Captures active element before opening; returns focus to the trigger button upon dismissal via `requestAnimationFrame`. Closes on `Escape` keypress.
+
+### Handoff and Suspense rule
+
+The Suspense fallback is the shell itself (`PlannerShellFallback`), the first real render must match it pixel for pixel; the landing prompt box shows the `sending` state during the session POST.
+- While the session POST and route transition occur from `/`, the landing `PromptBox` displays disabled inputs and an active `sending` state.
+- Upon navigation, `PlannerShellFallback` immediately mounts `<PlannerLayout>` with exact header, user query bubble, initial `ThinkingCard(phase="thinking", pending=true)`, disabled placeholder summary bar, and disabled prompt box. When the live or fixture host resolves, the layout matches without layout shift.
+
+### Application layouts across routes
+
+- **Planner (`/planner/[sessionId]`):** Viewport-height shell, 7/5 desktop grid for thread and sticky plan panel; mobile plan bar with `PlanSheet`.
+- **Plans (`/plans`) and Quick mode (`/plan/new`):** Wide route-first cards centered in `max-w-2xl` with a single primary action per surface.
+- **Race (`/race/[planId]`):** Focused center column `max-w-3xl`; zero data entry; saffron is reserved strictly for the T-0 payment action (`tone="race"`).
+- **PNR (`/pnr/[id]`) & Waitlist (`/waitlist`):** Route-first hierarchy centered in `max-w-3xl` (PNR) or `max-w-[1280px]` (Waitlist board), readable on narrow screens.
+- **Ops (`/ops`):** Full-width 1280px grid (`max-w-[1280px]`), joined metric boards, zero marketing illustration.
+
+All key screens are deep-linkable. Back navigation preserves URL state, prompt state, and the current plan.
 
 ## 8. Motion and accessibility
 
@@ -231,7 +300,17 @@ All motion constants and variants are centralized at module level (React Compile
 - `DURATIONS`: `{ instant: 0.15, state: 0.2, entrance: 0.5 }` (150ms micro, 200ms state, 500ms entrance).
 - `fadeRise`: `Variants` for entrance animation (`hidden: { opacity: 0, y: 16 }` → `visible: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT_QUINT, delay } })`). The per-item delay flows through Framer Motion's `custom` prop into this variant function.
 - `fadeSlideX`: `Variants` for horizontal slide/fade transitions (`enter: { opacity: 0, x: 12 }`, `center: { opacity: 1, x: 0 }`, `exit: { opacity: 0, x: -12 }`, 200ms).
-- `createStagger`: helper generating container stagger variants (`staggerChildren`, `delayChildren`).
+- `messageEnter`: `Variants` for chat bubbles and list items (`hidden: { opacity: 0, y: 8, scale: 0.98 }` → `visible: (delay = 0) => ({ opacity: 1, y: 0, scale: 1, transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT, delay } })`).
+- `cardEnter`: `Variants` for cards and proposal tiles (`hidden: { opacity: 0, y: 12 }` → `visible: (delay = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE_OUT_QUINT, delay } })`).
+- `sheet`: `Variants` for mobile modal bottom sheets (`hidden: { opacity: 0, y: "100%" }` → `visible: { opacity: 1, y: 0, transition: HOUSE_SPRING }`, `exit: { opacity: 0, y: "100%", transition: { duration: DURATIONS.state, ease: EASE_OUT_QUINT } }`).
+- `pill`: `Variants` for floating status and jump pills (`hidden: { opacity: 0, scale: 0.9 }` → `visible: { opacity: 1, scale: 1, transition: { duration: DURATIONS.instant, ease: EASE_OUT_QUINT } }`, `exit: { opacity: 0, scale: 0.9, transition: { duration: DURATIONS.instant } }`).
+- `useEnter(variants, delay)`: Helper hook (`frontend/src/lib/use-enter.ts`) returning `{ variants, initial: reduced ? false : "hidden", animate: "visible", custom: delay }` for spreading onto motion components with automatic reduced-motion handling.
+- `createStagger(stagger, delay)`: Helper generating container stagger variants (`staggerChildren`, `delayChildren`).
+
+#### Motion rules and streaming invariants
+
+- **Streaming invariance rule:** "entrance on mount only, keyed by stable ids — never re-animate on streamed tokens, never `layout`-animate or remount a streaming text node". Messages, cards, and bubbles mount once using stable identifiers; token appends update content in place without re-triggering entrance animations.
+- **Module-level stagger declarations:** Stagger constants live at module level (e.g. `const CANDIDATE_STAGGER = createStagger(0.06);` or `const LIST_STAGGER = createStagger(0.06);`) because of the React Compiler, preventing object re-allocation and memoization invalidation across renders.
 
 ### Scroll reveals (`frontend/src/components/motion/Reveal.tsx`)
 
@@ -271,20 +350,20 @@ All motion constants and variants are centralized at module level (React Compile
 
 ## 10. Banned patterns
 
-Pure black; purple/neon/rainbow gradients; gradient text; emoji icons; mixed icon families;
-mono sprawl; excessive uppercase labels; outline-everything; circular spinners; dead controls;
-preselected filters; decorative semantic colors; fabricated metrics; copied IRCTC artwork;
-branded train imagery; sponsored/cross-sell UI; motion without reduced-motion handling;
-raw component hex values; page-specific spacing and shadow inventions;
-page-local variants/springs (use `lib/motion.ts`);
-arbitrary `rounded-[var(--…)]` or `shadow-[var(--…)]` when a utility exists.
+- **Page-local springs & variants:** Banned; all motion configurations must come from `lib/motion.ts` (`HOUSE_SPRING`, `fadeRise`, `fadeSlideX`, `messageEnter`, `cardEnter`, `sheet`, `pill`, `createStagger`). Components that previously had page-local springs have migrated: `PayStream.tsx`, `RaceScreen.tsx`, `ThinkingCard.tsx`, `ToolChecklist.tsx`, and `PlanSheet.tsx` (via `sheet`). (Note: a legacy local spring remains in `PlanSetup.tsx`).
+- **`!rounded-full` overrides on Button:** Banned; use the `pill` boolean prop on `Button` instead of forcing border radius with Tailwind `!important` utilities.
+- **`rounded-2xl` and `rounded-xl` on surfaces:** Banned on v4 surfaces; use `rounded-card` (20px) for cards/dialogs and `rounded-control` (12px) for buttons and controls.
+- **Bare `animate-pulse`:** Banned; all pulsing indicators or skeletons must use `motion-safe:animate-pulse` (or standard `Skeleton`), ensuring animations collapse cleanly under reduced motion. (Legacy un-prefixed instance in `LoginMenu.tsx`).
+- **Other banned patterns:** Pure black; purple/neon/rainbow gradients; gradient text; emoji icons; mixed icon families; mono sprawl; excessive uppercase labels; outline-everything; circular spinners; dead controls; preselected filters; decorative semantic colors; fabricated metrics; copied IRCTC artwork; branded train imagery; sponsored/cross-sell UI; motion without reduced-motion handling; raw component hex values; page-specific spacing and shadow inventions; arbitrary `rounded-[var(--…)]` or `shadow-[var(--…)]` when a utility exists.
 
 ## 11. Tooling and verification
 
 ### Playwright capture harness (`frontend/tools/verify.mjs`, `verify-subset.mjs`)
 
-Visual verification and automated screenshot capture use Playwright with explicit handling for scroll-triggered motion:
+Visual verification and automated screenshot capture use Playwright with explicit handling for scroll-triggered motion and full-height chat threads:
 
+- **Configurable state height:** `states.json` entries accept an optional `height` property (e.g. `height: 1400` on conversational planner states), allowing the browser viewport to expand so long threads and side panels render completely without clipping.
+- **Automated thread scrolling:** `verify.mjs` inspects for elements matching `[role="log"]` and executes `el.scrollTop = el.scrollHeight` followed by a 300ms settle pause (`await page.waitForTimeout(300)`), guaranteeing that the latest assistant reply and thinking state are scrolled into view in screenshots.
 - **Viewport scrolling:** `verify.mjs` and `verify-subset.mjs` measure `document.documentElement.scrollHeight` and scroll through the page in viewport-height increments (`y += viewport.height`) with 120ms pauses, ensuring that Framer Motion `whileInView` reveals trigger across the entire page (otherwise below-fold content remains hidden at `opacity: 0`).
 - **Scroll settle:** The script scrolls back to top (`window.scrollTo(0, 0)`) and pauses for 800ms (`await page.waitForTimeout(800)`) so all reveals and layout transitions settle before capturing full-page screenshots.
 - **Reduced motion emulation:** Setting `VERIFY_REDUCED_MOTION=1` runs `page.emulateMedia({ reducedMotion: "reduce" })`, validating that keyframe animations, Framer Motion reveals, and auto-rotations collapse to static equivalents.
