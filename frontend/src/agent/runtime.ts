@@ -1,6 +1,6 @@
 import * as path from "node:path";
 import { JsonlSessionStore, MemorySessionStore, type SessionStore } from "./session-store";
-import { ipLimiter, sessionLimiter, type RateLimiter } from "./rate-limit";
+import { ipLimiter, sessionLimiter, sttLimiter, type RateLimiter } from "./rate-limit";
 
 export const SESSION_COOKIE = "p10_session";
 
@@ -25,6 +25,7 @@ interface GlobalWithSingletons {
   __sessionStore?: SessionStore;
   __ipLimiter?: RateLimiter;
   __sessionLimiter?: RateLimiter;
+  __sttLimiter?: RateLimiter;
 }
 
 const g = globalThis as unknown as GlobalWithSingletons;
@@ -53,6 +54,13 @@ export function getSessionLimiter(): RateLimiter {
     g.__sessionLimiter = sessionLimiter();
   }
   return g.__sessionLimiter;
+}
+
+export function getSttLimiter(): RateLimiter {
+  if (!g.__sttLimiter) {
+    g.__sttLimiter = sttLimiter();
+  }
+  return g.__sttLimiter;
 }
 
 /**

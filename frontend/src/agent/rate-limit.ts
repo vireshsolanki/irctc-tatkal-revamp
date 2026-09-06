@@ -88,3 +88,11 @@ export function ipLimiter(now?: () => number): RateLimiter {
     now,
   });
 }
+
+export function sttLimiter(now?: () => number): RateLimiter {
+  return new RateLimiter({
+    capacity: 60,
+    windowMs: 60 * 1000,
+    now,
+  });
+}

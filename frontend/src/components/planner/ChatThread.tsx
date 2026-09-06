@@ -128,7 +128,6 @@ function AssistantBubble({
   slots,
   showSlots = true,
   trains,
-  proposal,
   classChoice,
   onPickClass,
   onBook,
@@ -155,7 +154,7 @@ function AssistantBubble({
   const msgProposal: PlanProposal | null =
     proposePart && proposePart.state === "output-available" && proposePart.output
       ? (proposePart.output as PlanProposal)
-      : (proposal ?? null);
+      : null;
 
   const searchTrainsPart = message.parts.find((p) => p.type === "tool-search_trains");
   const allSearchTrains: TrainResult[] =
@@ -451,4 +450,4 @@ export function ChatThread({
       </ol>
     </div>
   );
-}
+}

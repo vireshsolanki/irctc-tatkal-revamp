@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MicButton, type MicVisualState } from "@/components/MicButton";
 import { PromptBox } from "@/components/PromptBox";
@@ -46,6 +46,7 @@ export function LandingHero({
   const language = useLanguageStore((state) => state.language);
   const nowEpoch = useServerClock(initialEpoch);
   const [prompt, setPrompt] = useState("");
+  const voiceBase = useRef("");
   const [submitting, setSubmitting] = useState(false);
   const [passengerCount, setPassengerCount] = useState(1);
 
@@ -86,6 +87,12 @@ export function LandingHero({
   };
 
   const examples = [t("landing.example.1"), t("landing.example.2"), t("landing.example.3")].map((value) => ({ label: value, value }));
+
+  function applyVoiceText(text: string, clearBase = false) {
+    const base = voiceBase.current;
+    setPrompt(base ? `${base} ${text}` : text);
+    if (clearBase) voiceBase.current = "";
+  }
 
   const headline = t("landing.headline");
   const [headlinePrefix, headlineSuffix] = headline.split("{time}");
@@ -134,7 +141,14 @@ export function LandingHero({
                 tag={t("landing.tag.tatkalTomorrow", { date: tomorrowDate })}
                 languageHint={<span>{t("landing.languageHint")}</span>} examples={examples}
                 passengerCount={passengerCount} onPassengerCountChange={setPassengerCount}>
-                <MicButton language={language} disabled={submitting} visualState={micState} onTranscript={(transcript) => setPrompt((prev) => (prev ? `${prev} ${transcript}` : transcript))} />
+                <MicButton
+                  language={language}
+                  disabled={submitting}
+                  visualState={micState}
+                  onListeningChange={(listening) => { if (listening) voiceBase.current = prompt; }}
+                  onInterim={(text) => applyVoiceText(text)}
+                  onTranscript={(text) => applyVoiceText(text, true)}
+                />
               </PromptBox>
             </div>
           </div>

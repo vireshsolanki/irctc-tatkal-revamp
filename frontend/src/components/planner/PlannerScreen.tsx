@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronUp } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MicButton } from "../MicButton";
 import { PromptBox } from "../PromptBox";
 import { AppHeader } from "../brand/AppHeader";
@@ -64,6 +64,7 @@ export function PlannerScreen({
   const t = useT();
   const nowEpoch = useServerClock(initialEpoch);
   const [value, setValue] = useState("");
+  const voiceBase = useRef("");
   const [retryCountdown, setRetryCountdown] = useState<number>(error?.retryAfter ?? 60);
   const [planSheetOpen, setPlanSheetOpen] = useState(false);
   const savedPlanEnter = useEnter(cardEnter);
@@ -80,6 +81,12 @@ export function PlannerScreen({
     setValue("");
     onSend(trimmed);
   };
+
+  function applyVoiceText(text: string, clearBase = false) {
+    const base = voiceBase.current;
+    setValue(base ? `${base} ${text}` : text);
+    if (clearBase) voiceBase.current = "";
+  }
 
   const quickUrl = `/plan/new?from=${slots.from?.code ?? ""}&to=${slots.to?.code ?? ""}&classCode=${slots.classCode ?? ""}&pax=${slots.passengers}&quota=GN`;
   const tagDate = (slots.date?.label ?? "Tomorrow").replace(/^Tomorrow\s*·\s*/i, "");
@@ -181,7 +188,13 @@ export function PlannerScreen({
           tag={t("landing.tag.tatkalTomorrow", { date: tagDate })}
           disabled={pending}
         >
-          <MicButton language={language} disabled={pending} onTranscript={(text) => setValue(text)} />
+          <MicButton
+            language={language}
+            disabled={pending}
+            onListeningChange={(listening) => { if (listening) voiceBase.current = value; }}
+            onInterim={(text) => applyVoiceText(text)}
+            onTranscript={(text) => applyVoiceText(text, true)}
+          />
         </PromptBox>
       }
       plan={planContent}

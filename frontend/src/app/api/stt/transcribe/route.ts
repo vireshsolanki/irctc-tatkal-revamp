@@ -1,4 +1,4 @@
-import { clientIp, envelope, getIpLimiter } from "@/agent/runtime";
+import { clientIp, envelope, getSttLimiter } from "@/agent/runtime";
 
 export const runtime = "nodejs";
 
@@ -43,7 +43,7 @@ export async function handleTranscribe(
   }
 
   const ip = clientIp(request);
-  const limiter = getIpLimiter().allow(ip);
+  const limiter = getSttLimiter().allow(ip);
   if (!limiter.allowed) {
     return envelope(
       429,
