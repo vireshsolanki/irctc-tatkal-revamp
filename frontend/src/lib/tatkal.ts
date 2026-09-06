@@ -11,3 +11,10 @@ export function withTatkalDemo(path: string, searchParams: SearchParamsLike): st
   const separator = path.includes("?") ? "&" : "?";
   return `${path}${separator}demo=1`;
 }
+
+export function isHackathonMode(): boolean { return process.env.NEXT_PUBLIC_TATKAL_HACKATHON_MODE === "1"; }
+/** Race screen URL for a plan; adds `?rehearse=1` (the 10:00 rehearsal clock) in hackathon mode unless overridden. */
+export function raceHref(planId: string, opts?: { rehearse?: boolean }): string {
+  const rehearse = opts?.rehearse ?? isHackathonMode();
+  return `/race/${encodeURIComponent(planId)}${rehearse ? "?rehearse=1" : ""}`;
+}

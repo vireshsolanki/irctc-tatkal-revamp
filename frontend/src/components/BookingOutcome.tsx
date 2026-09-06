@@ -12,6 +12,7 @@ export function BookingOutcome({
   kind,
   position,
   message,
+  detail,
   onAction,
   onSecondary,
   actionHref,
@@ -19,6 +20,7 @@ export function BookingOutcome({
   kind: BookingOutcomeKind;
   position?: number;
   message?: string;
+  detail?: string;
   onAction?: () => void;
   onSecondary?: () => void;
   actionHref?: string;
@@ -32,13 +34,13 @@ export function BookingOutcome({
   const glyph = kind === "success" ? "✓" : kind === "waitlisted" ? "WL" : "!";
   const title =
     kind === "success"
-      ? "Booking request received"
+      ? "Booking confirmed"
       : kind === "waitlisted"
         ? "You're on the waitlist"
         : "Booking could not be completed";
   const body =
     kind === "success"
-      ? "Your confirmation is ready. Keep this PNR handy for the journey."
+      ? "Your berth is locked in. Keep the PNR — it is your reservation reference for the journey."
       : kind === "waitlisted"
         ? "Berths were not free for this Tatkal window. Your request is queued — track it for live position updates."
         : "The payment handoff did not finish. Your passengers and preferences are still saved.";
@@ -60,6 +62,9 @@ export function BookingOutcome({
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
           {kind === "error" && message ? message : body}
         </p>
+        {detail && (
+          <p className="mt-4 font-mono text-sm tabular-nums text-ink">{detail}</p>
+        )}
         {kind === "waitlisted" && position !== undefined && (
           <p className="mt-4 text-lg font-bold tabular-nums text-ink">Position {position}</p>
         )}

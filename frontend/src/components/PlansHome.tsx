@@ -17,7 +17,7 @@ import { apiBase, fetchTrains, findTrain } from "@/lib/contract";
 import { cardEnter, createStagger } from "@/lib/motion";
 import { usePlansStore } from "@/lib/plans";
 import { useServerClock } from "@/lib/session";
-import { isTatkalDemo, withTatkalDemo } from "@/lib/tatkal";
+import { isTatkalDemo, raceHref, withTatkalDemo } from "@/lib/tatkal";
 
 const LIST_STAGGER = createStagger(0.06);
 
@@ -37,7 +37,7 @@ export function PlansHome({ initialEpoch, frozenNow }: { initialEpoch: number; f
 
   const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrains() });
 
-  const openPlan = (planId: string) => router.push(withTatkalDemo(`/race/${planId}`, searchParams));
+  const openPlan = (planId: string) => router.push(withTatkalDemo(raceHref(planId), searchParams));
   const goToNewPlan = () => router.push(withTatkalDemo("/plan/new", searchParams));
 
   const planJourneyLink = (
@@ -54,7 +54,7 @@ export function PlansHome({ initialEpoch, frozenNow }: { initialEpoch: number; f
       <main data-ready="true" className="min-h-[100dvh] bg-canvas">
         <AppHeader epoch={nowEpoch} rightSlot={planJourneyLink} />
         <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-          <div className="max-w-2xl space-y-4">
+          <div className="mx-auto max-w-2xl space-y-4">
             <Skeleton className="h-11 w-40 rounded-control" />
             <Skeleton className="h-40 w-full rounded-card" />
             <Skeleton className="h-40 w-full rounded-card" />
@@ -70,7 +70,7 @@ export function PlansHome({ initialEpoch, frozenNow }: { initialEpoch: number; f
       <main data-ready="true" className="min-h-[100dvh] bg-canvas">
         <AppHeader epoch={nowEpoch} rightSlot={planJourneyLink} />
         <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl">
             <div className="rounded-card border border-hairline bg-surface p-8 text-center shadow-level-1">
               <h2 className="text-xl font-extrabold text-ink">{message}</h2>
               <p className="mt-2 text-sm leading-6 text-muted">Try again when your connection is ready.</p>
@@ -91,7 +91,7 @@ export function PlansHome({ initialEpoch, frozenNow }: { initialEpoch: number; f
       <main data-ready="true" className="min-h-[100dvh] bg-canvas">
         <AppHeader epoch={nowEpoch} rightSlot={planJourneyLink} />
         <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-          <div className="max-w-2xl">
+          <div className="mx-auto max-w-2xl">
             <SectionHeader
               compact
               eyebrow="Your plans"
@@ -118,7 +118,7 @@ export function PlansHome({ initialEpoch, frozenNow }: { initialEpoch: number; f
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
       <AppHeader epoch={nowEpoch} rightSlot={planJourneyLink} />
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-        <div className="max-w-2xl space-y-6">
+        <div className="mx-auto max-w-2xl space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
               <SectionHeader

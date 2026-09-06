@@ -400,7 +400,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
       <AppHeader epoch={epoch} backHref="/plans" backLabel="Your plans" subtitle={train.name} />
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-        <div className="max-w-3xl space-y-6">
+        <div className="mx-auto max-w-3xl space-y-6">
           <SectionHeader
             eyebrow={`Race · ${train.id}`}
             title={<span className="whitespace-normal">{train.name}</span>}

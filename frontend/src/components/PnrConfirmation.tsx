@@ -16,6 +16,39 @@ function statusPill(status: BookingStatus): { label: string; className: string }
     : { label: "Confirmed", className: "bg-clear text-chrome" };
 }
 
+function stampIST(epoch: number | string | Date): string {
+  return (
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(new Date(epoch)) + " IST"
+  );
+}
+
+function formatPassengerSummary(passengers: Array<{ type?: string }>, count: number): string {
+  if (!passengers.length) return count === 1 ? "1 passenger" : `${count} passengers`;
+  const counts = new Map<string, number>();
+  for (const p of passengers) {
+    const raw = (p.type || "").trim();
+    if (!raw) continue;
+    counts.set(raw, (counts.get(raw) ?? 0) + 1);
+  }
+  if (!counts.size) return count === 1 ? "1 passenger" : `${count} passengers`;
+  return Array.from(counts.entries())
+    .map(([type, n]) => {
+      const lower = type.toLowerCase();
+      const label = n === 1 ? lower : lower === "child" ? "children" : lower.endsWith("s") ? lower : `${lower}s`;
+      return `${n} ${label}`;
+    })
+    .join(" · ");
+}
+
 export function PnrConfirmation({ id }: { id: string }) {
   const params = useSearchParams();
   const { lastBooking } = useBookingStore();
@@ -52,7 +85,7 @@ export function PnrConfirmation({ id }: { id: string }) {
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
       <AppHeader epoch={bookedAt} backHref="/plans" backLabel="Your plans" />
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
-        <div className="max-w-3xl space-y-6">
+        <div className="mx-auto max-w-3xl space-y-6">
           <SectionHeader compact eyebrow="Booked" title="Your reservation" />
           <article className="rounded-card border border-hairline bg-surface p-6 shadow-level-1 sm:p-8">
             <div className="flex flex-wrap items-end justify-between gap-5 border-b border-hairline pb-6">
@@ -67,7 +100,8 @@ export function PnrConfirmation({ id }: { id: string }) {
                   {pill.label}
                 </span>
                 <p className="text-xs text-muted">
-                  Booked on <span className="font-medium text-ink">{format(bookedAt, "d MMM yyyy, HH:mm")}</span>
+                  {status === "waitlisted" ? "Waitlisted at" : "Confirmed at"}{" "}
+                  <span className="font-medium text-ink">{stampIST(bookedAt)}</span>
                 </p>
               </div>
             </div>
@@ -108,7 +142,7 @@ export function PnrConfirmation({ id }: { id: string }) {
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-[.14em] text-muted">Passengers</p>
-                <p className="mt-1 font-bold text-ink">{count} adult{count > 1 ? "s" : ""}</p>
+                <p className="mt-1 font-bold text-ink">{formatPassengerSummary(passengers, count)}</p>
               </div>
             </div>
 
@@ -133,7 +167,7 @@ export function PnrConfirmation({ id }: { id: string }) {
             </div>
 
             <p className="mt-6 text-xs leading-5 text-muted">
-              Carry a valid government ID during the journey. This reservation chart is your booking summary.
+              Tatkal quota · the fare includes the Tatkal charge and is non-refundable on cancellation. Carry a valid photo ID for every passenger above — it is checked against this PNR on board.
             </p>
           </article>
         </div>
