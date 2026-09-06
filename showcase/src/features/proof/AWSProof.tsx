@@ -1,11 +1,12 @@
 "use client";
 
-import { Activity, ArrowRight, Boxes, CloudCog, Database, FlaskConical, Github, ShieldAlert, ShieldCheck, TerminalSquare, Wrench } from "lucide-react";
+import { Activity, ArrowRight, Boxes, CloudCog, Database, ExternalLink, FlaskConical, Github, ShieldAlert, ShieldCheck, TerminalSquare, Wrench } from "lucide-react";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import {
   chaosResults,
   faultToleranceMechanism,
   jmxSnippets,
+  loadTestTool,
   proofDefects,
   proofHero,
   proofLimits,
@@ -53,6 +54,14 @@ export function AWSProof({ onOpenEngineering, repositoryUrl }: { onOpenEngineeri
           <p>Real AWS, not a diagram — provisioned as 8 independently-applied Terraform layers, then torn down in full once the proof was collected.</p>
         </div>
       </div>
+      <a className="proof-tool-callout" href={loadTestTool.url} target="_blank" rel="noreferrer">
+        <ExternalLink size={18} aria-hidden="true" />
+        <div>
+          <strong>The distributed load-testing tool: {loadTestTool.name}</strong>
+          <p>{loadTestTool.description}</p>
+        </div>
+        <span className="proof-tool-callout-link">{loadTestTool.url.replace("https://", "")}</span>
+      </a>
       <div className="engineering-environment-card">
         <div className="engineering-environment-head">
           <div><Boxes size={18} aria-hidden="true" /><strong>The real stack, layer by layer</strong></div>
@@ -61,7 +70,7 @@ export function AWSProof({ onOpenEngineering, repositoryUrl }: { onOpenEngineeri
         <div className="engineering-environment-table" role="table" aria-label="AWS stack summary">
           {proofStack.map((row) => <div role="row" key={row.layer}>
             <strong role="cell">{row.layer}</strong>
-            <span role="cell">{row.service}</span>
+            <span role="cell">{row.url ? <a href={row.url} target="_blank" rel="noreferrer" className="proof-stack-link">{row.service} <ExternalLink size={11} aria-hidden="true" /></a> : row.service}</span>
             <small role="cell">{row.role}</small>
           </div>)}
         </div>

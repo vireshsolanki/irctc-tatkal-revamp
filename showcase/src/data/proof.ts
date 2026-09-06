@@ -19,7 +19,15 @@ export interface StackRow {
   layer: string;
   service: string;
   role: string;
+  url?: string;
 }
+
+export const loadTestTool = {
+  name: "AWS Distributed Load Testing (official solution)",
+  url: "https://github.com/aws-solutions/distributed-load-testing-on-aws",
+  description:
+    "The specific tool behind every number on this page: an open-source, AWS-maintained solution that provisions its own Fargate task fleet to generate load from real, independent AWS infrastructure — not a laptop, not a single machine. It drove the same JMeter script (jmeter/dlt/tatkal-bookings.jmx) at both 5,000 and 50,000 concurrent connections by scaling its own task count and per-task concurrency, with no change to the script itself.",
+};
 
 export interface ChaosResult {
   scenario: string;
@@ -45,7 +53,7 @@ export const proofMetrics: ProofMetric[] = [
 ];
 
 export const proofStack: StackRow[] = [
-  { layer: "Load generation", service: "AWS Distributed Load Testing (official solution)", role: "Drove 50,000 concurrent connections from independently-provisioned Fargate tasks, each with its own public IP" },
+  { layer: "Load generation", service: loadTestTool.name, role: "Drove 50,000 concurrent connections from independently-provisioned Fargate tasks, each with its own public IP", url: loadTestTool.url },
   { layer: "Edge", service: "Application Load Balancer + AWS WAF", role: "Internet-facing entry point; WAF adds volumetric + managed-rule protection in front of the app" },
   { layer: "Compute", service: "ECS Fargate (on-demand + spot mix)", role: "2↔12 tasks, a scheduled pre-warm ahead of the window plus CPU/request-based autoscaling underneath" },
   { layer: "Allocation plane", service: "DynamoDB", role: "The actual source of truth for seat state, tokens, and fairness — every correctness guarantee traces here" },
