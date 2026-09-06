@@ -9,11 +9,52 @@
 # They still get Multi-AZ and automatic failover, because losing them means
 # losing logins, and losing logins during a Tatkal window is its own outage.
 
+data "aws_caller_identity" "current" {}
+
 resource "aws_kms_key" "this" {
   description             = "${var.name_prefix} account plane"
   enable_key_rotation     = true
   deletion_window_in_days = 30
+
+  # CloudWatch Logs will not encrypt with a CMK unless the key's own policy
+  # explicitly grants the regional logs service principal permission, scoped
+  # to log groups in this account/region. Without this, log group creation
+  # fails with AccessDeniedException even though the caller has kms:* on the
+  # key via IAM — key policies and IAM policies are both evaluated, and a key
+  # with only the default "root can do everything" statement does not grant
+  # the AWS service itself anything.
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "EnableRootPermissions"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid    = "AllowCloudWatchLogs"
+        Effect = "Allow"
+        Principal = {
+          Service = "logs.${data.aws_region.current.region}.amazonaws.com"
+        }
+        Action = [
+          "kms:Encrypt*", "kms:Decrypt*", "kms:ReEncrypt*",
+          "kms:GenerateDataKey*", "kms:Describe*",
+        ]
+        Resource = "*"
+        Condition = {
+          ArnLike = {
+            "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:*"
+          }
+        }
+      },
+    ]
+  })
 }
+
+data "aws_region" "current" {}
 
 resource "aws_kms_alias" "this" {
   name          = "alias/${var.name_prefix}-account"
@@ -139,7 +180,7 @@ resource "aws_iam_role_policy_attachment" "rds_monitoring" {
 
 resource "aws_security_group" "db" {
   name_prefix = "${var.name_prefix}-db-"
-  description = "Postgres — reachable only from the app tier"
+  description = "Postgres - reachable only from the app tier"
   vpc_id      = var.vpc_id
 
   ingress {
@@ -251,7 +292,7 @@ resource "aws_cloudwatch_log_group" "redis_slow" {
 
 resource "aws_security_group" "redis" {
   name_prefix = "${var.name_prefix}-redis-"
-  description = "Redis — reachable only from the app tier"
+  description = "Redis - reachable only from the app tier"
   vpc_id      = var.vpc_id
 
   ingress {

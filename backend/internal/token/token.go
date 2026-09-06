@@ -1,7 +1,9 @@
 package token
 
 import (
+	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -9,7 +11,6 @@ import (
 	"fmt"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -28,10 +29,23 @@ type Claims struct {
 	ExpiresAt   time.Time `json:"expires_at"`
 }
 
+// AllowanceStore backs the per-token entitlement counter. store.Store
+// (DynamoDB in production, an in-memory map in tests) satisfies this
+// structurally. When nil, Service falls back to a private in-process map --
+// correct for a single instance (all existing tests use this path via
+// NewService), but NOT safe with more than one replica behind a
+// non-sticky load balancer: an arm and its book can land on different
+// tasks, and a per-process map makes the second task see "not found" for a
+// token the first task legitimately issued. See docs/10-production-readiness.md.
+type AllowanceStore interface {
+	CreateAllowance(ctx context.Context, tokenID string, count int, expiresAt time.Time) error
+	ConsumeAllowance(ctx context.Context, tokenID string) (bool, error)
+}
+
 type Service struct {
-	key    []byte
-	nextID atomic.Uint64
-	uses   sync.Map
+	key   []byte
+	store AllowanceStore
+	uses  sync.Map
 }
 
 type allowance struct {
@@ -46,6 +60,18 @@ func NewService(signingKey string) (*Service, error) {
 	return &Service{key: []byte(signingKey)}, nil
 }
 
+// NewServiceWithStore is NewService plus a shared AllowanceStore, so the
+// entitlement counter is visible to every replica task instead of living
+// only in the process that happened to handle the issue call.
+func NewServiceWithStore(signingKey string, store AllowanceStore) (*Service, error) {
+	svc, err := NewService(signingKey)
+	if err != nil {
+		return nil, err
+	}
+	svc.store = store
+	return svc, nil
+}
+
 func (s *Service) Issue(claims Claims) (string, error) {
 	if strings.TrimSpace(claims.Subject) == "" {
 		return "", fmt.Errorf("token: subject is required")
@@ -57,7 +83,11 @@ func (s *Service) Issue(claims Claims) (string, error) {
 		return "", fmt.Errorf("token: expiry is required")
 	}
 	if claims.TokenID == "" {
-		claims.TokenID = fmt.Sprintf("tok-%08d", s.nextID.Add(1))
+		id, err := randomTokenID()
+		if err != nil {
+			return "", fmt.Errorf("token: generate token id: %w", err)
+		}
+		claims.TokenID = id
 	}
 	claims.ClassCode = strings.ToUpper(strings.TrimSpace(claims.ClassCode))
 
@@ -66,9 +96,24 @@ func (s *Service) Issue(claims Claims) (string, error) {
 		return "", fmt.Errorf("token: marshal claims: %w", err)
 	}
 	sig := s.sign(payload)
-	s.uses.Store(claims.TokenID, &allowance{remaining: claims.Entitlement})
+
+	if s.store != nil {
+		if err := s.store.CreateAllowance(context.Background(), claims.TokenID, claims.Entitlement, claims.ExpiresAt); err != nil {
+			return "", fmt.Errorf("token: create allowance: %w", err)
+		}
+	} else {
+		s.uses.Store(claims.TokenID, &allowance{remaining: claims.Entitlement})
+	}
 
 	return encode(payload) + "." + encode(sig), nil
+}
+
+func randomTokenID() (string, error) {
+	b := make([]byte, 12)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return "tok-" + base64.RawURLEncoding.EncodeToString(b), nil
 }
 
 func (s *Service) VerifyAndConsume(token, subject, classCode string, now time.Time) (Claims, error) {
@@ -82,6 +127,17 @@ func (s *Service) VerifyAndConsume(token, subject, classCode string, now time.Ti
 	expectedClass := strings.ToUpper(strings.TrimSpace(classCode))
 	if expectedClass != "" && claims.ClassCode != expectedClass {
 		return Claims{}, ErrInvalidToken
+	}
+
+	if s.store != nil {
+		ok, err := s.store.ConsumeAllowance(context.Background(), claims.TokenID)
+		if err != nil {
+			return Claims{}, fmt.Errorf("token: consume allowance: %w", err)
+		}
+		if !ok {
+			return Claims{}, ErrSpentToken
+		}
+		return claims, nil
 	}
 
 	value, ok := s.uses.Load(claims.TokenID)

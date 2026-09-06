@@ -61,7 +61,12 @@ resource "aws_lb_target_group" "app" {
   lifecycle { create_before_destroy = true }
 }
 
+# HTTPS is conditional on a real certificate. Set certificate_arn = "" to run
+# HTTP-only — used for a supervised load-test session against the ALB's own
+# AWS-provided DNS name where no ACM cert / Route53 zone exists yet. Prod
+# behaviour (HTTPS + 301 redirect) is unchanged once a real cert is supplied.
 resource "aws_lb_listener" "https" {
+  count             = var.certificate_arn != "" ? 1 : 0
   load_balancer_arn = aws_lb.this.arn
   port              = 443
   protocol          = "HTTPS"
@@ -75,6 +80,7 @@ resource "aws_lb_listener" "https" {
 }
 
 resource "aws_lb_listener" "http_redirect" {
+  count             = var.certificate_arn != "" ? 1 : 0
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"
@@ -86,6 +92,18 @@ resource "aws_lb_listener" "http_redirect" {
       protocol    = "HTTPS"
       status_code = "HTTP_301"
     }
+  }
+}
+
+resource "aws_lb_listener" "http_only" {
+  count             = var.certificate_arn == "" ? 1 : 0
+  load_balancer_arn = aws_lb.this.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
   }
 }
 

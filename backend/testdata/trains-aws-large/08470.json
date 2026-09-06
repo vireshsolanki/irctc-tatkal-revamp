@@ -1,0 +1,491 @@
+{
+ "number": "08470",
+ "name": "Bangalore-Puri Garib Rath Special",
+ "from_code": "SBC",
+ "to_code": "CEM",
+ "zone": "ECoR",
+ "distance_km": 1529,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SBC",
+   "name": "BANGALORE CITY JN",
+   "sequence": 1,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "BNC",
+   "name": "BANGALORE CANT",
+   "sequence": 2,
+   "time": "00:08",
+   "day_offset": 2
+  },
+  {
+   "code": "BNCE",
+   "name": "BANGALORE EAST",
+   "sequence": 3,
+   "time": "00:14",
+   "day_offset": 2
+  },
+  {
+   "code": "BYPL",
+   "name": "BAIYYAPPANAHALI",
+   "sequence": 4,
+   "time": "00:23",
+   "day_offset": 2
+  },
+  {
+   "code": "CSDR",
+   "name": "CHANNASANDRA",
+   "sequence": 5,
+   "time": "00:30",
+   "day_offset": 2
+  },
+  {
+   "code": "YNK",
+   "name": "YELHANKA JN",
+   "sequence": 6,
+   "time": "01:02",
+   "day_offset": 2
+  },
+  {
+   "code": "RNN",
+   "name": "RAJANKUNTI",
+   "sequence": 7,
+   "time": "01:13",
+   "day_offset": 2
+  },
+  {
+   "code": "DBU",
+   "name": "DODBALLAPUR",
+   "sequence": 8,
+   "time": "01:27",
+   "day_offset": 2
+  },
+  {
+   "code": "ORH",
+   "name": "ODDARAHALLI",
+   "sequence": 9,
+   "time": "01:37",
+   "day_offset": 2
+  },
+  {
+   "code": "MKL",
+   "name": "MAKLIDRUG",
+   "sequence": 10,
+   "time": "01:49",
+   "day_offset": 2
+  },
+  {
+   "code": "TDV",
+   "name": "THONDEBHAVI",
+   "sequence": 11,
+   "time": "02:00",
+   "day_offset": 2
+  },
+  {
+   "code": "SMWA",
+   "name": "SOMESHWARA",
+   "sequence": 12,
+   "time": "02:08",
+   "day_offset": 2
+  },
+  {
+   "code": "GBD",
+   "name": "GAURIBIDANUR",
+   "sequence": 13,
+   "time": "02:16",
+   "day_offset": 2
+  },
+  {
+   "code": "VWA",
+   "name": "VIDURASWATTHA",
+   "sequence": 14,
+   "time": "02:23",
+   "day_offset": 2
+  },
+  {
+   "code": "HUP",
+   "name": "HINDUPUR",
+   "sequence": 15,
+   "time": "02:50",
+   "day_offset": 2
+  },
+  {
+   "code": "MLU",
+   "name": "MALUGUR",
+   "sequence": 16,
+   "time": "02:56",
+   "day_offset": 2
+  },
+  {
+   "code": "CPL",
+   "name": "CHAKARLAPALLI",
+   "sequence": 17,
+   "time": "03:06",
+   "day_offset": 2
+  },
+  {
+   "code": "PKD",
+   "name": "PENUKONDA",
+   "sequence": 18,
+   "time": "03:16",
+   "day_offset": 2
+  },
+  {
+   "code": "NRYP",
+   "name": "NARAYANAPURAM",
+   "sequence": 19,
+   "time": "03:24",
+   "day_offset": 2
+  },
+  {
+   "code": "SSPN",
+   "name": "SATYA SAI P NILAYAM",
+   "sequence": 20,
+   "time": "03:35",
+   "day_offset": 2
+  },
+  {
+   "code": "KTCR",
+   "name": "KOTHACHERUVU",
+   "sequence": 21,
+   "time": "03:42",
+   "day_offset": 2
+  },
+  {
+   "code": "BSPL",
+   "name": "BASAMPALLE",
+   "sequence": 22,
+   "time": "04:20",
+   "day_offset": 2
+  },
+  {
+   "code": "DMM",
+   "name": "DHARMAVARAM JN",
+   "sequence": 23,
+   "time": "05:00",
+   "day_offset": 2
+  },
+  {
+   "code": "CCA",
+   "name": "CHIGICHERLA",
+   "sequence": 24,
+   "time": "05:10",
+   "day_offset": 2
+  },
+  {
+   "code": "ZPL",
+   "name": "ZANGALAPALLE",
+   "sequence": 25,
+   "time": "05:18",
+   "day_offset": 2
+  },
+  {
+   "code": "ATP",
+   "name": "ANANTAPUR",
+   "sequence": 26,
+   "time": "05:30",
+   "day_offset": 2
+  },
+  {
+   "code": "GDE",
+   "name": "GARLADINNE",
+   "sequence": 27,
+   "time": "05:44",
+   "day_offset": 2
+  },
+  {
+   "code": "KLU",
+   "name": "KALLURU",
+   "sequence": 28,
+   "time": "05:54",
+   "day_offset": 2
+  },
+  {
+   "code": "KDT",
+   "name": "KHADARPET",
+   "sequence": 29,
+   "time": "06:02",
+   "day_offset": 2
+  },
+  {
+   "code": "VPL",
+   "name": "VENKATAMPALLE",
+   "sequence": 30,
+   "time": "06:05",
+   "day_offset": 2
+  },
+  {
+   "code": "GPU",
+   "name": "GULAPALYAMU",
+   "sequence": 31,
+   "time": "06:11",
+   "day_offset": 2
+  },
+  {
+   "code": "GTL",
+   "name": "GUNTAKAL JN",
+   "sequence": 32,
+   "time": "06:30",
+   "day_offset": 2
+  },
+  {
+   "code": "MLGT",
+   "name": "MALLAPPA GATE",
+   "sequence": 33,
+   "time": "06:37",
+   "day_offset": 2
+  },
+  {
+   "code": "MKR",
+   "name": "MADDIKERA",
+   "sequence": 34,
+   "time": "06:41",
+   "day_offset": 2
+  },
+  {
+   "code": "TGL",
+   "name": "TUGGALI",
+   "sequence": 35,
+   "time": "06:53",
+   "day_offset": 2
+  },
+  {
+   "code": "EDD",
+   "name": "EDDULADODDI",
+   "sequence": 36,
+   "time": "07:00",
+   "day_offset": 2
+  },
+  {
+   "code": "PDL",
+   "name": "PENDEKALLU",
+   "sequence": 37,
+   "time": "07:08",
+   "day_offset": 2
+  },
+  {
+   "code": "LMD",
+   "name": "LINGANENIDODDI",
+   "sequence": 38,
+   "time": "07:10",
+   "day_offset": 2
+  },
+  {
+   "code": "MYL",
+   "name": "MALLIYALA",
+   "sequence": 39,
+   "time": "07:11",
+   "day_offset": 2
+  },
+  {
+   "code": "DHNE",
+   "name": "DHONE",
+   "sequence": 40,
+   "time": "07:12",
+   "day_offset": 2
+  },
+  {
+   "code": "MLK",
+   "name": "MALKAPURAM",
+   "sequence": 41,
+   "time": "07:31",
+   "day_offset": 2
+  },
+  {
+   "code": "RGM",
+   "name": "RANGAPURAM",
+   "sequence": 42,
+   "time": "07:47",
+   "day_offset": 2
+  },
+  {
+   "code": "BMH",
+   "name": "BETAMCHERLA",
+   "sequence": 43,
+   "time": "08:03",
+   "day_offset": 2
+  },
+  {
+   "code": "BEY",
+   "name": "B CEMENT NAGAR",
+   "sequence": 44,
+   "time": "08:12",
+   "day_offset": 2
+  },
+  {
+   "code": "KEF",
+   "name": "KRISHNAMA KONA",
+   "sequence": 45,
+   "time": "08:25",
+   "day_offset": 2
+  },
+  {
+   "code": "PNM",
+   "name": "PANYAM",
+   "sequence": 46,
+   "time": "08:39",
+   "day_offset": 2
+  },
+  {
+   "code": "NDL",
+   "name": "NANDYAL",
+   "sequence": 47,
+   "time": "09:05",
+   "day_offset": 2
+  },
+  {
+   "code": "GZL",
+   "name": "GAZULAPALLI",
+   "sequence": 48,
+   "time": "09:18",
+   "day_offset": 2
+  },
+  {
+   "code": "CMZ",
+   "name": "CHALAMA",
+   "sequence": 49,
+   "time": "09:27",
+   "day_offset": 2
+  },
+  {
+   "code": "DMT",
+   "name": "DIGUVAMETTA",
+   "sequence": 50,
+   "time": "09:42",
+   "day_offset": 2
+  },
+  {
+   "code": "KSTE",
+   "name": "KISTAMSETTIPALI",
+   "sequence": 51,
+   "time": "09:48",
+   "day_offset": 2
+  },
+  {
+   "code": "GID",
+   "name": "GIDDALUR",
+   "sequence": 52,
+   "time": "09:52",
+   "day_offset": 2
+  },
+  {
+   "code": "GMA",
+   "name": "GUDIMETTA",
+   "sequence": 53,
+   "time": "10:01",
+   "day_offset": 2
+  },
+  {
+   "code": "SDV",
+   "name": "SOMIDEVIPALLE",
+   "sequence": 54,
+   "time": "10:05",
+   "day_offset": 2
+  },
+  {
+   "code": "JBK",
+   "name": "JAGGAMBOTLA KRISHNAPURAM",
+   "sequence": 55,
+   "time": "10:16",
+   "day_offset": 2
+  },
+  {
+   "code": "CBM",
+   "name": "CUMBUM",
+   "sequence": 56,
+   "time": "10:22",
+   "day_offset": 2
+  },
+  {
+   "code": "TLU",
+   "name": "TARLUPADU",
+   "sequence": 57,
+   "time": "10:35",
+   "day_offset": 2
+  },
+  {
+   "code": "MRK",
+   "name": "MARKAPUR ROAD",
+   "sequence": 58,
+   "time": "10:47",
+   "day_offset": 2
+  },
+  {
+   "code": "GJJ",
+   "name": "GAJJELAKONDA",
+   "sequence": 59,
+   "time": "11:05",
+   "day_offset": 2
+  },
+  {
+   "code": "DKD",
+   "name": "DONAKONDA",
+   "sequence": 60,
+   "time": "11:22",
+   "day_offset": 2
+  },
+  {
+   "code": "POO",
+   "name": "POTLAPADU",
+   "sequence": 61,
+   "time": "11:31",
+   "day_offset": 2
+  },
+  {
+   "code": "KCD",
+   "name": "KURICHEDU",
+   "sequence": 62,
+   "time": "11:42",
+   "day_offset": 2
+  },
+  {
+   "code": "GKM",
+   "name": "GUNDALUKAMMA",
+   "sequence": 63,
+   "time": "11:59",
+   "day_offset": 2
+  },
+  {
+   "code": "CEM",
+   "name": "CHEEKATEEGALPLM",
+   "sequence": 64,
+   "time": "12:06",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "3A",
+   "fare": 2086,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 6
+    },
+    {
+     "id": "3A2",
+     "berths": 6
+    },
+    {
+     "id": "3A3",
+     "berths": 6
+    },
+    {
+     "id": "3A4",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}

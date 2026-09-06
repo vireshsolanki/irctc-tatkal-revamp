@@ -1,0 +1,156 @@
+{
+ "completeTasks": {
+  "ap-south-1": 2
+ },
+ "endTime": "2026-09-06 05:52:25",
+ "results": {
+  "ap-south-1": {
+   "testDuration": "6",
+   "avg_rt": "0.10809",
+   "p90_0": "0.349",
+   "labels": [
+    {
+     "p90_0": "0.349",
+     "concurrency": "175",
+     "avg_lt": "0.10803",
+     "avg_rt": "0.10809",
+     "avg_ct": "0.00043",
+     "p0_0": "0.005",
+     "testDuration": "0",
+     "label": "POST /bookings",
+     "p100_0": "1.349",
+     "p99_9": "1.260",
+     "rc": [
+      {
+       "code": "401",
+       "count": 5
+      }
+     ],
+     "throughput": 10000,
+     "bytes": "2013177",
+     "succ": 9995,
+     "fail": 5,
+     "p95_0": "0.664",
+     "p99_0": "0.932",
+     "p50_0": "0.024",
+     "stdev_rt": "0.209"
+    }
+   ],
+   "concurrency": "175",
+   "p99_0": "0.932",
+   "p99_9": "1.260",
+   "stdev_rt": "0.209",
+   "p100_0": "1.349",
+   "avg_ct": "0.00043",
+   "fail": 5,
+   "p50_0": "0.024",
+   "p0_0": "0.005",
+   "succ": 9995,
+   "bytes": "2013177",
+   "throughput": 10000,
+   "rc": [
+    {
+     "count": 5,
+     "code": "401"
+    }
+   ],
+   "p95_0": "0.664",
+   "avg_lt": "0.10803"
+  },
+  "total": {
+   "p99_0": "0.932",
+   "throughput": 10000,
+   "labels": [
+    {
+     "avg_ct": "0.00043",
+     "p95_0": "0.664",
+     "succ": 9995,
+     "rc": [
+      {
+       "code": "401",
+       "count": 5
+      }
+     ],
+     "avg_rt": "0.10809",
+     "testDuration": "0",
+     "p0_0": "0.005",
+     "p100_0": "1.349",
+     "p90_0": "0.349",
+     "label": "POST /bookings",
+     "concurrency": "175",
+     "p99_0": "0.932",
+     "stdev_rt": "0.209",
+     "fail": 5,
+     "p50_0": "0.024",
+     "bytes": "2013177",
+     "p99_9": "1.260",
+     "throughput": 10000,
+     "avg_lt": "0.10803"
+    }
+   ],
+   "avg_lt": "0.10803",
+   "p99_9": "1.260",
+   "stdev_rt": "0.209",
+   "avg_rt": "0.10809",
+   "succ": 9995,
+   "rc": [
+    {
+     "count": 5,
+     "code": "401"
+    }
+   ],
+   "p100_0": "1.349",
+   "p50_0": "0.024",
+   "p0_0": "0.005",
+   "bytes": "2013177",
+   "testDuration": "6",
+   "avg_ct": "0.00043",
+   "concurrency": "175",
+   "fail": 5,
+   "p90_0": "0.349",
+   "p95_0": "0.664"
+  }
+ },
+ "scheduleTimezone": "UTC",
+ "startTime": "2026-09-06 05:29:44",
+ "status": "complete",
+ "succPercent": "99.95",
+ "testDescription": "Tatkal 50k-concurrency proof: ramp-5k",
+ "testId": "tatkal-783caec158",
+ "testScenario": {
+  "reporting": [
+   {
+    "summary-labels": true,
+    "summary": true,
+    "percentiles": true,
+    "dump-xml": "/tmp/artifacts/results.xml",
+    "test-duration": true,
+    "module": "final-stats"
+   }
+  ],
+  "execution": [
+   {
+    "scenario": "tatkal",
+    "ramp-up": "60s",
+    "taskCount": 2,
+    "executor": "jmeter",
+    "concurrency": 2500,
+    "hold-for": "18m"
+   }
+  ],
+  "scenarios": {
+   "tatkal": {
+    "script": "tatkal-bookings.jmx"
+   }
+  }
+ },
+ "testTaskConfigs": [
+  {
+   "taskCount": 2,
+   "region": "ap-south-1",
+   "concurrency": 2500
+  }
+ ],
+ "testType": "jmeter",
+ "testRunId": "dBTokjRGBB"
+}

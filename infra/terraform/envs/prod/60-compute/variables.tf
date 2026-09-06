@@ -53,6 +53,11 @@ variable "app_origin" {
   default = ""
 }
 
+variable "cpu_architecture" {
+  type    = string
+  default = "ARM64"
+}
+
 variable "task_cpu" {
   type    = string
   default = "2048"

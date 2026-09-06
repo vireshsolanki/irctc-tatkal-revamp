@@ -20,7 +20,6 @@ resource "aws_sqs_queue" "settlement_dlq" {
   name                      = "${var.name_prefix}-settlement-dlq"
   message_retention_seconds = var.dlq_retention_seconds
   kms_master_key_id         = aws_kms_key.this.arn
-  sqs_managed_sse_enabled   = false
   tags                      = { Plane = "settlement" }
 }
 
@@ -30,7 +29,6 @@ resource "aws_sqs_queue" "settlement" {
   message_retention_seconds  = var.retention_seconds
   receive_wait_time_seconds  = 20 # long polling: fewer empty receives, lower cost
   kms_master_key_id          = aws_kms_key.this.arn
-  sqs_managed_sse_enabled    = false
 
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.settlement_dlq.arn

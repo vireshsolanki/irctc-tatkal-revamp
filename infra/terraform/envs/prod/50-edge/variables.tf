@@ -19,8 +19,9 @@ variable "state_bucket" {
 }
 
 variable "certificate_arn" {
-  description = "ACM certificate for the HTTPS listener."
+  description = "ACM certificate for the HTTPS listener. Leave empty to run HTTP-only against the ALB's own AWS-provided DNS name (no ACM/Route53 needed) — set this once a real domain and cert exist."
   type        = string
+  default     = ""
 }
 
 variable "app_port" {

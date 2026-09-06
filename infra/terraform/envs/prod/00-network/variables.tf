@@ -32,3 +32,15 @@ variable "az_count" {
   type    = number
   default = 3
 }
+
+variable "single_nat_gateway" {
+  description = "Cost-conscious test-session opt-in. Not the production default."
+  type        = bool
+  default     = false
+}
+
+variable "enable_flow_logs" {
+  description = "Cost-conscious test-session opt-out. Not the production default."
+  type        = bool
+  default     = true
+}

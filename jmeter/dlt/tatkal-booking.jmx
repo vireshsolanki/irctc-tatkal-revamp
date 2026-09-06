@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Tatkal Booking - arm+book" enabled="true">
+      <stringProp name="TestPlan.comments">Real booking flow against the deployed ALB: POST /api/arm, extract token+beacon, compute the SHA-256 window-beacon proof exactly as the app requires (SHA256(beacon + 0x00 + token + 0x00 + idempotencyKey)), then POST /api/book. Journeys are drawn from a CSV of REAL train/station/class rows exported from datameet/railways data, not synthetic strings. Concurrency, task count, ramp-up and hold-for are all set by the DLT Traffic Shape at test-creation time and override anything below.</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="HOST" elementType="Argument">
+            <stringProp name="Argument.name">HOST</stringProp>
+            <stringProp name="Argument.value">${__P(host,tatkal-prod-alb-1171555348.ap-south-1.elb.amazonaws.com)}</stringProp>
+          </elementProp>
+          <elementProp name="JOURNEY_DATE" elementType="Argument">
+            <stringProp name="Argument.name">JOURNEY_DATE</stringProp>
+            <stringProp name="Argument.value">${__P(journeyDate,)}</stringProp>
+          </elementProp>
+          <elementProp name="JOURNEYS_FILE" elementType="Argument">
+            <stringProp name="Argument.name">JOURNEYS_FILE</stringProp>
+            <stringProp name="Argument.value">${__P(journeysFile,journeys-medium.csv)}</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+    </TestPlan>
+    <hashTree>
+
+      <!-- Resolved once per JVM: today's date if JOURNEY_DATE was left blank. -->
+      <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Resolve journey date" enabled="true">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+        <stringProp name="script">
+if (!vars.get("JOURNEY_DATE") || vars.get("JOURNEY_DATE").isEmpty()) {
+    def d = new Date().plus(1) // tomorrow, matching the rest of this project's tooling
+    vars.put("JOURNEY_DATE", d.format("yyyy-MM-dd"))
+}
+        </stringProp>
+      </JSR223PreProcessor>
+      <hashTree/>
+
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Bookers" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <intProp name="LoopController.loops">1</intProp>
+        </elementProp>
+        <!-- Concurrency, ramp-up and hold-for below are placeholders — DLT's
+             Traffic Shape (taskCount x concurrency, ramp-up, hold-for) REPLACES
+             these at test-creation time, per the solution's own documentation. -->
+        <stringProp name="ThreadGroup.num_threads">10</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+      </ThreadGroup>
+      <hashTree>
+
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="Real journeys (datameet/railways)" enabled="true">
+          <stringProp name="filename">${JOURNEYS_FILE}</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="variableNames">trainId,classCode,originCode,destCode</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <stringProp name="delimiter">,</stringProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">true</boolProp>
+          <boolProp name="stopThread">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+        </CSVDataSet>
+        <hashTree/>
+
+        <!-- One idempotency key per iteration. Every thread/loop gets its own,
+             so the default run books distinct journeys. The idempotency-storm
+             variant below reuses one intentionally. -->
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="New idempotency key" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">vars.put("idemKey", "dlt-" + ctx.getThreadNum() + "-" + vars.getIteration() + "-" + System.nanoTime())</stringProp>
+        </JSR223PreProcessor>
+        <hashTree/>
+
+        <!-- ============ ARM ============ -->
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /api/arm" enabled="true">
+          <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
+          <stringProp name="HTTPSampler.port">80</stringProp>
+          <stringProp name="HTTPSampler.protocol">http</stringProp>
+          <stringProp name="HTTPSampler.path">/api/arm</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"trainId":"${trainId}","classCode":"${classCode}","date":"${JOURNEY_DATE}"}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="JSON header" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">application/json</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract token+beacon" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">token;beacon;queuePos</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.token;$.beacon;$.queuePosition</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">0;0;0</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">NOTOKEN;NOBEACON;0</stringProp>
+          </JSONPostProcessor>
+          <hashTree/>
+
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Arm succeeded (201)" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="49586">201</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">8</intProp>
+          </ResponseAssertion>
+          <hashTree/>
+        </hashTree>
+
+        <!-- Compute the window-beacon proof exactly as the app requires:
+             SHA256(beacon + 0x00 + token + 0x00 + idempotencyKey), hex-encoded.
+             See backend/internal/booking/admission.go VerifyProof and
+             docs/08-bot-defence.md section 3.3 — this is the mechanism that
+             makes a pre-staged request structurally invalid. -->
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="Compute SHA-256 proof" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">
+import java.security.MessageDigest
+
+def beacon = vars.get("beacon")
+def token  = vars.get("token")
+def idem   = vars.get("idemKey")
+def input  = beacon + "\u0000" + token + "\u0000" + idem
+def digest = MessageDigest.getInstance("SHA-256").digest(input.getBytes("UTF-8"))
+def hex    = digest.collect { String.format("%02x", it) }.join("")
+vars.put("proof", hex)
+          </stringProp>
+        </JSR223PreProcessor>
+        <hashTree/>
+
+        <!-- ============ BOOK ============ -->
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST /api/book" enabled="true">
+          <stringProp name="HTTPSampler.domain">${HOST}</stringProp>
+          <stringProp name="HTTPSampler.port">80</stringProp>
+          <stringProp name="HTTPSampler.protocol">http</stringProp>
+          <stringProp name="HTTPSampler.path">/api/book</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"trainId":"${trainId}","classCode":"${classCode}","date":"${JOURNEY_DATE}","passengers":[{"id":"p1","name":"DLT Passenger","age":30,"type":"Adult"}],"paymentMethodId":"wallet-primary","farePerPassenger":800,"token":"${token}","proof":"${proof}","idempotencyKey":"${idemKey}"}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="JSON header" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">application/json</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="Extract PNR+status" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">pnr;bookingStatus</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.pnr;$.status</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">0;0</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues">NOPNR;none</stringProp>
+          </JSONPostProcessor>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

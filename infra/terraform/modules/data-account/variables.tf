@@ -17,8 +17,9 @@ variable "multi_az" {
 
 # --- Postgres ---
 variable "db_engine_version" {
-  type    = string
-  default = "16.4"
+  description = "RDS deprecates minor versions over time; verify with `aws rds describe-db-engine-versions --engine postgres` before relying on this default."
+  type        = string
+  default     = "16.15" # 16.4 was deprecated in ap-south-1 as of 2026-09
 }
 variable "db_parameter_family" {
   type    = string

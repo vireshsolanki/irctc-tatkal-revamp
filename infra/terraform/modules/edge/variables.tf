@@ -7,8 +7,9 @@ variable "alb_security_group_id" {
 variable "public_subnet_ids" { type = list(string) }
 
 variable "certificate_arn" {
-  description = "ACM certificate for the HTTPS listener."
+  description = "ACM certificate for the HTTPS listener. Empty string runs HTTP-only on port 80 against the ALB's own AWS-provided DNS name — used when no ACM cert / Route53 zone exists yet."
   type        = string
+  default     = ""
 }
 
 variable "app_port" {

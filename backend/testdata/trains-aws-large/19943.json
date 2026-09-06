@@ -1,0 +1,361 @@
+{
+ "number": "19943",
+ "name": "UDAIPUR - AHMEDABAD Exp",
+ "from_code": "UDZ",
+ "to_code": "ADI",
+ "zone": "WR",
+ "distance_km": 298,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "UDZ",
+   "name": "UDAIPUR CITY",
+   "sequence": 1,
+   "time": "19:25",
+   "day_offset": 1
+  },
+  {
+   "code": "UMRA",
+   "name": "UMRA",
+   "sequence": 2,
+   "time": "20:05",
+   "day_offset": 1
+  },
+  {
+   "code": "KRCD",
+   "name": "KHARWA CHANDA",
+   "sequence": 3,
+   "time": "20:06",
+   "day_offset": 1
+  },
+  {
+   "code": "ZW",
+   "name": "ZAWAR",
+   "sequence": 4,
+   "time": "21:02",
+   "day_offset": 1
+  },
+  {
+   "code": "PDQ",
+   "name": "PADLA",
+   "sequence": 5,
+   "time": "21:03",
+   "day_offset": 1
+  },
+  {
+   "code": "JYM",
+   "name": "JAI SAMAND ROAD",
+   "sequence": 6,
+   "time": "21:37",
+   "day_offset": 1
+  },
+  {
+   "code": "SZK",
+   "name": "SUR KHAND KA KHEDA",
+   "sequence": 7,
+   "time": "21:52",
+   "day_offset": 1
+  },
+  {
+   "code": "SES",
+   "name": "SEMARI",
+   "sequence": 8,
+   "time": "22:13",
+   "day_offset": 1
+  },
+  {
+   "code": "KDLG",
+   "name": "KUNDALGARH",
+   "sequence": 9,
+   "time": "22:14",
+   "day_offset": 1
+  },
+  {
+   "code": "RDD",
+   "name": "RIKHABDEV ROAD",
+   "sequence": 10,
+   "time": "22:31",
+   "day_offset": 1
+  },
+  {
+   "code": "KTOA",
+   "name": "KOTANA",
+   "sequence": 11,
+   "time": "22:32",
+   "day_offset": 1
+  },
+  {
+   "code": "DNRP",
+   "name": "DUNGARPUR",
+   "sequence": 12,
+   "time": "22:58",
+   "day_offset": 1
+  },
+  {
+   "code": "BHWA",
+   "name": "BECHHIWARA",
+   "sequence": 13,
+   "time": "23:37",
+   "day_offset": 1
+  },
+  {
+   "code": "JO",
+   "name": "JO JAGABOR",
+   "sequence": 14,
+   "time": "23:38",
+   "day_offset": 1
+  },
+  {
+   "code": "LSD",
+   "name": "LUSADIYA",
+   "sequence": 15,
+   "time": "23:39",
+   "day_offset": 1
+  },
+  {
+   "code": "SJS",
+   "name": "SHAMLAJI ROAD",
+   "sequence": 16,
+   "time": "00:33",
+   "day_offset": 2
+  },
+  {
+   "code": "RGQ",
+   "name": "RAIGADH ROAD",
+   "sequence": 17,
+   "time": "01:24",
+   "day_offset": 2
+  },
+  {
+   "code": "VRV",
+   "name": "VIRAVADA",
+   "sequence": 18,
+   "time": "01:25",
+   "day_offset": 2
+  },
+  {
+   "code": "HMT",
+   "name": "HIMMATNAGAR",
+   "sequence": 19,
+   "time": "01:55",
+   "day_offset": 2
+  },
+  {
+   "code": "HPRD",
+   "name": "HAPA ROAD",
+   "sequence": 20,
+   "time": "02:05",
+   "day_offset": 2
+  },
+  {
+   "code": "SNSN",
+   "name": "SONASAN",
+   "sequence": 21,
+   "time": "02:13",
+   "day_offset": 2
+  },
+  {
+   "code": "PRJ",
+   "name": "PRANTIJ",
+   "sequence": 22,
+   "time": "02:22",
+   "day_offset": 2
+  },
+  {
+   "code": "KIA",
+   "name": "KHARI AMRAPUR",
+   "sequence": 23,
+   "time": "02:32",
+   "day_offset": 2
+  },
+  {
+   "code": "TOD",
+   "name": "TALOD",
+   "sequence": 24,
+   "time": "02:40",
+   "day_offset": 2
+  },
+  {
+   "code": "KOY",
+   "name": "KHEROL",
+   "sequence": 25,
+   "time": "02:47",
+   "day_offset": 2
+  },
+  {
+   "code": "RKH",
+   "name": "RAKHIYAL",
+   "sequence": 26,
+   "time": "02:55",
+   "day_offset": 2
+  },
+  {
+   "code": "JLM",
+   "name": "JALIYA MATH",
+   "sequence": 27,
+   "time": "03:01",
+   "day_offset": 2
+  },
+  {
+   "code": "NHM",
+   "name": "NANDOL DEHEGAM",
+   "sequence": 28,
+   "time": "03:11",
+   "day_offset": 2
+  },
+  {
+   "code": "DBO",
+   "name": "DABHODA",
+   "sequence": 29,
+   "time": "03:12",
+   "day_offset": 2
+  },
+  {
+   "code": "MDRA",
+   "name": "MEDRA",
+   "sequence": 30,
+   "time": "03:28",
+   "day_offset": 2
+  },
+  {
+   "code": "NRD",
+   "name": "NARODA",
+   "sequence": 31,
+   "time": "03:37",
+   "day_offset": 2
+  },
+  {
+   "code": "SDGM",
+   "name": "SARDARGRAM",
+   "sequence": 32,
+   "time": "03:40",
+   "day_offset": 2
+  },
+  {
+   "code": "SAHP",
+   "name": "SAHIJPUR",
+   "sequence": 33,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "ASV",
+   "name": "ASARVA JN",
+   "sequence": 34,
+   "time": "03:51",
+   "day_offset": 2
+  },
+  {
+   "code": "ADIJ",
+   "name": "AHMEDABAD JN",
+   "sequence": 35,
+   "time": "03:52",
+   "day_offset": 2
+  },
+  {
+   "code": "SBI",
+   "name": "SABARMATI JN",
+   "sequence": 36,
+   "time": "03:53",
+   "day_offset": 2
+  },
+  {
+   "code": "SBT",
+   "name": "SABARMATI JN",
+   "sequence": 37,
+   "time": "03:54",
+   "day_offset": 2
+  },
+  {
+   "code": "SBIC",
+   "name": "SABARMATI BRIDGE",
+   "sequence": 38,
+   "time": "03:55",
+   "day_offset": 2
+  },
+  {
+   "code": "SBTA",
+   "name": "SABARMATI A CABIN",
+   "sequence": 39,
+   "time": "03:56",
+   "day_offset": 2
+  },
+  {
+   "code": "ADI",
+   "name": "AHMEDABAD JN",
+   "sequence": 40,
+   "time": "04:25",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 4
+    },
+    {
+     "id": "2A2",
+     "berths": 4
+    }
+   ]
+  }
+ ]
+}

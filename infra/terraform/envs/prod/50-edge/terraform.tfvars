@@ -1,4 +1,5 @@
-# certificate_arn must be set — see prod.auto.tfvars.example
+# certificate_arn left unset (defaults to "") for now — HTTP-only against the
+# ALB's AWS-provided DNS name. Set it once a real domain + ACM cert exist.
 enable_waf = true
 
 # Deliberately high. Shared NATs — offices, hostels, mobile carriers — put many

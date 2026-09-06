@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -13,11 +14,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sqs"
+
 	"tatkal/internal/accounts"
 	"tatkal/internal/api"
 	"tatkal/internal/auth"
 	"tatkal/internal/booking"
 	gatewaypkg "tatkal/internal/gateway"
+	"tatkal/internal/historyqueue"
 	"tatkal/internal/inventory"
 	"tatkal/internal/metrics"
 	"tatkal/internal/otp"
@@ -49,11 +54,22 @@ func main() {
 		log.Fatalf("create inventory registry: %v", err)
 	}
 	metricsRegistry := metrics.NewRegistry()
-	tokenService, err := token.NewService(*tokenKey)
+	// The arm-token entitlement counter must be shared with bookingStore
+	// (not per-process) -- an arm and its book can land on different ECS
+	// tasks behind the ALB (no session affinity), and a per-process map
+	// makes the second task wrongly see the token as already spent. See
+	// docs/10-production-readiness.md.
+	tokenService, err := token.NewServiceWithStore(*tokenKey, bookingStore)
 	if err != nil {
 		log.Fatalf("create token service: %v", err)
 	}
-	admission, err := booking.NewAdmissionWindow(booking.OrderPolicy(*orderPolicy), time.Now(), envInt("TATKAL_WAVE_SIZE", 128), envDurationMillis("TATKAL_WAVE_EVERY_MS"), envInt("TATKAL_QUEUE_SIZE", 16384))
+	// windowKey is scoped to the calendar date (UTC): every replica that
+	// boots on the same day shares one beacon/queue-shuffle/open-time via
+	// bookingStore, and a new day naturally starts a fresh window instead
+	// of every future replica inheriting day one's forever. See
+	// booking.NewAdmissionWindowWithStore and docs/10-production-readiness.md.
+	windowKey := time.Now().UTC().Format("2006-01-02")
+	admission, err := booking.NewAdmissionWindowWithStore(booking.OrderPolicy(*orderPolicy), time.Now(), envInt("TATKAL_WAVE_SIZE", 128), envDurationMillis("TATKAL_WAVE_EVERY_MS"), envInt("TATKAL_QUEUE_SIZE", 16384), bookingStore, windowKey)
 	if err != nil {
 		log.Fatalf("create admission window: %v", err)
 	}
@@ -113,11 +129,36 @@ func main() {
 			log.Fatalf("create payment gateway: %v", err)
 		}
 	}
+	var historyRecorder booking.BookingHistoryRecorder
+	if accountStore != nil {
+		historyRecorder = accountBookingHistory{store: accountStore}
+	}
+	// A failed history write (Postgres unreachable) is handed to the
+	// existing tatkal-prod-settlement SQS queue rather than lost -- see
+	// historyqueue's package doc for why. Both the queue and the IAM
+	// permissions to use it already existed (TATKAL_SQS_QUEUE was already
+	// on the task definition); only the wiring was missing.
+	var historyFallback booking.BookingHistoryFallback
+	if accountStore != nil {
+		if queueURL := strings.TrimSpace(os.Getenv("TATKAL_SQS_QUEUE")); queueURL != "" {
+			awsCfg, cfgErr := config.LoadDefaultConfig(context.Background())
+			if cfgErr != nil {
+				log.Printf("history queue disabled: load AWS config: %v", cfgErr)
+			} else {
+				sqsClient := sqs.NewFromConfig(awsCfg)
+				historyFallback = historyqueue.NewPublisher(sqsClient, queueURL)
+				consumer := historyqueue.NewConsumer(sqsClient, queueURL, accountBookingHistory{store: accountStore})
+				go consumer.Run(context.Background())
+			}
+		}
+	}
 	revamp, err := booking.NewRevampService(registry, gateway, tokenService, metricsRegistry, 30*time.Second, booking.RevampOptions{
 		OrderPolicy:             booking.OrderPolicy(*orderPolicy),
 		Admission:               admission,
 		SettlementRecoveryEvery: envDurationMillisWithDefault("TATKAL_SETTLEMENT_RECOVERY_EVERY_MS", 5*time.Second),
 		SettlementRecoveryBatch: envInt("TATKAL_SETTLEMENT_RECOVERY_BATCH", 128),
+		History:                 historyRecorder,
+		HistoryFallback:         historyFallback,
 	})
 	if err != nil {
 		log.Fatalf("create revamp service: %v", err)
@@ -185,6 +226,34 @@ func main() {
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("listen: %v", err)
 	}
+}
+
+// accountBookingHistory adapts *accounts.Store (Postgres) to
+// booking.BookingHistoryRecorder, so the booking package never has to
+// import the Postgres driver directly. Converts the string journey date
+// booking.Ticket carries into the time.Time booking_history.journey_date
+// (a DATE column) expects.
+type accountBookingHistory struct {
+	store *accounts.Store
+}
+
+func (a accountBookingHistory) RecordBooking(ctx context.Context, record booking.BookingHistoryRecord) error {
+	journeyDate, err := time.Parse("2006-01-02", strings.TrimSpace(record.JourneyDate))
+	if err != nil {
+		return fmt.Errorf("account booking history: parse journey date %q: %w", record.JourneyDate, err)
+	}
+	return a.store.RecordBooking(ctx, accounts.BookingHistory{
+		ID:              record.IdempotencyKey,
+		UserID:          record.UserID,
+		PNR:             record.PNR,
+		TrainNumber:     record.TrainNumber,
+		ClassCode:       record.ClassCode,
+		JourneyDate:     journeyDate,
+		OriginCode:      record.OriginCode,
+		DestinationCode: record.DestinationCode,
+		Status:          record.Status,
+		AmountPaise:     record.AmountPaise,
+	})
 }
 
 func getenv(key, fallback string) string {

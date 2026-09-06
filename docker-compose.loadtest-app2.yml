@@ -1,0 +1,16 @@
+# app2's copy of docker-compose.loadtest.yml's overrides. See
+# docker-compose.jmeter-app2.yml for why this file needs to exist at all.
+version: "3.8"
+services:
+  app2:
+    environment:
+      TATKAL_SEED_DIR: /app/testdata/trains-prod
+      TATKAL_ORDER_POLICY: randomised
+      TATKAL_WAVE_SIZE: "4"
+      TATKAL_WAVE_EVERY_MS: "200"
+      TATKAL_HACKATHON_MODE: "true"
+    deploy:
+      resources:
+        limits:
+          cpus: "6"
+          memory: 2G

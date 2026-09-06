@@ -102,6 +102,7 @@ module "compute" {
   wave_every_ms     = var.wave_every_ms
   seed_dir          = var.seed_dir
   app_origin        = var.app_origin
+  cpu_architecture  = var.cpu_architecture
   task_cpu          = var.task_cpu
   task_memory       = var.task_memory
   desired_count     = var.desired_count

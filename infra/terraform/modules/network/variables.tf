@@ -43,6 +43,12 @@ variable "interface_endpoints" {
   ]
 }
 
+variable "single_nat_gateway" {
+  description = "Cost-conscious opt-in for a short test session: one shared NAT instead of one per AZ. Never the production default — a shared NAT is a single point of failure across the whole VPC."
+  type        = bool
+  default     = false
+}
+
 variable "enable_flow_logs" {
   description = "Log rejected traffic to CloudWatch."
   type        = bool

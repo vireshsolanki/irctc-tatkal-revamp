@@ -68,14 +68,23 @@ resource "aws_subnet" "data" {
 
 # ---------- egress ----------
 
+# One NAT gateway per AZ is the production default — a single NAT is a
+# cheaper single point of failure, and an AZ outage would take booking down
+# with it (see the routing below). single_nat_gateway is an explicit
+# cost-conscious opt-in for a short supervised test session, never the
+# module's default.
+locals {
+  nat_count = var.single_nat_gateway ? 1 : var.az_count
+}
+
 resource "aws_eip" "nat" {
-  count  = var.az_count
+  count  = local.nat_count
   domain = "vpc"
   tags   = { Name = "${var.name_prefix}-nat-${local.azs[count.index]}" }
 }
 
 resource "aws_nat_gateway" "this" {
-  count         = var.az_count
+  count         = local.nat_count
   allocation_id = aws_eip.nat[count.index].id
   subnet_id     = aws_subnet.public[count.index].id
   tags          = { Name = "${var.name_prefix}-nat-${local.azs[count.index]}" }
@@ -97,14 +106,17 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# One private route table per AZ, each pointing at its own NAT, so a single
-# NAT failure degrades one AZ instead of the whole VPC.
+# One private route table per AZ. In the per-AZ-NAT (production) mode each
+# points at its own NAT, so a single NAT failure degrades one AZ instead of
+# the whole VPC. In single_nat_gateway mode all route tables share the one
+# NAT — cheaper, but a shared single point of failure; acceptable for a short
+# supervised test, not for a real launch.
 resource "aws_route_table" "private" {
   count  = var.az_count
   vpc_id = aws_vpc.this.id
   route {
     cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.this[count.index].id
+    nat_gateway_id = var.single_nat_gateway ? aws_nat_gateway.this[0].id : aws_nat_gateway.this[count.index].id
   }
   tags = { Name = "${var.name_prefix}-rt-private-${local.azs[count.index]}" }
 }
