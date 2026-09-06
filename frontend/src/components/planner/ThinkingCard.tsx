@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Sparkles, TrainFront, Check } from "lucide-react";
+import { Check, ChevronRight, Sparkles, TrainFront } from "lucide-react";
+import { useState } from "react";
 import { ToolChecklist, type ToolChecklistItem } from "./ToolChecklist";
 import { HOUSE_SPRING } from "@/lib/motion";
 import { useT } from "@/i18n/use-t";
@@ -18,6 +19,7 @@ const SCALE_IN = { initial: { scale: 0.6, opacity: 0 }, animate: { scale: 1, opa
 export function ThinkingCard({ status, pending, checklist }: ThinkingCardProps) {
   const t = useT();
   const reduced = useReducedMotion();
+  const [open, setOpen] = useState(false);
   const phase = status.phase;
 
   const isSearching = phase === "searching" || phase === "thinking" || pending;
@@ -26,10 +28,10 @@ export function ThinkingCard({ status, pending, checklist }: ThinkingCardProps) 
   const isAsking = phase === "asking";
 
   return (
-    <div className="rounded-control border border-hairline bg-canvas p-3.5 space-y-2.5 text-ink">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <Sparkles className="size-3.5 text-saffron shrink-0" aria-hidden="true" />
+    <div className="rounded-control border border-hairline bg-canvas p-3.5 text-ink">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div className="flex shrink-0 items-center gap-2 text-xs font-semibold">
+          <Sparkles className="size-3.5 shrink-0 text-saffron" aria-hidden="true" />
           <span>
             {t("thinking.label")}
             {isSearching && ` · ${t("tools.search_trains")}`}
@@ -55,10 +57,32 @@ export function ThinkingCard({ status, pending, checklist }: ThinkingCardProps) 
             </motion.span>
           )}
         </div>
+
+        <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+          <span className="size-1.5 rounded-full bg-hairline" />
+          <span className="size-1.5 rounded-full bg-hairline" />
+          <span className="size-1.5 rounded-full bg-hairline" />
+          <TrainFront className={`size-4 shrink-0 text-ink transition-transform duration-500 ease-out-quint ${isFound ? "translate-x-1" : ""}`} />
+          <span className="size-1.5 rounded-full bg-hairline" />
+          <span className="size-1.5 rounded-full bg-hairline" />
+          <span className="size-1.5 rounded-full bg-hairline" />
+        </div>
+
+        {checklist && checklist.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="group ml-auto inline-flex min-h-7 items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 text-[11px] font-medium text-ink transition-colors duration-150 hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+          >
+            <ChevronRight className="size-3.5 shrink-0 transition-transform duration-200 group-aria-expanded:rotate-90" aria-hidden="true" />
+            {t("thinking.details")}
+          </button>
+        )}
       </div>
 
-      {(isSearching || isFound) && (
-        <div className="space-y-1.5">
+      {isSearching && (
+        <div className="mt-2 space-y-1.5">
           {status.from && status.to && (
             <p className="text-xs text-ink">
               Searching trains from{" "}
@@ -71,28 +95,14 @@ export function ThinkingCard({ status, pending, checklist }: ThinkingCardProps) 
               </strong>
             </p>
           )}
-          {isSearching && <p className="text-xs text-muted">{t("thinking.wait")}</p>}
-          <div className="flex items-center gap-1.5 py-1" aria-hidden="true">
-            <span className="size-1.5 rounded-full bg-hairline" />
-            <span className="size-1.5 rounded-full bg-hairline" />
-            <span className="size-1.5 rounded-full bg-hairline" />
-            <TrainFront className={`size-4 text-ink shrink-0 transition-transform duration-500 ease-out-quint ${isFound ? "translate-x-1" : ""}`} />
-            <span className="size-1.5 rounded-full bg-hairline" />
-            <span className="size-1.5 rounded-full bg-hairline" />
-            <span className="size-1.5 rounded-full bg-hairline" />
-          </div>
+          <p className="text-xs text-muted">{t("thinking.wait")}</p>
         </div>
       )}
 
-      {checklist && checklist.length > 0 && (
-        <details className="text-xs text-muted pt-0.5">
-          <summary className="cursor-pointer font-medium text-ink hover:underline">
-            {t("thinking.details")}
-          </summary>
-          <div className="mt-2">
-            <ToolChecklist items={checklist} />
-          </div>
-        </details>
+      {open && checklist && checklist.length > 0 && (
+        <div className="mt-2 text-xs text-muted">
+          <ToolChecklist items={checklist} />
+        </div>
       )}
     </div>
   );

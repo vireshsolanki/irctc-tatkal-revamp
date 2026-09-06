@@ -77,7 +77,7 @@ export function ThreadViewport({ children, followKey }: ThreadViewportProps) {
       role="log"
       aria-label={t("planner.threadLabel")}
       onScroll={handleScroll}
-      className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain pt-4 pb-2 [scrollbar-gutter:stable]"
+      className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain pt-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       <div className="mx-auto w-full">{children}</div>
       <AnimatePresence>

@@ -25,6 +25,7 @@ export interface TrainCardProps {
 
 const WEEK_DAYS = [{ l: "M", d: 1 }, { l: "T", d: 2 }, { l: "W", d: 3 }, { l: "T", d: 4 }, { l: "F", d: 5 }, { l: "S", d: 6 }, { l: "S", d: 0 }];
 const WARN_KEYS: Record<string, string> = { special_train: "card.special", oversubscribed: "card.oversubscribed" };
+const META_PILL_CLASS = "inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-canvas px-2.5 text-[11px] font-medium text-muted";
 
 function parseMinutes(timeStr: string): number | null {
   const match = /^(\d{2}):(\d{2})$/.exec(timeStr);
@@ -43,15 +44,6 @@ export function TrainCard({
   const chosenClass = selectedClass ?? classCode;
   const targetClass = train.classes.find((c) => c.code === chosenClass) ?? train.classes[0];
   const durationStr = `${Math.floor(train.durationMin / 60)}h ${train.durationMin % 60}m`;
-  const state = targetClass?.availability.state;
-  const stateColor = state === "AVL" ? "text-clear" : state === "WL" ? "text-held" : state === "RAC" ? "text-caution" : "text-muted";
-
-  const rawStation = (train.boardingStation ?? train.from).trim();
-  const firstWord = rawStation.split(/\s+/)[0] ?? "";
-  const station = firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
-  const [availBefore, availAfter] = t("card.availFrom", { value: "\0", station }).split("\0");
-
-  const odds = targetClass?.availability.confirmChance != null ? Math.round(targetClass.availability.confirmChance > 1 ? targetClass.availability.confirmChance : targetClass.availability.confirmChance * 100) : null;
   const displayWarnings = (warnings ?? []).filter((w) => !(w === "special_train" && train.isSpecial));
   const dateMatch = train.date.match(/-(\d{2})-(\d{2})$/);
   const dateStr = dateMatch ? `${parseInt(dateMatch[2], 10)} Sep` : "5 Sep";
@@ -62,17 +54,9 @@ export function TrainCard({
 
   return (
     <div className={`space-y-3 rounded-card border bg-surface p-5 text-ink shadow-level-1 transition-shadow duration-200 ease-out-quint hover:shadow-level-2 ${role === "primary" ? "border-rail/40" : "border-hairline"}`}>
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          {role === "primary" && <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-xs font-semibold text-ink">★ {t("card.topMatch")}</span>}
-          {role === "backup" && <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-xs font-medium text-muted">{t("card.backup")}</span>}
-        </div>
-        <div>
-          {state === "AVL" && <span className="rounded-full bg-clear/10 px-2.5 py-0.5 text-xs font-medium text-clear">{t("card.tatkalAvailable")}</span>}
-          {state === "WL" && <span className="rounded-full bg-held/10 px-2.5 py-0.5 text-xs font-medium text-held">{t("card.waitlist", { value: targetClass?.availability.value.replace(/^WL\s*/i, "") ?? "" })}</span>}
-          {state === "RAC" && <span className="rounded-full bg-caution/10 px-2.5 py-0.5 text-xs font-medium text-caution">{t("card.rac", { value: targetClass?.availability.value.replace(/^RAC\s*/i, "") ?? "" })}</span>}
-          {state === "CLOSED" && <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-xs font-medium text-muted">Closed</span>}
-        </div>
+      <div className="flex items-center gap-2">
+        {role === "primary" && <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-xs font-semibold text-ink">★ {t("card.topMatch")}</span>}
+        {role === "backup" && <span className="rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-xs font-medium text-muted">{t("card.backup")}</span>}
       </div>
 
       <div className="flex items-center justify-between gap-2">
@@ -112,9 +96,7 @@ export function TrainCard({
       <div className="flex flex-wrap gap-2 pt-1">
         {train.classes.map((cls) => {
           const isChosen = cls.code === chosenClass;
-          const s = cls.availability.state;
-          const clsColor = s === "AVL" ? "text-clear" : s === "WL" ? "text-held" : s === "RAC" ? "text-caution" : "text-muted";
-          const label = s === "AVL" ? "AVAILABLE" : s === "CLOSED" ? "Closed" : cls.availability.value;
+          const label = cls.label || t(`class.${cls.code}`);
           return (
             <button
               key={cls.code}
@@ -126,32 +108,30 @@ export function TrainCard({
               }`}
             >
               <span className="font-bold text-ink">{cls.code}</span>
-              <span className={`text-[10px] font-semibold tabular-nums ${clsColor}`}>{label}</span>
+              <span className="text-[10px] font-semibold text-muted">{label}</span>
             </button>
           );
         })}
       </div>
 
       <div className="border-t border-hairline pt-3 space-y-2 text-xs">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-muted">{t("card.tomorrow", { date: dateStr })}</span>
-          <div className="flex items-center gap-1 font-mono text-[11px]" aria-label="Runs on days">
-            {WEEK_DAYS.map(({ l, d }, idx) => (
-              <span key={idx} className={train.runsOn?.includes(d) ?? true ? "font-bold text-ink" : "text-disabled-ash"}>{l}</span>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={META_PILL_CLASS}>{t("card.tomorrow", { date: dateStr })}</span>
+          <span className={META_PILL_CLASS} aria-label="Runs on days">
+            <span className="flex items-center gap-1 font-mono tabular-nums">
+              {WEEK_DAYS.map(({ l, d }, idx) => (
+                <span key={idx} className={train.runsOn?.includes(d) ?? true ? "font-bold text-ink" : "text-disabled-ash"}>{l}</span>
+              ))}
+            </span>
+          </span>
+          <ReliabilityBadges reliability={train.reliability} isSpecial={train.isSpecial} compact pillClassName={META_PILL_CLASS} />
+          <DemandBar planned={train.plannedCount} seats={train.seats} pillClassName={META_PILL_CLASS} />
         </div>
-
-        <ReliabilityBadges reliability={train.reliability} isSpecial={train.isSpecial} compact />
-        <DemandBar planned={train.plannedCount} seats={train.seats} />
 
         {targetClass && (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-ink">₹{targetClass.fare} + ₹{targetClass.tatkalCharge} Tatkal</span>
-            <span className="text-muted">
-              {availBefore}<span className={`font-bold ${stateColor}`}>{targetClass.availability.value}</span>{availAfter} · {t("card.tatkalSeats", { seats: train.seats })}
-              {odds !== null && ` · ${odds}%`}
-            </span>
+            <span className="text-muted">{t("card.tatkalSeats", { seats: train.seats })}</span>
           </div>
         )}
 
