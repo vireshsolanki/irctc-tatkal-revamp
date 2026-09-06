@@ -80,6 +80,7 @@ export function LoginMenu() {
           </div>
           <button ref={closeButton} type="button" onClick={closeDialog} className="grid size-11 shrink-0 place-items-center rounded-full bg-canvas text-ink hover:bg-hairline focus:ring-2 focus:ring-saffron" aria-label="Close sign-in dialog"><X size={20} /></button>
         </div>
+        {status === "expired" && <p className="mt-4 text-xs text-muted">Your session expired — sign in again to continue.</p>}
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-ink">User ID
             <input required value={loginId} onChange={(event) => setLoginId(event.target.value)} autoComplete="username" placeholder="Enter your user ID" className="mt-2 min-h-12 w-full rounded-xl bg-canvas px-4 text-base text-ink placeholder:text-muted focus:ring-2 focus:ring-saffron" />

@@ -4,14 +4,47 @@ export type AuthErrorBody = ApiError;
 export type AuthSession = SessionResponse;
 
 const refreshKey = "platform-10-refresh";
+const accessKey = "platform-10-access";
 let accessToken: string | null = null;
 let accessExpiresAt = 0;
 let refreshInFlight: Promise<AuthTokens | null> | null = null;
+let accessHydrated = false;
+const authLostListeners = new Set<() => void>();
 
 const base = process.env.NEXT_PUBLIC_API_BASE ?? "";
 export function authUrl(path: string): string { return `${base}${path}`; }
 
-export function getAccessToken(): string | null { return accessToken; }
+function hydrateAccessToken(): void {
+  if (accessHydrated || typeof window === "undefined") return;
+  accessHydrated = true;
+  const persisted = window.sessionStorage.getItem(accessKey);
+  if (!persisted) return;
+  try {
+    const parsed = JSON.parse(persisted) as { access?: unknown; expiresAt?: unknown };
+    if (typeof parsed.access === "string" && typeof parsed.expiresAt === "number" && parsed.expiresAt > Date.now()) {
+      accessToken = parsed.access;
+      accessExpiresAt = parsed.expiresAt;
+      return;
+    }
+  } catch {
+    // Discard malformed session state.
+  }
+  window.sessionStorage.removeItem(accessKey);
+}
+
+export function getAccessToken(): string | null {
+  hydrateAccessToken();
+  return accessToken;
+}
+
+export function onAuthLost(listener: () => void): () => void {
+  authLostListeners.add(listener);
+  return () => authLostListeners.delete(listener);
+}
+
+function notifyAuthLost(): void {
+  for (const listener of authLostListeners) listener();
+}
 // localStorage (not sessionStorage) so a sign-in carries across tabs and reloads —
 // the demo flow keeps several app tabs open at once.
 export function getStoredRefreshToken(): string | null {
@@ -21,18 +54,26 @@ export function getStoredRefreshToken(): string | null {
 function setTokens(tokens: AuthTokens): void {
   accessToken = tokens.access;
   accessExpiresAt = tokens.expiresAt;
+  accessHydrated = true;
   if (typeof window !== "undefined") {
+    window.sessionStorage.setItem(accessKey, JSON.stringify({ access: tokens.access, expiresAt: tokens.expiresAt }));
     window.localStorage.setItem(refreshKey, tokens.refresh);
     window.sessionStorage.removeItem(refreshKey);
   }
 }
-function clearTokens(): void {
+function clearTokens(failedRefreshToken?: string, notify = false): void {
   accessToken = null;
   accessExpiresAt = 0;
+  accessHydrated = true;
   if (typeof window !== "undefined") {
-    window.localStorage.removeItem(refreshKey);
-    window.sessionStorage.removeItem(refreshKey);
+    window.sessionStorage.removeItem(accessKey);
+    const storedRefreshToken = getStoredRefreshToken();
+    if (failedRefreshToken === undefined || storedRefreshToken === failedRefreshToken) {
+      window.localStorage.removeItem(refreshKey);
+      window.sessionStorage.removeItem(refreshKey);
+    }
   }
+  if (notify) notifyAuthLost();
 }
 
 async function readError(response: Response): Promise<AuthErrorBody> {
@@ -75,7 +116,7 @@ export async function refresh(): Promise<AuthTokens | null> {
   if (!refreshToken) return null;
   refreshInFlight = request<AuthTokens>("/auth/refresh", { method: "POST", body: JSON.stringify({ refresh: refreshToken }) })
     .then((tokens) => { setTokens(tokens); return tokens; })
-    .catch((error: unknown) => { clearTokens(); throw error; })
+    .catch((error: unknown) => { clearTokens(refreshToken, true); throw error; })
     .finally(() => { refreshInFlight = null; });
   return refreshInFlight;
 }
@@ -88,12 +129,18 @@ export async function logout(): Promise<void> {
 }
 
 export async function authenticatedFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  getAccessToken();
   const headers = new Headers(init.headers);
   headers.set("content-type", headers.get("content-type") ?? "application/json");
   if (accessToken) headers.set("authorization", `Bearer ${accessToken}`);
   let response = await fetch(input, { ...init, cache: "no-store", headers });
-  if (response.status === 401 && getStoredRefreshToken()) {
-    await refresh();
+  const refreshToken = response.status === 401 ? getStoredRefreshToken() : null;
+  if (refreshToken) {
+    try {
+      await refresh();
+    } catch {
+      return response;
+    }
     if (accessToken) headers.set("authorization", `Bearer ${accessToken}`);
     response = await fetch(input, { ...init, cache: "no-store", headers });
   }
@@ -106,5 +153,8 @@ export async function fetchSession(): Promise<AuthSession> {
   return response.json() as Promise<AuthSession>;
 }
 
-export function tokenExpiresAt(): number { return accessExpiresAt; }
+export function tokenExpiresAt(): number {
+  hydrateAccessToken();
+  return accessExpiresAt;
+}
 export function clearAuth(): void { clearTokens(); }

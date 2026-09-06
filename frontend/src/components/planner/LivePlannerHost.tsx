@@ -219,6 +219,12 @@ export function LivePlannerHost({ sessionId, language, initialEpoch, now, initia
       router.push(`/race/${saved.id}`);
     } catch (err) {
       const candidate = err as Partial<PlannerError> & { message?: string };
+      if (candidate.status === 401) {
+        useAuthStore.getState().markExpired();
+        useBookingStore.getState().setIntent({ action: "save-plan", trainId: trainNumber, classCode, date });
+        useBookingStore.getState().openLoginMenu();
+        return;
+      }
       const isNetworkFailure = err instanceof TypeError;
       setSaveError({
         status: candidate.status ?? 500,
