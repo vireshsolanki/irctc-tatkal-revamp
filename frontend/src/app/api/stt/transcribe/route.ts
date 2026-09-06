@@ -55,7 +55,10 @@ export async function handleTranscribe(
 
   const upstreamForm = new FormData();
   const filename = audio instanceof File && audio.name ? audio.name : "audio.webm";
-  upstreamForm.append("file", audio, filename);
+  // Sarvam rejects browser MediaRecorder types (audio/webm;codecs=opus) by content type but
+  // accepts application/octet-stream, so re-wrap the bytes with a neutral type.
+  const upstreamAudio = new Blob([await audio.arrayBuffer()], { type: "application/octet-stream" });
+  upstreamForm.append("file", upstreamAudio, filename);
   upstreamForm.append("model", "saaras:v3");
   upstreamForm.append("language_code", toSarvamLanguageCode(formData.get("language")));
   upstreamForm.append("mode", "transcribe");
@@ -70,11 +73,14 @@ export async function handleTranscribe(
       body: upstreamForm,
       signal: AbortSignal.timeout(15000),
     });
-  } catch {
+  } catch (error) {
+    console.error("[stt] upstream fetch failed", error instanceof Error ? error.message : error);
     return envelope(502, "Voice could not be transcribed.", "Try again or type your trip.");
   }
 
   if (!upstreamResponse.ok) {
+    const detail = await upstreamResponse.text().catch(() => "");
+    console.error(`[stt] upstream ${upstreamResponse.status} for ${filename} (${audio.type || "unknown type"}, ${audio.size} bytes): ${detail.slice(0, 300)}`);
     return envelope(502, "Voice could not be transcribed.", "Try again or type your trip.");
   }
 
