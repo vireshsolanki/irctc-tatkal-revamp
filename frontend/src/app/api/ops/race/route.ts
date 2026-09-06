@@ -63,7 +63,7 @@ export async function POST(req: NextRequest): Promise<Response> {
               const walletData = (await walletRes.json().catch(() => null)) as { userId?: string } | null;
               const userId = walletData?.userId;
               if (userId) {
-                const amountPaise = (Math.min(requests, 300) + concurrency) * farePerPassenger * 100;
+                const amountPaise = (requests + concurrency) * farePerPassenger * 100;
                 const topupId = `drill-${randomUUID()}`;
                 const topupRes = await fetch(`${backendBase}/wallet/topups`, {
                   method: "POST",
