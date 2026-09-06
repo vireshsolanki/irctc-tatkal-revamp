@@ -17,6 +17,8 @@ Read in order.
 
 | **[09-engineering.md](09-engineering.md)** | **Engineering report — algorithms, concurrency model, failure handling, and measured load-test results.** Start here for a technical review. |
 
+| **[10-production-readiness.md](10-production-readiness.md)** | **Real AWS proof.** The stack above, actually provisioned and driven to 50,000 concurrent connections, chaos-tested against real RDS/Redis outages, then torn down. Three cross-replica bugs found and fixed, full root causes, reproduction commands. |
+
 **Sources:** [sources/](sources/) holds offline extracts of the primary documents — the CAG 2007 audit of the PRS, IRCTC official Tatkal FAQ, and the USENIX Security 2024 paper on ticket-grabbing apps.
 
 ## Confidence tags used throughout
