@@ -171,6 +171,11 @@ function AssistantBubble({
   const sugPart = message.parts.find(isSuggestionsPart);
   const suggestions = sugPart?.data.items;
 
+  // While this (last) reply is still streaming and has produced no status, text or cards yet,
+  // show the thinking card inside the bubble instead of a second placeholder bubble below it.
+  const hasText = message.parts.some(isTextPart);
+  const showThinkingPlaceholder = Boolean(isLastAssistant && pending && !lastStatus && !hasText && candidates.length === 0);
+
   return (
     <AssistantShell timeStr={timeStr}>
       {showSlots && activeSlots && (
@@ -185,11 +190,15 @@ function AssistantBubble({
         </Enter>
       ))}
 
-      {lastStatus && (
+      {lastStatus ? (
         <Enter>
           <ThinkingCard status={lastStatus} checklist={checklist} />
         </Enter>
-      )}
+      ) : showThinkingPlaceholder ? (
+        <Enter>
+          <ThinkingCard status={{ phase: "thinking" }} pending />
+        </Enter>
+      ) : null}
 
       {message.parts.filter(isTextPart).map((p, pIdx) => (
         <Enter key={pIdx}>
@@ -411,9 +420,10 @@ export function ChatThread({
     .filter((i) => i >= 0)
     .pop();
 
+  // The placeholder bubble only bridges the gap before the assistant message exists; once it
+  // is streaming, the bubble itself shows the thinking card (see AssistantBubble).
   const lastMsg = displayMessages[displayMessages.length - 1];
-  const lastMsgHasStatus = lastMsg && lastMsg.role === "assistant" && lastMsg.parts.some(isStatusPart);
-  const showPendingPlaceholder = pending && !lastMsgHasStatus;
+  const showPendingPlaceholder = pending && lastMsg?.role !== "assistant";
 
   return (
     <div className="space-y-4">
