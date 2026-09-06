@@ -87,15 +87,10 @@ export function WaitlistBoard({ initialEpoch, frozenNow }: { initialEpoch: numbe
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
         <div className="max-w-3xl space-y-6">
           <SectionHeader
-            compact
             eyebrow="Waitlist"
             title={train ? train.name : "Your waitlist"}
-            aside={
-              <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end">
-                <p className="text-sm font-medium text-muted">{train ? `${train.number} · ` : `${trainId} · `}{classLabel} · {dateLabel}</p>
-                {waitlistQuery.data && <FreshnessLabel generatedAt={waitlistQuery.data.generatedAt} />}
-              </div>
-            }
+            lead={`${train ? train.number : trainId} · ${classLabel} · ${dateLabel}`}
+            aside={waitlistQuery.data && <FreshnessLabel generatedAt={waitlistQuery.data.generatedAt} />}
           />
 
           {waitlistQuery.isLoading && (
