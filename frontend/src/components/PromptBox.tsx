@@ -83,7 +83,7 @@ export function PromptBox({
       className={
         isHero
           ? `min-h-64 rounded-hero border border-white/70 bg-surface/95 shadow-level-3 transition-opacity duration-200 ${sending ? "opacity-80" : ""}`
-          : "rounded-card border border-hairline bg-surface p-4 shadow-level-1 sm:p-6"
+          : "rounded-card border border-hairline bg-surface p-4 shadow-level-1 transition-[border-color,box-shadow] duration-150 ease-out-quint focus-within:border-rail/40 focus-within:shadow-level-2 sm:p-6"
       }
     >
       <div className={isHero ? "flex min-h-44 min-w-0 flex-col p-4" : ""}>
@@ -98,7 +98,7 @@ export function PromptBox({
           aria-labelledby={languageHint ? promptLanguageHintId : undefined}
           placeholder={targetPlaceholder}
           rows={2}
-          className={`w-full resize-none bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:cursor-not-allowed ${
+          className={`w-full resize-none bg-transparent leading-relaxed text-ink placeholder:text-muted focus:outline-none disabled:cursor-not-allowed ${
             isHero ? "min-h-16 text-xl sm:text-[22px]" : "text-base sm:text-lg"
           }`}
         />
