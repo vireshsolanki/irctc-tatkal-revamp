@@ -101,3 +101,13 @@ Cards cascade in (60ms stagger, y-spring). Each card: rank label, train/class/da
 departure delta (`departureDeltaLabel`), the reassurance line "Same passengers · same wallet —
 nothing to re-enter", one "Book this instead →" button (bg-rail). The waitlist card
 (`isWaitlist`) is always last and labelled as joining the original.
+
+## v4.2 demo
+
+- [ ] `?rehearse=1&lead=30` starts near 09:59:30 and the header clock advances in IST.
+- [ ] The `Rehearsal · 10:00 opening` pill is visible beside the live countdown.
+- [ ] The Pay button remains locked before T−0, then unlocks at the rehearsal opening.
+- [ ] Race telemetry shows measured Armed, Request sent, and booking-response timestamps with millisecond timings.
+- [ ] The benchmark strip shows allocator, fast-reject, overlap, and live DynamoDB figures.
+- [ ] `Rehearse sold-out` identifies shard `12658 · SL · YYYY-MM-DD` and the fast-reject explanation is visible after the real booking returns 409.
+- [ ] The confirmed outcome includes a PNR, coach/berth, and `Confirmed at` timestamp when its link is followed.

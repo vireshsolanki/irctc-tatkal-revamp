@@ -13,6 +13,7 @@
   { "name": "race-waitlisted", "path": "/race/seed-22998-2a?state=waitlisted&now=2026-08-28T10:00:00%2B05:30" },
   { "name": "race-reverify", "path": "/race/seed-22998-2a?state=reverify&now=2026-08-28T10:00:00%2B05:30" },
   { "name": "race-error", "path": "/race/seed-22998-2a?state=error&now=2026-08-28T10:00:00%2B05:30" },
+  { "name": "race-rehearsal", "path": "/race/seed-22998-2a?rehearse=1&lead=30", "mobile": true },
   { "name": "pnr-confirmed", "path": "/pnr/demo" },
   { "name": "ops-default", "path": "/ops?now=2026-08-28T09:40:00%2B05:30", "mobile": true },
   { "name": "ops-loading", "path": "/ops?latency=3000" },

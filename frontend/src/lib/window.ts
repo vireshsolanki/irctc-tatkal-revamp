@@ -32,6 +32,30 @@ export function formatClock(epoch: number): string {
   }).format(new Date(epoch));
 }
 
+export function formatClockMs(epoch: number): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    fractionalSecondDigits: 3,
+    hour12: false,
+    timeZone: IST,
+  }).format(new Date(epoch));
+}
+
+export function formatStampIST(epoch: number): string {
+  return `${new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    timeZone: IST,
+  }).format(new Date(epoch))} IST`;
+}
+
 /** Naive fallback race time: today at 10:00 local. Prefer a real window's opensAt. */
 export function raceEpochOf(epoch: number): number {
   const race = new Date(epoch);

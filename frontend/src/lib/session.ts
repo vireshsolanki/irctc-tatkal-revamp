@@ -35,6 +35,37 @@ export function useServerClock(initialEpoch: number, frozenNow?: string): number
   return frozenNow ? initialEpoch : epoch;
 }
 
+/** Virtual clock for the 10:00 rehearsal: starts at opensAt - leadMs when enabled, ticks in real time (250 ms). offsetMs converts a real Date.now() into the virtual timeline. */
+export function useRehearsalClock(opensAt: number, leadMs: number, enabled: boolean): { epoch: number; offsetMs: number } {
+  const startRef = useRef<number | null>(null);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!enabled) {
+      startRef.current = null;
+      const resetTimer = window.setTimeout(() => setStartedAt(null), 0);
+      return () => window.clearTimeout(resetTimer);
+    }
+    const start = Date.now();
+    startRef.current = start;
+    const startTimer = window.setTimeout(() => {
+      setStartedAt(start);
+      setNow(Date.now());
+    }, 0);
+    const timer = window.setInterval(() => setNow(Date.now()), 250);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearInterval(timer);
+    };
+  }, [enabled]);
+
+  const epoch = enabled && startedAt !== null
+    ? opensAt - leadMs + (now - startedAt)
+    : opensAt;
+  return { epoch, offsetMs: enabled ? epoch - now : 0 };
+}
+
 type Phase = "before" | "pinging" | "hardStop";
 
 function phaseOf(nowEpoch: number, raceEpoch: number): Phase {

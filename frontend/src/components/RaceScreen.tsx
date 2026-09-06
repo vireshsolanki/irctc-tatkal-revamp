@@ -13,9 +13,11 @@ import { Button } from "@/components/Button";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import { PayStream, type PayStreamStage, type StageKey, type StageStatus } from "@/components/PayStream";
 import { PlanHealth } from "@/components/PlanHealth";
+import { RaceTelemetry, type RaceTelemetryData } from "@/components/RaceTelemetry";
 import { Suggester } from "@/components/Suggester";
 import { savedPassengers, trains as fixtureTrains } from "@/fixtures/trains";
 
+import { authenticatedFetch } from "@/lib/auth";
 import {
   apiBase,
   armBooking,
@@ -29,13 +31,14 @@ import {
   type BookingResult,
   type Passenger,
 } from "@/lib/contract";
+import { DRILL_SHARD, drillDate, drillFare, drillLabel } from "@/lib/drill";
 import { HOUSE_SPRING, fadeSlideX } from "@/lib/motion";
 import { SEED_PLAN, findPlan, usePlansStore } from "@/lib/plans";
 import { keyOf, rankAlternatives, type Suggestion } from "@/lib/rank";
-import { useServerClock } from "@/lib/session";
+import { useRehearsalClock, useServerClock } from "@/lib/session";
 import { useBookingStore } from "@/lib/store";
-import { isTatkalDemo } from "@/lib/tatkal";
-import { countdownClock, deriveWindow, secondsUntil } from "@/lib/window";
+import { isHackathonMode, isTatkalDemo, raceHref } from "@/lib/tatkal";
+import { countdownClock, deriveWindow, formatClockMs, formatStampIST, raceEpochOf, secondsUntil } from "@/lib/window";
 
 type RaceState = "before" | "armed" | "payable" | "paying" | "confirmed" | "soldout" | "waitlisted" | "reverify" | "error";
 const RACE_STATES: RaceState[] = ["before", "armed", "payable", "paying", "confirmed", "soldout", "waitlisted", "reverify", "error"];
@@ -46,6 +49,7 @@ interface RaceScreenProps {
   initialEpoch: number;
   frozenNow?: string;
   forcedState?: string;
+  rehearsal?: { leadSeconds: number };
 }
 
 const STAGE_DEFS: { key: StageKey; label: string }[] = [
@@ -110,20 +114,30 @@ function DigitRoll({ text, reduced }: { text: string; reduced: boolean | null })
   );
 }
 
-export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: RaceScreenProps) {
+export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehearsal }: RaceScreenProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const demoMode = !apiBase || isTatkalDemo(searchParams);
-  const epoch = useServerClock(initialEpoch, frozenNow);
+  const rehearsing = Boolean(rehearsal);
   const reduced = useReducedMotion();
   const { plans, updatePlan, markBooked } = usePlansStore();
-  const plan = findPlan(plans, planId) ?? SEED_PLAN;
+  const storedPlan = findPlan(plans, planId);
+  const plan = storedPlan ?? SEED_PLAN;
+  const planHydrated = Boolean(storedPlan) || planId === SEED_PLAN.id;
   const { armCredentials, setArmCredentials, setBooking } = useBookingStore();
-  const trainsQuery = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrainResults() });
+  const trainsQuery = useQuery({
+    queryKey: ["trains", plan.trainId, plan.classCode, plan.date],
+    queryFn: () => fetchTrainResults(new URLSearchParams({ date: plan.date, days: "1", limit: "50", classCode: plan.classCode })),
+  });
   const trains = trainsQuery.data?.trains ?? [];
   const train = findTrain(trains, plan.trainId) ?? findTrain(fixtureTrains, plan.trainId);
   const active = train ? findClass(train, plan.classCode) : undefined;
   const journeyDate = plan.date;
+  const rehearsalOpensAt = deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, initialEpoch)?.opensAt ?? raceEpochOf(initialEpoch);
+  const serverEpoch = useServerClock(initialEpoch, rehearsing ? undefined : frozenNow);
+  const rehearsalClock = useRehearsalClock(rehearsalOpensAt, (rehearsal?.leadSeconds ?? 5) * 1000, rehearsing);
+  const epoch = rehearsing ? rehearsalClock.epoch : serverEpoch;
+  const offsetMs = rehearsing ? rehearsalClock.offsetMs : 0;
 
 
   const windowQuery = useQuery({
@@ -133,13 +147,15 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
     retry: false,
   });
 
-  const resolvedWindow = frozenNow
+  const resolvedWindow = rehearsing
     ? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch)
-    : (windowQuery.data ?? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch));
+    : frozenNow
+      ? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch)
+      : (windowQuery.data ?? deriveWindow(train?.id ?? "", active?.code ?? "", journeyDate, epoch));
 
   const raceEpoch = resolvedWindow?.opensAt ?? epoch;
   const seconds = secondsUntil(raceEpoch, epoch);
-  const windowOpen = demoMode || resolvedWindow?.state === "open" || seconds === 0;
+  const windowOpen = rehearsing ? seconds === 0 : (demoMode || resolvedWindow?.state === "open" || seconds === 0);
   const derived: RaceState = windowOpen ? "payable" : seconds > 0 && seconds <= 120 ? "armed" : "before";
   const forced = isRaceState(forcedState) ? forcedState : undefined;
 
@@ -158,6 +174,10 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
         : null
   );
   const [result, setResult] = useState<BookingResult | null>(null);
+  const [telemetry, setTelemetry] = useState<RaceTelemetryData>({});
+  const [drillBusy, setDrillBusy] = useState(false);
+  const bookingMeasurementRef = useRef<{ respondedAt: number; bookMs: number } | null>(null);
+  const armedForRef = useRef<{ trainId: string; classCode: string; date: string } | null>(null);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -202,17 +222,28 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
       : null;
 
   useEffect(() => {
+    if (!planHydrated) return;
     if (!apiBase || !train || !active || !journeyDate) return;
     if (state !== "armed" && state !== "payable") return;
     if (armCredentials && armCredentials.expiresAt > Date.now()) return;
+    const armStartedAt = performance.now();
     armBooking({ trainId: train.id, classCode: active.code, date: journeyDate })
       .then((res) => {
+        const armMs = Math.round(performance.now() - armStartedAt);
         setArmCredentials({ token: res.token, beacon: res.beacon, expiresAt: res.expiresAt });
         setEntitlement(res.entitlement);
         setQueuePosition(res.queuePosition);
+        armedForRef.current = { trainId: train.id, classCode: active.code, date: journeyDate };
+        setTelemetry((current) => ({
+          ...current,
+          armedAt: Date.now() + offsetMs,
+          armMs,
+          entitlement: res.entitlement,
+          queuePosition: res.queuePosition,
+        }));
       })
       .catch(() => {});
-  }, [train, active, journeyDate, state, armCredentials, setArmCredentials]);
+  }, [planHydrated, train, active, journeyDate, state, armCredentials, offsetMs, setArmCredentials]);
 
   function clearTimers() {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -247,16 +278,29 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
   }
 
   async function forceArm(trainId: string, classCode: string, date: string) {
+    const armStartedAt = performance.now();
     const armed = await armBooking({ trainId, classCode, date });
+    const armMs = Math.round(performance.now() - armStartedAt);
     setArmCredentials({ token: armed.token, beacon: armed.beacon, expiresAt: armed.expiresAt });
     setEntitlement(armed.entitlement);
     setQueuePosition(armed.queuePosition);
+    armedForRef.current = { trainId, classCode, date };
+    setTelemetry((current) => ({
+      ...current,
+      armedAt: Date.now() + offsetMs,
+      armMs,
+      entitlement: armed.entitlement,
+      queuePosition: armed.queuePosition,
+    }));
     return { token: armed.token, beacon: armed.beacon };
   }
 
   async function ensureArmed(trainId: string, classCode: string, date: string) {
     if (!apiBase) return undefined;
-    if (armCredentials && armCredentials.expiresAt > Date.now()) {
+    const matchesRequest = armedForRef.current?.trainId === trainId
+      && armedForRef.current.classCode === classCode
+      && armedForRef.current.date === date;
+    if (matchesRequest && armCredentials && armCredentials.expiresAt > Date.now()) {
       return { token: armCredentials.token, beacon: armCredentials.beacon };
     }
     return forceArm(trainId, classCode, date);
@@ -278,19 +322,35 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
         : undefined;
     setStages((prev) => advance(prev, "wallet"));
     dwell();
-    return submitBooking({
-      trainId,
-      classCode,
-      date,
-      passengers: activePassengers,
-      paymentMethodId: plan.paymentMethodId,
-      farePerPassenger: fare,
-      token: credentials?.token,
-      proof,
-      idempotencyKey,
-      autoWaitlist,
-      demoState: !apiBase ? demoState : undefined,
-    });
+    const requestAt = Date.now() + offsetMs;
+    const bookStartedAt = performance.now();
+    setTelemetry((current) => ({ ...current, requestAt }));
+    try {
+      const booking = await submitBooking({
+        trainId,
+        classCode,
+        date,
+        passengers: activePassengers,
+        paymentMethodId: plan.paymentMethodId,
+        farePerPassenger: fare,
+        token: credentials?.token,
+        proof,
+        idempotencyKey,
+        autoWaitlist,
+        demoState: !apiBase ? demoState : undefined,
+      });
+      const respondedAt = Date.now() + offsetMs;
+      const bookMs = Math.round(performance.now() - bookStartedAt);
+      bookingMeasurementRef.current = { respondedAt, bookMs };
+      setTelemetry((current) => ({ ...current, respondedAt, bookMs }));
+      return booking;
+    } catch (error) {
+      const respondedAt = Date.now() + offsetMs;
+      const bookMs = Math.round(performance.now() - bookStartedAt);
+      bookingMeasurementRef.current = { respondedAt, bookMs };
+      setTelemetry((current) => ({ ...current, respondedAt, bookMs }));
+      throw error;
+    }
   }
 
   async function runBooking(
@@ -321,10 +381,29 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
         booking = await attempt(trainId, classCode, date, autoWaitlist, fare, demoState, retried);
       }
       clearTimers();
+      const measurement = bookingMeasurementRef.current;
+      if (measurement) {
+        setStages((prev) => prev.map((stage) => stage.key === "berth"
+          ? { ...stage, detail: `allocated in ${measurement.bookMs} ms` }
+          : stage));
+      }
       await cascade(booking.pnr);
+      if (measurement) {
+        setStages((prev) => prev.map((stage) => stage.key === "pnr"
+          ? { ...stage, detail: `${booking.pnr} · ${formatClockMs(measurement.respondedAt)} IST` }
+          : stage));
+      }
       setResult(booking);
       setBooking(booking);
       markBooked(plan.id, booking.pnr);
+      setTelemetry((current) => ({
+        ...current,
+        outcome: booking.status === "waitlisted" ? "waitlisted" : "confirmed",
+        coach: booking.coach,
+        berth: booking.berth,
+        pnr: booking.pnr,
+        serverBookedAt: booking.bookedAt,
+      }));
       setPhase(booking.status === "waitlisted" ? "waitlisted" : "confirmed");
     } catch (err) {
       clearTimers();
@@ -332,11 +411,14 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
       setErrorMessage(message);
       if (isSoldOut(message)) {
         setStages((prev) => advance(prev, "berth", "failed", message));
+        setTelemetry((current) => ({ ...current, outcome: "soldout" }));
         setPhase("soldout");
       } else if (isNoFunds(message)) {
         setStages((prev) => advance(prev, "wallet", "failed", message));
+        setTelemetry((current) => ({ ...current, outcome: "error" }));
         setPhase("error");
       } else {
+        setTelemetry((current) => ({ ...current, outcome: "error" }));
         setPhase("error");
       }
     }
@@ -387,6 +469,39 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
     void runBooking(choice.trainId, choice.classCode, choice.date, false, choice.farePerPassenger);
   }
 
+  async function runSoldOutDrill() {
+    if (drillBusy || state === "paying" || state === "reverify") return;
+    const date = drillDate();
+    const fare = drillFare(trains);
+    setDrillBusy(true);
+    setTelemetry((current) => ({ ...current, shardLabel: drillLabel(date) }));
+    try {
+      const response = await authenticatedFetch("/api/ops/race", {
+        method: "POST",
+        body: JSON.stringify({
+          mode: "drain",
+          trainId: DRILL_SHARD.trainId,
+          classCode: DRILL_SHARD.classCode,
+          date,
+          farePerPassenger: fare,
+          requests: 400,
+          concurrency: 32,
+        }),
+      });
+      if (response.body) {
+        const reader = response.body.getReader();
+        while (!(await reader.read()).done) {
+          // Drain the NDJSON stream; progress is intentionally not rendered here.
+        }
+      }
+    } catch {
+      // The real booking below still exercises the backend's confirm-time response.
+    } finally {
+      setDrillBusy(false);
+    }
+    void runBooking(DRILL_SHARD.trainId, DRILL_SHARD.classCode, date, false, fare);
+  }
+
   if (!train || !active) return <main data-ready="true" className="min-h-[100dvh] bg-canvas" />;
   const dateLabel = journeyDate
     ? new Date(`${journeyDate}T00:00:00`).toLocaleDateString("en-IN", {
@@ -395,10 +510,13 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
         month: "short",
       })
     : "";
+  const terminal = state === "confirmed" || state === "waitlisted" || state === "soldout" || state === "error";
+  const showDemoControls = demoMode || isHackathonMode() || rehearsing;
+  const showOpeningControl = (!rehearsing && (state === "before" || state === "payable")) || (rehearsing && terminal);
 
   return (
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
-      <AppHeader epoch={epoch} backHref="/plans" backLabel="Your plans" subtitle={train.name} />
+      <AppHeader key={Math.floor(epoch / 1000)} epoch={epoch} backHref="/plans" backLabel="Your plans" subtitle={train.name} />
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
         <div className="mx-auto max-w-3xl space-y-6">
           <SectionHeader
@@ -432,6 +550,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
           {(state === "before" || state === "armed") && (
             <section className="rounded-card border border-hairline bg-surface p-6 text-center shadow-level-1 sm:p-10">
               <p className="text-sm font-medium text-muted">Countdown to Tatkal</p>
+              {rehearsing && <span className="mt-3 inline-flex rounded-full border border-hairline px-3 py-1 text-xs font-medium text-muted">Rehearsal · 10:00 opening</span>}
               <DigitRoll text={countdownClock(seconds)} reduced={reduced} />
               {state === "before" && (
                 <div className="mt-6">
@@ -439,6 +558,30 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
                 </div>
               )}
             </section>
+          )}
+
+          {state !== "before" && <RaceTelemetry data={telemetry} rehearsing={rehearsing} />}
+
+          {showDemoControls && state !== "paying" && state !== "reverify" && (
+            <div className="flex flex-wrap gap-3">
+              {showOpeningControl && (
+                <Button
+                  tone="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    const href = raceHref(plan.id, { rehearse: true });
+                    if (rehearsing && terminal) window.location.assign(href);
+                    else router.replace(href);
+                  }}
+                >
+                  {rehearsing && terminal ? "Run again" : "Rehearse 10:00 opening"}
+                </Button>
+              )}
+              <Button tone="secondary" size="sm" type="button" disabled={drillBusy} onClick={() => void runSoldOutDrill()}>
+                {drillBusy ? "Draining drill shard…" : "Rehearse sold-out"}
+              </Button>
+            </div>
           )}
 
           {showPayable && (
@@ -493,6 +636,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState }: Rac
                 </div>
                 <BookingOutcome
                   kind="success"
+                  detail={result ? `PNR ${result.pnr} · ${result.coach}/${result.berth} · ${formatStampIST(telemetry.respondedAt ?? result.bookedAt)}` : undefined}
                   actionHref={`/pnr/${result?.pnr ?? "demo"}`}
                   onAction={() => router.push(`/pnr/${result?.pnr ?? "demo"}`)}
                 />

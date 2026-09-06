@@ -115,6 +115,9 @@ export function PayStream({
             {stage.status === "failed" && stage.detail && (
               <p className="mt-2 text-xs leading-5 text-held">{stage.detail}</p>
             )}
+            {stage.key === "berth" && stage.status === "done" && stage.detail && (
+              <p className="mt-2 font-mono text-sm tabular-nums text-ink">{stage.detail}</p>
+            )}
             {stage.key === "pnr" && stage.status === "done" && stage.detail && (
               <p className="mt-2 font-mono text-sm tabular-nums text-ink">{stage.detail}</p>
             )}
@@ -124,4 +127,3 @@ export function PayStream({
     </div>
   );
 }
-

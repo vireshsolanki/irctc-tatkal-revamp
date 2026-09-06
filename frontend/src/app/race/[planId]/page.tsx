@@ -30,10 +30,18 @@ export default async function RacePage({ params, searchParams }: { params: RaceP
   const sp = await searchParams;
   const { initialEpoch, frozenNow } = resolveInitialEpoch(typeof sp.now === "string" ? sp.now : undefined);
   const forcedState = first(sp.state);
+  const rehearsing = first(sp.rehearse) === "1";
+  const rawLead = Number(first(sp.lead) ?? 5);
+  const leadSeconds = Number.isFinite(rawLead) ? Math.min(120, Math.max(3, rawLead)) : 5;
   return (
     <Suspense fallback={<RaceFallback initialEpoch={initialEpoch} />}>
-      <RaceScreen planId={planId} initialEpoch={initialEpoch} frozenNow={frozenNow} forcedState={forcedState} />
+      <RaceScreen
+        planId={planId}
+        initialEpoch={initialEpoch}
+        frozenNow={frozenNow}
+        forcedState={forcedState}
+        rehearsal={rehearsing ? { leadSeconds } : undefined}
+      />
     </Suspense>
   );
 }
-
