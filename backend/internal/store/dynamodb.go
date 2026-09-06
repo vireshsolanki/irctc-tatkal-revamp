@@ -503,6 +503,116 @@ func (s *DynamoDBStore) AppendLedger(ctx context.Context, entry LedgerEntry) err
 	return nil
 }
 
+func (s *DynamoDBStore) CreateAllowance(ctx context.Context, tokenID string, count int, expiresAt time.Time) error {
+	_, err := s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName: aws.String(s.tableName),
+		Item: map[string]types.AttributeValue{
+			"PK":        &types.AttributeValueMemberS{Value: armPK(tokenID)},
+			"SK":        &types.AttributeValueMemberS{Value: "RECORD"},
+			"remaining": &types.AttributeValueMemberN{Value: strconv.Itoa(count)},
+			"expiresAt": &types.AttributeValueMemberN{Value: strconv.FormatInt(expiresAt.Unix(), 10)},
+		},
+	})
+	if err != nil {
+		return fmt.Errorf("store: create allowance %s: %w", tokenID, err)
+	}
+	return nil
+}
+
+// ConsumeAllowance atomically decrements the named token's remaining count,
+// conditioned on it being currently positive. This single conditional
+// UpdateItem is what makes the entitlement safe to check from any replica
+// task: whichever task issued the token, any task can consume it, and two
+// tasks racing to consume the last unit can never both succeed.
+func (s *DynamoDBStore) ConsumeAllowance(ctx context.Context, tokenID string) (bool, error) {
+	now := time.Now().UTC()
+	_, err := s.ddb.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+		TableName: aws.String(s.tableName),
+		Key: map[string]types.AttributeValue{
+			"PK": &types.AttributeValueMemberS{Value: armPK(tokenID)},
+			"SK": &types.AttributeValueMemberS{Value: "RECORD"},
+		},
+		UpdateExpression:    aws.String("SET remaining = remaining - :one"),
+		ConditionExpression: aws.String("attribute_exists(PK) AND remaining > :zero AND expiresAt > :now"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":one":  &types.AttributeValueMemberN{Value: "1"},
+			":zero": &types.AttributeValueMemberN{Value: "0"},
+			":now":  &types.AttributeValueMemberN{Value: strconv.FormatInt(now.Unix(), 10)},
+		},
+	})
+	var conflict *types.ConditionalCheckFailedException
+	if err != nil && errors.As(err, &conflict) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: consume allowance %s: %w", tokenID, err)
+	}
+	return true, nil
+}
+
+func armPK(tokenID string) string {
+	return "ARM#" + tokenID
+}
+
+func windowPK(key string) string {
+	return "WINDOW#" + key
+}
+
+func (s *DynamoDBStore) CreateWindow(ctx context.Context, key, beacon string, queueOrder []int, openedAt time.Time) (bool, error) {
+	orderJSON, err := json.Marshal(queueOrder)
+	if err != nil {
+		return false, fmt.Errorf("store: marshal window queue order: %w", err)
+	}
+	_, err = s.ddb.PutItem(ctx, &dynamodb.PutItemInput{
+		TableName: aws.String(s.tableName),
+		Item: map[string]types.AttributeValue{
+			"PK":         &types.AttributeValueMemberS{Value: windowPK(key)},
+			"SK":         &types.AttributeValueMemberS{Value: "RECORD"},
+			"beacon":     &types.AttributeValueMemberS{Value: beacon},
+			"queueOrder": &types.AttributeValueMemberS{Value: string(orderJSON)},
+			"openedAt":   &types.AttributeValueMemberS{Value: openedAt.UTC().Format(time.RFC3339Nano)},
+		},
+		ConditionExpression: aws.String("attribute_not_exists(PK)"),
+	})
+	var conflict *types.ConditionalCheckFailedException
+	if err != nil && errors.As(err, &conflict) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: create window %s: %w", key, err)
+	}
+	return true, nil
+}
+
+func (s *DynamoDBStore) LoadWindow(ctx context.Context, key string) (string, []int, time.Time, bool, error) {
+	item, err := s.ddb.GetItem(ctx, &dynamodb.GetItemInput{
+		TableName: aws.String(s.tableName),
+		Key: map[string]types.AttributeValue{
+			"PK": &types.AttributeValueMemberS{Value: windowPK(key)},
+			"SK": &types.AttributeValueMemberS{Value: "RECORD"},
+		},
+		ConsistentRead: aws.Bool(true),
+	})
+	if err != nil {
+		return "", nil, time.Time{}, false, fmt.Errorf("store: get window %s: %w", key, err)
+	}
+	if item.Item == nil {
+		return "", nil, time.Time{}, false, nil
+	}
+	beacon := parseString(item.Item["beacon"])
+	openedAt, err := time.Parse(time.RFC3339Nano, parseString(item.Item["openedAt"]))
+	if err != nil {
+		return "", nil, time.Time{}, false, fmt.Errorf("store: parse window %s openedAt: %w", key, err)
+	}
+	var queueOrder []int
+	if raw := parseString(item.Item["queueOrder"]); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &queueOrder); err != nil {
+			return "", nil, time.Time{}, false, fmt.Errorf("store: parse window %s queue order: %w", key, err)
+		}
+	}
+	return beacon, queueOrder, openedAt, true, nil
+}
+
 func (s *DynamoDBStore) Health(ctx context.Context) Health {
 	_, err := s.ddb.DescribeTable(ctx, &dynamodb.DescribeTableInput{TableName: aws.String(s.tableName)})
 	if err != nil {

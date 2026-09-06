@@ -1,0 +1,19 @@
+# app2's copy of docker-compose.jmeter.yml's overrides. Compose overlays key
+# on service name, so docker-compose.jmeter.yml (which only overrides "app")
+# never reaches "app2" -- without this file app2 would silently keep
+# whatever defaults docker-compose.multiapp.yml gives it, disagreeing with
+# app's TATKAL_QUEUE_SIZE/TATKAL_WAVE_SIZE and tripping the
+# NewAdmissionWindowWithStore queue-size mismatch guard.
+#
+# Usage: add this file alongside docker-compose.jmeter.yml whenever
+# docker-compose.multiapp.yml is also in the -f list.
+version: "3.8"
+services:
+  app2:
+    environment:
+      TATKAL_SEED_DIR: /app/testdata/trains-prod
+      TATKAL_ORDER_POLICY: randomised
+      TATKAL_QUEUE_SIZE: "65536"
+      TATKAL_WAVE_SIZE: "65536"
+      TATKAL_WAVE_EVERY_MS: "200"
+      TATKAL_HACKATHON_MODE: "true"

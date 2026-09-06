@@ -6,15 +6,15 @@ import { Compass, Github, TrainFront } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DemoExperience } from "@/features/demo/DemoExperience";
 import { EngineeringBlog } from "@/features/engineering/EngineeringBlog";
+import { AWSProof } from "@/features/proof/AWSProof";
 import { ProductThinking } from "@/features/thinking/ProductThinking";
 import { VideoExperience } from "@/features/video/VideoExperience";
 import { sections, SystemExplorer } from "@/features/system/SystemExplorer";
 import { tourSteps, type TourStep } from "@/features/tour/steps";
-import { defaultRepositoryURL, defaultVideoPosterURL, defaultVideoURL } from "@/lib/showcase";
 import type { DemoScenario, ShowcaseTab, SystemSection, VideoConfig } from "@/types/showcase";
 
 const isSection = (value: string | null): value is SystemSection => sections.some((section) => section.id === value);
-const isTab = (value: string | null): value is ShowcaseTab => ["demo", "thinking", "system", "engineering", "video"].includes(value ?? "");
+const isTab = (value: string | null): value is ShowcaseTab => ["demo", "thinking", "system", "engineering", "proof", "video"].includes(value ?? "");
 
 /** Where the tour is standing, so it only rewrites the URL when the location actually changes. */
 type TourPlace = { tab: ShowcaseTab; section: SystemSection; scenario?: string | null };
@@ -56,9 +56,9 @@ export function ShowcaseApp() {
   const scenario = params.get("scenario");
   const tourRequested = params.get("tour") === "1";
   const videoConfig: VideoConfig = {
-    url: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL || defaultVideoURL,
-    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL || defaultVideoPosterURL,
-    repositoryUrl: process.env.NEXT_PUBLIC_REPOSITORY_URL || defaultRepositoryURL,
+    url: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL,
+    posterUrl: process.env.NEXT_PUBLIC_DEMO_VIDEO_POSTER_URL,
+    repositoryUrl: process.env.NEXT_PUBLIC_REPOSITORY_URL,
   };
 
   const tourRef = useRef<Driver | null>(null);
@@ -200,15 +200,17 @@ export function ShowcaseApp() {
           <button className={tab === "thinking" ? "active" : ""} aria-current={tab === "thinking" ? "page" : undefined} onClick={() => navigate({ tab: "thinking", scenario: null })}><span className="tab-wide">Product thinking</span><span className="tab-short">Thinking</span></button>
           <button className={tab === "system" ? "active" : ""} aria-current={tab === "system" ? "page" : undefined} onClick={() => navigate({ tab: "system" })}><span className="tab-wide">System explorer</span><span className="tab-short">System</span></button>
           <button className={tab === "engineering" ? "active" : ""} aria-current={tab === "engineering" ? "page" : undefined} onClick={() => navigate({ tab: "engineering", scenario: null })}><span className="tab-wide">Engineering blog</span><span className="tab-short">Eng</span></button>
+          <button className={tab === "proof" ? "active" : ""} aria-current={tab === "proof" ? "page" : undefined} onClick={() => navigate({ tab: "proof", scenario: null })}><span className="tab-wide">AWS proof</span><span className="tab-short">Proof</span></button>
           <button className={tab === "video" ? "active" : ""} aria-current={tab === "video" ? "page" : undefined} onClick={() => navigate({ tab: "video", scenario: null })}><span className="tab-wide">Demo film</span><span className="tab-short">Film</span></button>
         </nav>
         <div className="header-actions"><button className="tour-button" onClick={() => void startTour()}><Compass aria-hidden="true" size={16} /> Take the tour</button>{videoConfig.repositoryUrl && <a className="repo-link" href={videoConfig.repositoryUrl} target="_blank" rel="noreferrer" aria-label="Open repository"><Github aria-hidden="true" size={18} /></a>}</div>
       </div>
     </header>
     <main id="main-content" className={tab === "system" ? "main-wrap system-wrap" : "main-wrap"} tabIndex={-1}>
-      {tab === "demo" && <DemoExperience initialScenario={scenario} repositoryUrl={videoConfig.repositoryUrl} onScenarioChange={(nextScenario) => navigate({ tab: "demo", scenario: nextScenario })} />}
+      {tab === "demo" && <DemoExperience initialScenario={scenario} onScenarioChange={(nextScenario) => navigate({ tab: "demo", scenario: nextScenario })} />}
       {tab === "thinking" && <ProductThinking onOpenDemo={() => navigate({ tab: "demo", scenario: null })} />}
-      {tab === "engineering" && <EngineeringBlog onOpenSystem={() => navigate({ tab: "system", section: "architecture", scenario: null })} />}
+      {tab === "engineering" && <EngineeringBlog onOpenSystem={() => navigate({ tab: "system", section: "architecture", scenario: null })} onOpenProof={() => navigate({ tab: "proof", scenario: null })} />}
+      {tab === "proof" && <AWSProof onOpenEngineering={() => navigate({ tab: "engineering", scenario: null })} repositoryUrl={videoConfig.repositoryUrl} />}
       {tab === "video" && <VideoExperience config={videoConfig} onOpenDemo={() => navigate({ tab: "demo", scenario: null })} />}
       {tab === "system" && <SystemExplorer section={section} scenario={scenario} onSectionChange={(nextSection) => navigate({ tab: "system", section: nextSection, scenario: nextSection === "security" ? "proof-replay" : null })} onScenarioChange={(nextScenario) => navigate({ tab: "system", section: "security", scenario: nextScenario })} />}
     </main>

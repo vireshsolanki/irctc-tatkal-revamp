@@ -1,0 +1,7 @@
+.next
+.npm-cache
+node_modules
+playwright-report
+screens
+test-results
+tsconfig.tsbuildinfo

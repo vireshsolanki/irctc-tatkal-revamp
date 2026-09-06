@@ -1,0 +1,383 @@
+{
+ "number": "24042",
+ "name": "KOTDWAR - NAJIBABAD Mussoorie Exp",
+ "from_code": "KTW",
+ "to_code": "DEE",
+ "zone": "NR",
+ "distance_km": 243,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "KTW",
+   "name": "KOTDWARA",
+   "sequence": 1,
+   "time": "22:00",
+   "day_offset": 1
+  },
+  {
+   "code": "SNX",
+   "name": "SANEH ROAD",
+   "sequence": 2,
+   "time": "22:14",
+   "day_offset": 1
+  },
+  {
+   "code": "MRPM",
+   "name": "MATHURAPUR MOR HALT",
+   "sequence": 3,
+   "time": "22:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NBD",
+   "name": "NAJIBABAD JN",
+   "sequence": 4,
+   "time": "22:16",
+   "day_offset": 1
+  },
+  {
+   "code": "FZL",
+   "name": "FAZALPUR",
+   "sequence": 5,
+   "time": "01:17",
+   "day_offset": 2
+  },
+  {
+   "code": "MZM",
+   "name": "MUZZAMPUR NARAIN",
+   "sequence": 6,
+   "time": "01:25",
+   "day_offset": 2
+  },
+  {
+   "code": "BSKR",
+   "name": "BASI KIRATPUR",
+   "sequence": 7,
+   "time": "01:41",
+   "day_offset": 2
+  },
+  {
+   "code": "SXQ",
+   "name": "SUAHERI",
+   "sequence": 8,
+   "time": "01:42",
+   "day_offset": 2
+  },
+  {
+   "code": "JHH",
+   "name": "JHALRA HALT",
+   "sequence": 9,
+   "time": "01:43",
+   "day_offset": 2
+  },
+  {
+   "code": "BJO",
+   "name": "BIJNOR",
+   "sequence": 10,
+   "time": "02:05",
+   "day_offset": 2
+  },
+  {
+   "code": "KJLU",
+   "name": "KHARI JHALU",
+   "sequence": 11,
+   "time": "02:20",
+   "day_offset": 2
+  },
+  {
+   "code": "HLDR",
+   "name": "HALDAUR",
+   "sequence": 12,
+   "time": "02:32",
+   "day_offset": 2
+  },
+  {
+   "code": "ARH",
+   "name": "AMHERA",
+   "sequence": 13,
+   "time": "02:39",
+   "day_offset": 2
+  },
+  {
+   "code": "SISN",
+   "name": "SISAUNA",
+   "sequence": 14,
+   "time": "02:40",
+   "day_offset": 2
+  },
+  {
+   "code": "CPS",
+   "name": "CHANDPUR SIAU HALT",
+   "sequence": 15,
+   "time": "03:07",
+   "day_offset": 2
+  },
+  {
+   "code": "BGRR",
+   "name": "BAGARPUR HALT",
+   "sequence": 16,
+   "time": "03:08",
+   "day_offset": 2
+  },
+  {
+   "code": "BKNA",
+   "name": "BAKAINA HALT",
+   "sequence": 17,
+   "time": "03:09",
+   "day_offset": 2
+  },
+  {
+   "code": "CLKN",
+   "name": "CHUCHELA KALAN",
+   "sequence": 18,
+   "time": "03:10",
+   "day_offset": 2
+  },
+  {
+   "code": "MNDR",
+   "name": "MANDI DHANAURA",
+   "sequence": 19,
+   "time": "03:45",
+   "day_offset": 2
+  },
+  {
+   "code": "SEPR",
+   "name": "SHERPUR",
+   "sequence": 20,
+   "time": "03:59",
+   "day_offset": 2
+  },
+  {
+   "code": "GJL",
+   "name": "GAJRAULA JN",
+   "sequence": 21,
+   "time": "04:50",
+   "day_offset": 2
+  },
+  {
+   "code": "KHE",
+   "name": "KANKATHER",
+   "sequence": 22,
+   "time": "05:01",
+   "day_offset": 2
+  },
+  {
+   "code": "GGB",
+   "name": "GARHMUKTESAR BR",
+   "sequence": 23,
+   "time": "05:11",
+   "day_offset": 2
+  },
+  {
+   "code": "GMS",
+   "name": "GARHMUKTESAR",
+   "sequence": 24,
+   "time": "05:45",
+   "day_offset": 2
+  },
+  {
+   "code": "SMBL",
+   "name": "SIMBHOOLI",
+   "sequence": 25,
+   "time": "05:46",
+   "day_offset": 2
+  },
+  {
+   "code": "SKHR",
+   "name": "SIKHERA MB HALT",
+   "sequence": 26,
+   "time": "05:47",
+   "day_offset": 2
+  },
+  {
+   "code": "QXR",
+   "name": "KUCHESAR ROAD",
+   "sequence": 27,
+   "time": "05:49",
+   "day_offset": 2
+  },
+  {
+   "code": "BBO",
+   "name": "BABUGARH",
+   "sequence": 28,
+   "time": "05:54",
+   "day_offset": 2
+  },
+  {
+   "code": "HPU",
+   "name": "HAPUR",
+   "sequence": 29,
+   "time": "06:10",
+   "day_offset": 2
+  },
+  {
+   "code": "KKMB",
+   "name": "KASTLA KASAMBAD",
+   "sequence": 30,
+   "time": "06:17",
+   "day_offset": 2
+  },
+  {
+   "code": "PKW",
+   "name": "PILKHUA",
+   "sequence": 31,
+   "time": "06:23",
+   "day_offset": 2
+  },
+  {
+   "code": "DS",
+   "name": "DASNA",
+   "sequence": 32,
+   "time": "06:43",
+   "day_offset": 2
+  },
+  {
+   "code": "AKNR",
+   "name": "ADHYATMIK NAGAR",
+   "sequence": 33,
+   "time": "06:47",
+   "day_offset": 2
+  },
+  {
+   "code": "MFH",
+   "name": "MAHRAULI",
+   "sequence": 34,
+   "time": "06:53",
+   "day_offset": 2
+  },
+  {
+   "code": "GZB",
+   "name": "GHAZIABAD",
+   "sequence": 35,
+   "time": "07:10",
+   "day_offset": 2
+  },
+  {
+   "code": "SBB",
+   "name": "SAHIBABAD",
+   "sequence": 36,
+   "time": "07:19",
+   "day_offset": 2
+  },
+  {
+   "code": "DSAP",
+   "name": "DELHI SHAHDARA A PANEL",
+   "sequence": 37,
+   "time": "07:20",
+   "day_offset": 2
+  },
+  {
+   "code": "VVB",
+   "name": "VIVEKA VIHAR",
+   "sequence": 38,
+   "time": "07:25",
+   "day_offset": 2
+  },
+  {
+   "code": "DSA",
+   "name": "DELHI SHAHDARA",
+   "sequence": 39,
+   "time": "07:31",
+   "day_offset": 2
+  },
+  {
+   "code": "DLI",
+   "name": "OLD DELHI",
+   "sequence": 40,
+   "time": "08:15",
+   "day_offset": 2
+  },
+  {
+   "code": "DKZ",
+   "name": "DELHI KISHANGANJ",
+   "sequence": 41,
+   "time": "08:29",
+   "day_offset": 2
+  },
+  {
+   "code": "DEE",
+   "name": "DELHI SARAI ROHILLA",
+   "sequence": 42,
+   "time": "08:35",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 6
+    },
+    {
+     "id": "3A2",
+     "berths": 6
+    },
+    {
+     "id": "3A3",
+     "berths": 6
+    },
+    {
+     "id": "3A4",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}

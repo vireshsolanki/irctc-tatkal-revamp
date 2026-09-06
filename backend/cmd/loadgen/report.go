@@ -46,6 +46,19 @@ type histBin struct {
 	Count  int   `json:"count"`
 }
 
+// idempotencyReport summarises the -dup-key-fraction retry-storm test —
+// requirement #1. A correct engine returns exactly one PNR per idempotency
+// key no matter how many concurrent identical requests race for it.
+type idempotencyReport struct {
+	UsersTested        int   `json:"usersTested"`
+	Consistent         int   `json:"consistent"` // every successful attempt returned the same PNR
+	NoSuccess          int   `json:"noSuccess"`  // every attempt failed (e.g. sold out) — not a violation
+	Violations         int   `json:"violations"` // MUST be 0: different PNRs for the same idempotency key
+	ViolatingRecords   []int `json:"violatingRecords,omitempty"`
+	TotalAttempts      int   `json:"totalAttempts"`
+	SuccessfulAttempts int   `json:"successfulAttempts"` // how many of the N racing requests actually got a 2xx
+}
+
 type report struct {
 	Meta struct {
 		GeneratedAt string  `json:"generatedAt"`
@@ -71,13 +84,14 @@ type report struct {
 		Book  pct `json:"book"`
 		Total pct `json:"total"`
 	} `json:"latency"`
-	Timeline  []bucket  `json:"timeline"`
-	Failures  []failure `json:"failures"`
-	ByOffice  []cut     `json:"byOffice"`
-	ByTrain   []cut     `json:"byTrain"`
-	ByLegs    []cut     `json:"byLegSpan"`
-	Histogram []histBin `json:"latencyHistogram"`
-	Records   []record  `json:"records"`
+	Timeline    []bucket          `json:"timeline"`
+	Failures    []failure         `json:"failures"`
+	ByOffice    []cut             `json:"byOffice"`
+	ByTrain     []cut             `json:"byTrain"`
+	ByLegs      []cut             `json:"byLegSpan"`
+	Histogram   []histBin         `json:"latencyHistogram"`
+	Idempotency idempotencyReport `json:"idempotency"`
+	Records     []record          `json:"records"`
 }
 
 func percentiles(v []int64) pct {
@@ -171,8 +185,45 @@ func summarise(recs []record, elapsed time.Duration, users int, date string, tra
 	r.ByTrain = topN(cutBy(recs, func(x record) string { return x.Train }), 20)
 	r.ByLegs = cutBy(recs, func(x record) string { return legBand(x.Legs) })
 	r.Histogram = histogram(total)
+	r.Idempotency = idempotencyCheck(recs)
 	r.Records = recs
 	return r
+}
+
+// idempotencyCheck scores the -dup-key-fraction retry-storm test. For every
+// user whose concurrent duplicate requests raced for the same idempotency
+// key, the successful attempts must all report the identical PNR — anything
+// else means a duplicate booking (and likely a duplicate charge) slipped
+// through under concurrency.
+func idempotencyCheck(recs []record) idempotencyReport {
+	var rep idempotencyReport
+	for i, rec := range recs {
+		if len(rec.DupAttempts) == 0 {
+			continue
+		}
+		rep.UsersTested++
+		rep.TotalAttempts += len(rec.DupAttempts)
+
+		pnrs := map[string]struct{}{}
+		for _, a := range rec.DupAttempts {
+			if a.Outcome == "confirmed" || a.Outcome == "waitlisted" {
+				rep.SuccessfulAttempts++
+				if a.PNR != "" {
+					pnrs[a.PNR] = struct{}{}
+				}
+			}
+		}
+		switch len(pnrs) {
+		case 0:
+			rep.NoSuccess++
+		case 1:
+			rep.Consistent++
+		default:
+			rep.Violations++
+			rep.ViolatingRecords = append(rep.ViolatingRecords, i)
+		}
+	}
+	return rep
 }
 
 func legBand(n int) string {
@@ -311,6 +362,13 @@ func printSummary(r report) {
 		for _, f := range r.Failures {
 			fmt.Printf("│ %-18s %-8d %.1f%%\n", f.Class, f.Count, f.Pct)
 		}
+	}
+	if r.Idempotency.UsersTested > 0 {
+		fmt.Printf("├─ IDEMPOTENCY (retry storm, req #1) ────────────────────┤\n")
+		fmt.Printf("│ users tested    %-8d attempts %d (%d succeeded)\n",
+			r.Idempotency.UsersTested, r.Idempotency.TotalAttempts, r.Idempotency.SuccessfulAttempts)
+		fmt.Printf("│ consistent PNR  %-8d no-success %-8d\n", r.Idempotency.Consistent, r.Idempotency.NoSuccess)
+		fmt.Printf("│ VIOLATIONS      %-8d  <- must be 0\n", r.Idempotency.Violations)
 	}
 	fmt.Printf("╰─────────────────────────────────────────────────────────╯\n")
 }

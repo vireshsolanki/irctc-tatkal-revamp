@@ -93,6 +93,7 @@ func (s *RevampService) waitlist(ctx context.Context, req Request, shard *Shard,
 		WaitlistPosition: position,
 	}
 	record.setTicket(ticket)
+	s.recordHistory(ctx, ticket, req.AmountPaise)
 	return ticket, nil
 }
 

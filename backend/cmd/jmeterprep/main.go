@@ -210,7 +210,7 @@ func main() {
 			count: *stampedeUsers,
 			make: func(i int, userID string) bookingSeed {
 				loginID := userID
-				idem := fmt.Sprintf("stampede-%05d", i+1)
+				idem := fmt.Sprintf("%s-stampede-%05d", *userPrefix, i+1)
 				return bookingSeed{
 					Scenario:        "stampede",
 					UserID:          userID,
@@ -232,7 +232,7 @@ func main() {
 			make: func(i int, userID string) bookingSeed {
 				loginID := userID
 				target := nearbyPlan[i%len(nearbyPlan)]
-				idem := fmt.Sprintf("nearby-%05d", i+1)
+				idem := fmt.Sprintf("%s-nearby-%05d", *userPrefix, i+1)
 				return bookingSeed{
 					Scenario:        "nearby",
 					UserID:          userID,
@@ -254,7 +254,7 @@ func main() {
 			make: func(i int, userID string) bookingSeed {
 				loginID := userID
 				target := mixedPlans[i%len(mixedPlans)]
-				idem := fmt.Sprintf("mixed-%05d", i+1)
+				idem := fmt.Sprintf("%s-mixed-%05d", *userPrefix, i+1)
 				return bookingSeed{
 					Scenario:        "mixed",
 					UserID:          userID,

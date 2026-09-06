@@ -1,0 +1,7 @@
+# Values shared by every layer. Pass explicitly:
+#   terraform apply -var-file=../common.tfvars
+project       = "tatkal"
+environment   = "prod"
+region        = "ap-south-1"
+state_bucket  = "tatkal-tfstate-CHANGEME-ap-south-1"
+account_alias = "CHANGEME"
