@@ -13,6 +13,7 @@ import { OpsMetricsBoard } from "./OpsMetricsBoard";
 import { Skeleton } from "./Skeleton";
 import { AgentTile } from "./ops/AgentTile";
 import { DemandBoard } from "./ops/DemandBoard";
+import { RaceDrill } from "./ops/RaceDrill";
 import { fetchFragmentation, fetchOpsDashboard } from "@/lib/contract";
 import type { OpsShard } from "@/lib/contract";
 import { useServerClock } from "@/lib/session";
@@ -95,6 +96,9 @@ export function OpsDashboard({ initialEpoch, frozenNow }: { initialEpoch: number
       <div className="mx-auto w-full max-w-[1280px] px-5 py-8 sm:px-8 sm:py-10">
         <div className="space-y-6">
           <SectionHeader compact eyebrow="Race ops" title="Tonight's window" />
+          <Reveal delay={0} as="div">
+            <RaceDrill />
+          </Reveal>
           <div className="flex flex-wrap items-center gap-2">
             {dashboard.shards.map((shard) => (
               <Chip

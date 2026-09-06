@@ -62,3 +62,15 @@ with fresh idempotency keys (proof no longer matches → 401); (d) a legitimatel
 spent past its 4-use entitlement. Print a rolling `sent=… blocked=…` tally (blocked = non-2xx)
 and a final summary. It must never point at a real IRCTC host — only the local gateway. Include
 a top-of-file comment: authorised local load only.
+
+## Race drill
+
+- [ ] `/ops` renders the "Race drill" card directly under the shard selector chips.
+- [ ] Controls row provides request-count chips (100, 500, 1000, default 1000) and Start race / Running… / Stop button.
+- [ ] If signed out, button prompts to sign in and opens login menu; when warm, it triggers the concurrent race.
+- [ ] Server tops up wallet using `TATKAL_ADMIN_KEY` before race; falls back gracefully if absent.
+- [ ] Live progress bar, tile counters (Sent, Confirmed, Fast-rejected, Waitlisted, Wallet, Errors), and latency percentiles update dynamically.
+- [ ] Done verdict banner reports zero double bookings, server oversells, and invariant status in clear/held tone.
+- [ ] Sample confirmed bookings display coach/berth, PNR, and latency ms.
+- [ ] Playwright probe verifies zero double bookings and tiles sum equals 100 on 100 requests.
+

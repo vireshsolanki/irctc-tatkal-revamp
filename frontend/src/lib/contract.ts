@@ -571,3 +571,93 @@ export async function fetchAgentOps(): Promise<AgentOpsSummary> {
   if (!response.ok) throw await readError(response, "The planner summary could not be loaded.");
   return response.json() as Promise<AgentOpsSummary>;
 }
+
+export interface RaceDrillRequest {
+  mode: "race" | "drain";
+  requests?: number;
+  concurrency?: number;
+  trainId: string;
+  classCode: string;
+  date: string;
+  farePerPassenger: number;
+}
+
+export type RaceDrillEvent =
+  | { type: "topup"; ok: boolean; amountPaise?: number; reason?: string }
+  | { type: "start"; requests: number; concurrency: number; shard: { trainId: string; classCode: string; date: string }; startedAt: number }
+  | {
+      type: "progress";
+      sent: number;
+      confirmed: number;
+      soldOut: number;
+      waitlisted: number;
+      walletRejected: number;
+      reArm: number;
+      failed: number;
+      p50: number;
+      p95: number;
+      max: number;
+      elapsedMs: number;
+    }
+  | {
+      type: "done";
+      sent: number;
+      confirmed: number;
+      soldOut: number;
+      waitlisted: number;
+      walletRejected: number;
+      reArm: number;
+      failed: number;
+      p50: number;
+      p95: number;
+      max: number;
+      elapsedMs: number;
+      throughputRps: number;
+      duplicateBerths: number;
+      duplicates: Array<{ key: string; count: number }>;
+      serverOversells: number | null;
+      invariantOk: boolean | null;
+      serverRequests: number | null;
+      serverRejects: number | null;
+      sample: Array<{ pnr: string; coach: string; berth: number; ms: number }>;
+    }
+  | { type: "error"; message: string };
+
+export async function runRaceDrill(
+  request: RaceDrillRequest,
+  onEvent: (e: RaceDrillEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await authenticatedFetch("/api/ops/race", {
+    method: "POST",
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!response.ok) {
+    const error = (await response.json().catch(() => null)) as ApiError | null;
+    throw new Error(error?.message ?? `Race drill failed with status ${response.status}`);
+  }
+  if (!response.body) return;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (value) {
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed) {
+          onEvent(JSON.parse(trimmed) as RaceDrillEvent);
+        }
+      }
+    }
+    if (done) break;
+  }
+  if (buffer.trim()) {
+    onEvent(JSON.parse(buffer.trim()) as RaceDrillEvent);
+  }
+}
+
