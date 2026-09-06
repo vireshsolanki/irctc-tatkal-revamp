@@ -14,7 +14,20 @@ __pycache__/
 
 # JMeter run artefacts
 jmeter/results/
+jmeter/data/
+jmeter/dlt/data/
+jmeter/dlt/__pycache__/
 *.jtl
+jmeter.log
+
+# Ad hoc AWS ops helpers built straight into cmd/ during testing
+backend/jmeterprep
+backend/migrate
+
+# Tool caches
+.cache/
+.npm-cache-showcase/
+__pycache__/
 
 # Frontend dependencies and build output
 node_modules/
@@ -39,3 +52,17 @@ reports/loadtest-arrival.json
 reports/loadtest-randomised.json
 reports/loadtest-randomised-tuned.json
 backend/loadgen
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+# Real values — only the .example files are committed
+infra/terraform/envs/*/common.tfvars
+infra/terraform/envs/*/*/test.auto.tfvars
+infra/terraform/bootstrap/terraform.tfvars
+# NOTE: .terraform.lock.hcl IS committed on purpose — it pins provider
+# versions so every engineer and CI run resolves identically.

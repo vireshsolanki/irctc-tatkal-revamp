@@ -38,6 +38,8 @@ type RevampService struct {
 	ledger            *ledger.Ledger
 	orderPolicy       OrderPolicy
 	admission         *AdmissionWindow
+	history           BookingHistoryRecorder
+	historyFallback   BookingHistoryFallback
 
 	settleQueue chan settleJob
 	records     sync.Map
@@ -106,6 +108,8 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 		opts.Admission = options[0].Admission
 		opts.SettlementRecoveryEvery = options[0].SettlementRecoveryEvery
 		opts.SettlementRecoveryBatch = options[0].SettlementRecoveryBatch
+		opts.History = options[0].History
+		opts.HistoryFallback = options[0].HistoryFallback
 	}
 	if opts.Admission == nil {
 		admission, err := NewAdmissionWindow(opts.OrderPolicy, time.Now(), 128, 0, 16384)
@@ -127,6 +131,8 @@ func NewRevampService(registry *InventoryRegistry, gateway payment.Gateway, toke
 		ledger:            ledger.New(),
 		orderPolicy:       opts.OrderPolicy,
 		admission:         opts.Admission,
+		history:           opts.History,
+		historyFallback:   opts.HistoryFallback,
 		settleQueue:       make(chan settleJob, 1024),
 	}
 	service.startSettlers(32)
@@ -321,6 +327,40 @@ func (s *RevampService) Get(idempotencyKey string) (Ticket, error, bool) {
 	return s.loadStoredRecord(context.Background(), key)
 }
 
+// recordHistory writes a durable, human-queryable copy of ticket to Postgres
+// (when a recorder is configured). Best-effort by design: DynamoDB remains
+// the source of truth for the booking decision itself, so a failure here
+// (e.g. Postgres unreachable) is logged and swallowed, never surfaced to the
+// caller and never allowed to block or fail the booking.
+func (s *RevampService) recordHistory(ctx context.Context, ticket Ticket, amountPaise int64) {
+	if s.history == nil {
+		return
+	}
+	record := BookingHistoryRecord{
+		IdempotencyKey:  ticket.IdempotencyKey,
+		UserID:          ticket.UserID,
+		PNR:             ticket.PNR,
+		TrainNumber:     ticket.TrainNumber,
+		ClassCode:       ticket.ClassCode,
+		JourneyDate:     ticket.JourneyDate,
+		OriginCode:      ticket.OriginCode,
+		DestinationCode: ticket.DestCode,
+		Status:          ticket.Status,
+		AmountPaise:     amountPaise,
+	}
+	if err := s.history.RecordBooking(ctx, record); err != nil {
+		s.metrics.IncBookingHistoryFailures(metrics.ModeRevamp)
+		// Direct write failed (e.g. Postgres unreachable) -- hand it to the
+		// retry queue rather than lose it. Also best-effort: if the
+		// fallback itself fails (or isn't configured), the row is lost,
+		// same as before this existed, but never silently -- the metric
+		// above always increments first.
+		if s.historyFallback != nil {
+			_ = s.historyFallback.Publish(ctx, record)
+		}
+	}
+}
+
 func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request) {
 	ctx, cancel := context.WithTimeout(context.Background(), s.settlementTimeout)
 	defer cancel()
@@ -377,6 +417,7 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 		ticket.Status = StatusCompensated
 		ticket.FailureReason = err.Error()
 		_ = s.persistTicket(ctx, record, ticket, nil, nil)
+		s.recordHistory(ctx, ticket, req.AmountPaise)
 		record.finish(ticket, nil)
 		s.records.Delete(record.key)
 		s.fulfillWaitlist(shard)
@@ -410,6 +451,7 @@ func (s *RevampService) settle(record *bookingRecord, shard *Shard, req Request)
 	})
 	s.syncReconciliation()
 	_ = s.persistTicket(ctx, record, ticket, nil, nil)
+	s.recordHistory(ctx, ticket, req.AmountPaise)
 	record.finish(ticket, nil)
 	s.records.Delete(record.key)
 }

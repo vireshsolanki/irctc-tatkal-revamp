@@ -40,10 +40,10 @@ var offices = []string{
 }
 
 type trainProfile struct {
-	Number  string `json:"number"`
-	Name    string `json:"name"`
-	Zone    string `json:"zone"`
-	Stops   []struct {
+	Number string `json:"number"`
+	Name   string `json:"name"`
+	Zone   string `json:"zone"`
+	Stops  []struct {
 		Code string `json:"code"`
 	} `json:"stops"`
 	Classes []struct {
@@ -67,36 +67,53 @@ type passenger struct {
 
 // record is one virtual user's full journey through the system.
 type record struct {
-	User      int    `json:"user"`
-	Office    string `json:"office"`
-	Train     string `json:"train"`
-	Class     string `json:"class"`
-	From      string `json:"from"`
-	To        string `json:"to"`
-	Legs      int    `json:"legs"`
-	QueuePos  int    `json:"queuePos"`
-	StartMS   int64  `json:"startMs"` // offset from burst start
-	ArmMS     int64  `json:"armMs"`
-	BookMS    int64  `json:"bookMs"`
-	TotalMS   int64  `json:"totalMs"`
-	Status    int    `json:"status"`
-	Outcome   string `json:"outcome"`
-	PNR       string `json:"pnr,omitempty"`
-	Detail    string `json:"detail,omitempty"`
+	User     int    `json:"user"`
+	Office   string `json:"office"`
+	Train    string `json:"train"`
+	Class    string `json:"class"`
+	From     string `json:"from"`
+	To       string `json:"to"`
+	Legs     int    `json:"legs"`
+	QueuePos int    `json:"queuePos"`
+	StartMS  int64  `json:"startMs"` // offset from burst start
+	ArmMS    int64  `json:"armMs"`
+	BookMS   int64  `json:"bookMs"`
+	TotalMS  int64  `json:"totalMs"`
+	Status   int    `json:"status"`
+	Outcome  string `json:"outcome"`
+	PNR      string `json:"pnr,omitempty"`
+	Detail   string `json:"detail,omitempty"`
+
+	// DupAttempts is populated only for users selected by -dup-key-fraction.
+	// It holds every concurrent resend of the identical booking request (same
+	// token, proof, idempotencyKey) — the retry-storm / double-tapped-submit
+	// simulation for requirement #1 (idempotency). A correct engine returns
+	// the same PNR from every successful attempt and creates exactly one
+	// booking; summarise() checks that invariant across every entry here.
+	DupAttempts []dupAttempt `json:"dupAttempts,omitempty"`
+}
+
+// dupAttempt is one concurrent resend of an already-issued booking request.
+type dupAttempt struct {
+	Status  int    `json:"status"`
+	Outcome string `json:"outcome"`
+	PNR     string `json:"pnr,omitempty"`
 }
 
 func main() {
 	var (
-		url         = flag.String("url", "http://localhost:8080", "gateway base URL")
-		users       = flag.Int("users", 20000, "virtual users in the burst")
-		trainsDir   = flag.String("trains", "testdata/trains-real", "train profile directory")
-		date        = flag.String("date", "", "journey date YYYY-MM-DD (default: tomorrow)")
-		rampMS      = flag.Int("ramp-ms", 1000, "spread arrivals over this window; 0 = all at once")
-		trainPool   = flag.Int("train-pool", 40, "how many trains the load is concentrated on")
-		concurrency = flag.Int("concurrency", 4000, "simultaneous in-flight users; 0 = one goroutine per user")
-		out         = flag.String("out", "reports/loadtest.json", "output JSON path")
-		timeout     = flag.Duration("timeout", 30*time.Second, "per-request timeout")
-		seed        = flag.Int64("seed", 42, "RNG seed; fixed so runs are reproducible")
+		url            = flag.String("url", "http://localhost:8080", "gateway base URL")
+		users          = flag.Int("users", 20000, "virtual users in the burst")
+		trainsDir      = flag.String("trains", "testdata/trains-real", "train profile directory")
+		date           = flag.String("date", "", "journey date YYYY-MM-DD (default: tomorrow)")
+		rampMS         = flag.Int("ramp-ms", 1000, "spread arrivals over this window; 0 = all at once")
+		trainPool      = flag.Int("train-pool", 40, "how many trains the load is concentrated on")
+		concurrency    = flag.Int("concurrency", 4000, "simultaneous in-flight users; 0 = one goroutine per user")
+		out            = flag.String("out", "reports/loadtest.json", "output JSON path")
+		timeout        = flag.Duration("timeout", 30*time.Second, "per-request timeout")
+		seed           = flag.Int64("seed", 42, "RNG seed; fixed so runs are reproducible")
+		dupKeyFraction = flag.Float64("dup-key-fraction", 0, "fraction [0,1] of users who fire concurrent duplicate /api/book requests with the SAME idempotency key, simulating a retry storm / double-tapped submit — requirement #1 (idempotency)")
+		dupRetries     = flag.Int("dup-retries", 3, "how many concurrent identical requests a duplicating user sends (including the original)")
 	)
 	flag.Parse()
 
@@ -146,7 +163,8 @@ func main() {
 			defer wg.Done()
 			for idx := range queue {
 				rng := rand.New(rand.NewSource(*seed + int64(idx)))
-				records[idx] = runUser(client, *url, idx, *date, profiles, rng, start)
+				duplicate := rng.Float64() < *dupKeyFraction
+				records[idx] = runUser(client, *url, idx, *date, profiles, rng, start, duplicate, *dupRetries)
 			}
 		}()
 	}
@@ -179,8 +197,11 @@ func main() {
 }
 
 // runUser performs one arm + one book, timing each leg separately so we can see
-// whether latency is spent on admission or on allocation.
-func runUser(client *http.Client, base string, idx int, date string, profiles []trainProfile, rng *rand.Rand, burstStart time.Time) record {
+// whether latency is spent on admission or on allocation. When duplicate is
+// true, the book request is fired dupRetries times concurrently with an
+// identical body (same token, proof, idempotencyKey) instead of once — the
+// retry-storm simulation for requirement #1.
+func runUser(client *http.Client, base string, idx int, date string, profiles []trainProfile, rng *rand.Rand, burstStart time.Time, duplicate bool, dupRetries int) record {
 	p := profiles[rng.Intn(len(profiles))]
 	office := offices[rng.Intn(len(offices))]
 
@@ -224,8 +245,7 @@ func runUser(client *http.Client, base string, idx int, date string, profiles []
 
 	// ---- book ----
 	key := fmt.Sprintf("load-%d-%d", burstStart.UnixNano(), idx)
-	t1 := time.Now()
-	bookBody, status, err := post(client, base+"/api/book", map[string]any{
+	body := map[string]any{
 		"trainId": p.Number, "classCode": class, "date": date,
 		"passengers":       []passenger{{ID: fmt.Sprintf("p%d", idx), Name: fmt.Sprintf("User %d", idx), Age: 20 + rng.Intn(50), Type: "Adult"}},
 		"paymentMethodId":  "wallet-primary",
@@ -233,32 +253,79 @@ func runUser(client *http.Client, base string, idx int, date string, profiles []
 		"token":            arm.Token,
 		"proof":            proof(arm.Beacon, arm.Token, key),
 		"idempotencyKey":   key,
-	})
-	rec.BookMS = time.Since(t1).Milliseconds()
-	rec.TotalMS = rec.ArmMS + rec.BookMS
-	if err != nil {
-		rec.Outcome, rec.Detail = "transport_error", err.Error()
+	}
+
+	if !duplicate {
+		t1 := time.Now()
+		bookBody, status, err := post(client, base+"/api/book", body)
+		rec.BookMS = time.Since(t1).Milliseconds()
+		rec.TotalMS = rec.ArmMS + rec.BookMS
+		if err != nil {
+			rec.Outcome, rec.Detail = "transport_error", err.Error()
+			return rec
+		}
+		rec.Status, rec.Outcome, rec.PNR, rec.Detail = decodeBookResult(status, bookBody)
 		return rec
 	}
-	rec.Status = status
 
+	// Duplicating: fire dupRetries identical requests concurrently — same
+	// token, proof, idempotencyKey — exactly what a double-tapped submit or a
+	// client-side retry-after-timeout looks like on the wire. A correct engine
+	// returns the same PNR from every successful attempt.
+	if dupRetries < 2 {
+		dupRetries = 2
+	}
+	attempts := make([]dupAttempt, dupRetries)
+	var dupWG sync.WaitGroup
+	t1 := time.Now()
+	for i := 0; i < dupRetries; i++ {
+		dupWG.Add(1)
+		go func(i int) {
+			defer dupWG.Done()
+			bookBody, status, err := post(client, base+"/api/book", body)
+			if err != nil {
+				attempts[i] = dupAttempt{Outcome: "transport_error"}
+				return
+			}
+			s, outcome, pnr, _ := decodeBookResult(status, bookBody)
+			attempts[i] = dupAttempt{Status: s, Outcome: outcome, PNR: pnr}
+		}(i)
+	}
+	dupWG.Wait()
+	rec.BookMS = time.Since(t1).Milliseconds()
+	rec.TotalMS = rec.ArmMS + rec.BookMS
+	rec.DupAttempts = attempts
+
+	// Primary outcome mirrors whichever attempt actually won, so this record
+	// still rolls up into the ordinary confirmed/waitlisted/failed counts.
+	for _, a := range attempts {
+		if a.Outcome == "confirmed" || a.Outcome == "waitlisted" {
+			rec.Status, rec.Outcome, rec.PNR = a.Status, a.Outcome, a.PNR
+			return rec
+		}
+	}
+	rec.Status, rec.Outcome = attempts[0].Status, attempts[0].Outcome
+	return rec
+}
+
+// decodeBookResult classifies one /api/book response into (status, outcome,
+// pnr, detail). Shared by the single-shot and duplicate-retry paths so both
+// are scored identically.
+func decodeBookResult(status int, body []byte) (int, string, string, string) {
 	switch status {
 	case http.StatusCreated, http.StatusAccepted:
 		var res struct {
 			PNR    string `json:"pnr"`
 			Status string `json:"status"`
 		}
-		_ = json.Unmarshal(bookBody, &res)
-		rec.PNR = res.PNR
+		_ = json.Unmarshal(body, &res)
 		if res.Status == "waitlisted" {
-			rec.Outcome = "waitlisted"
-		} else {
-			rec.Outcome = "confirmed"
+			return status, "waitlisted", res.PNR, ""
 		}
+		return status, "confirmed", res.PNR, ""
 	default:
-		rec.Outcome, rec.Detail = classify(status, bookBody), trim(bookBody)
+		return status, classify(status, body), "", trim(body)
 	}
-	return rec
 }
 
 // classify maps a response onto a failure family. These are the buckets the

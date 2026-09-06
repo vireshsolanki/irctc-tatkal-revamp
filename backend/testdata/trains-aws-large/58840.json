@@ -1,0 +1,438 @@
+{
+ "number": "58840",
+ "name": "Jabalpur Nir Nagpur Passenger",
+ "from_code": "JBP",
+ "to_code": "NGP",
+ "zone": "SECR",
+ "distance_km": 398,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "JBP",
+   "name": "JABALPUR",
+   "sequence": 1,
+   "time": "20:30",
+   "day_offset": 1
+  },
+  {
+   "code": "HBG",
+   "name": "HOWBAGH JABALPUR",
+   "sequence": 2,
+   "time": "20:37",
+   "day_offset": 1
+  },
+  {
+   "code": "GRG",
+   "name": "Guwarighat",
+   "sequence": 3,
+   "time": "20:57",
+   "day_offset": 1
+  },
+  {
+   "code": "JPV",
+   "name": "Jamtara Paraswara",
+   "sequence": 4,
+   "time": "21:13",
+   "day_offset": 1
+  },
+  {
+   "code": "CRE",
+   "name": "Charghat Piparia",
+   "sequence": 5,
+   "time": "21:30",
+   "day_offset": 1
+  },
+  {
+   "code": "BUQ",
+   "name": "Bargi",
+   "sequence": 6,
+   "time": "21:45",
+   "day_offset": 1
+  },
+  {
+   "code": "SOY",
+   "name": "Sukrimangela",
+   "sequence": 7,
+   "time": "22:04",
+   "day_offset": 1
+  },
+  {
+   "code": "KDHI",
+   "name": "Kaladehi",
+   "sequence": 8,
+   "time": "22:16",
+   "day_offset": 1
+  },
+  {
+   "code": "DRPH",
+   "name": "Devri P.H.",
+   "sequence": 9,
+   "time": "22:26",
+   "day_offset": 1
+  },
+  {
+   "code": "SKY",
+   "name": "Shikara",
+   "sequence": 10,
+   "time": "22:43",
+   "day_offset": 1
+  },
+  {
+   "code": "VNK",
+   "name": "Binaiki",
+   "sequence": 11,
+   "time": "23:15",
+   "day_offset": 1
+  },
+  {
+   "code": "GNS",
+   "name": "Ghonsor",
+   "sequence": 12,
+   "time": "23:43",
+   "day_offset": 1
+  },
+  {
+   "code": "TPNI",
+   "name": "Tuiya Pani",
+   "sequence": 13,
+   "time": "00:33",
+   "day_offset": 2
+  },
+  {
+   "code": "PDE",
+   "name": "Pindrai",
+   "sequence": 14,
+   "time": "00:38",
+   "day_offset": 2
+  },
+  {
+   "code": "NIR",
+   "name": "Nainpur Junction",
+   "sequence": 15,
+   "time": "02:30",
+   "day_offset": 2
+  },
+  {
+   "code": "KLZ",
+   "name": "Keolari",
+   "sequence": 16,
+   "time": "03:10",
+   "day_offset": 2
+  },
+  {
+   "code": "PUE",
+   "name": "Palari",
+   "sequence": 17,
+   "time": "03:36",
+   "day_offset": 2
+  },
+  {
+   "code": "KWB",
+   "name": "Kaniwara",
+   "sequence": 18,
+   "time": "04:02",
+   "day_offset": 2
+  },
+  {
+   "code": "BHV",
+   "name": "Bhoma",
+   "sequence": 19,
+   "time": "04:18",
+   "day_offset": 2
+  },
+  {
+   "code": "SEY",
+   "name": "Seoni",
+   "sequence": 20,
+   "time": "05:05",
+   "day_offset": 2
+  },
+  {
+   "code": "PED",
+   "name": "Pipardahi",
+   "sequence": 21,
+   "time": "05:38",
+   "day_offset": 2
+  },
+  {
+   "code": "SMSR",
+   "name": "Samaswara",
+   "sequence": 22,
+   "time": "05:54",
+   "day_offset": 2
+  },
+  {
+   "code": "KPDH",
+   "name": "Kapurdha Halt",
+   "sequence": 23,
+   "time": "06:03",
+   "day_offset": 2
+  },
+  {
+   "code": "KRBO",
+   "name": "Karaboh",
+   "sequence": 24,
+   "time": "06:14",
+   "day_offset": 2
+  },
+  {
+   "code": "MQQ",
+   "name": "Markahandi U Halt",
+   "sequence": 25,
+   "time": "06:38",
+   "day_offset": 2
+  },
+  {
+   "code": "JLY",
+   "name": "Jhilmili",
+   "sequence": 26,
+   "time": "06:49",
+   "day_offset": 2
+  },
+  {
+   "code": "UIH",
+   "name": "Umaria Ispa Halt",
+   "sequence": 27,
+   "time": "07:03",
+   "day_offset": 2
+  },
+  {
+   "code": "CWA",
+   "name": "Chhindwara Junction",
+   "sequence": 28,
+   "time": "08:20",
+   "day_offset": 2
+  },
+  {
+   "code": "LIG",
+   "name": "Linga",
+   "sequence": 29,
+   "time": "08:46",
+   "day_offset": 2
+  },
+  {
+   "code": "BRKH",
+   "name": "Bisapur Kalan Halt",
+   "sequence": 30,
+   "time": "08:59",
+   "day_offset": 2
+  },
+  {
+   "code": "ULA",
+   "name": "Umra Nala",
+   "sequence": 31,
+   "time": "09:12",
+   "day_offset": 2
+  },
+  {
+   "code": "KFP",
+   "name": "Kukra Khapa",
+   "sequence": 32,
+   "time": "09:47",
+   "day_offset": 2
+  },
+  {
+   "code": "MPML",
+   "name": "Mohapani Mal",
+   "sequence": 33,
+   "time": "10:19",
+   "day_offset": 2
+  },
+  {
+   "code": "BMC",
+   "name": "Bhimalgondi",
+   "sequence": 34,
+   "time": "10:34",
+   "day_offset": 2
+  },
+  {
+   "code": "GELA",
+   "name": "Ghadela Halt",
+   "sequence": 35,
+   "time": "10:47",
+   "day_offset": 2
+  },
+  {
+   "code": "DVH",
+   "name": "Devi Halt",
+   "sequence": 36,
+   "time": "10:55",
+   "day_offset": 2
+  },
+  {
+   "code": "RMO",
+   "name": "Ramakona",
+   "sequence": 37,
+   "time": "11:06",
+   "day_offset": 2
+  },
+  {
+   "code": "SASR",
+   "name": "Sausar",
+   "sequence": 38,
+   "time": "11:22",
+   "day_offset": 2
+  },
+  {
+   "code": "BDHT",
+   "name": "Bardi Halt",
+   "sequence": 39,
+   "time": "11:32",
+   "day_offset": 2
+  },
+  {
+   "code": "LDE",
+   "name": "Lokdhikhera",
+   "sequence": 40,
+   "time": "11:49",
+   "day_offset": 2
+  },
+  {
+   "code": "PSK",
+   "name": "Paradsinga Halt",
+   "sequence": 41,
+   "time": "12:01",
+   "day_offset": 2
+  },
+  {
+   "code": "SZH",
+   "name": "Saonga Halt",
+   "sequence": 42,
+   "time": "12:09",
+   "day_offset": 2
+  },
+  {
+   "code": "KLOD",
+   "name": "Kelod",
+   "sequence": 43,
+   "time": "12:25",
+   "day_offset": 2
+  },
+  {
+   "code": "SONR",
+   "name": "Saoner Junction",
+   "sequence": 44,
+   "time": "12:50",
+   "day_offset": 2
+  },
+  {
+   "code": "MGVK",
+   "name": "Malegaon Vyenku",
+   "sequence": 45,
+   "time": "13:00",
+   "day_offset": 2
+  },
+  {
+   "code": "TKLB",
+   "name": "Takli Bhansali",
+   "sequence": 46,
+   "time": "13:09",
+   "day_offset": 2
+  },
+  {
+   "code": "PTS",
+   "name": "Patansaongi",
+   "sequence": 47,
+   "time": "13:18",
+   "day_offset": 2
+  },
+  {
+   "code": "PSX",
+   "name": "Patansaongi Town Halt",
+   "sequence": 48,
+   "time": "13:27",
+   "day_offset": 2
+  },
+  {
+   "code": "PQA",
+   "name": "Pipla Halt",
+   "sequence": 49,
+   "time": "13:39",
+   "day_offset": 2
+  },
+  {
+   "code": "KPKD",
+   "name": "Khapri Kheda",
+   "sequence": 50,
+   "time": "13:53",
+   "day_offset": 2
+  },
+  {
+   "code": "KRDH",
+   "name": "Koradih",
+   "sequence": 51,
+   "time": "14:02",
+   "day_offset": 2
+  },
+  {
+   "code": "ITR",
+   "name": "ITWARI",
+   "sequence": 52,
+   "time": "14:27",
+   "day_offset": 2
+  },
+  {
+   "code": "NGP",
+   "name": "NAGPUR",
+   "sequence": 53,
+   "time": "15:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 206,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  }
+ ]
+}

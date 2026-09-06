@@ -1,0 +1,364 @@
+{
+ "number": "15307",
+ "name": "Nainital Express",
+ "from_code": "LKU",
+ "to_code": "ASH",
+ "zone": "NER",
+ "distance_km": 363,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "LKU",
+   "name": "LAL KUAN",
+   "sequence": 1,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "LKKA",
+   "name": "Lal Kuan",
+   "sequence": 2,
+   "time": "20:46",
+   "day_offset": 1
+  },
+  {
+   "code": "PBW",
+   "name": "PANTNAGAR",
+   "sequence": 3,
+   "time": "20:59",
+   "day_offset": 1
+  },
+  {
+   "code": "KHH",
+   "name": "KICHHA",
+   "sequence": 4,
+   "time": "21:13",
+   "day_offset": 1
+  },
+  {
+   "code": "BHI",
+   "name": "BAHERI",
+   "sequence": 5,
+   "time": "21:33",
+   "day_offset": 1
+  },
+  {
+   "code": "RR",
+   "name": "RICHHA ROAD",
+   "sequence": 6,
+   "time": "21:44",
+   "day_offset": 1
+  },
+  {
+   "code": "DRN",
+   "name": "DEORANIAN",
+   "sequence": 7,
+   "time": "21:59",
+   "day_offset": 1
+  },
+  {
+   "code": "AMA",
+   "name": "ATAMANDA",
+   "sequence": 8,
+   "time": "22:12",
+   "day_offset": 1
+  },
+  {
+   "code": "BPR",
+   "name": "BHOJIPURA JN",
+   "sequence": 9,
+   "time": "22:45",
+   "day_offset": 1
+  },
+  {
+   "code": "STH",
+   "name": "Sethal",
+   "sequence": 10,
+   "time": "23:00",
+   "day_offset": 1
+  },
+  {
+   "code": "BJV",
+   "name": "Bijauria",
+   "sequence": 11,
+   "time": "23:06",
+   "day_offset": 1
+  },
+  {
+   "code": "PBE",
+   "name": "PILIBHIT JN",
+   "sequence": 12,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "PP",
+   "name": "PURANPUR",
+   "sequence": 13,
+   "time": "00:42",
+   "day_offset": 2
+  },
+  {
+   "code": "DYK",
+   "name": "DUDHIA KHURD",
+   "sequence": 14,
+   "time": "00:56",
+   "day_offset": 2
+  },
+  {
+   "code": "KRYA",
+   "name": "KURRAIYA",
+   "sequence": 15,
+   "time": "01:07",
+   "day_offset": 2
+  },
+  {
+   "code": "SW",
+   "name": "SEHRAMAU",
+   "sequence": 16,
+   "time": "01:16",
+   "day_offset": 2
+  },
+  {
+   "code": "ALNP",
+   "name": "Akelahanspur Halt",
+   "sequence": 17,
+   "time": "01:22",
+   "day_offset": 2
+  },
+  {
+   "code": "MLN",
+   "name": "MAILANI",
+   "sequence": 18,
+   "time": "01:40",
+   "day_offset": 2
+  },
+  {
+   "code": "BNKJ",
+   "name": "BANKE GANJ",
+   "sequence": 19,
+   "time": "02:05",
+   "day_offset": 2
+  },
+  {
+   "code": "GK",
+   "name": "GOLA GOKARANATH",
+   "sequence": 20,
+   "time": "02:23",
+   "day_offset": 2
+  },
+  {
+   "code": "RZJ",
+   "name": "RAZAGANJ",
+   "sequence": 21,
+   "time": "02:38",
+   "day_offset": 2
+  },
+  {
+   "code": "PD",
+   "name": "PHARADAHAN",
+   "sequence": 22,
+   "time": "02:47",
+   "day_offset": 2
+  },
+  {
+   "code": "DEO",
+   "name": "DEOKALI",
+   "sequence": 23,
+   "time": "02:55",
+   "day_offset": 2
+  },
+  {
+   "code": "LMP",
+   "name": "LAKHIMPUR",
+   "sequence": 24,
+   "time": "03:07",
+   "day_offset": 2
+  },
+  {
+   "code": "KITN",
+   "name": "KHIRI TOWN",
+   "sequence": 25,
+   "time": "03:15",
+   "day_offset": 2
+  },
+  {
+   "code": "HA",
+   "name": "HARGAON",
+   "sequence": 26,
+   "time": "03:41",
+   "day_offset": 2
+  },
+  {
+   "code": "JKP",
+   "name": "JHAREKAPUR",
+   "sequence": 27,
+   "time": "03:58",
+   "day_offset": 2
+  },
+  {
+   "code": "STP",
+   "name": "SITAPUR",
+   "sequence": 28,
+   "time": "04:24",
+   "day_offset": 2
+  },
+  {
+   "code": "KB",
+   "name": "KHAIRATABAD",
+   "sequence": 29,
+   "time": "04:30",
+   "day_offset": 2
+  },
+  {
+   "code": "BJLP",
+   "name": "BARAI JALALPUR",
+   "sequence": 30,
+   "time": "04:39",
+   "day_offset": 2
+  },
+  {
+   "code": "KMP",
+   "name": "KAMLAPUR",
+   "sequence": 31,
+   "time": "04:47",
+   "day_offset": 2
+  },
+  {
+   "code": "SD",
+   "name": "SIDHAULI",
+   "sequence": 32,
+   "time": "04:57",
+   "day_offset": 2
+  },
+  {
+   "code": "AA",
+   "name": "ATARIA",
+   "sequence": 33,
+   "time": "05:09",
+   "day_offset": 2
+  },
+  {
+   "code": "IJ",
+   "name": "ITAUNJA",
+   "sequence": 34,
+   "time": "05:19",
+   "day_offset": 2
+  },
+  {
+   "code": "BKT",
+   "name": "BAKSHI KA TALAB",
+   "sequence": 35,
+   "time": "05:30",
+   "day_offset": 2
+  },
+  {
+   "code": "MBP",
+   "name": "MOHIBULLAPUR",
+   "sequence": 36,
+   "time": "05:38",
+   "day_offset": 2
+  },
+  {
+   "code": "DAL",
+   "name": "DALIGANJ",
+   "sequence": 37,
+   "time": "05:44",
+   "day_offset": 2
+  },
+  {
+   "code": "LC",
+   "name": "LUCKNOW CITY",
+   "sequence": 38,
+   "time": "05:56",
+   "day_offset": 2
+  },
+  {
+   "code": "ASH",
+   "name": "AISHBAGH",
+   "sequence": 39,
+   "time": "06:35",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 188,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  },
+  {
+   "code": "2A",
+   "fare": 845,
+   "coaches": [
+    {
+     "id": "2A1",
+     "berths": 4
+    },
+    {
+     "id": "2A2",
+     "berths": 4
+    }
+   ]
+  },
+  {
+   "code": "FC",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "FC1",
+     "berths": 2
+    }
+   ]
+  }
+ ]
+}

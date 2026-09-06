@@ -1,0 +1,401 @@
+{
+ "number": "18415",
+ "name": "Banspani-Puri InterCity",
+ "from_code": "BSPX",
+ "to_code": "PURI",
+ "zone": "ECoR",
+ "distance_km": 334,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "BSPX",
+   "name": "Banspani",
+   "sequence": 1,
+   "time": "14:18",
+   "day_offset": 1
+  },
+  {
+   "code": "JRLI",
+   "name": "Jaroli",
+   "sequence": 2,
+   "time": "14:31",
+   "day_offset": 1
+  },
+  {
+   "code": "NYG",
+   "name": "Nayagarh",
+   "sequence": 3,
+   "time": "14:47",
+   "day_offset": 1
+  },
+  {
+   "code": "PRNR",
+   "name": "Porjanpur",
+   "sequence": 4,
+   "time": "15:01",
+   "day_offset": 1
+  },
+  {
+   "code": "GADH",
+   "name": "Goaldih",
+   "sequence": 5,
+   "time": "15:16",
+   "day_offset": 1
+  },
+  {
+   "code": "KDJR",
+   "name": "Kendujhargarh",
+   "sequence": 6,
+   "time": "15:30",
+   "day_offset": 1
+  },
+  {
+   "code": "NANR",
+   "name": "Naranpur",
+   "sequence": 7,
+   "time": "15:37",
+   "day_offset": 1
+  },
+  {
+   "code": "BSTP",
+   "name": "Basantapur",
+   "sequence": 8,
+   "time": "15:48",
+   "day_offset": 1
+  },
+  {
+   "code": "STBJ",
+   "name": "Sitabanji",
+   "sequence": 9,
+   "time": "16:02",
+   "day_offset": 1
+  },
+  {
+   "code": "NKW",
+   "name": "Nilakantheswar",
+   "sequence": 10,
+   "time": "16:14",
+   "day_offset": 1
+  },
+  {
+   "code": "HCNR",
+   "name": "Harichandanpur",
+   "sequence": 11,
+   "time": "16:26",
+   "day_offset": 1
+  },
+  {
+   "code": "CLDR",
+   "name": "Chilikidara",
+   "sequence": 12,
+   "time": "16:41",
+   "day_offset": 1
+  },
+  {
+   "code": "SGDP",
+   "name": "Sagadapata",
+   "sequence": 13,
+   "time": "16:51",
+   "day_offset": 1
+  },
+  {
+   "code": "TGRL",
+   "name": "Tangiriapal",
+   "sequence": 14,
+   "time": "17:08",
+   "day_offset": 1
+  },
+  {
+   "code": "TMKA",
+   "name": "Tomka",
+   "sequence": 15,
+   "time": "17:20",
+   "day_offset": 1
+  },
+  {
+   "code": "BGPL",
+   "name": "Baghuapal",
+   "sequence": 16,
+   "time": "17:30",
+   "day_offset": 1
+  },
+  {
+   "code": "SKND",
+   "name": "Sukinda Road",
+   "sequence": 17,
+   "time": "17:40",
+   "day_offset": 1
+  },
+  {
+   "code": "JKPR",
+   "name": "JAKHAPURA",
+   "sequence": 18,
+   "time": "18:08",
+   "day_offset": 1
+  },
+  {
+   "code": "BRMI",
+   "name": "BRAHMANI PH",
+   "sequence": 19,
+   "time": "18:13",
+   "day_offset": 1
+  },
+  {
+   "code": "JEN",
+   "name": "JENAPUR",
+   "sequence": 20,
+   "time": "18:15",
+   "day_offset": 1
+  },
+  {
+   "code": "NGMP",
+   "name": "NEW GARH MADHOPUR",
+   "sequence": 21,
+   "time": "18:20",
+   "day_offset": 1
+  },
+  {
+   "code": "HDS",
+   "name": "HARIDASPUR",
+   "sequence": 22,
+   "time": "18:29",
+   "day_offset": 1
+  },
+  {
+   "code": "DNM",
+   "name": "DHANMANDAL",
+   "sequence": 23,
+   "time": "18:34",
+   "day_offset": 1
+  },
+  {
+   "code": "BRTG",
+   "name": "BARITHENGARH",
+   "sequence": 24,
+   "time": "18:40",
+   "day_offset": 1
+  },
+  {
+   "code": "BYY",
+   "name": "BYREE",
+   "sequence": 25,
+   "time": "18:44",
+   "day_offset": 1
+  },
+  {
+   "code": "SJDR",
+   "name": "SRI JHADESHWAR",
+   "sequence": 26,
+   "time": "18:47",
+   "day_offset": 1
+  },
+  {
+   "code": "KIS",
+   "name": "KAPILAS ROAD",
+   "sequence": 27,
+   "time": "18:52",
+   "day_offset": 1
+  },
+  {
+   "code": "NRG",
+   "name": "NERGUNDI",
+   "sequence": 28,
+   "time": "18:56",
+   "day_offset": 1
+  },
+  {
+   "code": "KNPR",
+   "name": "KENDRAPARA ROAD",
+   "sequence": 29,
+   "time": "19:02",
+   "day_offset": 1
+  },
+  {
+   "code": "CTC",
+   "name": "CUTTACK",
+   "sequence": 30,
+   "time": "19:10",
+   "day_offset": 1
+  },
+  {
+   "code": "KTJI",
+   "name": "KATHA JORI",
+   "sequence": 31,
+   "time": "19:13",
+   "day_offset": 1
+  },
+  {
+   "code": "GBK",
+   "name": "GOPALPUR BALKDA",
+   "sequence": 32,
+   "time": "19:18",
+   "day_offset": 1
+  },
+  {
+   "code": "BRAG",
+   "name": "BARANG",
+   "sequence": 33,
+   "time": "19:32",
+   "day_offset": 1
+  },
+  {
+   "code": "PTAB",
+   "name": "PATIA HALT",
+   "sequence": 34,
+   "time": "19:43",
+   "day_offset": 1
+  },
+  {
+   "code": "MCS",
+   "name": "MANCHESWAR",
+   "sequence": 35,
+   "time": "19:48",
+   "day_offset": 1
+  },
+  {
+   "code": "BNBH",
+   "name": "BANI BIHAR",
+   "sequence": 36,
+   "time": "19:54",
+   "day_offset": 1
+  },
+  {
+   "code": "BBS",
+   "name": "BHUBANESWAR",
+   "sequence": 37,
+   "time": "20:05",
+   "day_offset": 1
+  },
+  {
+   "code": "LGTR",
+   "name": "LINGARAJ TEMPLE ROAD",
+   "sequence": 38,
+   "time": "20:12",
+   "day_offset": 1
+  },
+  {
+   "code": "RTN",
+   "name": "RETANG",
+   "sequence": 39,
+   "time": "20:23",
+   "day_offset": 1
+  },
+  {
+   "code": "KUR",
+   "name": "KHURDA ROAD JN",
+   "sequence": 40,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "HPGM",
+   "name": "HARIPUR GRAM",
+   "sequence": 41,
+   "time": "20:47",
+   "day_offset": 1
+  },
+  {
+   "code": "MWQ",
+   "name": "MOTARI HALT",
+   "sequence": 42,
+   "time": "20:51",
+   "day_offset": 1
+  },
+  {
+   "code": "KASR",
+   "name": "KANAS ROAD",
+   "sequence": 43,
+   "time": "20:53",
+   "day_offset": 1
+  },
+  {
+   "code": "DEG",
+   "name": "DELANG",
+   "sequence": 44,
+   "time": "20:56",
+   "day_offset": 1
+  },
+  {
+   "code": "JPRD",
+   "name": "JENAPUR ROAD",
+   "sequence": 45,
+   "time": "20:58",
+   "day_offset": 1
+  },
+  {
+   "code": "BRST",
+   "name": "BIR PURUSHOTTAMPUR",
+   "sequence": 46,
+   "time": "21:01",
+   "day_offset": 1
+  },
+  {
+   "code": "SIL",
+   "name": "SAKHI GOPAL",
+   "sequence": 47,
+   "time": "21:05",
+   "day_offset": 1
+  },
+  {
+   "code": "JKDP",
+   "name": "JANKIDAIPUR",
+   "sequence": 48,
+   "time": "21:20",
+   "day_offset": 1
+  },
+  {
+   "code": "MLT",
+   "name": "MALATIPATPUR",
+   "sequence": 49,
+   "time": "21:28",
+   "day_offset": 1
+  },
+  {
+   "code": "PURI",
+   "name": "PURI",
+   "sequence": 50,
+   "time": "21:45",
+   "day_offset": 1
+  }
+ ],
+ "classes": [
+  {
+   "code": "CC",
+   "fare": 455,
+   "coaches": [
+    {
+     "id": "CC1",
+     "berths": 6
+    },
+    {
+     "id": "CC2",
+     "berths": 6
+    },
+    {
+     "id": "CC3",
+     "berths": 6
+    },
+    {
+     "id": "CC4",
+     "berths": 6
+    },
+    {
+     "id": "CC5",
+     "berths": 6
+    },
+    {
+     "id": "CC6",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+# Second app replica + an nginx load balancer with NO session affinity, so
+# local testing actually exercises cross-instance behaviour the way the real
+# ALB does (no stickiness). This is what reproduces -- and proves the fix
+# for -- the "spent token" bug found during AWS load testing: an arm and its
+# book landing on different backend instances must see the same token
+# allowance state (DynamoDB/LocalStack-DynamoDB shared store), not a
+# per-process map.
+#
+# Usage: add the matching "-app2" twin of whichever scenario overlay is
+# active (docker-compose.loadtest.yml -> docker-compose.loadtest-app2.yml,
+# docker-compose.jmeter.yml -> docker-compose.jmeter-app2.yml) -- compose
+# overlays key on service name, so a scenario file that only overrides "app"
+# never reaches "app2", and the two processes must agree on
+# TATKAL_QUEUE_SIZE/TATKAL_WAVE_SIZE or NewAdmissionWindowWithStore's
+# mismatch guard refuses to start the second one. For example:
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.loadtest.yml \
+#     -f docker-compose.loadtest-app2.yml -f docker-compose.multiapp.yml \
+#     up -d --build localstack postgres redis app app2 lb
+#
+# Point JMeter/loadgen at localhost:8090 (the lb), not localhost:8080 (app
+# alone) -- 8080 only reaches app directly and never exercises app2.
+version: "3.8"
+services:
+  app2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      localstack:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  lb:
+    image: nginx:alpine
+    volumes:
+      - ./deploy/local/nginx-lb.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8090:8090"
+    depends_on:
+      - app
+      - app2

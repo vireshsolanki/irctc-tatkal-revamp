@@ -29,6 +29,7 @@ type ModeSnapshot struct {
 	TicketsSold         int64   `json:"tickets_sold"`
 	PaymentFailures     int64   `json:"payment_failures"`
 	Compensations       int64   `json:"compensations"`
+	BookingHistoryFails int64   `json:"booking_history_fails"`
 }
 
 type Snapshot struct {
@@ -52,6 +53,7 @@ type counters struct {
 	ticketsSold         atomic.Int64
 	paymentFailures     atomic.Int64
 	compensations       atomic.Int64
+	bookingHistoryFails atomic.Int64
 }
 
 type Registry struct {
@@ -93,6 +95,7 @@ func (r *Registry) IncVerificationRejects(mode Mode) { r.forMode(mode).verificat
 func (r *Registry) IncTicketsSold(mode Mode)         { r.forMode(mode).ticketsSold.Add(1) }
 func (r *Registry) IncPaymentFailures(mode Mode)     { r.forMode(mode).paymentFailures.Add(1) }
 func (r *Registry) IncCompensations(mode Mode)       { r.forMode(mode).compensations.Add(1) }
+func (r *Registry) IncBookingHistoryFailures(mode Mode) { r.forMode(mode).bookingHistoryFails.Add(1) }
 func (r *Registry) IncOversells(mode Mode)           { r.forMode(mode).oversells.Add(1) }
 
 func (r *Registry) ObserveOriginStation(origin string) {
@@ -205,6 +208,7 @@ func (r *Registry) snapshotMode(c *counters) ModeSnapshot {
 		TicketsSold:         c.ticketsSold.Load(),
 		PaymentFailures:     c.paymentFailures.Load(),
 		Compensations:       c.compensations.Load(),
+		BookingHistoryFails: c.bookingHistoryFails.Load(),
 	}
 	if elapsed > 0 {
 		snap.ReqPerSecond = float64(snap.Requests) / elapsed

@@ -1,0 +1,397 @@
+{
+ "number": "12789",
+ "name": "Rameswaram Kanyakumari SF Express",
+ "from_code": "RMM",
+ "to_code": "CAPE",
+ "zone": "SR",
+ "distance_km": 407,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "RMM",
+   "name": "RAMESWARAM",
+   "sequence": 1,
+   "time": "20:45",
+   "day_offset": 1
+  },
+  {
+   "code": "PBM",
+   "name": "PAMBAN JN",
+   "sequence": 2,
+   "time": "20:55",
+   "day_offset": 1
+  },
+  {
+   "code": "MMM",
+   "name": "MANDAPAM",
+   "sequence": 3,
+   "time": "21:01",
+   "day_offset": 1
+  },
+  {
+   "code": "MC",
+   "name": "MANDAPAM CAMP",
+   "sequence": 4,
+   "time": "21:04",
+   "day_offset": 1
+  },
+  {
+   "code": "PPVL",
+   "name": "PIRAPPANVALASAI",
+   "sequence": 5,
+   "time": "21:13",
+   "day_offset": 1
+  },
+  {
+   "code": "UCP",
+   "name": "UCHIPPULI",
+   "sequence": 6,
+   "time": "21:17",
+   "day_offset": 1
+  },
+  {
+   "code": "VTV",
+   "name": "VALANTARAVAL",
+   "sequence": 7,
+   "time": "21:27",
+   "day_offset": 1
+  },
+  {
+   "code": "RMD",
+   "name": "RAMANATHAPURAM",
+   "sequence": 8,
+   "time": "21:40",
+   "day_offset": 1
+  },
+  {
+   "code": "SQD",
+   "name": "SATTIRAKKUDI",
+   "sequence": 9,
+   "time": "21:53",
+   "day_offset": 1
+  },
+  {
+   "code": "PMK",
+   "name": "PARAMAKKUDI",
+   "sequence": 10,
+   "time": "22:10",
+   "day_offset": 1
+  },
+  {
+   "code": "SUX",
+   "name": "SUDIYUR",
+   "sequence": 11,
+   "time": "22:40",
+   "day_offset": 1
+  },
+  {
+   "code": "MNM",
+   "name": "MANAMADURAI JN",
+   "sequence": 12,
+   "time": "22:42",
+   "day_offset": 1
+  },
+  {
+   "code": "RAGM",
+   "name": "RAJAGAMBIRAM",
+   "sequence": 13,
+   "time": "22:48",
+   "day_offset": 1
+  },
+  {
+   "code": "TPC",
+   "name": "TIRUPPACHETTI",
+   "sequence": 14,
+   "time": "22:56",
+   "day_offset": 1
+  },
+  {
+   "code": "TVN",
+   "name": "TIRUPPUVANAM",
+   "sequence": 15,
+   "time": "23:05",
+   "day_offset": 1
+  },
+  {
+   "code": "ILA",
+   "name": "SILSIMAN",
+   "sequence": 16,
+   "time": "23:12",
+   "day_offset": 1
+  },
+  {
+   "code": "MES",
+   "name": "MADURAI EAST",
+   "sequence": 17,
+   "time": "23:19",
+   "day_offset": 1
+  },
+  {
+   "code": "MDU",
+   "name": "MADURAI JN",
+   "sequence": 18,
+   "time": "23:40",
+   "day_offset": 1
+  },
+  {
+   "code": "TDN",
+   "name": "TIRUPARANKNDRM",
+   "sequence": 19,
+   "time": "23:46",
+   "day_offset": 1
+  },
+  {
+   "code": "TMQ",
+   "name": "TIRUMANGALAM",
+   "sequence": 20,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "SVK",
+   "name": "SIVARAKOTTAI",
+   "sequence": 21,
+   "time": "00:04",
+   "day_offset": 2
+  },
+  {
+   "code": "KGD",
+   "name": "KALLIGUDI",
+   "sequence": 22,
+   "time": "00:08",
+   "day_offset": 2
+  },
+  {
+   "code": "VPT",
+   "name": "VIRUDUNAGAR JN",
+   "sequence": 23,
+   "time": "00:20",
+   "day_offset": 2
+  },
+  {
+   "code": "TY",
+   "name": "TULUKAPATI",
+   "sequence": 24,
+   "time": "00:29",
+   "day_offset": 2
+  },
+  {
+   "code": "SRT",
+   "name": "SATUR",
+   "sequence": 25,
+   "time": "00:40",
+   "day_offset": 2
+  },
+  {
+   "code": "CVP",
+   "name": "KOVILPATTI",
+   "sequence": 26,
+   "time": "00:56",
+   "day_offset": 2
+  },
+  {
+   "code": "KDU",
+   "name": "KADAMBUR",
+   "sequence": 27,
+   "time": "01:18",
+   "day_offset": 2
+  },
+  {
+   "code": "IVL",
+   "name": "ILAVELANGAL",
+   "sequence": 28,
+   "time": "01:26",
+   "day_offset": 2
+  },
+  {
+   "code": "MEJ",
+   "name": "VANCHIMANIYACHI",
+   "sequence": 29,
+   "time": "01:32",
+   "day_offset": 2
+  },
+  {
+   "code": "NRK",
+   "name": "NARAIKKINAR",
+   "sequence": 30,
+   "time": "01:39",
+   "day_offset": 2
+  },
+  {
+   "code": "GDN",
+   "name": "GANGAIKONDAN",
+   "sequence": 31,
+   "time": "01:47",
+   "day_offset": 2
+  },
+  {
+   "code": "TAY",
+   "name": "TALAIYUTHU",
+   "sequence": 32,
+   "time": "01:54",
+   "day_offset": 2
+  },
+  {
+   "code": "TEN",
+   "name": "TIRUNELVELI",
+   "sequence": 33,
+   "time": "02:05",
+   "day_offset": 2
+  },
+  {
+   "code": "MP",
+   "name": "MELAPPALAIYAM",
+   "sequence": 34,
+   "time": "02:10",
+   "day_offset": 2
+  },
+  {
+   "code": "SGLM",
+   "name": "SENGULAM",
+   "sequence": 35,
+   "time": "02:22",
+   "day_offset": 2
+  },
+  {
+   "code": "NNN",
+   "name": "NANGUNERI",
+   "sequence": 36,
+   "time": "02:37",
+   "day_offset": 2
+  },
+  {
+   "code": "DYS",
+   "name": "DALAPATHY SAMUDRAM",
+   "sequence": 37,
+   "time": "02:45",
+   "day_offset": 2
+  },
+  {
+   "code": "VLY",
+   "name": "VALLIYUR",
+   "sequence": 38,
+   "time": "02:53",
+   "day_offset": 2
+  },
+  {
+   "code": "NPK",
+   "name": "NORTH PANAKUDI",
+   "sequence": 39,
+   "time": "03:01",
+   "day_offset": 2
+  },
+  {
+   "code": "AAY",
+   "name": "ARALVAYMOZHI",
+   "sequence": 40,
+   "time": "03:13",
+   "day_offset": 2
+  },
+  {
+   "code": "THX",
+   "name": "TOVALAI",
+   "sequence": 41,
+   "time": "03:16",
+   "day_offset": 2
+  },
+  {
+   "code": "NCJ",
+   "name": "NAGERCOIL JN",
+   "sequence": 42,
+   "time": "03:30",
+   "day_offset": 2
+  },
+  {
+   "code": "SUCH",
+   "name": "SUCHINDRAM",
+   "sequence": 43,
+   "time": "03:38",
+   "day_offset": 2
+  },
+  {
+   "code": "CAPE",
+   "name": "KANYAKUMARI",
+   "sequence": 44,
+   "time": "04:05",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 211,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 6
+    },
+    {
+     "id": "3A2",
+     "berths": 6
+    },
+    {
+     "id": "3A3",
+     "berths": 6
+    },
+    {
+     "id": "3A4",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}
