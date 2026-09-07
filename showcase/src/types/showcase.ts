@@ -1,7 +1,8 @@
-export type ShowcaseTab = "demo" | "thinking" | "system" | "engineering" | "video";
+export type ShowcaseTab = "demo" | "app" | "thinking" | "system" | "engineering" | "video";
 
 export type SystemSection =
   | "architecture"
+  | "planner"
   | "payments"
   | "security"
   | "inventory"

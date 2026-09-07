@@ -34,6 +34,8 @@ export const engineeringMetrics: EngineeringMetric[] = [
   { label: "Fast reject", value: "0.65 ns/op", note: "The common sold-out path stays in-process." },
   { label: "Correctness", value: "0 overlaps", note: "10,000 concurrent goroutines, 1,200 berths." },
   { label: "Live stack", value: "1k clean", note: "1,000/1,000 accepted on the live DynamoDB path; limits at 5k, 50k still open." },
+  { label: "Race console", value: "1,000 req/s", note: "10,000 requests at a 1,000 req/s target, in-memory store, p50 2 ms, 0 duplicate berths." },
+  { label: "Fairness", value: "100% → 11.4%", note: "Share of winners from the earliest 10% of arrivals: first-come vs randomised waves (docs/09-engineering.md)." },
 ];
 
 export const engineeringSections: EngineeringSection[] = [
@@ -48,6 +50,18 @@ export const engineeringSections: EngineeringSection[] = [
       "Double-booking is structurally impossible on the occupancy record.",
       "Memory is a hint; DynamoDB is truth across processes.",
       "The booking path stays off Postgres and Redis during the window.",
+    ],
+  },
+  {
+    id: "drill",
+    title: "The race console drill",
+    status: "implemented",
+    source: "frontend/src/app/api/ops/race/route.ts · internal/gateway/book.go",
+    summary: "The ops page fires thousands of real bookings at one coach and checks that no berth is handed out twice.",
+    points: [
+      "Everyone is armed before the burst, like real travellers before 10:00.",
+      "Attempts are fired at a set rate. 1,000 per second on a laptop.",
+      "A sold-out coach says no from memory, before any wallet or database work.",
     ],
   },
   {

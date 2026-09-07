@@ -20,6 +20,19 @@ const oldJourney = [
   { short: "Result", label: "No seats available", value: -5 },
 ];
 
+// Product hypothesis from the one-pager: the two outcome points deliberately
+// branch, because a confirmed ticket and a clear miss are not the same feeling.
+type NewJourneyPoint = { short: string; label: string; value: number; position: number; outcome?: "success" | "miss" };
+
+const newJourney: NewJourneyPoint[] = [
+  { short: "Plan", label: "Make a plan", value: 2, position: 0 },
+  { short: "Ready", label: "9:50 · ready room", value: 3, position: 25 },
+  { short: "10:00", label: "The window opens", value: 2, position: 50 },
+  { short: "Pay", label: "Review and pay", value: 4, position: 75 },
+  { short: "Ticket", label: "Ticket confirmed", value: 3, position: 96, outcome: "success" },
+  { short: "Miss", label: "Clear miss + options", value: 0, position: 96, outcome: "miss" },
+];
+
 const movedWork = ["Route and date", "Train preference", "Passenger details", "Identity check", "Class and quota", "Payment readiness"];
 
 type AgentEffect = "helps" | "hurts" | "hurts-most";
@@ -50,8 +63,8 @@ const limits: { icon: LucideIcon; tag: string; title: string; body: string }[] =
   { icon: Clock3, tag: "Load", title: "We move the spike, not remove it", body: "10:00 is still a peak—presence taps instead of full form submissions, so smaller and far more predictable, but it has not gone away." },
 ];
 
-const plotStyle = (value: number, index: number): CSSProperties => ({
-  left: `${(index / (oldJourney.length - 1)) * 100}%`,
+const plotStyle = (value: number, position: number): CSSProperties => ({
+  left: `${position}%`,
   bottom: `${((value + 5) / 10) * 100}%`,
 });
 
@@ -80,10 +93,22 @@ export function ProductThinking({ onOpenDemo }: { onOpenDemo: () => void }) {
           <div className="plot-grid" />
           <div className="ten-cliff"><span>10:00</span></div>
           <div className="emotion-fill" />
-          {oldJourney.map((point, index) => <div className={`emotion-point ${point.value <= -4 ? "critical" : ""}`} style={plotStyle(point.value, index)} key={point.short}><i /><span>{point.short}</span><b>{point.value > 0 ? `+${point.value}` : point.value}</b></div>)}
+          {oldJourney.map((point, index) => <div className={`emotion-point ${point.value <= -4 ? "critical" : ""}`} style={plotStyle(point.value, (index / (oldJourney.length - 1)) * 100)} key={point.short}><i /><span>{point.short}</span><b>{point.value > 0 ? `+${point.value}` : point.value}</b></div>)}
         </div>
         <details className="chart-data"><summary>Read the chart as a table</summary><ol>{oldJourney.map((point) => <li key={point.label}><span>{point.label}</span><strong>{point.value > 0 ? `+${point.value}` : point.value}</strong></li>)}</ol></details>
       </div>
+      <div className="emotion-after-head"><div><span className="eyebrow">After Platform 10</span><h3>The same scarcity, without the panic cliff</h3><p>Preparation happens before the rush. At 10:00, the person only needs to be present, make a clear choice and receive a clear outcome.</p></div><span className="source-pill">Design hypothesis · not user research</span></div>
+      <div className="emotion-card emotion-after">
+        <div className="emotion-axis" aria-hidden="true"><span>+5 calm</span><span>0</span><span>−5 broken</span></div>
+        <div className="emotion-plot" role="img" aria-label="After Platform 10, emotion stays between plus two and plus four until a ticket confirmation at plus three or a clear miss at zero">
+          <div className="plot-grid" />
+          <div className="ten-window"><span>10:00</span></div>
+          <div className="emotion-fill" />
+          {newJourney.map((point) => <div className={`emotion-point positive ${point.outcome ?? ""}`} style={plotStyle(point.value, point.position)} key={point.short}><i /><span>{point.short}</span><b>{point.value > 0 ? `+${point.value}` : "0"}</b></div>)}
+        </div>
+        <details className="chart-data"><summary>Read the after-journey as a table</summary><ol>{newJourney.map((point) => <li key={point.label}><span>{point.label}</span><strong>{point.value > 0 ? `+${point.value}` : "≈0"}</strong></li>)}</ol></details>
+      </div>
+      <div className="emotion-caveat"><HeartHandshake aria-hidden="true" size={22} /><div><strong>The goal is dignity, not a guaranteed win.</strong><p>These values describe the intended experience, not measured sentiment. A confirmed ticket reaches +3; an honest miss sits near 0, because scarcity remains but the system explains what happened and offers alternatives.</p></div></div>
       <div className="cliff-insight"><Clock3 aria-hidden="true" size={22} /><div><strong>Seven pressured steps did not need to happen at 10:00.</strong><p>Route, preferences, passengers, identity and readiness could all have been handled yesterday.</p></div></div>
     </section>
 

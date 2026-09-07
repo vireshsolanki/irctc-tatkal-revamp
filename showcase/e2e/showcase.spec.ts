@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const systemSections = [
   ["Architecture", "architecture-section"],
+  ["AI planner", "planner-section"],
   ["Payments", "payments-section"],
   ["Bot defence", "security-section"],
   ["Inventory & fairness", "inventory-section"],
@@ -11,6 +12,7 @@ const systemSections = [
 
 const primaryTabs = [
   { label: "Product demo", tab: "demo", testId: "product-demo" },
+  { label: "The app", tab: "app", testId: "app-tour" },
   { label: "Product thinking", tab: "thinking", testId: "product-thinking" },
   { label: "System explorer", tab: "system", testId: "system-explorer" },
   { label: "Engineering blog", tab: "engineering", testId: "engineering-blog" },
@@ -19,8 +21,10 @@ const primaryTabs = [
 
 const surfaces = [
   { name: "product demo", url: "/?tab=demo", testId: "product-demo" },
+  { name: "the app", url: "/?tab=app", testId: "app-tour" },
   { name: "product thinking", url: "/?tab=thinking", testId: "product-thinking" },
   { name: "system architecture", url: "/?tab=system&section=architecture", testId: "architecture-section" },
+  { name: "AI planner architecture", url: "/?tab=system&section=planner", testId: "planner-section" },
   { name: "system inventory", url: "/?tab=system&section=inventory", testId: "inventory-section" },
   { name: "engineering blog", url: "/?tab=engineering", testId: "engineering-blog" },
   { name: "demo film", url: "/?tab=video", testId: "video-page" },
@@ -49,6 +53,16 @@ test("primary tabs and every system subsection are shareable", async ({ page }) 
     await page.getByRole("button", { name: new RegExp(label) }).click();
     await expect(page.getByTestId(testId)).toBeVisible();
   }
+});
+
+test("the AI planner diagram shows deterministic control and the booking boundary", async ({ page }) => {
+  await page.goto("/?tab=system&section=planner");
+  const planner = page.getByTestId("planner-section");
+  await expect(planner.getByRole("heading", { name: "The model talks. Code decides." })).toBeVisible();
+  await expect(planner).toContainText("plan_trains");
+  await expect(planner).toContainText("tomorrow in IST");
+  await expect(planner).toContainText("ZERO WRITE TOOLS");
+  await expect(planner).toContainText("No planner tool can save, arm, book, pay or touch the wallet");
 });
 
 test("all primary tabs are reachable from the header", async ({ page }) => {
@@ -180,17 +194,18 @@ test("the product thinking tab leads with the thesis and links to the demo", asy
   await expect(page.getByTestId("product-demo")).toBeVisible();
 });
 
-test("the emotion graph ships an expandable table fallback that matches the plot", async ({ page }) => {
+test("the before-and-after emotion graphs ship expandable table fallbacks", async ({ page }) => {
   await page.goto("/?tab=thinking");
-  const plot = page.locator(".emotion-plot");
-  await expect(plot).toBeVisible();
-  await expect(plot).toHaveAttribute("role", "img");
-  await expect(plot).toHaveAttribute("aria-label", /minus five/);
-  await expect(page.locator(".emotion-point")).toHaveCount(11);
+  const plots = page.locator(".emotion-plot");
+  await expect(plots).toHaveCount(2);
+  await expect(plots.first()).toHaveAttribute("aria-label", /minus five/);
+  await expect(plots.nth(1)).toHaveAttribute("aria-label", /plus two and plus four/);
+  await expect(page.locator(".emotion-point")).toHaveCount(17);
 
-  const fallback = page.locator("details.chart-data");
-  await expect(fallback).toBeVisible();
+  const fallback = page.locator("details.chart-data").first();
+  const afterFallback = page.locator("details.chart-data").nth(1);
   await expect(fallback.getByText("Read the chart as a table")).toBeVisible();
+  await expect(afterFallback.getByText("Read the after-journey as a table")).toBeVisible();
   expect(await isOpen(fallback)).toBe(false);
 
   await fallback.locator("summary").click();
@@ -198,6 +213,9 @@ test("the emotion graph ships an expandable table fallback that matches the plot
   await expect(fallback.locator("li")).toHaveCount(11);
   await expect(fallback.locator("li").first()).toBeVisible();
   await expect(fallback.locator("li").filter({ hasText: "The window opens" })).toContainText("-5");
+  await afterFallback.locator("summary").click();
+  await expect(afterFallback.locator("li")).toHaveCount(6);
+  await expect(afterFallback.locator("li").filter({ hasText: "Clear miss + options" })).toContainText("≈0");
 });
 
 test("the product thinking tab states the anti-persona test, the measures and the limits", async ({ page }) => {
@@ -353,6 +371,8 @@ test("the static showcase never calls an API, localhost, or backend origin", asy
   await page.goto("/?tab=demo&scenario=happy-path");
   await page.getByRole("button", { name: "Play scenario" }).click();
   await expect(page.getByTestId("scenario-result")).toBeVisible({ timeout: 10000 });
+  await page.getByRole("button", { name: "The app" }).click();
+  await expect(page.getByTestId("app-tour")).toBeVisible();
   await page.getByRole("button", { name: "Product thinking" }).click();
   await expect(page.getByTestId("product-thinking")).toBeVisible();
   await page.getByRole("button", { name: "Engineering blog" }).click();
@@ -362,4 +382,37 @@ test("the static showcase never calls an API, localhost, or backend origin", asy
   await page.getByRole("button", { name: "System explorer" }).click();
   await page.getByRole("button", { name: /Payments/ }).click();
   expect(forbidden).toEqual([]);
+});
+
+test("the app tab shows eight real screens with live links", async ({ page }) => {
+  await page.goto("/?tab=app");
+  await expect(page.locator(".screen-steps > li")).toHaveCount(8);
+  const images = page.locator(".screen-frame img");
+  const count = await images.count();
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const img = images.nth(i);
+    const alt = await img.getAttribute("alt");
+    const src = await img.getAttribute("src");
+    expect(alt).toBeTruthy();
+    expect(src).toContain("/screens/");
+  }
+  const liveLinks = page.getByTestId("open-live");
+  await expect(liveLinks).toHaveCount(8);
+  for (let i = 0; i < 8; i++) {
+    const link = liveLinks.nth(i);
+    await expect(link).toHaveAttribute("target", "_blank");
+    const href = await link.getAttribute("href");
+    expect(href).toMatch(/^http:\/\/localhost:3000/);
+  }
+  await page.getByRole("button", { name: "See the full diagram" }).click();
+  await expect(page).toHaveURL(/section=planner/);
+  await expect(page.getByTestId("planner-section")).toBeVisible();
+});
+
+test("the app tab lists the drill numbers and the honesty split", async ({ page }) => {
+  await page.goto("/?tab=app");
+  await expect(page.locator(".numbers-grid article")).toHaveCount(6);
+  await expect(page.getByText("Seats sold twice")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Simulated" })).toBeVisible();
 });

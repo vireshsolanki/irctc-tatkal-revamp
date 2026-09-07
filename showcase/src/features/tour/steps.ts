@@ -66,6 +66,22 @@ export const tourSteps: TourStep[] = [
     align: "center",
   },
   {
+    tab: "app",
+    selector: "[data-tour='app-helper']",
+    title: "This is the app as it runs today",
+    description: "Every picture on this tab is a real screen. Speak or type in three languages, get honest options, arm before 10:00.",
+    side: "bottom",
+    align: "start",
+  },
+  {
+    tab: "app",
+    selector: "[data-tour='app-race']",
+    title: "Armed before 10:00. Paid at 10:00:00.",
+    description: "The clock starts at 09:59:55. You are already armed. At 10:00:00 you tap Pay once, and the booking is timed in milliseconds.",
+    side: "top",
+    align: "center",
+  },
+  {
     tab: "thinking",
     selector: "[data-tour='emotion']",
     title: "Where today breaks",

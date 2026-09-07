@@ -74,3 +74,12 @@ export const fairnessFixture = {
   randomised: { humans: 51, automated: 49, jain: 0.96 },
   note: "Valid automated clients enter the same randomized waves as everyone else. Failed admission means retry, waitlist, or rejection — fairness is never bypassed.",
 } as const;
+
+export const drillFixture = {
+  illustrative: false,
+  measuredAt: "2026-09-07T20:02:59+05:30",
+  scenario: "10,000-request race console drill · in-memory store · 1,000 req/s target",
+  requests: 10000, targetRps: 1000, meanRps: 999, peakRps: 1124, p50Ms: 2,
+  confirmed: 10, fastRejected: 9990, duplicateBerths: 0, oversells: 0,
+  dataSource: "Race console verdict on /ops · frontend/src/app/api/ops/race/route.ts",
+};
