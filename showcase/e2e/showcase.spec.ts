@@ -246,7 +246,7 @@ test("the engineering blog tab summarizes the measured system, environment and d
   await page.goto("/?tab=engineering");
   const blog = page.getByTestId("engineering-blog");
   await expect(blog).toBeVisible();
-  await expect(blog.getByRole("heading", { name: "Measured evidence for Platform 10's booking engine" })).toBeVisible();
+  await expect(blog.getByRole("heading", { name: "Engineering proof, not a vibes deck." })).toBeVisible();
   await expect(blog).toContainText("Measured on Friday, August 28, 2026");
   await expect(blog).toContainText("89.14 ns/op");
   await expect(blog).toContainText("0 overlaps");
@@ -411,6 +411,9 @@ test("the AWS proof tab leads with the outage test and its results", async ({ pa
   await expect(chaos.locator(".chaos-results strong").first()).toHaveText("5,000 / 5,000");
   await expect(chaos).toContainText("revoke-security-group-ingress");
   await expect(page.getByRole("heading", { name: "50,000 people at once. Zero errors. No seat sold twice." })).toBeVisible();
+  const reports = page.getByTestId("reports-link");
+  await expect(reports).toBeVisible();
+  await expect(reports).toHaveAttribute("href", /\/tree\/main\/reports$/);
 });
 
 test("the app tab lists the drill numbers and the honesty split", async ({ page }) => {

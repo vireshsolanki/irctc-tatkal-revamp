@@ -28,6 +28,7 @@ export function AWSProof({ onOpenEngineering, repositoryUrl }: { onOpenEngineeri
         <p>{proofHero.intro}</p>
         <div className="engineering-hero-actions">
           <button className="button button-race" onClick={onOpenEngineering}>See the engineering report <ArrowRight aria-hidden="true" size={17} /></button>
+          {repositoryUrl && <a className="button button-secondary" href={`${repositoryUrl}/tree/main/reports`} target="_blank" rel="noreferrer" data-testid="reports-link"><Github aria-hidden="true" size={17} /> Testing reports on GitHub <ExternalLink aria-hidden="true" size={14} /></a>}
           <span className="source-pill">{proofHero.source}</span>
         </div>
       </div>

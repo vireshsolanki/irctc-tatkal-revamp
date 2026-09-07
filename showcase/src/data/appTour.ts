@@ -6,7 +6,7 @@ export const appHero = {
   eyebrow: "The app today",
   title: "Say it. We plan it. You tap once at 10:00.",
   subtitle: "These are real screens from the running app. Nothing here is a mock-up.",
-  chips: ["3 languages", "Voice in", "One AI model", "Zero write tools"],
+  chips: ["3 languages", "Voice in", "Up to 4 people per plan", "One AI model", "Zero write tools"],
   openLabel: "Open the app",
   repoLabel: "View GitHub repo",
 };
@@ -22,7 +22,7 @@ export const helperSteps: HelperStep[] = [
   { index: "01", title: "You speak or type", body: "English, Hindi or Gujarati. Speech is turned into text. Recording stops when you stop." },
   { index: "02", title: "One model, one decision", body: "Sarvam 105B either answers, or asks for a search. It cannot book." },
   { index: "03", title: "Code does the search", body: "Stations, trains, delay, odds, the 10:00 window. The date is always tomorrow." },
-  { index: "04", title: "You choose", body: "One best train. One backup. Save it and arm for 10:00." },
+  { index: "04", title: "You choose", body: "One best train. One backup. One plan for up to four people. Save it and arm for 10:00." },
 ];
 
 export const screensIntro = {
@@ -44,10 +44,10 @@ export const appScreens: AppScreen[] = [
   { id: "race", step: 4, title: "Armed before 10:00. Pay at 10:00:00.", status: "implemented", tour: "app-race",
     lines: ["The rehearsal clock starts at 09:59:55.", "You are armed before the window opens.", "Pay unlocks at 10:00:00. The booking is timed in milliseconds."],
     images: [{ src: "/screens/race-rehearsal.png", alt: "Race screen counting down to the 10:00 opening", label: "/race · rehearsal" }] },
-  { id: "group", step: 5, title: "Two people. Both confirmed, or one waitlisted.", status: "implemented",
-    lines: ["One booking per passenger. One PNR each.", "Both seats found: both confirmed.", "Only one seat left: one confirmed, one waitlisted. You see both."],
+  { id: "group", step: 5, title: "Two, three or four people. One plan.", status: "implemented",
+    lines: ["Say \"3 people\" and the plan is for three.", "At 10:00 everyone books at once. One booking per passenger, one PNR each.", "Seats for all: all confirmed. One short: the last person is waitlisted, and you see it."],
     images: [
-      { src: "/screens/race-confirmed-group.png", alt: "Race outcome with both passengers confirmed", label: "/race · both confirmed" },
+      { src: "/screens/race-confirmed-group.png", alt: "Race outcome with both passengers confirmed", label: "/race · all confirmed" },
       { src: "/screens/race-partial.png", alt: "Race outcome with one passenger confirmed and one waitlisted", label: "/race · one waitlisted" },
     ] },
   { id: "pnr", step: 6, title: "Your ticket", status: "implemented",

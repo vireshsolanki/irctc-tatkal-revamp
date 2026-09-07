@@ -29,7 +29,7 @@ const tools = [
 ] as const;
 
 export function AIPlannerArchitecture() {
-  return <div className="system-content-stack" data-testid="planner-section">
+  return <div className="system-content-stack" data-testid="planner-section" data-tour="ai-planner">
     <div className="system-intro">
       <div>
         <span className="eyebrow"><BrainCircuit size={16} aria-hidden="true" /> Agentic AI planner</span>
