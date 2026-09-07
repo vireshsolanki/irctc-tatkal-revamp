@@ -23,10 +23,10 @@ export interface StackRow {
 }
 
 export const loadTestTool = {
-  name: "AWS Distributed Load Testing (official solution)",
+  name: "AWS Distributed Load Testing",
   url: "https://github.com/aws-solutions/distributed-load-testing-on-aws",
   description:
-    "The specific tool behind every number on this page: an open-source, AWS-maintained solution that provisions its own Fargate task fleet to generate load from real, independent AWS infrastructure — not a laptop, not a single machine. It drove the same JMeter script (jmeter/dlt/tatkal-bookings.jmx) at both 5,000 and 50,000 concurrent connections by scaling its own task count and per-task concurrency, with no change to the script itself.",
+    "The tool behind every number here. It is AWS's own open-source load tester. It starts its own fleet of 20 machines, each with its own public IP, and fires from there. Not from a laptop. The same script ran at 5,000 and at 50,000 users at once.",
 };
 
 export interface ChaosResult {
@@ -39,67 +39,89 @@ export interface ChaosResult {
 
 export const proofHero = {
   eyebrow: "Real AWS proof",
-  title: "50,000 concurrent users. Not simulated — measured.",
+  title: "50,000 people at once. Zero errors. No seat sold twice.",
   intro:
-    "Every other tab in this showcase is honest about the line between code that exists and code that's been run for real. This tab is what's on the other side of that line: the real AWS stack, provisioned, driven to 50,000 concurrent connections with AWS's own load-testing solution, chaos-tested against real database outages, and checked at the physical-seat level for correctness.",
+    "The rest of this site shows code. This page shows a real run. We built the real AWS stack, hit it with 50,000 users at once, switched the databases off on purpose, and then checked every seat by hand.",
   source: "docs/10-production-readiness.md · reports/aws-50k-final-proof-2026-09-06.md",
 };
 
 export const proofMetrics: ProofMetric[] = [
-  { label: "Peak concurrency", value: "50,000", note: "20 load-generator tasks × 2,500 connections each, real AWS" },
-  { label: "Errors under load", value: "0", note: "Zero 429, zero 5xx, zero timeouts across 180,000 real requests" },
-  { label: "Data loss", value: "0", note: "9,000/9,000 tickets — exact match across DynamoDB, RDS, and a live record scan" },
-  { label: "Double-bookings", value: "0", note: "77 confirmed tickets → 77 distinct physical seats, checked directly" },
+  { label: "Users at once", value: "50,000", note: "20 load machines, 2,500 connections each, real AWS" },
+  { label: "Errors", value: "0", note: "180,000 requests. No rate-limit errors, no server errors, no timeouts." },
+  { label: "Tickets lost", value: "0", note: "9,000 in, 9,000 recorded. Three separate records agree." },
+  { label: "Seats sold twice", value: "0", note: "77 confirmed tickets, 77 different berths, checked one by one." },
 ];
 
+export const chaosHighlight = {
+  eyebrow: "The test we are proudest of",
+  title: "We switched the databases off. On purpose. Mid-run.",
+  lead:
+    "Booking never touches the user database or the cache. That is our central design bet. So we tested it the hard way. While 5,000 users were booking, we cut the app off from Postgres. Then from Redis. Then from both.",
+  results: [
+    { scenario: "Postgres off", tickets: "5,000 / 5,000", detail: "Every ticket issued. 99.87% answered correctly. A short latency tail, written up below." },
+    { scenario: "Redis off", tickets: "5,000 / 5,000", detail: "Every ticket issued. 100% correct. No lag." },
+    { scenario: "Both off", tickets: "5,000 / 5,000", detail: "Every ticket issued. 100% correct. Zero errors." },
+  ],
+  howTitle: "How we did it",
+  how: "Not a mock. Not a feature flag. We revoked the real firewall rule that lets the app reach Postgres, while real traffic was live. Then we put it back. From the app's side, this looks exactly like a database outage.",
+  whyTitle: "Why it held",
+  why: [
+    "A signed token carries who you are. No user lookup is needed to book.",
+    "The seat decision happens in one place, DynamoDB. Postgres and Redis are not on that path.",
+    "The booking record for the user database goes to a queue when Postgres is away. It is written when Postgres returns.",
+    "Nothing waits on a database that is down.",
+  ],
+  caveat: "Found and written up: about 1.5% of requests waited up to 30 seconds while Postgres was off. Not fixed yet.",
+};
+
 export const proofStack: StackRow[] = [
-  { layer: "Load generation", service: loadTestTool.name, role: "Drove 50,000 concurrent connections from independently-provisioned Fargate tasks, each with its own public IP", url: loadTestTool.url },
-  { layer: "Edge", service: "Application Load Balancer + AWS WAF", role: "Internet-facing entry point; WAF adds volumetric + managed-rule protection in front of the app" },
-  { layer: "Compute", service: "ECS Fargate (on-demand + spot mix)", role: "2↔12 tasks, a scheduled pre-warm ahead of the window plus CPU/request-based autoscaling underneath" },
-  { layer: "Allocation plane", service: "DynamoDB", role: "The actual source of truth for seat state, tokens, and fairness — every correctness guarantee traces here" },
-  { layer: "Account plane", service: "RDS Postgres + ElastiCache Redis", role: "Users, wallet, OTP/session — deliberately never on the booking hot path, proven by killing both mid-test" },
-  { layer: "Resilience", service: "SQS + DLQ", role: "Catches a booking-record write that fails when Postgres is down, so it's retried instead of lost" },
-  { layer: "Infrastructure as code", service: "Terraform, 8 independently-applied layers", role: "network → security → messaging → allocation → account → edge → compute → observability" },
+  { layer: "Load", service: loadTestTool.name, role: "20 machines, 2,500 connections each, each with its own IP", url: loadTestTool.url },
+  { layer: "Front door", service: "Application Load Balancer + AWS WAF", role: "Where traffic enters. WAF blocks floods and known attacks." },
+  { layer: "App servers", service: "ECS Fargate", role: "2 to 12 servers. Warmed up before the window, then scaled on load." },
+  { layer: "Seat decisions", service: "DynamoDB", role: "The one place a seat is given out. Every guarantee traces here." },
+  { layer: "Users, wallet, sessions", service: "RDS Postgres + Redis", role: "Never on the booking path. We proved it by switching them off." },
+  { layer: "Retry queue", service: "SQS + dead-letter queue", role: "Holds a booking record when Postgres is away, so it is retried, not lost." },
+  { layer: "Infrastructure as code", service: "Terraform, 8 layers", role: "network, security, messaging, seats, accounts, edge, compute, observability" },
 ];
 
 export const proofDefects: ProofDefect[] = [
   {
     id: "token",
-    title: "Token entitlement lived in a per-process map",
+    title: "Booking tokens lived in one server's memory",
     severity: "critical",
-    symptom: "~42% of real bookings failed with a false 'token already used' error on the real 2-task deployment.",
-    rootCause: "The load balancer correctly has no session stickiness (required for fairness at scale), so a token issued on one task was invisible to another.",
-    fix: "Moved entitlement into the shared DynamoDB store behind a single atomic conditional update.",
+    symptom: "On two servers, 42% of real bookings failed with a false \"token already used\".",
+    rootCause: "The load balancer sends each request to any server. That is required for fairness. A token made on one server was unknown to the other.",
+    fix: "Tokens now live in the shared database. One atomic update marks a token used.",
   },
   {
     id: "beacon",
-    title: "The anti-bot beacon and fairness queue shuffle were also per-process",
+    title: "The anti-bot beacon and the fair queue order were per server",
     severity: "critical",
-    symptom: "After fixing the token bug, still mostly rejected bookings on the same 2-task setup.",
-    rootCause: "Each app instance generated its own random beacon and queue order at boot — two instances never agreed on either.",
-    fix: "One instance's proposal wins via a conditional DynamoDB create; every other instance adopts it.",
+    symptom: "After the first fix, most bookings were still rejected on two servers.",
+    rootCause: "Each server made its own random beacon and queue order at start. Two servers never agreed.",
+    fix: "The first server's values win, written once to the shared database. Every other server adopts them.",
   },
   {
     id: "history",
-    title: "Real bookings never reached the reporting database",
+    title: "Bookings never reached the reporting database",
     severity: "moderate",
-    symptom: "Direct inspection of RDS after the first real load test found only 3 seed rows — zero real bookings recorded, despite thousands of successful API calls.",
-    rootCause: "The write function existed, correctly written, but had no caller anywhere in the codebase.",
-    fix: "Wired it into the real booking path, then found (by chaos-testing it) that the fix itself needed a dead-letter queue for when Postgres is unreachable — built on infrastructure that already existed but had never been used.",
+    symptom: "After the first real test, the user database had 3 seed rows and no real bookings. The API had said yes thousands of times.",
+    rootCause: "The write function existed and was correct. Nothing called it.",
+    fix: "Wired it in. Then the outage test showed it needed a retry queue for when Postgres is away. Built on a queue that already existed.",
   },
 ];
 
 export const chaosResults: ChaosResult[] = [
-  { scenario: "RDS (Postgres) down", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "99.87% correct · a small, bounded latency tail found and documented", verdict: "verified" },
-  { scenario: "Redis down", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "100% correct · zero errors, zero lag", verdict: "verified" },
-  { scenario: "Both RDS and Redis down", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "100% correct · zero errors", verdict: "verified" },
-  { scenario: "Final 50,000-concurrency proof", concurrency: "50,000", ticketsIssued: "9,000 / 9,000", httpResult: "Zero 429/5xx/timeouts across 180,000 samples · zero seat collisions", verdict: "verified" },
+  { scenario: "Postgres off", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "99.87% correct. A short latency tail, written up.", verdict: "verified" },
+  { scenario: "Redis off", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "100% correct. No errors, no lag.", verdict: "verified" },
+  { scenario: "Both off", concurrency: "5,000", ticketsIssued: "5,000 / 5,000", httpResult: "100% correct. No errors.", verdict: "verified" },
+  { scenario: "Final run, everything on", concurrency: "50,000", ticketsIssued: "9,000 / 9,000", httpResult: "180,000 requests. Zero errors. Zero seats sold twice.", verdict: "verified" },
 ];
 
 export const proofScaleNote = {
-  heading: "What \"50,000\" means here, precisely",
+  heading: "Two numbers, kept apart",
   body:
-    "Two different numbers, kept honest rather than conflated. 50,000 is the number of concurrent connections hammering the system at once — that's what actually stresses the load balancer, the compute fleet, and the database. 9,000 is the number of distinct real bookable identities available in one test batch, capped by a real AWS WAF rate limit on the test-prep tooling's shared network path, not by the app. Since idempotency and single-use tokens are exactly the properties under test, no number of concurrent replays of the same 9,000 identities can create more than 9,000 real outcomes — creating more would mean the same person got booked twice, which is the one thing this system exists to prevent.",
+    "50,000 is how many connections hit the system at once. That is what stresses the front door, the servers and the database. 9,000 is how many real people could book in one batch. Each person books once, so 9,000 people give 9,000 outcomes, never more. More would mean a duplicate, which is the bug this system exists to stop.",
 };
 
 export interface RawArtifact {
@@ -113,53 +135,53 @@ export interface RawArtifact {
 export const rawArtifacts: RawArtifact[] = [
   {
     id: "rds-query",
-    title: "The actual RDS query, the actual output",
+    title: "The database, asked directly",
     description:
-      "A direct psql query against the real RDS instance, run immediately after the final 50,000-concurrency test. Not a screenshot of a dashboard — this is what the database itself returned.",
+      "Run against the real Postgres right after the 50,000 run. This is what the database returned. 9,000 bookings in. 77 confirmed, 8,923 waitlisted. That is scarcity working, not failure.",
     source: "reports/aws-50k-final-proof-2026-09-06.md",
     snippet:
       "$ psql \"$DATABASE_URL\" -c \"select count(*) from booking_history where id like 'finalproof-%';\" \\\n         -c \"select status, count(*) from booking_history where id like 'finalproof-%' group by status;\"\n\n count\n-------\n  9000\n(1 row)\n\n   status   | count\n------------+-------\n confirmed  |    77\n waitlisted |  8923\n(2 rows)",
   },
   {
     id: "dynamodb-collision",
-    title: "The seat-collision check, against the live source of truth",
+    title: "Every confirmed seat, checked one by one",
     description:
-      "Every idempotency record from the run embeds the exact seat the booking allocated. Grouping all 77 confirmed tickets by (train, class, date, berth) and looking for a group bigger than 1 is a direct physical-seat check, not an inference from HTTP status codes.",
-    source: "DynamoDB scan, tatkal-prod-tatkal table, run inside the 15-minute idempotency TTL window",
+      "Each booking record names the exact seat it got. We grouped all 77 confirmed tickets by train, class, date and berth, and looked for any group bigger than one. There were none.",
+    source: "DynamoDB scan, tatkal-prod-tatkal table, inside the 15-minute record window",
     snippet:
       "total IDEM records found: 9000\nstatus breakdown: {'waitlisted': 8923, 'confirmed': 77}\n\ndistinct confirmed (train,class,date,berth) combos: 77\nCOLLISIONS (same berth, different bookings): 0",
   },
   {
     id: "chaos-command",
-    title: "How \"RDS is down\" was actually simulated",
+    title: "How \"Postgres off\" was done",
     description:
-      "Not a mock, not a feature flag — the real security-group rule that lets the app reach Postgres was revoked, live, while real traffic was hitting the API, then restored. Fully reversible, and it's the same mechanism a real AZ or maintenance event would look like from the app's side.",
+      "The real firewall rule, revoked live, then restored. Fully reversible. Same thing a real outage looks like from the app.",
     source: "reports/aws-loadtest-findings-2026-09-06.md",
     snippet:
-      "# Cut it — Postgres becomes completely unreachable from the app\n$ aws ec2 revoke-security-group-ingress \\\n    --group-id sg-07e8a17cbed8174da --protocol tcp --port 5432 \\\n    --source-group sg-05d1b113d5f511e44\n\n# ... 5,000-concurrent-user test runs against the live API here ...\n\n# Restore it\n$ aws ec2 authorize-security-group-ingress \\\n    --group-id sg-07e8a17cbed8174da --protocol tcp --port 5432 \\\n    --source-group sg-05d1b113d5f511e44",
+      "# Cut it: Postgres becomes unreachable from the app\n$ aws ec2 revoke-security-group-ingress \\\n    --group-id sg-07e8a17cbed8174da --protocol tcp --port 5432 \\\n    --source-group sg-05d1b113d5f511e44\n\n# ... 5,000-user test runs against the live API here ...\n\n# Restore it\n$ aws ec2 authorize-security-group-ingress \\\n    --group-id sg-07e8a17cbed8174da --protocol tcp --port 5432 \\\n    --source-group sg-05d1b113d5f511e44",
   },
 ];
 
 export const jmxSnippets = {
   intro:
-    "jmeter/dlt/tatkal-bookings.jmx is the one script behind every result on this page — the 5k, 50k, and all three chaos scenarios. It's built to be a real user's one shot at booking, not a synthetic loop: each CSV row is a fully pre-armed, single-use booking request (real Postgres user, server-signed JWT, pre-fetched booking/payment tokens, pre-computed anti-bot proof) generated by backend/cmd/jmeterprep against the live app before the test starts.",
+    "One script, jmeter/dlt/tatkal-bookings.jmx, produced every result on this page. It behaves like a real person's one shot at booking, not a loop. Each row is one real user, already signed in, already armed, with a one-time booking token. Rows are made against the live app before the test starts.",
   csvDataSet:
     "<CSVDataSet testname=\"Booking CSV\">\n  <stringProp name=\"filename\">bookings.csv</stringProp>\n  <stringProp name=\"variableNames\">scenario,user_id,login_id,access_token,train_number,\n    class_code,origin_code,destination_code,journey_date,amount_paise,\n    idempotency_key,booking_token,payment_token,beacon_proof</stringProp>\n  <boolProp name=\"recycle\">false</boolProp>      <!-- one-shot: no replaying a row -->\n  <boolProp name=\"stopThread\">true</boolProp>    <!-- exhausted thread just ends -->\n</CSVDataSet>",
   successCriteria:
     "<JSR223PostProcessor testname=\"Normalize Expected Statuses\">\n  <stringProp name=\"script\">\n    def allowed = ['201', '202', '409', '429', '503']\n    if (allowed.contains(prev.getResponseCode())) {\n      prev.setSuccessful(true)\n    }\n  </stringProp>\n</JSR223PostProcessor>",
   note:
-    "Concurrency, task count, ramp-up, and hold-for aren't set inside this file — AWS Distributed Load Testing's own Traffic Shape overrides the Thread Group at test-creation time, which is what let the identical script run at 5,000 and then 50,000 concurrent connections without touching the script itself.",
+    "How many users, how fast to ramp up, and how long to hold are not in the script. The load tester sets them when a run is created. That is how one script ran at 5,000 and then at 50,000 without a change.",
 };
 
 export const faultToleranceMechanism = {
-  heading: "How \"fault tolerant\" was actually tested, not just claimed",
+  heading: "Tested, not claimed",
   body:
-    "The architecture's central bet is that the booking path (DynamoDB only) and the account plane (Postgres, Redis) are fully decoupled — a signed token carries identity, so a booking can commit with both of those systems completely unreachable. That's a strong claim, so it was tested the strongest honest way available: revoke the real network path to the real database, mid-test, with real concurrent traffic already hitting the API, then measure what happens before restoring it. Three runs, same method, same 5,000-concurrent-user load: RDS cut, Redis cut, then both cut together. All three came back with every ticket accounted for — the fault tolerance claim is something that was watched happen, not something inferred from a design doc.",
+    "Our central bet is that booking and accounts are separate. A signed token carries identity, so a booking can complete with Postgres and Redis both unreachable. That is a strong claim. So we cut the real network path to the real databases, mid-run, with real traffic, and watched.",
 };
 
 export const proofLimits = [
-  "A small, bounded latency spike (up to ~30 seconds, affecting ~1.5% of traffic) was found when the database is down — quantified and documented, not silently hidden, and not yet fixed.",
-  "The reporting-database write doesn't yet cover every ticket state transition (e.g. a waitlisted ticket later getting promoted) — the source-of-truth database is unaffected either way.",
-  "The 10,000 and 25,000-concurrent-user intermediate tiers were skipped by direct instruction, going straight from 5,000 to 50,000.",
-  "All AWS infrastructure provisioned for this proof has since been torn down — this page is the durable record.",
+  "About 1.5% of requests waited up to 30 seconds while Postgres was off. Written up, not fixed.",
+  "The reporting database does not yet record every later change to a ticket, such as a waitlist promotion. The seat database is unaffected.",
+  "We went from 5,000 straight to 50,000. No 10,000 or 25,000 runs.",
+  "The AWS stack was torn down after the run. This page is the record.",
 ];

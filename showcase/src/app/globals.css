@@ -54,7 +54,7 @@ p { color: var(--muted); }
 .brand strong { font-size: 15px; }
 .brand small { color: rgba(248,250,252,.64); font-size: 11px; }
 .primary-tabs { display: flex; align-items: stretch; align-self: stretch; }
-.primary-tabs button { position: relative; min-width: 136px; min-height: 48px; padding: 0 18px; border: 0; color: rgba(248,250,252,.68); background: transparent; font-size: 14px; font-weight: 700; }
+.primary-tabs button { position: relative; min-width: 108px; min-height: 48px; padding: 0 18px; border: 0; color: rgba(248,250,252,.68); background: transparent; font-size: 14px; font-weight: 700; }
 .primary-tabs button:hover { color: #fff; background: rgba(255,255,255,.04); }
 .primary-tabs button.active { color: #fff; }
 .primary-tabs button.active::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--saffron); }
@@ -977,3 +977,39 @@ progress::-moz-progress-bar { background: var(--saffron); border-radius: 999px; 
 }
 
 .drill-section .source-pill { display: block; width: fit-content; max-width: 100%; white-space: normal; line-height: 1.5; }
+
+/* AWS proof: the outage test, lifted into its own block */
+.chaos-hero { display: grid; gap: 22px; padding: 32px; border-radius: var(--radius); color: #f8fafc; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-3) 100%); box-shadow: var(--shadow); border-left: 6px solid var(--saffron); }
+.chaos-hero-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.chaos-hero-head .eyebrow { color: var(--board); }
+.chaos-hero-head h2 { margin: 0 0 8px; font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; letter-spacing: -.03em; color: #fff; text-wrap: balance; }
+.chaos-hero-head p { max-width: 720px; margin: 0; color: rgba(248,250,252,.8); font-size: 15px; line-height: 1.55; }
+.chaos-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.chaos-results article { display: grid; gap: 4px; padding: 18px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); min-width: 0; }
+.chaos-results span { color: rgba(248,250,252,.62); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.chaos-results strong { font-size: 30px; font-variant-numeric: tabular-nums; color: #9fe8c4; letter-spacing: -.02em; }
+.chaos-results small { color: rgba(248,250,252,.62); font-size: 11px; }
+.chaos-results p { margin: 6px 0 0; color: rgba(248,250,252,.85); font-size: 12px; line-height: 1.5; }
+.chaos-how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.chaos-how article { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.chaos-how h3 { margin: 0; font-size: 15px; color: #fff; }
+.chaos-how p { margin: 0; color: rgba(248,250,252,.82); font-size: 13px; line-height: 1.55; }
+.chaos-how ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.chaos-how li { position: relative; padding-left: 16px; color: rgba(248,250,252,.88); font-size: 13px; line-height: 1.5; }
+.chaos-how li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--saffron); }
+.chaos-how .proof-code-block { background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.1); }
+.chaos-caveat { display: flex; gap: 8px; align-items: flex-start; margin-top: 6px !important; padding: 10px 12px; border-radius: 10px; background: rgba(239,201,61,.12); border: 1px solid rgba(239,201,61,.35); color: #f5e6a8 !important; font-size: 12px !important; }
+.chaos-caveat svg { flex: 0 0 auto; margin-top: 1px; color: var(--board); }
+@media (max-width: 820px) {
+  .chaos-results, .chaos-how { grid-template-columns: 1fr; }
+  .chaos-hero { padding: 22px; }
+  .chaos-hero-head { flex-direction: column; }
+}
+/* Proof tab: code blocks scroll inside their card, long pills wrap */
+.proof-code-block { overflow-x: auto; max-width: 100%; }
+.proof-artifact-card, .chaos-how article { min-width: 0; }
+.proof-artifact-card .source-pill { white-space: normal; }
+@media (max-width: 560px) {
+  .proof-tool-callout { flex-wrap: wrap; }
+  .proof-tool-callout-link { white-space: normal; word-break: break-all; }
+}

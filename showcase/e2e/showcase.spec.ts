@@ -28,6 +28,7 @@ const surfaces = [
   { name: "system inventory", url: "/?tab=system&section=inventory", testId: "inventory-section" },
   { name: "engineering blog", url: "/?tab=engineering", testId: "engineering-blog" },
   { name: "demo film", url: "/?tab=video", testId: "video-page" },
+  { name: "AWS proof", url: "/?tab=proof", testId: "aws-proof" },
 ] as const;
 
 const pageWidths = (page: Page) => page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
@@ -400,6 +401,16 @@ test("the app tab shows seven real screens", async ({ page }) => {
   await page.getByRole("button", { name: "See the full diagram" }).click();
   await expect(page).toHaveURL(/section=planner/);
   await expect(page.getByTestId("planner-section")).toBeVisible();
+});
+
+test("the AWS proof tab leads with the outage test and its results", async ({ page }) => {
+  await page.goto("/?tab=proof");
+  const chaos = page.getByTestId("chaos-highlight");
+  await expect(chaos.getByRole("heading", { name: "We switched the databases off. On purpose. Mid-run." })).toBeVisible();
+  await expect(chaos.locator(".chaos-results article")).toHaveCount(3);
+  await expect(chaos.locator(".chaos-results strong").first()).toHaveText("5,000 / 5,000");
+  await expect(chaos).toContainText("revoke-security-group-ingress");
+  await expect(page.getByRole("heading", { name: "50,000 people at once. Zero errors. No seat sold twice." })).toBeVisible();
 });
 
 test("the app tab lists the drill numbers and the honesty split", async ({ page }) => {
