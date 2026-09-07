@@ -219,11 +219,13 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 		feed := shard.Feed()
 		free := feed.Availability[routeKey(profile.FromCode, profile.ToCode)]
 		if free == 0 {
+			g.metrics.IncRequests(metrics.ModeRevamp)
 			g.metrics.IncRejects(metrics.ModeRevamp)
 			g.writeBookError(w, booking.ErrSoldOut)
 			return
 		}
 		if budget, ok := shard.OriginBudget(profile.FromCode); ok && budget == 0 && !autoWaitlist {
+			g.metrics.IncRequests(metrics.ModeRevamp)
 			g.metrics.IncRejects(metrics.ModeRevamp)
 			g.writeBookError(w, booking.ErrOriginBudgetExhausted)
 			return

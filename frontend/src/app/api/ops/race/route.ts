@@ -498,8 +498,11 @@ export async function POST(req: NextRequest): Promise<Response> {
             checkFinish();
           });
         } else {
-          // Open loop scheduler: every 10 ms releases targetRps/100 attempts with fractional carry
+          // Open loop scheduler: a 10 ms interval that accrues attempts by the
+          // time that actually elapsed (Windows timers coarsen to ~15.6 ms, so a
+          // fixed per-tick quota would silently cap the rate at ~640 req/s).
           let carry = 0;
+          let lastTick = performance.now();
           schedulerInterval = setInterval(() => {
             if (stopped || sent >= requests) {
               if (schedulerInterval) {
@@ -515,7 +518,9 @@ export async function POST(req: NextRequest): Promise<Response> {
               return;
             }
 
-            carry += targetRps / 100;
+            const nowTick = performance.now();
+            carry += (targetRps * (nowTick - lastTick)) / 1000;
+            lastTick = nowTick;
             const toRelease = Math.floor(carry);
             const remainingRequests = requests - sent;
             const availableSlots = Math.max(0, maxInFlight - inFlight);

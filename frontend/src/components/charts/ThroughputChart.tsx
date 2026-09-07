@@ -19,9 +19,20 @@ export function ThroughputChart({
   const reducedMotion = useReducedMotion();
   const recent = buckets.slice(-300);
   const factor = 1000 / windowMs;
-  const observedMax = recent.reduce((max, b) => Math.max(max, b.done * factor), 0);
-  const currentRps = recent.length > 0 ? recent[recent.length - 1].done * factor : 0;
-  const yMax = Math.max(targetRps * 1.2, observedMax, 10);
+  // Bars show each bucket scaled to req/s; the header uses the same trailing
+  // 1 s window as the server's achievedRps/peakRps so the numbers agree.
+  const windowBuckets = Math.max(1, Math.round(1000 / windowMs));
+  let currentRps = 0;
+  let observedMax = 0;
+  for (let i = 0; i < recent.length; i++) {
+    let sum = 0;
+    for (let j = Math.max(0, i - windowBuckets + 1); j <= i; j++) sum += recent[j].done;
+    const rps = i - windowBuckets + 1 >= 0 ? sum : sum * (windowBuckets / (i + 1));
+    observedMax = Math.max(observedMax, rps);
+    if (i === recent.length - 1) currentRps = rps;
+  }
+  const barMax = recent.reduce((max, b) => Math.max(max, b.done * factor), 0);
+  const yMax = Math.max(targetRps * 1.2, barMax, 10);
 
   const width = 600;
   const height = 160;
