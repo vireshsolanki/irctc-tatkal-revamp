@@ -575,6 +575,8 @@ export async function fetchAgentOps(): Promise<AgentOpsSummary> {
 export interface RaceDrillRequest {
   mode: "race" | "drain";
   requests?: number;
+  targetRps?: number;
+  maxInFlight?: number;
   concurrency?: number;
   trainId: string;
   classCode: string;
@@ -582,12 +584,44 @@ export interface RaceDrillRequest {
   farePerPassenger: number;
 }
 
+export interface LatencyBucket {
+  le: number | null;
+  confirmed: number;
+  rejected: number;
+}
+
+export interface ProgressBucket {
+  t: number;
+  sent: number;
+  done: number;
+  confirmed: number;
+  rejected: number;
+}
+
+export interface ConfirmedBerth {
+  coach: string;
+  berth: number;
+  pnr: string;
+  ms: number;
+}
+
 export type RaceDrillEvent =
   | { type: "topup"; ok: boolean; amountPaise?: number; reason?: string }
-  | { type: "start"; requests: number; concurrency: number; shard: { trainId: string; classCode: string; date: string }; startedAt: number }
+  | { type: "arm"; tokens: number; armMs: number }
+  | {
+      type: "start";
+      requests: number;
+      targetRps: number;
+      maxInFlight: number;
+      shard: { trainId: string; classCode: string; date: string };
+      startedAt: number;
+    }
   | {
       type: "progress";
+      elapsedMs: number;
       sent: number;
+      done: number;
+      inFlight: number;
       confirmed: number;
       soldOut: number;
       waitlisted: number;
@@ -596,12 +630,20 @@ export type RaceDrillEvent =
       failed: number;
       p50: number;
       p95: number;
+      p99: number;
       max: number;
-      elapsedMs: number;
+      achievedRps: number;
+      peakRps: number;
+      bucket: ProgressBucket;
+      histogram: LatencyBucket[];
+      newBerths: ConfirmedBerth[];
     }
   | {
       type: "done";
+      elapsedMs: number;
       sent: number;
+      done: number;
+      inFlight: number;
       confirmed: number;
       soldOut: number;
       waitlisted: number;
@@ -610,16 +652,21 @@ export type RaceDrillEvent =
       failed: number;
       p50: number;
       p95: number;
+      p99: number;
       max: number;
-      elapsedMs: number;
-      throughputRps: number;
+      achievedRps: number;
+      burstMs: number;
+      meanRps: number;
+      peakRps: number;
+      httpCallsPerSec: number;
+      throttledTicks: number;
       duplicateBerths: number;
       duplicates: Array<{ key: string; count: number }>;
       serverOversells: number | null;
       invariantOk: boolean | null;
       serverRequests: number | null;
       serverRejects: number | null;
-      sample: Array<{ pnr: string; coach: string; berth: number; ms: number }>;
+      sample: ConfirmedBerth[];
     }
   | { type: "error"; message: string };
 
@@ -630,6 +677,7 @@ export async function runRaceDrill(
 ): Promise<void> {
   const response = await authenticatedFetch("/api/ops/race", {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
     signal,
   });
@@ -660,4 +708,5 @@ export async function runRaceDrill(
     onEvent(JSON.parse(buffer.trim()) as RaceDrillEvent);
   }
 }
+
 

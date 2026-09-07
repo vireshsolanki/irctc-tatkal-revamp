@@ -74,3 +74,14 @@ a top-of-file comment: authorised local load only.
 - [ ] Sample confirmed bookings display coach/berth, PNR, and latency ms.
 - [ ] Playwright probe verifies zero double bookings and tiles sum equals 100 on 100 requests.
 
+## Job O2 — Race Console & 1,000 req/s Open-Loop Drill Engine
+
+- [ ] `/ops` restructured around RaceConsole: noise folded away into native `<details>` InventoryDetails.
+- [ ] Shard chip wall replaced with `<select>` inside collapsed InventoryDetails.
+- [ ] Open-loop scheduler delivers 1,000 req/s via pre-armed token pool (4 book calls per token) over a keep-alive `http.Agent`.
+- [ ] Streams 100 ms progress buckets with achieved and peak req/s, cumulative latency histogram (`[5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, Infinity]`), and incremental `newBerths`.
+- [ ] Four hand-rolled SVG visualisations: `ThroughputChart`, `LatencyHistogram`, `OutcomeBar`, and `BerthGrid`.
+- [ ] `LiveSystemStrip` displays overall req/s, requests, allocations, rejects, oversells, Jain index, and invariant/reconciliation status pills.
+- [ ] Preserves `mode: "drain"` for the rehearse sold-out flow.
+
+

@@ -1,24 +1,47 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../Button";
 import { Chip } from "../Chip";
+import { BerthGrid, type BerthGridItem } from "../charts/BerthGrid";
+import { LatencyHistogram } from "../charts/LatencyHistogram";
+import { OutcomeBar } from "../charts/OutcomeBar";
+import { ThroughputChart, type ThroughputBucket } from "../charts/ThroughputChart";
 import { SectionHeader } from "../landing/SectionHeader";
 import { useAuthStore } from "@/lib/auth-store";
-import { fetchTrainResults, runRaceDrill, type RaceDrillEvent } from "@/lib/contract";
-import { DRILL_SHARD, drillDate, drillFare } from "@/lib/drill";
+import {
+  fetchTrainResults,
+  runRaceDrill,
+  type ConfirmedBerth,
+  type LatencyBucket,
+  type RaceDrillEvent,
+} from "@/lib/contract";
+import { DRILL_SHARD, drillDate, drillFare, drillLabel } from "@/lib/drill";
 import { useBookingStore } from "@/lib/store";
 
-export function RaceDrill() {
+export interface RaceConsoleProps {
+  onRunningChange?: (running: boolean) => void;
+  berths?: number;
+}
+
+type Phase = "idle" | "arming" | "burst" | "done" | "error";
+
+export function RaceConsole({ onRunningChange, berths = 70 }: RaceConsoleProps) {
   const authStatus = useAuthStore((s) => s.status);
   const [requestCount, setRequestCount] = useState<number>(1000);
-  const [running, setRunning] = useState<boolean>(false);
+  const [targetRps, setTargetRps] = useState<number>(1000);
+  const [phase, setPhase] = useState<Phase>("idle");
   const [topupNotice, setTopupNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [armTokens, setArmTokens] = useState<number>(0);
+  const [armMs, setArmMs] = useState<number>(0);
+
   const [counters, setCounters] = useState({
     sent: 0,
+    done: 0,
+    inFlight: 0,
     confirmed: 0,
     soldOut: 0,
     waitlisted: 0,
@@ -27,13 +50,28 @@ export function RaceDrill() {
     failed: 0,
     p50: 0,
     p95: 0,
+    p99: 0,
     max: 0,
+    achievedRps: 0,
+    peakRps: 0,
     elapsedMs: 0,
   });
 
+  const [buckets, setBuckets] = useState<ThroughputBucket[]>([]);
+  const [histogram, setHistogram] = useState<LatencyBucket[]>([]);
+  const [litBerths, setLitBerths] = useState<ConfirmedBerth[]>([]);
+  const [duplicateKeys, setDuplicateKeys] = useState<string[]>([]);
+
   type DoneEvent = Extract<RaceDrillEvent, { type: "done" }>;
   const [doneResult, setDoneResult] = useState<DoneEvent | null>(null);
+
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  const running = phase === "arming" || phase === "burst";
+
+  useEffect(() => {
+    onRunningChange?.(running);
+  }, [running, onRunningChange]);
 
   const trainsQuery = useQuery({
     queryKey: ["trains"],
@@ -51,12 +89,20 @@ export function RaceDrill() {
 
     const ac = new AbortController();
     abortControllerRef.current = ac;
-    setRunning(true);
+    setPhase("arming");
     setError(null);
     setTopupNotice(null);
     setDoneResult(null);
+    setArmTokens(0);
+    setArmMs(0);
+    setBuckets([]);
+    setHistogram([]);
+    setLitBerths([]);
+    setDuplicateKeys([]);
     setCounters({
       sent: 0,
+      done: 0,
+      inFlight: 0,
       confirmed: 0,
       soldOut: 0,
       waitlisted: 0,
@@ -65,7 +111,10 @@ export function RaceDrill() {
       failed: 0,
       p50: 0,
       p95: 0,
+      p99: 0,
       max: 0,
+      achievedRps: 0,
+      peakRps: 0,
       elapsedMs: 0,
     });
 
@@ -74,7 +123,8 @@ export function RaceDrill() {
         {
           mode: "race",
           requests: requestCount,
-          concurrency: 64,
+          targetRps,
+          maxInFlight: 512,
           trainId: DRILL_SHARD.trainId,
           classCode: DRILL_SHARD.classCode,
           date,
@@ -87,9 +137,16 @@ export function RaceDrill() {
                 event.reason ?? "wallet not topped up — rejects may be wallet holds, not fast rejects",
               );
             }
+          } else if (event.type === "arm") {
+            setArmTokens(event.tokens);
+            setArmMs(event.armMs);
+          } else if (event.type === "start") {
+            setPhase("burst");
           } else if (event.type === "progress") {
             setCounters({
               sent: event.sent,
+              done: event.done,
+              inFlight: event.inFlight,
               confirmed: event.confirmed,
               soldOut: event.soldOut,
               waitlisted: event.waitlisted,
@@ -98,12 +155,27 @@ export function RaceDrill() {
               failed: event.failed,
               p50: event.p50,
               p95: event.p95,
+              p99: event.p99,
               max: event.max,
+              achievedRps: event.achievedRps,
+              peakRps: event.peakRps,
               elapsedMs: event.elapsedMs,
             });
+
+            if (event.bucket) {
+              setBuckets((prev) => [...prev, { t: event.bucket.t, done: event.bucket.done }].slice(-300));
+            }
+            if (event.histogram) {
+              setHistogram(event.histogram);
+            }
+            if (event.newBerths && event.newBerths.length > 0) {
+              setLitBerths((prev) => [...prev, ...event.newBerths]);
+            }
           } else if (event.type === "done") {
             setCounters({
               sent: event.sent,
+              done: event.done,
+              inFlight: event.inFlight,
               confirmed: event.confirmed,
               soldOut: event.soldOut,
               waitlisted: event.waitlisted,
@@ -112,26 +184,32 @@ export function RaceDrill() {
               failed: event.failed,
               p50: event.p50,
               p95: event.p95,
+              p99: event.p99,
               max: event.max,
+              achievedRps: event.achievedRps,
+              peakRps: event.peakRps,
               elapsedMs: event.elapsedMs,
             });
             setDoneResult(event);
-            setRunning(false);
+            if (event.duplicates && event.duplicates.length > 0) {
+              setDuplicateKeys(event.duplicates.map((d) => d.key));
+            }
+            setPhase("done");
           } else if (event.type === "error") {
             setError(event.message);
-            setRunning(false);
+            setPhase("error");
           }
         },
         ac.signal,
       );
     } catch (err: unknown) {
       if (ac.signal.aborted) {
-        // user aborted
+        setPhase("idle");
       } else {
         setError(err instanceof Error ? err.message : "The race drill encountered an error.");
+        setPhase("error");
       }
     } finally {
-      setRunning(false);
       abortControllerRef.current = null;
     }
   };
@@ -139,36 +217,57 @@ export function RaceDrill() {
   const handleStop = () => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
-    setRunning(false);
+    setPhase("idle");
   };
 
   const totalTarget = doneResult?.sent || requestCount;
   const progressPercent = totalTarget > 0 ? Math.min(100, Math.round((counters.sent / totalTarget) * 100)) : 0;
-  const currentRps =
-    doneResult?.throughputRps ??
-    (counters.elapsedMs > 0 ? Number((counters.sent / (counters.elapsedMs / 1000)).toFixed(1)) : 0);
-
-  const hasActivity = running || counters.sent > 0 || doneResult !== null;
+  const hasActivity = phase !== "idle" || counters.sent > 0 || doneResult !== null;
 
   return (
     <section className="rounded-card border border-hairline bg-surface p-5 shadow-level-1">
       <SectionHeader
-        eyebrow="Race drill"
-        title="One shard, a thousand hands"
-        lead={`Fire real bookings at ${DRILL_SHARD.trainId} · ${DRILL_SHARD.classCode} · ${date} and watch the allocator hand out every berth exactly once. A drained shard stays sold out until the backend restarts.`}
+        eyebrow="Race console"
+        title="One shard, ten thousand hands"
+        lead={`Fire real bookings at ${drillLabel(date)} — everyone pre-armed, then a burst at the target rate — and watch the allocator hand out every berth exactly once. Booking store: in-memory for this demo. A drained shard stays sold out until the backend restarts.`}
       />
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
+        {/* Requests chips */}
         <div className="flex items-center gap-2">
-          {[100, 500, 1000].map((count) => (
+          {[
+            { label: "1k", value: 1000 },
+            { label: "5k", value: 5000 },
+            { label: "10k", value: 10000 },
+          ].map((item) => (
             <Chip
-              key={count}
-              data-count={count}
-              selected={requestCount === count}
+              key={item.value}
+              data-count={item.value}
+              selected={requestCount === item.value}
               disabled={running}
-              onClick={() => setRequestCount(count)}
+              onClick={() => setRequestCount(item.value)}
             >
-              {count}
+              {item.label}
+            </Chip>
+          ))}
+        </div>
+
+        {/* Target rate chips */}
+        <div className="flex items-center gap-2">
+          {[
+            { label: "100", value: 100 },
+            { label: "500", value: 500 },
+            { label: "1,000", value: 1000 },
+            { label: "2,000 req/s", value: 2000 },
+          ].map((item) => (
+            <Chip
+              key={item.value}
+              data-rate={item.value}
+              selected={targetRps === item.value}
+              disabled={running}
+              onClick={() => setTargetRps(item.value)}
+            >
+              {item.label}
             </Chip>
           ))}
         </div>
@@ -189,7 +288,7 @@ export function RaceDrill() {
               disabled={running}
               onClick={handleStart}
             >
-              {running ? "Running…" : "Start race"}
+              {phase === "arming" ? "Arming…" : phase === "burst" ? "Running…" : "Start race"}
             </Button>
             {running && (
               <Button
@@ -217,7 +316,8 @@ export function RaceDrill() {
       )}
 
       {hasActivity && (
-        <div className="mt-6 space-y-5">
+        <div className="mt-6 space-y-6">
+          {/* Progress bar */}
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs font-mono text-muted">
               <span>Progress</span>
@@ -233,7 +333,33 @@ export function RaceDrill() {
             </div>
           </div>
 
+          {/* Stat tiles */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div data-tile="rps" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">Achieved req/s</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.achievedRps}</div>
+            </div>
+            <div data-tile="peak" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">Peak req/s</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.peakRps}</div>
+            </div>
+            <div data-tile="p50" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">p50 latency</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.p50} ms</div>
+            </div>
+            <div data-tile="p95" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">p95 latency</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.p95} ms</div>
+            </div>
+            <div data-tile="p99" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">p99 latency</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.p99} ms</div>
+            </div>
+            <div data-tile="inflight" className="rounded-control border border-hairline bg-canvas p-3">
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">In flight</div>
+              <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.inFlight}</div>
+            </div>
+
             <div data-tile="sent" className="rounded-control border border-hairline bg-canvas p-3">
               <div className="text-xs font-medium uppercase tracking-wider text-muted">Sent</div>
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.sent}</div>
@@ -251,7 +377,7 @@ export function RaceDrill() {
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.waitlisted}</div>
             </div>
             <div data-tile="wallet" className="rounded-control border border-hairline bg-canvas p-3">
-              <div className="text-xs font-medium uppercase tracking-wider text-muted">Wallet</div>
+              <div className="text-xs font-medium uppercase tracking-wider text-muted">Wallet hold</div>
               <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-ink">{counters.walletRejected}</div>
             </div>
             <div data-tile="errors" className="rounded-control border border-hairline bg-canvas p-3">
@@ -262,16 +388,29 @@ export function RaceDrill() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-muted">
-            <div>
-              {counters.p50} · {counters.p95} · {counters.max} ms
-            </div>
-            <div className="flex items-center gap-4">
-              <span>{(counters.elapsedMs / 1000).toFixed(1)}s</span>
-              <span>{currentRps} req/s</span>
-            </div>
+          {/* 2-column chart grid: Throughput + Latency */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ThroughputChart buckets={buckets} targetRps={targetRps} />
+            <LatencyHistogram histogram={histogram} />
           </div>
 
+          {/* Below: OutcomeBar and BerthGrid */}
+          <OutcomeBar
+            confirmed={counters.confirmed}
+            soldOut={counters.soldOut}
+            waitlisted={counters.waitlisted}
+            walletRejected={counters.walletRejected}
+            failed={counters.reArm + counters.failed}
+            total={counters.sent}
+          />
+
+          <BerthGrid
+            berths={berths}
+            lit={litBerths as BerthGridItem[]}
+            duplicates={duplicateKeys}
+          />
+
+          {/* Verdict on done */}
           {doneResult && (
             <div
               role="status"
@@ -282,10 +421,13 @@ export function RaceDrill() {
               }`}
             >
               <p className="font-semibold">
-                {doneResult.duplicateBerths} double bookings across {doneResult.sent} requests · {doneResult.confirmed} confirmed · {doneResult.soldOut} fast-rejected · p50 {doneResult.p50} ms
+                {doneResult.duplicateBerths} double bookings across {requestCount.toLocaleString("en-IN")} requests · {doneResult.confirmed} confirmed · {doneResult.soldOut} fast-rejected · peak {doneResult.peakRps} req/s · p50 {doneResult.p50} ms
               </p>
               <p className="mt-1 text-sm">
                 Duplicate berths: {doneResult.duplicateBerths} · server oversells: {doneResult.serverOversells ?? 0} · invariant holds: {doneResult.invariantOk ? "yes" : "no"}
+              </p>
+              <p className="mt-1 font-mono text-xs opacity-90">
+                {armTokens} tokens pre-armed in {armMs} ms · burst {doneResult.burstMs} ms · mean {doneResult.meanRps} req/s
               </p>
               {doneResult.sample && doneResult.sample.length > 0 && (
                 <div className="mt-3 border-t border-hairline/20 pt-2 font-mono text-xs text-muted">
