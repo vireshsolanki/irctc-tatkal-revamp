@@ -14,6 +14,7 @@ export const planner: AreaDictionaries = {
     "planner.closeSheet": "Close",
     "planner.saved": "Plan saved",
     "planner.openRace": "Open the race screen",
+    "planner.seatsNeeded": "{count} seats needed",
     "ask.from": "Where are you starting from?",
     "ask.to": "Where are you going?",
     "ask.classCode": "Which class — Sleeper or AC?",
@@ -142,6 +143,7 @@ export const planner: AreaDictionaries = {
     "planner.closeSheet": "बंद करें", // review
     "planner.saved": "प्लान सेव हुआ", // review
     "planner.openRace": "रेस स्क्रीन खोलें", // review
+    "planner.seatsNeeded": "{count} सीटें चाहिए", // review
     "ask.from": "कहाँ से चलना है?",
     "ask.to": "कहाँ जाना है?",
     "ask.classCode": "कौन-सी क्लास — स्लीपर या एसी?",
@@ -279,6 +281,7 @@ export const planner: AreaDictionaries = {
     "planner.closeSheet": "બંધ કરો", // review
     "planner.saved": "પ્લાન સેવ થયો", // review
     "planner.openRace": "રેસ સ્ક્રીન ખોલો", // review
+    "planner.seatsNeeded": "{count} સીટ જોઈએ", // review
     "ask.from": "ક્યાંથી નીકળવું છે?",
     "ask.to": "ક્યાં જવું છે?",
     "ask.classCode": "કયો ક્લાસ — સ્લીપર કે એસી?", // applied from pre-review

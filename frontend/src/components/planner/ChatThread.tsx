@@ -27,6 +27,7 @@ import type { PlanProposal, Slots, TrainResult } from "@/agent/schemas";
 export interface ChatThreadProps {
   messages: PlannerUIMessage[];
   slots?: Slots;
+  passengers?: number;
   trains?: Record<string, TrainResult>;
   proposal?: PlanProposal | null;
   classChoice?: Record<string, string>;
@@ -111,6 +112,7 @@ interface AssistantBubbleProps {
   message: PlannerUIMessage;
   isLastAssistant: boolean;
   slots?: Slots;
+  passengers?: number;
   showSlots?: boolean;
   trains?: Record<string, TrainResult>;
   proposal?: PlanProposal | null;
@@ -126,6 +128,7 @@ function AssistantBubble({
   message,
   isLastAssistant,
   slots,
+  passengers,
   showSlots = true,
   trains,
   classChoice,
@@ -149,6 +152,7 @@ function AssistantBubble({
 
   const slotPart = message.parts.find(isSlotsPart);
   const activeSlots = slotPart ? slotPart.data : slots;
+  const effectivePassengers = passengers ?? activeSlots?.passengers;
 
   const proposePart = message.parts.find((p) => p.type === "tool-propose_plan");
   const msgProposal: PlanProposal | null =
@@ -250,6 +254,7 @@ function AssistantBubble({
                     role={cand.role}
                     reasons={cand.reasons?.map((r) => r.text)}
                     warnings={cand.warnings}
+                    passengers={effectivePassengers}
                     onPickClass={(code) => onPickClass?.(resolvedTrain.trainNumber, code)}
                     onBook={() => onBook?.(resolvedTrain.trainNumber, currentClass)}
                     onBackup={() => onBackup?.(resolvedTrain.trainNumber, currentClass)}
@@ -292,6 +297,7 @@ function AssistantBubble({
                           classCode={train.classes[0]?.code ?? "SL"}
                           selectedClass={currentClass}
                           role="backup"
+                          passengers={effectivePassengers}
                           onPickClass={(code) => onPickClass?.(train.trainNumber, code)}
                           onBook={() => onBook?.(train.trainNumber, currentClass)}
                           onBackup={() => onBackup?.(train.trainNumber, currentClass)}
@@ -319,6 +325,7 @@ interface MessageItemProps {
   message: PlannerUIMessage;
   isLastAssistant: boolean;
   slots?: Slots;
+  passengers?: number;
   showSlots: boolean;
   trains?: Record<string, TrainResult>;
   proposal?: PlanProposal | null;
@@ -334,6 +341,7 @@ function MessageItem({
   message,
   isLastAssistant,
   slots,
+  passengers,
   showSlots,
   trains,
   proposal,
@@ -370,6 +378,7 @@ function MessageItem({
         message={message}
         isLastAssistant={isLastAssistant}
         slots={slots}
+        passengers={passengers}
         showSlots={showSlots}
         trains={trains}
         proposal={proposal}
@@ -398,6 +407,7 @@ function PendingItem() {
 export function ChatThread({
   messages,
   slots,
+  passengers,
   trains,
   proposal,
   classChoice,
@@ -443,6 +453,7 @@ export function ChatThread({
               message={message}
               isLastAssistant={idx === lastAssistantIdx}
               slots={slots}
+              passengers={passengers ?? slots?.passengers}
               showSlots={showSlots}
               trains={trains}
               proposal={proposal}

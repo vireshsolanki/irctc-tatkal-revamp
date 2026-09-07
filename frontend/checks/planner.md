@@ -39,4 +39,5 @@ Checklist for Platform 10 planner screen (v4 rollout).
 - [x] Minimum 44 px touch and click targets
 - [x] No emojis used across components
 - [x] No spinners used across components
+- [ ] 2+ passengers: every train card shows "N seats needed" first in its pill row
 

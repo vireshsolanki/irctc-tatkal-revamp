@@ -172,6 +172,7 @@ export function PlannerScreen({
           <ChatThread
             messages={messages}
             slots={slots}
+            passengers={slots.passengers}
             trains={trains}
             proposal={proposal}
             classChoice={classChoice}

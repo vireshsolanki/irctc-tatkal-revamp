@@ -21,6 +21,7 @@ export interface TrainCardProps {
   onUse?: () => void;
   onBackup?: () => void;
   disabled?: boolean;
+  passengers?: number;
 }
 
 const WEEK_DAYS = [{ l: "M", d: 1 }, { l: "T", d: 2 }, { l: "W", d: 3 }, { l: "T", d: 4 }, { l: "F", d: 5 }, { l: "S", d: 6 }, { l: "S", d: 0 }];
@@ -39,6 +40,7 @@ function parseMinutes(timeStr: string): number | null {
 export function TrainCard({
   train, classCode, selectedClass, role, reasons, warnings, why,
   onPickClass, onBook, onUse, onBackup, disabled = false,
+  passengers,
 }: TrainCardProps) {
   const t = useT();
   const chosenClass = selectedClass ?? classCode;
@@ -116,6 +118,9 @@ export function TrainCard({
 
       <div className="border-t border-hairline pt-3 space-y-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
+          {typeof passengers === "number" && passengers > 1 ? (
+            <span className={META_PILL_CLASS}>{t("planner.seatsNeeded", { count: passengers })}</span>
+          ) : null}
           <span className={META_PILL_CLASS}>{t("card.tomorrow", { date: dateStr })}</span>
           <span className={META_PILL_CLASS} aria-label="Runs on days">
             <span className="flex items-center gap-1 font-mono tabular-nums">

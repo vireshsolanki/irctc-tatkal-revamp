@@ -66,6 +66,8 @@ export const trains: Train[] = [
 export const savedPassengers: Passenger[] = [
   { id: "anita", name: "Anita Rao", age: 34, type: "Adult" },
   { id: "ravi", name: "Ravi Rao", age: 38, type: "Adult" },
+  { id: "meera", name: "Meera Rao", age: 62, type: "Adult" },
+  { id: "arjun", name: "Arjun Rao", age: 8, type: "Child" },
 ];
 
 export const paymentMethods: PaymentMethod[] = [

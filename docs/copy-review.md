@@ -235,6 +235,7 @@ src/components/planner/PlannerScreen.tsx:118: >Plan saved.<
 | `planner.openRace` | Open the race screen | रेस स्क्रीन खोलें | રેસ સ્ક્રીન ખોલો |
 | `errors.quickMode` | Open Quick mode | क्विक मोड खोलें | ક્વિક મોડ ખોલો |
 | `assistant.online` | Online | ऑनलाइन | ઑનલાઇન |
+| `planner.seatsNeeded` | {count} seats needed | {count} सीटें चाहिए | {count} સીટ જોઈએ |
 
 ### traveller (Job T, 2026-09-06)
 
