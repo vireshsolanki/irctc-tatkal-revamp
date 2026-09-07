@@ -1,0 +1,403 @@
+{
+ "number": "15315",
+ "name": "Gonda-Kasganj Gokul Express",
+ "from_code": "GD",
+ "to_code": "KSJ",
+ "zone": "NER",
+ "distance_km": 499,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "GD",
+   "name": "GONDA JN",
+   "sequence": 1,
+   "time": "20:15",
+   "day_offset": 1
+  },
+  {
+   "code": "PDR",
+   "name": "Payagpur",
+   "sequence": 2,
+   "time": "20:54",
+   "day_offset": 1
+  },
+  {
+   "code": "YEAM",
+   "name": "Yogendra Dham Halt",
+   "sequence": 3,
+   "time": "21:03",
+   "day_offset": 1
+  },
+  {
+   "code": "CLW",
+   "name": "Chilwariya",
+   "sequence": 4,
+   "time": "21:06",
+   "day_offset": 1
+  },
+  {
+   "code": "BRK",
+   "name": "Bahraich",
+   "sequence": 5,
+   "time": "21:27",
+   "day_offset": 1
+  },
+  {
+   "code": "RS",
+   "name": "Risia",
+   "sequence": 6,
+   "time": "21:44",
+   "day_offset": 1
+  },
+  {
+   "code": "MT",
+   "name": "Matera",
+   "sequence": 7,
+   "time": "22:01",
+   "day_offset": 1
+  },
+  {
+   "code": "NNP",
+   "name": "Nanpara Junction",
+   "sequence": 8,
+   "time": "22:20",
+   "day_offset": 1
+  },
+  {
+   "code": "MIN",
+   "name": "Mihinpurwa",
+   "sequence": 9,
+   "time": "22:44",
+   "day_offset": 1
+  },
+  {
+   "code": "TQN",
+   "name": "TIKUNIA",
+   "sequence": 10,
+   "time": "00:04",
+   "day_offset": 2
+  },
+  {
+   "code": "BXM",
+   "name": "BELRAYAN",
+   "sequence": 11,
+   "time": "00:16",
+   "day_offset": 2
+  },
+  {
+   "code": "SOI",
+   "name": "Sonaripur",
+   "sequence": 12,
+   "time": "00:51",
+   "day_offset": 2
+  },
+  {
+   "code": "DDW",
+   "name": "DUDWA",
+   "sequence": 13,
+   "time": "01:03",
+   "day_offset": 2
+  },
+  {
+   "code": "PLK",
+   "name": "PALIA KALAN",
+   "sequence": 14,
+   "time": "01:27",
+   "day_offset": 2
+  },
+  {
+   "code": "BIK",
+   "name": "BHIRA KHERI",
+   "sequence": 15,
+   "time": "01:52",
+   "day_offset": 2
+  },
+  {
+   "code": "RNIR",
+   "name": "Rajnarainpur",
+   "sequence": 16,
+   "time": "02:07",
+   "day_offset": 2
+  },
+  {
+   "code": "MLN",
+   "name": "MAILANI",
+   "sequence": 17,
+   "time": "02:50",
+   "day_offset": 2
+  },
+  {
+   "code": "ALNP",
+   "name": "Akelahanspur Halt",
+   "sequence": 18,
+   "time": "02:57",
+   "day_offset": 2
+  },
+  {
+   "code": "SW",
+   "name": "SEHRAMAU",
+   "sequence": 19,
+   "time": "03:01",
+   "day_offset": 2
+  },
+  {
+   "code": "KRYA",
+   "name": "KURRAIYA",
+   "sequence": 20,
+   "time": "03:08",
+   "day_offset": 2
+  },
+  {
+   "code": "DYK",
+   "name": "DUDHIA KHURD",
+   "sequence": 21,
+   "time": "03:16",
+   "day_offset": 2
+  },
+  {
+   "code": "PP",
+   "name": "PURANPUR",
+   "sequence": 22,
+   "time": "03:30",
+   "day_offset": 2
+  },
+  {
+   "code": "PBE",
+   "name": "PILIBHIT JN",
+   "sequence": 23,
+   "time": "04:20",
+   "day_offset": 2
+  },
+  {
+   "code": "BJV",
+   "name": "Bijauria",
+   "sequence": 24,
+   "time": "04:44",
+   "day_offset": 2
+  },
+  {
+   "code": "STH",
+   "name": "Sethal",
+   "sequence": 25,
+   "time": "04:50",
+   "day_offset": 2
+  },
+  {
+   "code": "BPR",
+   "name": "BHOJIPURA JN",
+   "sequence": 26,
+   "time": "05:07",
+   "day_offset": 2
+  },
+  {
+   "code": "DOX",
+   "name": "DOHNA",
+   "sequence": 27,
+   "time": "05:14",
+   "day_offset": 2
+  },
+  {
+   "code": "IZN",
+   "name": "IZZATNAGAR",
+   "sequence": 28,
+   "time": "05:27",
+   "day_offset": 2
+  },
+  {
+   "code": "BC",
+   "name": "BAREILLY CITY",
+   "sequence": 29,
+   "time": "05:52",
+   "day_offset": 2
+  },
+  {
+   "code": "BRY",
+   "name": "BAREILLY",
+   "sequence": 30,
+   "time": "06:10",
+   "day_offset": 2
+  },
+  {
+   "code": "RGB",
+   "name": "RAMGANGA",
+   "sequence": 31,
+   "time": "06:18",
+   "day_offset": 2
+  },
+  {
+   "code": "BMY",
+   "name": "Bamiana",
+   "sequence": 32,
+   "time": "06:25",
+   "day_offset": 2
+  },
+  {
+   "code": "MQP",
+   "name": "Makrandpur",
+   "sequence": 33,
+   "time": "06:34",
+   "day_offset": 2
+  },
+  {
+   "code": "KRTL",
+   "name": "Kartauli",
+   "sequence": 34,
+   "time": "06:42",
+   "day_offset": 2
+  },
+  {
+   "code": "GTP",
+   "name": "Ghatpuri",
+   "sequence": 35,
+   "time": "06:49",
+   "day_offset": 2
+  },
+  {
+   "code": "MQW",
+   "name": "Mallannagar",
+   "sequence": 36,
+   "time": "06:55",
+   "day_offset": 2
+  },
+  {
+   "code": "BEM",
+   "name": "Budaun",
+   "sequence": 37,
+   "time": "07:10",
+   "day_offset": 2
+  },
+  {
+   "code": "SKW",
+   "name": "Sheikhupur",
+   "sequence": 38,
+   "time": "07:14",
+   "day_offset": 2
+  },
+  {
+   "code": "UJH",
+   "name": "Ujhani",
+   "sequence": 39,
+   "time": "07:24",
+   "day_offset": 2
+  },
+  {
+   "code": "BTRI",
+   "name": "Bitrol",
+   "sequence": 40,
+   "time": "07:39",
+   "day_offset": 2
+  },
+  {
+   "code": "KCU",
+   "name": "Kachhiaa",
+   "sequence": 41,
+   "time": "07:51",
+   "day_offset": 2
+  },
+  {
+   "code": "KCO",
+   "name": "Kachhia Bridge",
+   "sequence": 42,
+   "time": "07:53",
+   "day_offset": 2
+  },
+  {
+   "code": "MPG",
+   "name": "Manpur Nagaria",
+   "sequence": 43,
+   "time": "08:05",
+   "day_offset": 2
+  },
+  {
+   "code": "SRNK",
+   "name": "Soron",
+   "sequence": 44,
+   "time": "08:24",
+   "day_offset": 2
+  },
+  {
+   "code": "SRN",
+   "name": "Soron",
+   "sequence": 45,
+   "time": "08:34",
+   "day_offset": 2
+  },
+  {
+   "code": "KJC",
+   "name": "Kasganj City",
+   "sequence": 46,
+   "time": "09:00",
+   "day_offset": 2
+  },
+  {
+   "code": "KSJF",
+   "name": "Kasganj Mg",
+   "sequence": 47,
+   "time": "09:19",
+   "day_offset": 2
+  },
+  {
+   "code": "KSJ",
+   "name": "KASGANJ",
+   "sequence": 48,
+   "time": "09:30",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 260,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  }
+ ]
+}

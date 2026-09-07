@@ -15,8 +15,11 @@ Production-style Tatkal booking prototype with:
 - `backend/`: Go services, allocator, booking engine, storage, account plane
 - `frontend/`: Next.js UI for search, ready room, booking, PNR, ops views
 - `deploy/`: LocalStack init scripts and ECS/Fargate local templates
-- `docs/`: HLD, storage decision, bot-defence, compliance, research
+- `docs/`: HLD, storage decision, bot-defence, compliance, research, production readiness
 - `e2e/`: Playwright automation against the live local stack
+- `infra/terraform/`: real AWS stack as 8 independently-applied layers (network → observability), see [infra/terraform/README.md](infra/terraform/README.md)
+- `jmeter/dlt/`: AWS Distributed Load Testing driver and scenarios used for the real-AWS proof below
+- `reports/` / `output/`: dated load-test and chaos-test results, and the human-readable rollup
 
 ## Core design
 
@@ -103,17 +106,30 @@ One browser spec is intentionally date-sensitive:
 
 Backend booking correctness is still covered by the API suites regardless of that UI skip.
 
+## Real AWS proof (50,000 concurrent users)
+
+The local stack above proves correctness. A separate exercise proved it at real AWS scale: the
+full Terraform stack was provisioned, driven to 50,000 concurrent connections with the official
+[AWS Distributed Load Testing solution](https://github.com/aws-solutions/distributed-load-testing-on-aws),
+and chaos-tested against real RDS/Redis outages — zero data loss, zero double-booking, zero
+`429`/`5xx`/timeouts. Three real cross-replica correctness bugs were found and fixed along the
+way (state that needs to be shared across instances, found only under genuine multi-task
+concurrency). Full writeup: [docs/10-production-readiness.md](docs/10-production-readiness.md).
+All AWS infrastructure provisioned for that proof has since been torn down.
+
 ## Key docs
 
 - [AGENTS.md](AGENTS.md)
 - [PLAN.md](PLAN.md)
 - [API_CONTRACT.md](API_CONTRACT.md)
 - [docs/README.md](docs/README.md)
+- [docs/10-production-readiness.md](docs/10-production-readiness.md) — real AWS 50k-concurrency proof, chaos testing, defects found and fixed
 - [e2e/README.md](e2e/README.md)
+- [infra/terraform/README.md](infra/terraform/README.md) — the 8-layer AWS stack
 
 ## Notes
 
 - `backend/internal/alloc` remains stdlib-only
 - privileged endpoints are admin-key protected
 - booking fairness, waitlist promotion, beacon proofing, idempotency, and wallet compensation are wired and tested
-- JMeter/load-test plans are still separate work
+- load-tested locally (`make load`, JMeter) and, separately, at real 50,000-concurrent-user AWS scale (see above)

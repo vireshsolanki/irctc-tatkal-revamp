@@ -17,6 +17,19 @@ type MemoryStore struct {
 	sequences   map[string]int64
 	pnrs        map[string]PNRRecord
 	ledger      []LedgerEntry
+	allowances  map[string]*memoryAllowance
+	windows     map[string]*memoryWindow
+}
+
+type memoryWindow struct {
+	beacon     string
+	queueOrder []int
+	openedAt   time.Time
+}
+
+type memoryAllowance struct {
+	remaining int
+	expiresAt time.Time
 }
 
 type memoryShard struct {
@@ -33,6 +46,8 @@ func NewMemoryStore() *MemoryStore {
 		idempotency: make(map[string]IdempotencyRecord),
 		sequences:   make(map[string]int64),
 		pnrs:        make(map[string]PNRRecord),
+		allowances:  make(map[string]*memoryAllowance),
+		windows:     make(map[string]*memoryWindow),
 	}
 }
 
@@ -273,4 +288,49 @@ func (s *MemoryStore) AppendLedger(_ context.Context, entry LedgerEntry) error {
 
 func (s *MemoryStore) Health(_ context.Context) Health {
 	return Health{Ready: true, Warm: true}
+}
+
+func (s *MemoryStore) CreateAllowance(_ context.Context, tokenID string, count int, expiresAt time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.allowances[tokenID] = &memoryAllowance{remaining: count, expiresAt: expiresAt}
+	return nil
+}
+
+func (s *MemoryStore) ConsumeAllowance(_ context.Context, tokenID string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	allowance, ok := s.allowances[tokenID]
+	if !ok {
+		return false, nil
+	}
+	if !allowance.expiresAt.IsZero() && !allowance.expiresAt.After(time.Now().UTC()) {
+		delete(s.allowances, tokenID)
+		return false, nil
+	}
+	if allowance.remaining <= 0 {
+		return false, nil
+	}
+	allowance.remaining--
+	return true, nil
+}
+
+func (s *MemoryStore) CreateWindow(_ context.Context, key, beacon string, queueOrder []int, openedAt time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.windows[key]; ok {
+		return false, nil
+	}
+	s.windows[key] = &memoryWindow{beacon: beacon, queueOrder: slices.Clone(queueOrder), openedAt: openedAt}
+	return true, nil
+}
+
+func (s *MemoryStore) LoadWindow(_ context.Context, key string) (string, []int, time.Time, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	w, ok := s.windows[key]
+	if !ok {
+		return "", nil, time.Time{}, false, nil
+	}
+	return w.beacon, slices.Clone(w.queueOrder), w.openedAt, true, nil
 }

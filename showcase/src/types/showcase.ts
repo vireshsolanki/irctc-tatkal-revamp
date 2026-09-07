@@ -1,4 +1,4 @@
-export type ShowcaseTab = "demo" | "app" | "thinking" | "system" | "engineering" | "video";
+export type ShowcaseTab = "demo" | "app" | "thinking" | "system" | "engineering" | "proof" | "video";
 
 export type SystemSection =
   | "architecture"
@@ -9,7 +9,10 @@ export type SystemSection =
   | "ops"
   | "research";
 
-export type EvidenceStatus = "implemented" | "simulated" | "planned";
+// "verified" sits above "implemented": implemented means the code exists,
+// verified means it was run for real against provisioned AWS infrastructure
+// and measured, not inferred. See src/data/proof.ts and docs/10-production-readiness.md.
+export type EvidenceStatus = "implemented" | "verified" | "simulated" | "planned";
 
 export type DemoScenario =
   | "happy-path"

@@ -1,0 +1,313 @@
+{
+ "number": "15283",
+ "name": "Janaki Express",
+ "from_code": "SHC",
+ "to_code": "JYG",
+ "zone": "ECR",
+ "distance_km": 245,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "SHC",
+   "name": "SAHARSA JN",
+   "sequence": 1,
+   "time": "23:15",
+   "day_offset": 1
+  },
+  {
+   "code": "SBM",
+   "name": "SONBARSA KACHERI",
+   "sequence": 2,
+   "time": "23:31",
+   "day_offset": 1
+  },
+  {
+   "code": "SBV",
+   "name": "SIMRI BHAKHTIYARPUR",
+   "sequence": 3,
+   "time": "23:38",
+   "day_offset": 1
+  },
+  {
+   "code": "KFA",
+   "name": "KOPARIA",
+   "sequence": 4,
+   "time": "23:46",
+   "day_offset": 1
+  },
+  {
+   "code": "DHT",
+   "name": "DHAMARA GHAT",
+   "sequence": 5,
+   "time": "23:55",
+   "day_offset": 1
+  },
+  {
+   "code": "BHB",
+   "name": "BADLA GHAT",
+   "sequence": 6,
+   "time": "00:00",
+   "day_offset": 2
+  },
+  {
+   "code": "MNE",
+   "name": "MANSI JN",
+   "sequence": 7,
+   "time": "00:12",
+   "day_offset": 2
+  },
+  {
+   "code": "KGG",
+   "name": "KHAGARIA JN",
+   "sequence": 8,
+   "time": "00:22",
+   "day_offset": 2
+  },
+  {
+   "code": "OLP",
+   "name": "OLAPUR",
+   "sequence": 9,
+   "time": "00:30",
+   "day_offset": 2
+  },
+  {
+   "code": "IMLI",
+   "name": "IMLI",
+   "sequence": 10,
+   "time": "00:38",
+   "day_offset": 2
+  },
+  {
+   "code": "SLNA",
+   "name": "SALAUNA",
+   "sequence": 11,
+   "time": "00:44",
+   "day_offset": 2
+  },
+  {
+   "code": "GRPA",
+   "name": "Garhpura",
+   "sequence": 12,
+   "time": "00:54",
+   "day_offset": 2
+  },
+  {
+   "code": "HPO",
+   "name": "HASANPUR ROAD",
+   "sequence": 13,
+   "time": "01:03",
+   "day_offset": 2
+  },
+  {
+   "code": "NWC",
+   "name": "NAYA NAGAR",
+   "sequence": 14,
+   "time": "01:14",
+   "day_offset": 2
+  },
+  {
+   "code": "ROA",
+   "name": "RUSERA GHAT",
+   "sequence": 15,
+   "time": "01:25",
+   "day_offset": 2
+  },
+  {
+   "code": "ARG",
+   "name": "ANGAR GHAT",
+   "sequence": 16,
+   "time": "01:51",
+   "day_offset": 2
+  },
+  {
+   "code": "BGDS",
+   "name": "BHAGWANPUR DESU",
+   "sequence": 17,
+   "time": "02:04",
+   "day_offset": 2
+  },
+  {
+   "code": "SPJ",
+   "name": "SAMASTIPUR JN",
+   "sequence": 18,
+   "time": "02:20",
+   "day_offset": 2
+  },
+  {
+   "code": "MKPR",
+   "name": "MUKTAPUR",
+   "sequence": 19,
+   "time": "02:24",
+   "day_offset": 2
+  },
+  {
+   "code": "RBZ",
+   "name": "RAMBHADDARPUR",
+   "sequence": 20,
+   "time": "02:37",
+   "day_offset": 2
+  },
+  {
+   "code": "HYT",
+   "name": "HAIAGHAT",
+   "sequence": 21,
+   "time": "02:47",
+   "day_offset": 2
+  },
+  {
+   "code": "TLWA",
+   "name": "THALWARA",
+   "sequence": 22,
+   "time": "02:49",
+   "day_offset": 2
+  },
+  {
+   "code": "LSI",
+   "name": "LAHERIA SARAI",
+   "sequence": 23,
+   "time": "02:54",
+   "day_offset": 2
+  },
+  {
+   "code": "DBG",
+   "name": "DARBHANGA JN",
+   "sequence": 24,
+   "time": "03:25",
+   "day_offset": 2
+  },
+  {
+   "code": "KKHT",
+   "name": "KAKARGHATTI",
+   "sequence": 25,
+   "time": "03:39",
+   "day_offset": 2
+  },
+  {
+   "code": "SKI",
+   "name": "SAKRI JN",
+   "sequence": 26,
+   "time": "03:47",
+   "day_offset": 2
+  },
+  {
+   "code": "PDW",
+   "name": "PANDAUL",
+   "sequence": 27,
+   "time": "03:53",
+   "day_offset": 2
+  },
+  {
+   "code": "MBI",
+   "name": "MADHUBANI",
+   "sequence": 28,
+   "time": "04:05",
+   "day_offset": 2
+  },
+  {
+   "code": "RJA",
+   "name": "RAJANAGAR",
+   "sequence": 29,
+   "time": "04:29",
+   "day_offset": 2
+  },
+  {
+   "code": "LLPR",
+   "name": "LALIT LAKSHMIPR",
+   "sequence": 30,
+   "time": "04:38",
+   "day_offset": 2
+  },
+  {
+   "code": "KJI",
+   "name": "KHAJAULI",
+   "sequence": 31,
+   "time": "05:03",
+   "day_offset": 2
+  },
+  {
+   "code": "JYG",
+   "name": "JAYNAGAR",
+   "sequence": 32,
+   "time": "05:20",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 156,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  },
+  {
+   "code": "3A",
+   "fare": 585,
+   "coaches": [
+    {
+     "id": "3A1",
+     "berths": 6
+    },
+    {
+     "id": "3A2",
+     "berths": 6
+    },
+    {
+     "id": "3A3",
+     "berths": 6
+    },
+    {
+     "id": "3A4",
+     "berths": 6
+    }
+   ]
+  }
+ ]
+}

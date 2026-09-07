@@ -1,0 +1,396 @@
+{
+ "number": "52973",
+ "name": "Ratlam Akola Passenger",
+ "from_code": "RTM",
+ "to_code": "AK",
+ "zone": "WR",
+ "distance_km": 431,
+ "runs_on": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "stops": [
+  {
+   "code": "RTM",
+   "name": "RATLAM JN",
+   "sequence": 1,
+   "time": "22:30",
+   "day_offset": 1
+  },
+  {
+   "code": "NGW",
+   "name": "Nauganwan",
+   "sequence": 2,
+   "time": "22:47",
+   "day_offset": 1
+  },
+  {
+   "code": "PRNG",
+   "name": "Pritam Nagar",
+   "sequence": 3,
+   "time": "22:57",
+   "day_offset": 1
+  },
+  {
+   "code": "RNJ",
+   "name": "Runija",
+   "sequence": 4,
+   "time": "23:04",
+   "day_offset": 1
+  },
+  {
+   "code": "SNBD",
+   "name": "Sunderabad",
+   "sequence": 5,
+   "time": "23:16",
+   "day_offset": 1
+  },
+  {
+   "code": "BNG",
+   "name": "Barnagar",
+   "sequence": 6,
+   "time": "23:24",
+   "day_offset": 1
+  },
+  {
+   "code": "PJH",
+   "name": "Pirjhalar",
+   "sequence": 7,
+   "time": "23:38",
+   "day_offset": 1
+  },
+  {
+   "code": "GPX",
+   "name": "Gautampura Road",
+   "sequence": 8,
+   "time": "23:54",
+   "day_offset": 1
+  },
+  {
+   "code": "OSRA",
+   "name": "Osra",
+   "sequence": 9,
+   "time": "00:05",
+   "day_offset": 2
+  },
+  {
+   "code": "FTD",
+   "name": "Fatehabad Chowk Junction",
+   "sequence": 10,
+   "time": "00:17",
+   "day_offset": 2
+  },
+  {
+   "code": "AJN",
+   "name": "Ajnod",
+   "sequence": 11,
+   "time": "00:30",
+   "day_offset": 2
+  },
+  {
+   "code": "BLDK",
+   "name": "Balauda Takun",
+   "sequence": 12,
+   "time": "00:36",
+   "day_offset": 2
+  },
+  {
+   "code": "PLA",
+   "name": "Palia",
+   "sequence": 13,
+   "time": "00:45",
+   "day_offset": 2
+  },
+  {
+   "code": "LMNR",
+   "name": "LAKSHMIBAI NAGAR",
+   "sequence": 14,
+   "time": "01:10",
+   "day_offset": 2
+  },
+  {
+   "code": "INDM",
+   "name": "Indore Junction MG",
+   "sequence": 15,
+   "time": "01:25",
+   "day_offset": 2
+  },
+  {
+   "code": "SFNR",
+   "name": "Saifinagar Halt",
+   "sequence": 16,
+   "time": "01:30",
+   "day_offset": 2
+  },
+  {
+   "code": "LKMN",
+   "name": "Lokmanya Nagar",
+   "sequence": 17,
+   "time": "01:34",
+   "day_offset": 2
+  },
+  {
+   "code": "RJQ",
+   "name": "Rajendranagar",
+   "sequence": 18,
+   "time": "01:41",
+   "day_offset": 2
+  },
+  {
+   "code": "RAU",
+   "name": "Rau",
+   "sequence": 19,
+   "time": "01:49",
+   "day_offset": 2
+  },
+  {
+   "code": "HKH",
+   "name": "Haranya Kheri",
+   "sequence": 20,
+   "time": "02:01",
+   "day_offset": 2
+  },
+  {
+   "code": "MHOW",
+   "name": "Mhow",
+   "sequence": 21,
+   "time": "02:25",
+   "day_offset": 2
+  },
+  {
+   "code": "PTP",
+   "name": "Patal Pani",
+   "sequence": 22,
+   "time": "02:35",
+   "day_offset": 2
+  },
+  {
+   "code": "KKD",
+   "name": "Kalkund",
+   "sequence": 23,
+   "time": "03:12",
+   "day_offset": 2
+  },
+  {
+   "code": "CRL",
+   "name": "Choral",
+   "sequence": 24,
+   "time": "03:25",
+   "day_offset": 2
+  },
+  {
+   "code": "MKT",
+   "name": "Mukhtiar Balwar",
+   "sequence": 25,
+   "time": "03:53",
+   "day_offset": 2
+  },
+  {
+   "code": "BWW",
+   "name": "Barwaha",
+   "sequence": 26,
+   "time": "04:10",
+   "day_offset": 2
+  },
+  {
+   "code": "OM",
+   "name": "Omkareshwar Road",
+   "sequence": 27,
+   "time": "04:28",
+   "day_offset": 2
+  },
+  {
+   "code": "SWD",
+   "name": "Sanawad",
+   "sequence": 28,
+   "time": "04:40",
+   "day_offset": 2
+  },
+  {
+   "code": "NKR",
+   "name": "Nimar Kheri",
+   "sequence": 29,
+   "time": "04:56",
+   "day_offset": 2
+  },
+  {
+   "code": "KTKH",
+   "name": "Kotlakheri",
+   "sequence": 30,
+   "time": "05:03",
+   "day_offset": 2
+  },
+  {
+   "code": "ATR",
+   "name": "Attar",
+   "sequence": 31,
+   "time": "05:20",
+   "day_offset": 2
+  },
+  {
+   "code": "ANI",
+   "name": "Ajanti",
+   "sequence": 32,
+   "time": "05:50",
+   "day_offset": 2
+  },
+  {
+   "code": "KNW",
+   "name": "KHANDWA",
+   "sequence": 33,
+   "time": "06:55",
+   "day_offset": 2
+  },
+  {
+   "code": "MRDD",
+   "name": "Mordar",
+   "sequence": 34,
+   "time": "07:25",
+   "day_offset": 2
+  },
+  {
+   "code": "GUX",
+   "name": "Gurhi",
+   "sequence": 35,
+   "time": "08:10",
+   "day_offset": 2
+  },
+  {
+   "code": "AMX",
+   "name": "Amlakhurd",
+   "sequence": 36,
+   "time": "08:50",
+   "day_offset": 2
+  },
+  {
+   "code": "TTZ",
+   "name": "Tukaithad",
+   "sequence": 37,
+   "time": "09:20",
+   "day_offset": 2
+  },
+  {
+   "code": "DBKA",
+   "name": "Dabka",
+   "sequence": 38,
+   "time": "09:45",
+   "day_offset": 2
+  },
+  {
+   "code": "DGT",
+   "name": "Dhulghat",
+   "sequence": 39,
+   "time": "10:10",
+   "day_offset": 2
+  },
+  {
+   "code": "WND",
+   "name": "Wan Road",
+   "sequence": 40,
+   "time": "10:45",
+   "day_offset": 2
+  },
+  {
+   "code": "HKR",
+   "name": "Kiwar Khed",
+   "sequence": 41,
+   "time": "11:26",
+   "day_offset": 2
+  },
+  {
+   "code": "ABZ",
+   "name": "Adgaon Buzurg",
+   "sequence": 42,
+   "time": "11:40",
+   "day_offset": 2
+  },
+  {
+   "code": "AKOT",
+   "name": "Akot",
+   "sequence": 43,
+   "time": "12:15",
+   "day_offset": 2
+  },
+  {
+   "code": "PTZ",
+   "name": "Patsul",
+   "sequence": 44,
+   "time": "13:12",
+   "day_offset": 2
+  },
+  {
+   "code": "UGWE",
+   "name": "Ugwe",
+   "sequence": 45,
+   "time": "14:07",
+   "day_offset": 2
+  },
+  {
+   "code": "KQV",
+   "name": "Kinkhed",
+   "sequence": 46,
+   "time": "14:27",
+   "day_offset": 2
+  },
+  {
+   "code": "AK",
+   "name": "AKOLA JN",
+   "sequence": 47,
+   "time": "16:00",
+   "day_offset": 2
+  }
+ ],
+ "classes": [
+  {
+   "code": "SL",
+   "fare": 223,
+   "coaches": [
+    {
+     "id": "SL1",
+     "berths": 7
+    },
+    {
+     "id": "SL2",
+     "berths": 7
+    },
+    {
+     "id": "SL3",
+     "berths": 7
+    },
+    {
+     "id": "SL4",
+     "berths": 7
+    },
+    {
+     "id": "SL5",
+     "berths": 7
+    },
+    {
+     "id": "SL6",
+     "berths": 7
+    },
+    {
+     "id": "SL7",
+     "berths": 7
+    },
+    {
+     "id": "SL8",
+     "berths": 7
+    },
+    {
+     "id": "SL9",
+     "berths": 7
+    },
+    {
+     "id": "SL10",
+     "berths": 7
+    }
+   ]
+  }
+ ]
+}
