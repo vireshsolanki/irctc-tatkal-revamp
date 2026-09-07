@@ -208,6 +208,27 @@ func (g *Gateway) handleBook(w http.ResponseWriter, r *http.Request) {
 	if req.AutoWaitlist != nil {
 		autoWaitlist = *req.AutoWaitlist
 	}
+
+	// Fast reject from memory before any wallet round trip: when this journey
+	// cannot be allocated right now, answer from the allocator's counters and the
+	// origin fairness budget instead of opening a Postgres hold that would only be
+	// released again. Semantics match RevampService.Book: no physical berth on the
+	// route → ErrSoldOut (never waitlisted); origin budget exhausted → the caller
+	// either waitlists (autoWaitlist, handled by Book below) or is rejected now.
+	if shard, err := g.registry.ShardFor(profile.Number, class.Code, journeyDate); err == nil {
+		feed := shard.Feed()
+		free := feed.Availability[routeKey(profile.FromCode, profile.ToCode)]
+		if free == 0 {
+			g.metrics.IncRejects(metrics.ModeRevamp)
+			g.writeBookError(w, booking.ErrSoldOut)
+			return
+		}
+		if budget, ok := shard.OriginBudget(profile.FromCode); ok && budget == 0 && !autoWaitlist {
+			g.metrics.IncRejects(metrics.ModeRevamp)
+			g.writeBookError(w, booking.ErrOriginBudgetExhausted)
+			return
+		}
+	}
 	amountPaise := int64(req.FarePerPassenger) * 100 * int64(len(req.Passengers))
 	paymentToken := ""
 	if g.wallet != nil {
