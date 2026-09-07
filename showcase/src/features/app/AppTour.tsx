@@ -104,9 +104,6 @@ export function AppTour({ appUrl, repositoryUrl, onOpenPlanner }: AppTourProps) 
                   </figure>
                 ))}
               </div>
-              <a className="open-live" href={appUrl + screen.livePath} target="_blank" rel="noreferrer" data-testid="open-live">
-                {screensIntro.openLabel} <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
             </li>
           ))}
         </ol>

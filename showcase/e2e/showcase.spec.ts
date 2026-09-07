@@ -384,9 +384,9 @@ test("the static showcase never calls an API, localhost, or backend origin", asy
   expect(forbidden).toEqual([]);
 });
 
-test("the app tab shows eight real screens with live links", async ({ page }) => {
+test("the app tab shows seven real screens", async ({ page }) => {
   await page.goto("/?tab=app");
-  await expect(page.locator(".screen-steps > li")).toHaveCount(8);
+  await expect(page.locator(".screen-steps > li")).toHaveCount(7);
   const images = page.locator(".screen-frame img");
   const count = await images.count();
   expect(count).toBeGreaterThan(0);
@@ -396,14 +396,6 @@ test("the app tab shows eight real screens with live links", async ({ page }) =>
     const src = await img.getAttribute("src");
     expect(alt).toBeTruthy();
     expect(src).toContain("/screens/");
-  }
-  const liveLinks = page.getByTestId("open-live");
-  await expect(liveLinks).toHaveCount(8);
-  for (let i = 0; i < 8; i++) {
-    const link = liveLinks.nth(i);
-    await expect(link).toHaveAttribute("target", "_blank");
-    const href = await link.getAttribute("href");
-    expect(href).toMatch(/^http:\/\/localhost:3000/);
   }
   await page.getByRole("button", { name: "See the full diagram" }).click();
   await expect(page).toHaveURL(/section=planner/);
