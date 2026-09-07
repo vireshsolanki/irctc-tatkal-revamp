@@ -111,3 +111,9 @@ nothing to re-enter", one "Book this instead →" button (bg-rail). The waitlist
 - [ ] The benchmark strip shows allocator, fast-reject, overlap, and live DynamoDB figures.
 - [ ] `Rehearse sold-out` identifies shard `12658 · SL · YYYY-MM-DD` and the fast-reject explanation is visible after the real booking returns 409.
 - [ ] The confirmed outcome includes a PNR, coach/berth, and `Confirmed at` timestamp when its link is followed.
+
+## Group booking (G1)
+
+- [ ] `?state=confirmed` with the seeded two-passenger plan shows `Both confirmed` in `data-testid="group-outcome"` and lists both PNRs.
+- [ ] `?state=partial` shows `1 of 2 confirmed — Ravi Rao waitlisted` with CNF and WL rows plus `Track waitlist →`.
+- [ ] Group telemetry renders one labelled row per passenger and the pay stream reports berth and PNR details for the group.

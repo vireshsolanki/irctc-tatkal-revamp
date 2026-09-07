@@ -9,6 +9,8 @@
   { "name": "race-payable", "path": "/race/seed-22998-2a?state=payable&now=2026-08-28T10:00:00%2B05:30", "mobile": true },
   { "name": "race-paying", "path": "/race/seed-22998-2a?state=paying&now=2026-08-28T10:00:00%2B05:30", "waitMs": 800 },
   { "name": "race-confirmed", "path": "/race/seed-22998-2a?state=confirmed&now=2026-08-28T10:00:00%2B05:30" },
+  { "name": "race-partial", "path": "/race/seed-22998-2a?state=partial&now=2026-08-28T10:00:00%2B05:30", "mobile": true },
+  { "name": "race-confirmed-group", "path": "/race/seed-22998-2a?state=confirmed&now=2026-08-28T10:00:00%2B05:30" },
   { "name": "race-soldout", "path": "/race/seed-22998-2a?state=soldout&now=2026-08-28T10:00:00%2B05:30", "mobile": true },
   { "name": "race-waitlisted", "path": "/race/seed-22998-2a?state=waitlisted&now=2026-08-28T10:00:00%2B05:30" },
   { "name": "race-reverify", "path": "/race/seed-22998-2a?state=reverify&now=2026-08-28T10:00:00%2B05:30" },

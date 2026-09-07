@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { BookingResult } from "@/lib/contract";
+import type { GroupBooking } from "@/lib/group";
 
 /**
  * `pendingIntent` survives a detour through sign-in: whatever the person was
@@ -25,6 +26,7 @@ interface BookingState {
   armedDate: string | null;
   pendingIntent: PendingIntent | null;
   lastBooking: BookingResult | null;
+  lastGroup: GroupBooking | null;
   armCredentials: ArmCredentials | null;
   /** Set by a caller (e.g. LivePlannerHost's Save & arm) to pop the LoginMenu open; LoginMenu resets it once it has opened. */
   loginMenuOpen: boolean;
@@ -34,6 +36,7 @@ interface BookingState {
   setIntent: (intent: PendingIntent) => void;
   clearIntent: () => void;
   setBooking: (booking: BookingResult) => void;
+  setGroup: (group: GroupBooking | null) => void;
   setArmCredentials: (credentials: ArmCredentials) => void;
   clearArmCredentials: () => void;
   openLoginMenu: () => void;
@@ -46,6 +49,7 @@ export const useBookingStore = create<BookingState>()(persist((set) => ({
   armedDate: null,
   pendingIntent: null,
   lastBooking: null,
+  lastGroup: null,
   armCredentials: null,
   loginMenuOpen: false,
   pendingIntentResumeHandler: null,
@@ -53,6 +57,10 @@ export const useBookingStore = create<BookingState>()(persist((set) => ({
   setIntent: (pendingIntent) => set({ pendingIntent }),
   clearIntent: () => set({ pendingIntent: null }),
   setBooking: (lastBooking) => set({ lastBooking }),
+  setGroup: (lastGroup) => set({
+    lastGroup,
+    ...(lastGroup ? { lastBooking: lastGroup.members.find((member) => member.status === "confirmed")?.result ?? lastGroup.members[0]?.result ?? null } : {}),
+  }),
   setArmCredentials: (armCredentials) => set({ armCredentials }),
   clearArmCredentials: () => set({ armCredentials: null }),
   openLoginMenu: () => set({ loginMenuOpen: true }),

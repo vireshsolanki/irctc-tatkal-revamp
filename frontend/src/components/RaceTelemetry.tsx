@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { MemberStatus } from "@/lib/group";
 import { cardEnter } from "@/lib/motion";
 import { useEnter } from "@/lib/use-enter";
 import { formatClockMs } from "@/lib/window";
@@ -19,6 +20,7 @@ export interface RaceTelemetryData {
   pnr?: string;
   serverBookedAt?: number;
   shardLabel?: string;
+  members?: Array<{ name: string; status: MemberStatus; label: string; ms?: number; respondedAt?: number }>;
 }
 
 const BENCHMARKS = [
@@ -81,6 +83,14 @@ export function RaceTelemetry({ data, rehearsing }: { data: RaceTelemetryData; r
             <span className="font-mono tabular-nums text-muted">· {data.pnr}</span>
           </li>
         )}
+        {data.members?.map((member) => (
+          <li key={`${member.name}-${member.respondedAt ?? member.ms ?? "pending"}`} className="flex flex-wrap gap-x-2 gap-y-1">
+            <span className="font-medium text-ink">{member.label}</span>
+            {member.respondedAt !== undefined && (
+              <span className="font-mono tabular-nums text-muted">Â· {formatClockMs(member.respondedAt)} IST</span>
+            )}
+          </li>
+        ))}
       </ul>
 
       <div className="mt-4 border-t border-hairline pt-3">

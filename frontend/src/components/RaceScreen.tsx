@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArmedChip, type ArmedChipState } from "@/components/ArmedChip";
 import { BoardHeader } from "@/components/BoardHeader";
 import { BookingOutcome } from "@/components/BookingOutcome";
+import { GroupOutcome } from "@/components/GroupOutcome";
 import { AppHeader } from "@/components/brand/AppHeader";
 import { Button } from "@/components/Button";
 import { SectionHeader } from "@/components/landing/SectionHeader";
@@ -32,6 +33,7 @@ import {
   type Passenger,
 } from "@/lib/contract";
 import { DRILL_SHARD, drillDate, drillFare, drillLabel } from "@/lib/drill";
+import { deriveGroupState, fixtureGroup, type GroupBooking, type GroupMember } from "@/lib/group";
 import { HOUSE_SPRING, fadeSlideX } from "@/lib/motion";
 import { SEED_PLAN, findPlan, usePlansStore } from "@/lib/plans";
 import { keyOf, rankAlternatives, type Suggestion } from "@/lib/rank";
@@ -40,8 +42,8 @@ import { useBookingStore } from "@/lib/store";
 import { isHackathonMode, isTatkalDemo, raceHref } from "@/lib/tatkal";
 import { countdownClock, deriveWindow, formatClockMs, formatStampIST, raceEpochOf, secondsUntil } from "@/lib/window";
 
-type RaceState = "before" | "armed" | "payable" | "paying" | "confirmed" | "soldout" | "waitlisted" | "reverify" | "error";
-const RACE_STATES: RaceState[] = ["before", "armed", "payable", "paying", "confirmed", "soldout", "waitlisted", "reverify", "error"];
+type RaceState = "before" | "armed" | "payable" | "paying" | "confirmed" | "partial" | "soldout" | "waitlisted" | "reverify" | "error";
+const RACE_STATES: RaceState[] = ["before", "armed", "payable", "paying", "confirmed", "partial", "soldout", "waitlisted", "reverify", "error"];
 const isRaceState = (v?: string): v is RaceState => Boolean(v) && (RACE_STATES as string[]).includes(v as string);
 
 interface RaceScreenProps {
@@ -124,7 +126,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
   const storedPlan = findPlan(plans, planId);
   const plan = storedPlan ?? SEED_PLAN;
   const planHydrated = Boolean(storedPlan) || planId === SEED_PLAN.id;
-  const { armCredentials, setArmCredentials, setBooking } = useBookingStore();
+  const { armCredentials, setArmCredentials, setBooking, setGroup } = useBookingStore();
   const trainsQuery = useQuery({
     queryKey: ["trains", plan.trainId, plan.classCode, plan.date],
     queryFn: () => fetchTrainResults(new URLSearchParams({ date: plan.date, days: "1", limit: "50", classCode: plan.classCode })),
@@ -174,6 +176,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
         : null
   );
   const [result, setResult] = useState<BookingResult | null>(null);
+  const [group, setGroupState] = useState<GroupBooking | null>(null);
   const [telemetry, setTelemetry] = useState<RaceTelemetryData>({});
   const [drillBusy, setDrillBusy] = useState(false);
   const bookingMeasurementRef = useRef<{ respondedAt: number; bookMs: number } | null>(null);
@@ -186,11 +189,23 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
     };
   }, []);
 
-  const state: RaceState = phase ?? forced ?? derived;
   const passengers: Passenger[] = plan.passengerIds
     .map((id) => savedPassengers.find((p) => p.id === id))
     .filter((p): p is Passenger => Boolean(p));
   const activePassengers = passengers.length ? passengers : savedPassengers;
+  const effectiveForced = forced === "partial" && activePassengers.length === 1 ? "confirmed" : forced;
+  const state: RaceState = phase ?? effectiveForced ?? derived;
+  const forcedGroup = (effectiveForced === "confirmed" || effectiveForced === "partial" || effectiveForced === "waitlisted")
+    && activePassengers.length > 1
+    ? fixtureGroup(activePassengers, effectiveForced === "partial" ? "partial" : effectiveForced, {
+        trainId: plan.trainId,
+        classCode: plan.classCode,
+        date: plan.date,
+        quota: "Tatkal",
+        fare: active?.fare ?? plan.farePerPassenger,
+      })
+    : null;
+  const visibleGroup = forcedGroup ?? group;
   const fareTotal = (active?.fare ?? plan.farePerPassenger) * activePassengers.length;
   const showPayable = state === "payable" || state === "reverify";
   const suggestions: Suggestion[] =
@@ -353,6 +368,90 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
     }
   }
 
+  async function attemptGroup(
+    trainId: string,
+    classCode: string,
+    date: string,
+    fare: number,
+    demoState: BookingDemoOutcome | undefined,
+    initialCredentials?: { token: string; beacon: string }
+  ) {
+    let credentials = initialCredentials;
+    let rearmed = false;
+    const members: GroupMember[] = [];
+
+    for (let index = 0; index < activePassengers.length; index += 1) {
+      const passenger = activePassengers[index];
+      const startedAt = performance.now();
+      const respondedAt = () => Date.now() + offsetMs;
+      const idempotencyKey = crypto.randomUUID();
+      const proof = apiBase && credentials
+        ? await computeBeaconProof(credentials.beacon, credentials.token, idempotencyKey)
+        : undefined;
+      if (index === 0) {
+        setStages((prev) => advance(prev, "wallet"));
+        dwell();
+        setTelemetry((current) => ({ ...current, requestAt: Date.now() + offsetMs }));
+      }
+
+      try {
+        const booking = await submitBooking({
+          trainId,
+          classCode,
+          date,
+          passengers: [passenger],
+          paymentMethodId: plan.paymentMethodId,
+          farePerPassenger: fare,
+          token: credentials?.token,
+          proof,
+          idempotencyKey,
+          autoWaitlist: index > 0,
+          demoState: !apiBase ? demoState : undefined,
+        });
+        const member: GroupMember = {
+          passenger,
+          status: booking.status === "waitlisted" ? "waitlisted" : "confirmed",
+          result: booking,
+          waitlistPosition: booking.waitlistPosition,
+          ms: Math.round(performance.now() - startedAt),
+          respondedAt: respondedAt(),
+        };
+        members.push(member);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "The payment handoff did not finish.";
+        if (isReArm(message) && !rearmed) {
+          rearmed = true;
+          clearTimers();
+          setPhase("reverify");
+          credentials = await forceArm(trainId, classCode, date);
+          setPhase("paying");
+          setStages(buildStages());
+          index -= 1;
+          continue;
+        }
+
+        const member: GroupMember = {
+          passenger,
+          status: isSoldOut(message) ? "soldout" : "error",
+          ms: Math.round(performance.now() - startedAt),
+          respondedAt: respondedAt(),
+          error: message,
+        };
+        members.push(member);
+        if (index === 0 && member.status === "soldout") throw error;
+      }
+    }
+
+    return {
+      members,
+      group: {
+        members,
+        primaryPnr: members.find((member) => member.status === "confirmed")?.result?.pnr ?? members.find((member) => member.result?.pnr)?.result?.pnr,
+        state: deriveGroupState(members),
+      } satisfies GroupBooking,
+    };
+  }
+
   async function runBooking(
     trainId: string,
     classCode: string,
@@ -363,10 +462,59 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
   ) {
     setPhase("paying");
     setErrorMessage(null);
+    setGroupState(null);
     setStages(buildStages());
     clearTimers();
     try {
       const credentials = await ensureArmed(trainId, classCode, date);
+      if (activePassengers.length > 1) {
+        const { group: bookedGroup } = await attemptGroup(trainId, classCode, date, fare, demoState, credentials);
+        clearTimers();
+        const primaryPnr = bookedGroup.primaryPnr;
+        const confirmedMembers = bookedGroup.members.filter((member) => member.status === "confirmed");
+        const results = bookedGroup.members.map((member) => member.result).filter((booking): booking is BookingResult => Boolean(booking));
+        const firstResult = results[0];
+        const groupMeasurements = bookedGroup.members.map((member) => ({
+          name: member.passenger.name,
+          status: member.status,
+          label: member.status === "confirmed"
+            ? `Berth allocated Â· ${member.passenger.name} Â· ${member.result?.coach ?? "—"}/${member.result?.berth ?? "—"} Â· ${member.ms ?? "—"} ms`
+            : member.status === "waitlisted"
+              ? `Waitlisted Â· ${member.passenger.name} Â· WL ${member.waitlistPosition ?? member.result?.waitlistPosition ?? "—"} Â· ${member.ms ?? "—"} ms`
+              : member.status === "soldout"
+                ? `Fast-rejected Â· ${member.passenger.name} Â· ${member.ms ?? "—"} ms`
+                : `Failed Â· ${member.passenger.name} Â· ${member.ms ?? "—"} ms`,
+          ms: member.ms,
+          respondedAt: member.respondedAt,
+        }));
+        const waitlistedCount = bookedGroup.members.filter((member) => member.status === "waitlisted").length;
+        const totalMs = bookedGroup.members.reduce((sum, member) => sum + (member.ms ?? 0), 0);
+        setStages((prev) => prev.map((stage) => stage.key === "berth"
+          ? { ...stage, detail: `${confirmedMembers.length} of ${bookedGroup.members.length} berths${waitlistedCount ? ` Â· ${waitlistedCount} waitlisted` : ` Â· ${totalMs} ms`}` }
+          : stage));
+        if (primaryPnr) await cascade(primaryPnr);
+        const pnrs = results.map((booking) => booking.pnr);
+        setStages((prev) => prev.map((stage) => stage.key === "pnr"
+          ? { ...stage, detail: pnrs.join(" Â· ") }
+          : stage));
+        setGroupState(bookedGroup);
+        setGroup(bookedGroup);
+        if (firstResult) setResult(firstResult);
+        if (firstResult) setBooking(confirmedMembers[0]?.result ?? firstResult);
+        if (primaryPnr) markBooked(plan.id, primaryPnr);
+        setTelemetry((current) => ({
+          ...current,
+          outcome: bookedGroup.state === "waitlisted" ? "waitlisted" : bookedGroup.state === "soldout" ? "soldout" : bookedGroup.state === "error" ? "error" : "confirmed",
+          coach: confirmedMembers[0]?.result?.coach,
+          berth: confirmedMembers[0]?.result?.berth,
+          pnr: primaryPnr,
+          serverBookedAt: confirmedMembers[0]?.result?.bookedAt ?? firstResult?.bookedAt,
+          members: groupMeasurements,
+        }));
+        setPhase(bookedGroup.state === "error" ? "error" : bookedGroup.state);
+        return;
+      }
+      setGroup(null);
       let booking: BookingResult;
       try {
         booking = await attempt(trainId, classCode, date, autoWaitlist, fare, demoState, credentials);
@@ -510,9 +658,24 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
         month: "short",
       })
     : "";
-  const terminal = state === "confirmed" || state === "waitlisted" || state === "soldout" || state === "error";
+  const terminal = state === "confirmed" || state === "partial" || state === "waitlisted" || state === "soldout" || state === "error";
   const showDemoControls = demoMode || isHackathonMode() || rehearsing;
   const showOpeningControl = (!rehearsing && (state === "before" || state === "payable")) || (rehearsing && terminal);
+  const groupConfirmedCount = visibleGroup?.members.filter((member) => member.status === "confirmed").length ?? 0;
+  const groupWaitlistedSummary = visibleGroup?.members
+    .filter((member) => member.status === "waitlisted")
+    .map((member) => `${member.passenger.name} is waitlisted (position ${member.waitlistPosition ?? member.result?.waitlistPosition ?? "—"})`)
+    .join(" and ") ?? "";
+  const groupHeadline = visibleGroup?.state === "confirmed"
+    ? activePassengers.length === 2 ? "Both confirmed" : `All ${activePassengers.length} confirmed`
+    : visibleGroup?.state === "partial"
+      ? `${groupConfirmedCount} of ${visibleGroup.members.length} confirmed — ${groupWaitlistedSummary}`
+      : activePassengers.length === 2 ? "Both waitlisted" : `All ${activePassengers.length} waitlisted`;
+  const groupPnrs = visibleGroup?.members.map((member) => member.result?.pnr).filter((pnr): pnr is string => Boolean(pnr)).join(" · ") ?? "";
+  const groupBerths = visibleGroup?.members
+    .filter((member) => member.status === "confirmed" && member.result)
+    .map((member) => `${member.result?.coach}/${member.result?.berth}`)
+    .join(" · ") ?? "";
 
   return (
     <main data-ready="true" className="min-h-[100dvh] bg-canvas text-ink">
@@ -534,7 +697,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
             </p>
           </div>
 
-          {state !== "confirmed" && state !== "waitlisted" && state !== "error" && (
+          {state !== "confirmed" && state !== "partial" && state !== "waitlisted" && state !== "error" && (
             <div className="flex justify-center">
               <ArmedChip
                 state={chipState}
@@ -618,7 +781,34 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
           )}
 
           <AnimatePresence mode="wait" initial={false}>
-            {state === "confirmed" && (
+            {(state === "confirmed" || state === "partial" || state === "waitlisted") && visibleGroup && (
+              <motion.div
+                key={`group-${visibleGroup.state}`}
+                variants={fadeSlideX}
+                initial={reduced ? false : "enter"}
+                animate="center"
+                exit="exit"
+                className="space-y-6"
+              >
+                <div className="rounded-card bg-rail p-6 text-center text-chrome shadow-level-1">
+                  <p className="text-xs font-bold uppercase tracking-wide text-chrome-muted">Your PNR</p>
+                  <p className="mt-2 font-mono text-3xl tabular-nums text-board">{groupPnrs || "demo"}</p>
+                  <p className="mt-2 text-sm text-chrome-muted">
+                    {train.name} Â· {active.label} Â· {groupConfirmedCount} berth{groupConfirmedCount === 1 ? "" : "s"} Â· {groupBerths || "—"}
+                  </p>
+                </div>
+                <GroupOutcome
+                  group={visibleGroup}
+                  headline={groupHeadline}
+                  tone={visibleGroup.state === "partial" ? "caution" : visibleGroup.state === "waitlisted" ? "caution" : "success"}
+                  pnrHref={(pnr) => `/pnr/${pnr}`}
+                  waitlistHref={`/waitlist?train=${plan.trainId}&class=${plan.classCode}&date=${plan.date}`}
+                  trainLabel={train.name}
+                />
+              </motion.div>
+            )}
+
+            {state === "confirmed" && !visibleGroup && (
               <motion.div
                 key="confirmed"
                 variants={fadeSlideX}
@@ -643,7 +833,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
               </motion.div>
             )}
 
-            {state === "waitlisted" && (
+            {state === "waitlisted" && !visibleGroup && (
               <motion.div
                 key="waitlisted"
                 variants={fadeSlideX}

@@ -8,6 +8,7 @@ import { AppHeader } from "@/components/brand/AppHeader";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import { apiBase, fetchPnr, fetchTrains, findClass, findTrain, stationCode, stationLabel } from "@/lib/contract";
 import type { BookingStatus } from "@/lib/contract";
+import type { GroupBooking } from "@/lib/group";
 import { useBookingStore } from "@/lib/store";
 
 function statusPill(status: BookingStatus): { label: string; className: string } {
@@ -51,10 +52,11 @@ function formatPassengerSummary(passengers: Array<{ type?: string }>, count: num
 
 export function PnrConfirmation({ id }: { id: string }) {
   const params = useSearchParams();
-  const { lastBooking } = useBookingStore();
+  const { lastBooking, lastGroup } = useBookingStore();
   const query = useQuery({ queryKey: ["trains"], queryFn: () => fetchTrains() });
   const pnrQuery = useQuery({ queryKey: ["pnr", id], queryFn: () => fetchPnr(id), enabled: Boolean(apiBase) });
   const pnrData = apiBase ? pnrQuery.data : undefined;
+  const group: GroupBooking | null = lastGroup && lastGroup.members.some((member) => member.result?.pnr?.toUpperCase() === id.toUpperCase()) ? lastGroup : null;
   const train = findTrain(query.data?.trains ?? [], params.get("train") ?? pnrData?.trainId ?? lastBooking?.trainId) ?? query.data?.trains[0];
   if (!train) return <main data-ready="true" className="min-h-[100dvh] bg-canvas" />;
 
@@ -64,16 +66,23 @@ export function PnrConfirmation({ id }: { id: string }) {
   const alighting = train.schedule.find((station) => station.name.toUpperCase() === train.to.toUpperCase()) ?? train.schedule[train.schedule.length - 1];
   const departureDate = parseISO(date);
   const arrivalDate = add(departureDate, { days: alighting.dayOffset - boarding.dayOffset });
-  const count = pnrData?.passengers.length ?? lastBooking?.passengerCount ?? savedPassengers.length;
+  const count = group?.members.length ?? pnrData?.passengers.length ?? lastBooking?.passengerCount ?? savedPassengers.length;
   const farePerPassenger = pnrData ? undefined : Math.round((lastBooking?.fare ?? active.fare * count) / count);
-  const passengers = pnrData?.passengers.map((passenger, index) => ({ key: `${index}`, name: passenger.name, type: passenger.type, fare: passenger.fare }))
+  const passengers = group?.members.map((member) => ({ key: member.passenger.id, name: member.passenger.name, type: member.passenger.type, fare: member.result?.fare ?? farePerPassenger ?? 0 }))
+    ?? pnrData?.passengers.map((passenger, index) => ({ key: `${index}`, name: passenger.name, type: passenger.type, fare: passenger.fare }))
     ?? savedPassengers.slice(0, count).map((passenger) => ({ key: passenger.id, name: passenger.name, type: passenger.type, fare: farePerPassenger ?? 0 }));
-  const berth = pnrData ? { coach: pnrData.coach, berth: pnrData.berth } : lastBooking ? { coach: lastBooking.coach, berth: lastBooking.berth } : illustrativeBerth;
+  const berth = group?.members.find((member) => member.status === "confirmed")?.result
+    ? { coach: group.members.find((member) => member.status === "confirmed")?.result?.coach ?? "", berth: group.members.find((member) => member.status === "confirmed")?.result?.berth ?? 0 }
+    : pnrData ? { coach: pnrData.coach, berth: pnrData.berth } : lastBooking ? { coach: lastBooking.coach, berth: lastBooking.berth } : illustrativeBerth;
   const quota = pnrData?.quota ?? lastBooking?.quota ?? "Tatkal";
   const bookedAt = pnrData?.bookedAt ?? lastBooking?.bookedAt ?? query.data?.generatedAt ?? departureDate.getTime();
-  const status: BookingStatus = pnrData?.status ?? lastBooking?.status ?? "confirmed";
+  const status: BookingStatus = group ? (group.state === "waitlisted" ? "waitlisted" : "confirmed") : pnrData?.status ?? lastBooking?.status ?? "confirmed";
   const waitlistPosition = pnrData?.waitlistPosition ?? lastBooking?.waitlistPosition;
-  const pill = statusPill(status);
+  const groupConfirmedCount = group?.members.filter((member) => member.status === "confirmed").length ?? 0;
+  const groupPill = group
+    ? { label: group.state === "partial" ? `Confirmed ${groupConfirmedCount} of ${group.members.length}` : group.state === "waitlisted" ? "Waitlisted" : "Confirmed", className: group.state === "waitlisted" || group.state === "partial" ? "bg-caution text-chrome" : "bg-clear text-chrome" }
+    : null;
+  const pill = groupPill ?? statusPill(status);
   const trainName = pnrData?.trainName ?? train.name;
   const trainNumber = pnrData?.trainNumber ?? train.number;
   const fromName = pnrData?.from ?? train.from;
@@ -151,17 +160,42 @@ export function PnrConfirmation({ id }: { id: string }) {
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-ink">Passenger chart</p>
                   <p className={`text-sm font-bold ${status === "waitlisted" ? "text-caution" : "text-clear"}`}>
-                    {status === "waitlisted" ? `WL · position ${waitlistPosition ?? "—"}` : `CNF / ${berth.coach} / ${berth.berth}`}
+                    {group
+                      ? group.state === "partial"
+                        ? `Confirmed ${groupConfirmedCount} of ${group.members.length}`
+                        : group.state === "waitlisted"
+                          ? "Waitlisted"
+                          : "Confirmed"
+                      : status === "waitlisted" ? `WL · position ${waitlistPosition ?? "—"}` : `CNF / ${berth.coach} / ${berth.berth}`}
                   </p>
                 </div>
                 <div className="mt-4 space-y-3 border-t border-hairline pt-4 text-sm">
-                  {passengers.map((passenger, index) => (
-                    <div key={passenger.key} className="grid grid-cols-[auto_1fr_auto] gap-3">
-                      <span className="font-bold text-muted">{index + 1}</span>
-                      <span className="text-ink">{passenger.name} · {passenger.type}</span>
-                      <span className="font-bold tabular-nums text-ink">₹{passenger.fare.toLocaleString("en-IN")}</span>
-                    </div>
-                  ))}
+                  {group
+                    ? group.members.map((member, index) => {
+                        const memberResult = member.result;
+                        const memberStatus = member.status === "confirmed"
+                          ? `CNF · ${memberResult?.coach ?? "—"}/${memberResult?.berth ?? "—"}`
+                          : member.status === "waitlisted"
+                            ? `WL · ${member.waitlistPosition ?? memberResult?.waitlistPosition ?? "—"}`
+                            : "Not allocated";
+                        const memberStatusClass = member.status === "confirmed" ? "bg-clear/10 text-clear" : member.status === "waitlisted" ? "bg-caution/10 text-caution" : "bg-held/10 text-held";
+                        return (
+                          <div key={member.passenger.id} className="flex flex-wrap items-center gap-3">
+                            <span className="font-bold text-muted">{index + 1}</span>
+                            <span className="min-w-[10rem] flex-1 text-ink">{member.passenger.name} · {member.passenger.type}</span>
+                            <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${memberStatusClass}`}>{memberStatus}</span>
+                            <span className="font-mono text-sm tabular-nums text-ink">{memberResult?.pnr ?? "—"}</span>
+                            <span className="font-bold tabular-nums text-ink">₹{(memberResult?.fare ?? 0).toLocaleString("en-IN")}</span>
+                          </div>
+                        );
+                      })
+                    : passengers.map((passenger, index) => (
+                        <div key={passenger.key} className="grid grid-cols-[auto_1fr_auto] gap-3">
+                          <span className="font-bold text-muted">{index + 1}</span>
+                          <span className="text-ink">{passenger.name} · {passenger.type}</span>
+                          <span className="font-bold tabular-nums text-ink">₹{passenger.fare.toLocaleString("en-IN")}</span>
+                        </div>
+                      ))}
                 </div>
               </div>
             </div>
