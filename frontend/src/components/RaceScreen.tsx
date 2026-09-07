@@ -478,24 +478,24 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
           name: member.passenger.name,
           status: member.status,
           label: member.status === "confirmed"
-            ? `Berth allocated Â· ${member.passenger.name} Â· ${member.result?.coach ?? "—"}/${member.result?.berth ?? "—"} Â· ${member.ms ?? "—"} ms`
+            ? `Berth allocated · ${member.passenger.name} · ${member.result?.coach ?? "—"}/${member.result?.berth ?? "—"} · ${member.ms ?? "—"} ms`
             : member.status === "waitlisted"
-              ? `Waitlisted Â· ${member.passenger.name} Â· WL ${member.waitlistPosition ?? member.result?.waitlistPosition ?? "—"} Â· ${member.ms ?? "—"} ms`
+              ? `Waitlisted · ${member.passenger.name} · WL ${member.waitlistPosition ?? member.result?.waitlistPosition ?? "—"} · ${member.ms ?? "—"} ms`
               : member.status === "soldout"
-                ? `Fast-rejected Â· ${member.passenger.name} Â· ${member.ms ?? "—"} ms`
-                : `Failed Â· ${member.passenger.name} Â· ${member.ms ?? "—"} ms`,
+                ? `Fast-rejected · ${member.passenger.name} · ${member.ms ?? "—"} ms`
+                : `Failed · ${member.passenger.name} · ${member.ms ?? "—"} ms`,
           ms: member.ms,
           respondedAt: member.respondedAt,
         }));
         const waitlistedCount = bookedGroup.members.filter((member) => member.status === "waitlisted").length;
         const totalMs = bookedGroup.members.reduce((sum, member) => sum + (member.ms ?? 0), 0);
         setStages((prev) => prev.map((stage) => stage.key === "berth"
-          ? { ...stage, detail: `${confirmedMembers.length} of ${bookedGroup.members.length} berths${waitlistedCount ? ` Â· ${waitlistedCount} waitlisted` : ` Â· ${totalMs} ms`}` }
+          ? { ...stage, detail: `${confirmedMembers.length} of ${bookedGroup.members.length} berths${waitlistedCount ? ` · ${waitlistedCount} waitlisted` : ` · ${totalMs} ms`}` }
           : stage));
         if (primaryPnr) await cascade(primaryPnr);
         const pnrs = results.map((booking) => booking.pnr);
         setStages((prev) => prev.map((stage) => stage.key === "pnr"
-          ? { ...stage, detail: pnrs.join(" Â· ") }
+          ? { ...stage, detail: pnrs.join(" · ") }
           : stage));
         setGroupState(bookedGroup);
         setGroup(bookedGroup);
@@ -794,7 +794,7 @@ export function RaceScreen({ planId, initialEpoch, frozenNow, forcedState, rehea
                   <p className="text-xs font-bold uppercase tracking-wide text-chrome-muted">Your PNR</p>
                   <p className="mt-2 font-mono text-3xl tabular-nums text-board">{groupPnrs || "demo"}</p>
                   <p className="mt-2 text-sm text-chrome-muted">
-                    {train.name} Â· {active.label} Â· {groupConfirmedCount} berth{groupConfirmedCount === 1 ? "" : "s"} Â· {groupBerths || "—"}
+                    {train.name} · {active.label} · {groupConfirmedCount} berth{groupConfirmedCount === 1 ? "" : "s"} · {groupBerths || "—"}
                   </p>
                 </div>
                 <GroupOutcome

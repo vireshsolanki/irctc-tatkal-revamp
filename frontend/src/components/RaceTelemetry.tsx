@@ -87,7 +87,7 @@ export function RaceTelemetry({ data, rehearsing }: { data: RaceTelemetryData; r
           <li key={`${member.name}-${member.respondedAt ?? member.ms ?? "pending"}`} className="flex flex-wrap gap-x-2 gap-y-1">
             <span className="font-medium text-ink">{member.label}</span>
             {member.respondedAt !== undefined && (
-              <span className="font-mono tabular-nums text-muted">Â· {formatClockMs(member.respondedAt)} IST</span>
+              <span className="font-mono tabular-nums text-muted">· {formatClockMs(member.respondedAt)} IST</span>
             )}
           </li>
         ))}
