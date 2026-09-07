@@ -23,11 +23,13 @@ import { useBookingStore } from "@/lib/store";
 export interface RaceConsoleProps {
   onRunningChange?: (running: boolean) => void;
   berths?: number;
+  /** Occupied berth-legs on the drill shard (from /api/ops/dashboard); one full-route booking occupies (stops − 1) legs. */
+  occupiedLegs?: number;
 }
 
 type Phase = "idle" | "arming" | "burst" | "done" | "error";
 
-export function RaceConsole({ onRunningChange, berths = 70 }: RaceConsoleProps) {
+export function RaceConsole({ onRunningChange, berths = 70, occupiedLegs }: RaceConsoleProps) {
   const authStatus = useAuthStore((s) => s.status);
   const [requestCount, setRequestCount] = useState<number>(1000);
   const [targetRps, setTargetRps] = useState<number>(1000);
@@ -80,6 +82,13 @@ export function RaceConsole({ onRunningChange, berths = 70 }: RaceConsoleProps) 
 
   const fare = trainsQuery.data?.trains ? drillFare(trainsQuery.data.trains) : 574;
   const date = drillDate();
+  // The backend splits a shard's berths equally across boarding stations
+  // (computeOriginBudgets); a full-route booking occupies (stops − 1) legs.
+  const drillTrain = trainsQuery.data?.trains.find((t) => t.id === DRILL_SHARD.trainId);
+  const legs = Math.max(1, (drillTrain?.schedule?.length ?? 8) - 1);
+  const originBudget = drillTrain ? Math.floor(berths / legs) : null;
+  const originUsed = typeof occupiedLegs === "number" ? Math.round(occupiedLegs / legs) : 0;
+  const originLeft = originBudget === null ? null : Math.max(0, originBudget - originUsed);
 
   const handleStart = async () => {
     if (authStatus !== "warm") {
@@ -231,6 +240,17 @@ export function RaceConsole({ onRunningChange, berths = 70 }: RaceConsoleProps) 
         title="One shard, ten thousand hands"
         lead={`Fire real bookings at ${drillLabel(date)} — everyone pre-armed, then a burst at the target rate — and watch the allocator hand out every berth exactly once. Booking store: in-memory for this demo. A drained shard stays sold out until the backend restarts.`}
       />
+
+      {originBudget !== null && (
+        <p
+          data-testid="origin-budget"
+          className={`mt-3 text-sm font-medium ${originLeft === 0 ? "text-caution" : "text-clear"}`}
+        >
+          {originLeft === 0
+            ? `Drill shard drained — this boarding station has used all ${originBudget} of its ${originBudget} berths, so every attempt will be fast-rejected. Restart the backend to reseed (docker compose … restart app).`
+            : `Fairness budget for this boarding station: ${originLeft} of ${originBudget} berths still bookable (${berths} berths on the coach, shared equally across ${legs} boarding stations).`}
+        </p>
+      )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {/* Requests chips */}

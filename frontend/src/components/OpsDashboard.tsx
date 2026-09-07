@@ -98,7 +98,9 @@ export function OpsDashboard({ initialEpoch, frozenNow }: { initialEpoch: number
       s.classCode === DRILL_SHARD.classCode &&
       s.journeyDate === targetDrillDate,
   );
-  const selectedShardBerths = drillShard?.berths ?? dashboard.shards[0]?.berths ?? undefined;
+  // Only the drill shard's own berth count is meaningful here; before the shard
+  // is first touched it is absent and the console falls back to the SL coach (70).
+  const selectedShardBerths = drillShard?.berths;
 
   return (
     <main data-ready="true" className="min-h-[100dvh] bg-canvas">
@@ -111,7 +113,7 @@ export function OpsDashboard({ initialEpoch, frozenNow }: { initialEpoch: number
         <div className="space-y-6">
           <SectionHeader compact eyebrow="Race ops" title="Tonight's window" />
           <Reveal delay={0} as="div">
-            <RaceConsole onRunningChange={setRunning} berths={selectedShardBerths} />
+            <RaceConsole onRunningChange={setRunning} berths={selectedShardBerths} occupiedLegs={drillShard?.occupiedLegs} />
           </Reveal>
           <Reveal delay={0.05} as="div">
             <LiveSystemStrip metrics={dashboard.metrics} generatedAt={dashboard.generatedAt} />
