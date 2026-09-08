@@ -49,7 +49,13 @@ export function VideoPanel({ config }: { config: VideoConfig }) {
         <span className="evidence-badge evidence-implemented">Recorded evidence</span>
       </div>
       <div className="video-frame" data-video-state={media.type}>
-        {media.type === "native" && <video controls preload="auto" playsInline poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
+        {/* preload="metadata": the element itself stays lazy (duration/first-frame only,
+            not the full ~80MB) even though this panel only mounts on the video tab a
+            visitor chose to open. The full file is warmed into the Cache API in the
+            background by the boot script in layout.tsx (video-warm-worker.js /
+            video-cache-sw.js), so by the time someone presses play it is typically
+            already local — lazy element, proactive cache, not a contradiction. */}
+        {media.type === "native" && <video controls preload="metadata" playsInline poster={config.posterUrl} aria-label="Platform 10 backend walkthrough"><source src={media.src} /></video>}
         {media.type === "embed" && <iframe src={media.src} title="Platform 10 backend walkthrough" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
         {(media.type === "none" || media.type === "invalid") && (
           <div className="video-placeholder">

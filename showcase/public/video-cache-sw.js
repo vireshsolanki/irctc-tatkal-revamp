@@ -1,5 +1,11 @@
-const CACHE_NAME = "platform-10-video-v1";
-const VIDEO_PATH = "/platform-10-demo.mp4";
+const CACHE_NAME = "platform-10-video-v2";
+// No build step wires this static file to showcase.ts's defaultVideoURL, so
+// a hardcoded path here silently stops matching the moment the video file
+// changes (found exactly that bug going from round 1 to round 2: this file
+// still pointed at /platform-10-demo.mp4 while the app had already moved
+// on). Tracked instead from whatever URL the page actually asks to warm,
+// via the same postMessage the boot script already sends on every load.
+let videoPath = null;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -13,12 +19,13 @@ self.addEventListener("message", (event) => {
   if (!event.data || event.data.type !== "warm-video" || typeof event.data.url !== "string") {
     return;
   }
+  videoPath = new URL(event.data.url, self.location.origin).pathname;
   event.waitUntil(warmVideo(event.data.url, event.data.cacheName || CACHE_NAME));
 });
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname !== VIDEO_PATH) {
+  if (url.origin !== self.location.origin || url.pathname !== videoPath) {
     return;
   }
 
